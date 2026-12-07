@@ -195,16 +195,126 @@
         }
         .home-original .imp-links a:hover { background: var(--card-hover); }
 
-        /* ✅ New custom page links section */
-        .home-original .other-pages a {
-            display: block; padding: 6px 14px;
-            border-bottom: 1px solid var(--border-color);
-            color: var(--primary-blue); text-decoration: none;
-            font-size: 12px; cursor: pointer;
-            transition: 0.2s;
+        /* ============================================================
+           ✅ OTHER PAGES – HORIZONTAL SLIDER
+           ============================================================ */
+        .other-pages-slider {
+            position: relative;
+            padding: 10px 34px 12px;     /* space for arrows */
+            overflow: hidden;
         }
-        .home-original .other-pages a:last-child { border-bottom: none; }
-        .home-original .other-pages a:hover { background: var(--card-hover); }
+        .other-pages-slider .ops-viewport {
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        .other-pages-slider .ops-track {
+            display: flex;
+            gap: 8px;
+            transition: transform 0.45s cubic-bezier(.22,.61,.36,1);
+            will-change: transform;
+            touch-action: pan-y;            /* allow vertical page scroll, capture horizontal */
+            cursor: grab;
+        }
+        .other-pages-slider .ops-track.dragging {
+            cursor: grabbing;
+            transition: none;
+            user-select: none;
+        }
+        .other-pages-slider .ops-item {
+            flex: 0 0 auto;
+            min-width: 140px;
+            max-width: 200px;
+            padding: 10px 14px;
+            background: var(--card-hover);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            text-decoration: none;
+            color: var(--primary-blue);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            transition: background 0.2s, transform 0.2s, border-color 0.2s;
+            box-shadow: 0 1px 3px var(--shadow-color);
+        }
+        .other-pages-slider .ops-item:hover {
+            background: var(--secondary-blue);
+            color: #fff;
+            border-color: var(--secondary-blue);
+            transform: translateY(-2px);
+        }
+        .other-pages-slider .ops-item .ops-label {
+            display: block;
+            white-space: normal;
+            line-height: 1.25;
+            word-break: break-word;
+        }
+        .other-pages-slider .ops-item .ops-url {
+            font-size: 10px;
+            font-weight: 500;
+            opacity: 0.6;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .other-pages-slider .ops-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: var(--secondary-blue);
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            z-index: 2;
+            transition: background 0.2s, transform 0.2s, opacity 0.2s;
+        }
+        .other-pages-slider .ops-arrow:hover {
+            background: var(--primary-blue);
+            transform: translateY(-50%) scale(1.08);
+        }
+        .other-pages-slider .ops-arrow:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            transform: translateY(-50%);
+        }
+        .other-pages-slider .ops-arrow.prev { left: 6px; }
+        .other-pages-slider .ops-arrow.next { right: 6px; }
+        .other-pages-slider .ops-dots {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .other-pages-slider .ops-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            border: none;
+            background: var(--border-color);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+            padding: 0;
+        }
+        .other-pages-slider .ops-dot.active {
+            background: var(--secondary-blue);
+            transform: scale(1.4);
+        }
+        .other-pages-slider .ops-empty {
+            padding: 14px;
+            font-size: 11px;
+            color: var(--text-light);
+            font-style: italic;
+            text-align: center;
+            border: 1px dashed var(--border-color);
+            border-radius: 8px;
+        }
 
         .home-original .card {
             background: var(--card-bg); padding: 16px; margin: 8px 0;
@@ -448,6 +558,7 @@
             .section-block .section-header h2 { font-size: 17px; }
             .contact-grid { grid-template-columns: 1fr 1fr; }
             .whatsapp-float { width: 48px; height: 48px; font-size: 22px; }
+            .other-pages-slider .ops-item { min-width: 130px; }
         }
         @media (max-width: 480px) {
             .contact-grid { grid-template-columns: 1fr; }
@@ -519,16 +630,18 @@
                                     </div>
                                 </div>
 
-                                <!-- ✅ ADDED: Other Pages section with 6 custom links -->
+                                <!-- ✅ OTHER PAGES – HORIZONTAL SLIDER (admin-managed) -->
                                 <div class="sidebar-box">
                                     <h3>🔗 Other Pages</h3>
-                                    <div class="other-pages">
-                                        <a href="career.html">🎯 Career Guide</a>
-                                        <a href="services.html">🛠️ Services</a>
-                                        <a href="blog.html">📝 Blog</a>
-                                        <a href="rsr.html">📜 RSR</a>
-                                        <a href="tools.html">🧰 Tools</a>
-                                        <a href="more.html">⚙️ More</a>
+                                    <div class="other-pages-slider" id="otherPagesSlider">
+                                        <button class="ops-arrow prev" id="opsPrev" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+                                        <div class="ops-viewport">
+                                            <div class="ops-track" id="opsTrack">
+                                                <div class="ops-empty">Loading links…</div>
+                                            </div>
+                                        </div>
+                                        <button class="ops-arrow next" id="opsNext" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+                                        <div class="ops-dots" id="opsDots"></div>
                                     </div>
                                 </div>
 
@@ -679,6 +792,16 @@
         // ============================================================
         let jobsData = [];
 
+        // Fallback defaults – must match Admin defaults
+        const DEFAULT_SIDEBAR_LINKS = [
+            { label: '🎯 Career Guide', url: 'career.html' },
+            { label: '🛠️ Services', url: 'services.html' },
+            { label: '📝 Blog', url: 'blog.html' },
+            { label: '📜 RSR', url: 'rsr.html' },
+            { label: '🧰 Tools', url: 'tools.html' },
+            { label: '⚙️ More', url: 'more.html' }
+        ];
+
         // ============================================================
         // LATEST UPDATES
         // ============================================================
@@ -747,7 +870,368 @@
         }
 
         // ============================================================
-        // SLIDES CAROUSEL
+        // ✅ SIDEBAR "OTHER PAGES" – HORIZONTAL SLIDER
+        // ============================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        // Slider state
+        const ops = {
+            track: null,
+            viewport: null,
+            prevBtn: null,
+            nextBtn: null,
+            dotsEl: null,
+            items: [],          // link objects currently rendered
+            index: 0,           // active page index (0..maxIndex)
+            maxIndex: 0,        // max reachable step index
+            autoTimer: null,
+            autoDelay: 3500,    // 3.5s per step
+            stepPx: 0,          // width of one item + gap (computed)
+            visibleCount: 1,    // how many items fit per view
+            dragging: false,
+            dragStartX: 0,
+            dragStartTranslate: 0
+        };
+
+        function getOpsEls() {
+            ops.track = document.getElementById('opsTrack');
+            ops.viewport = ops.track ? ops.track.closest('.ops-viewport') : null;
+            ops.prevBtn = document.getElementById('opsPrev');
+            ops.nextBtn = document.getElementById('opsNext');
+            ops.dotsEl = document.getElementById('opsDots');
+        }
+
+        function normalizeLinks(links) {
+            return (Array.isArray(links) ? links : [])
+                .map(l => ({
+                    label: (l && l.label ? String(l.label).trim() : ''),
+                    url: (l && l.url ? String(l.url).trim() : '')
+                }))
+                .filter(l => l.label && l.url);
+        }
+
+        function renderSliderLinks(links) {
+            getOpsEls();
+            if (!ops.track) return;
+
+            const list = normalizeLinks(links);
+            ops.items = list;
+
+            // Clear timer
+            stopOpsAuto();
+
+            if (!list.length) {
+                ops.track.innerHTML = '<div class="ops-empty">No links yet. Add them in Admin → Settings → Sidebar Links.</div>';
+                if (ops.dotsEl) ops.dotsEl.innerHTML = '';
+                if (ops.prevBtn) ops.prevBtn.disabled = true;
+                if (ops.nextBtn) ops.nextBtn.disabled = true;
+                ops.index = 0; ops.maxIndex = 0;
+                return;
+            }
+
+            ops.track.innerHTML = list.map((l, i) => {
+                const safeUrl = l.url.replace(/^javascript:/i, '#');
+                return `
+                    <a class="ops-item" href="${escapeHtml(safeUrl)}" data-idx="${i}">
+                        <span class="ops-label">${escapeHtml(l.label)}</span>
+                        <span class="ops-url">${escapeHtml(l.url)}</span>
+                    </a>`;
+            }).join('');
+
+            // Reset
+            ops.index = 0;
+            ops.track.style.transform = 'translateX(0px)';
+            ops.track.classList.remove('dragging');
+
+            // Compute layout after DOM paint
+            requestAnimationFrame(() => {
+                measureOps();
+                buildOpsDots();
+                updateOpsControls();
+                startOpsAuto();
+            });
+        }
+
+        function measureOps() {
+            if (!ops.track || !ops.viewport) return;
+            const first = ops.track.querySelector('.ops-item');
+            if (!first) return;
+            const gap = parseFloat(getComputedStyle(ops.track).columnGap || getComputedStyle(ops.track).gap || '8') || 8;
+            ops.stepPx = first.getBoundingClientRect().width + gap;
+            const viewportW = ops.viewport.clientWidth;
+            ops.visibleCount = Math.max(1, Math.floor((viewportW + gap) / ops.stepPx));
+            const totalItems = ops.items.length;
+            ops.maxIndex = Math.max(0, totalItems - ops.visibleCount);
+            if (ops.index > ops.maxIndex) ops.index = ops.maxIndex;
+        }
+
+        function buildOpsDots() {
+            if (!ops.dotsEl) return;
+            const totalItems = ops.items.length;
+            if (totalItems <= ops.visibleCount) {
+                ops.dotsEl.innerHTML = '';
+                return;
+            }
+            const totalDots = ops.maxIndex + 1;
+            let html = '';
+            for (let i = 0; i < totalDots; i++) {
+                html += `<button class="ops-dot${i === ops.index ? ' active' : ''}" data-dot="${i}" aria-label="Go to slide ${i + 1}"></button>`;
+            }
+            ops.dotsEl.innerHTML = html;
+            ops.dotsEl.querySelectorAll('.ops-dot').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = parseInt(btn.dataset.dot, 10) || 0;
+                    goToOps(i, true);
+                    restartOpsAuto();
+                });
+            });
+        }
+
+        function applyOpsTransform(animated = true) {
+            if (!ops.track) return;
+            if (!animated) ops.track.classList.add('dragging');
+            else ops.track.classList.remove('dragging');
+            const translate = -ops.index * ops.stepPx;
+            ops.track.style.transform = `translateX(${translate}px)`;
+            if (!animated) {
+                // force reflow then remove dragging next frame so transition resumes
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    ops.track.classList.remove('dragging');
+                }));
+            }
+        }
+
+        function updateOpsControls() {
+            if (ops.prevBtn) ops.prevBtn.disabled = ops.index <= 0;
+            if (ops.nextBtn) ops.nextBtn.disabled = ops.index >= ops.maxIndex;
+
+            if (ops.dotsEl) {
+                ops.dotsEl.querySelectorAll('.ops-dot').forEach(btn => {
+                    btn.classList.toggle('active', parseInt(btn.dataset.dot, 10) === ops.index);
+                });
+            }
+        }
+
+        function goToOps(i, animated = true) {
+            if (!ops.items.length) return;
+            ops.index = Math.max(0, Math.min(i, ops.maxIndex));
+            applyOpsTransform(animated);
+            updateOpsControls();
+        }
+
+        function nextOps() {
+            if (!ops.items.length) return;
+            if (ops.index >= ops.maxIndex) goToOps(0); // loop back
+            else goToOps(ops.index + 1);
+        }
+
+        function prevOps() {
+            if (!ops.items.length) return;
+            if (ops.index <= 0) goToOps(ops.maxIndex); // loop to end
+            else goToOps(ops.index - 1);
+        }
+
+        function startOpsAuto() {
+            stopOpsAuto();
+            if (ops.items.length <= ops.visibleCount) return;
+            ops.autoTimer = setInterval(() => {
+                if (ops.dragging) return;
+                nextOps();
+            }, ops.autoDelay);
+        }
+        function stopOpsAuto() {
+            if (ops.autoTimer) { clearInterval(ops.autoTimer); ops.autoTimer = null; }
+        }
+        function restartOpsAuto() {
+            stopOpsAuto();
+            startOpsAuto();
+        }
+
+        // ---- Touch / Mouse drag ----
+        function bindOpsDrag() {
+            if (!ops.track) return;
+
+            const onDown = (x) => {
+                if (!ops.items.length) return;
+                ops.dragging = true;
+                ops.dragStartX = x;
+                const t = getComputedStyle(ops.track).transform;
+                const m = t.match(/matrix.*\((.+)\)/);
+                if (m) {
+                    const parts = m[1].split(',').map(s => parseFloat(s.trim()));
+                    ops.dragStartTranslate = parts.length >= 6 ? parts[4] : 0;
+                } else {
+                    ops.dragStartTranslate = -ops.index * ops.stepPx;
+                }
+                ops.track.classList.add('dragging');
+                stopOpsAuto();
+            };
+            const onMove = (x, e) => {
+                if (!ops.dragging) return;
+                const dx = x - ops.dragStartX;
+                const next = ops.dragStartTranslate + dx;
+                const minT = -ops.maxIndex * ops.stepPx;
+                const maxT = 0;
+                // rubber-band clamp
+                let clamped = next;
+                if (next > maxT) clamped = maxT + (next - maxT) * 0.3;
+                if (next < minT) clamped = minT + (next - minT) * 0.3;
+                ops.track.style.transform = `translateX(${clamped}px)`;
+                if (e && e.cancelable) e.preventDefault();
+            };
+            const onUp = (x) => {
+                if (!ops.dragging) return;
+                const dx = x - ops.dragStartX;
+                ops.track.classList.remove('dragging');
+                ops.dragging = false;
+                const threshold = Math.max(30, ops.stepPx * 0.3);
+                if (dx <= -threshold) goToOps(ops.index + 1);
+                else if (dx >= threshold) goToOps(ops.index - 1);
+                else goToOps(ops.index);
+                restartOpsAuto();
+            };
+
+            // Mouse
+            ops.track.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                onDown(e.clientX);
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!ops.dragging) return;
+                onMove(e.clientX, e);
+            });
+            window.addEventListener('mouseup', (e) => {
+                if (!ops.dragging) return;
+                onUp(e.clientX);
+            });
+
+            // Touch
+            ops.track.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length !== 1) return;
+                onDown(e.touches[0].clientX);
+            }, { passive: true });
+            ops.track.addEventListener('touchmove', (e) => {
+                if (!ops.dragging || !e.touches || e.touches.length !== 1) return;
+                onMove(e.touches[0].clientX, e);
+            }, { passive: false });
+            ops.track.addEventListener('touchend', (e) => {
+                if (!ops.dragging) return;
+                const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : ops.dragStartX;
+                onUp(t);
+            });
+
+            // Prevent accidental navigation after drag
+            ops.track.addEventListener('click', (e) => {
+                const a = e.target.closest('.ops-item');
+                if (!a) return;
+                const dx = Math.abs((ops._lastDragDx || 0));
+                if (dx > 8) {
+                    e.preventDefault();
+                }
+            });
+            // Track last drag dx to block click after drag
+            const origOnUp = onUp;
+            // Wrap by monitoring dx at up time
+            // (Simpler: store on drag end)
+            ops.track.addEventListener('mouseup', (e) => {
+                ops._lastDragDx = Math.abs(e.clientX - ops.dragStartX);
+                setTimeout(() => { ops._lastDragDx = 0; }, 300);
+            });
+            ops.track.addEventListener('touchend', (e) => {
+                const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : ops.dragStartX;
+                ops._lastDragDx = Math.abs(t - ops.dragStartX);
+                setTimeout(() => { ops._lastDragDx = 0; }, 300);
+            });
+
+            // Arrows
+            ops.prevBtn?.addEventListener('click', () => { prevOps(); restartOpsAuto(); });
+            ops.nextBtn?.addEventListener('click', () => { nextOps(); restartOpsAuto(); });
+
+            // Pause on hover
+            const sliderEl = document.getElementById('otherPagesSlider');
+            sliderEl?.addEventListener('mouseenter', stopOpsAuto);
+            sliderEl?.addEventListener('mouseleave', startOpsAuto);
+            // Pause when page hidden
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) stopOpsAuto(); else startOpsAuto();
+            });
+
+            // Recompute on resize
+            let resizeTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => {
+                    measureOps();
+                    buildOpsDots();
+                    goToOps(Math.min(ops.index, ops.maxIndex));
+                    restartOpsAuto();
+                }, 150);
+            });
+        }
+
+        // ---- Data loading ----
+        function loadSidebarLinksFromLocal() {
+            try {
+                const raw = localStorage.getItem('dreamjosh_settings');
+                if (!raw) return null;
+                const s = JSON.parse(raw);
+                if (s && Array.isArray(s.sidebarLinks)) return s.sidebarLinks;
+            } catch (e) {}
+            return null;
+        }
+
+        async function loadSidebarLinksFromFirestore() {
+            if (!firebaseDB) return null;
+            try {
+                const doc = await firebaseDB.collection('dreamjosh').doc('settings').get();
+                if (doc.exists) {
+                    const data = doc.data() || {};
+                    try { localStorage.setItem('dreamjosh_settings', JSON.stringify(data)); } catch (e) {}
+                    if (Array.isArray(data.sidebarLinks)) return data.sidebarLinks;
+                }
+            } catch (err) {
+                console.warn('Sidebar links fetch failed:', err);
+            }
+            return null;
+        }
+
+        function subscribeSidebarLinksRealtime() {
+            if (!firebaseDB) return;
+            try {
+                firebaseDB.collection('dreamjosh').doc('settings')
+                    .onSnapshot(snap => {
+                        if (!snap.exists) return;
+                        const data = snap.data() || {};
+                        if (Array.isArray(data.sidebarLinks)) {
+                            try { localStorage.setItem('dreamjosh_settings', JSON.stringify(data)); } catch (e) {}
+                            renderSliderLinks(data.sidebarLinks);
+                        }
+                    }, err => console.warn('Sidebar realtime:', err));
+            } catch (e) {}
+        }
+
+        async function initSidebarSlider() {
+            getOpsEls();
+            bindOpsDrag();
+
+            // Instant: localStorage or defaults
+            const local = loadSidebarLinksFromLocal();
+            renderSliderLinks(local || DEFAULT_SIDEBAR_LINKS);
+
+            // Then: Firestore (authoritative)
+            const remote = await loadSidebarLinksFromFirestore();
+            if (remote) renderSliderLinks(remote);
+
+            // Live updates
+            subscribeSidebarLinksRealtime();
+        }
+
+        // ============================================================
+        // SLIDES CAROUSEL (existing main carousel)
         // ============================================================
         let slideIndex = 0;
         let slideInterval = null;
@@ -893,7 +1377,7 @@
         }
 
         // ============================================================
-        // FIREBASE DATA LOAD
+        // FIREBASE DATA LOAD (jobs)
         // ============================================================
         async function loadJobsFromFirebase() {
             if (!firebaseDB) return;
@@ -920,6 +1404,10 @@
             initLatestUpdates();
             renderNav();
             renderSlidesCarousel();
+
+            // ✅ Sidebar "Other Pages" slider (admin-managed)
+            await initSidebarSlider();
+
             await loadJobsFromFirebase();
             console.log('✅ Home page ready');
         });
@@ -936,6 +1424,7 @@
         window.closeModal = closeModal;
         window.installPWA = installPWA;
         window.showToast = showToast;
+        window.renderSliderLinks = renderSliderLinks;
     </script>
 
 </body>
