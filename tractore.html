@@ -95,10 +95,6 @@
   .empty { text-align: center; color: #999; padding: 22px; font-size: 14px; }
   .notice { background: #fff3cd; color: #856404; padding: 12px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
   .lock-note { font-size: 11px; color: #999; margin-top: 6px; }
-  .pay-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-  .pay-badge.done { background: #e3f5ec; color: #1a7a4a; }
-  .pay-badge.part { background: #fff3cd; color: #856404; }
-  .pay-badge.none { background: #fbe9e7; color: #c0392b; }
 
   /* ===== एडमिन ===== */
   #adminView { max-width: 1100px; margin: auto; padding: 15px; }
@@ -147,6 +143,14 @@
   .user-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
   .user-row label { font-size: 11px; }
   .user-row input { margin-bottom: 0; padding: 9px; font-size: 14px; }
+
+  /* एडमिन टैब */
+  .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; background: #fff; padding: 10px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.07); }
+  .atab { background: #eef1f6; color: #1a2e4d; border: 1px solid #d5dbe3; padding: 9px 15px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .atab:hover { background: #e2e8f0; }
+  .atab.active { background: #1a2e4d; color: #fff; border-color: #1a2e4d; }
+  .admin-panel { display: none; }
+  .admin-panel.active { display: block; }
 
   /* ===== बिल प्रीव्यू ===== */
   #billModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 100; overflow-y: auto; padding: 20px 12px; }
@@ -366,6 +370,16 @@
     <div class="lock-note">एंट्री जोड़ने के बाद उसे सिर्फ एडमिन ही हटा सकता है।</div>
   </div>
 
+  <!-- किसने कितना खर्चा किया -->
+  <div class="box">
+    <h2>📊 किसने कितना खर्चा किया</h2>
+    <div class="cards" style="grid-template-columns:1fr 1fr;">
+      <div class="card mine"><div class="lbl" id="expLabel1">मालिक 1 का खर्चा</div><div class="val" id="expTotal1">₹0</div></div>
+      <div class="card hint" style="border-top-color:#d97a1e; background:#fffaf3;"><div class="lbl" id="expLabel2">मालिक 2 का खर्चा</div><div class="val" id="expTotal2" style="color:#d97a1e;">₹0</div></div>
+    </div>
+    <div class="lock-note">यह हिसाब हर मालिक के जोड़े गए खर्चों से अपने आप बनता है।</div>
+  </div>
+
   <div class="box">
     <h2>सभी खर्चे (दोनों मालिकों के)</h2>
     <div style="overflow-x:auto;">
@@ -398,79 +412,103 @@
 
   <div class="stats">
     <div class="stat"><div class="lbl">कुल एंट्रियां</div><div class="val" id="sCount">0</div></div>
-    <div class="stat g"><div class="lbl">मालिक 1 का खर्चा</div><div class="val" id="sT1">₹0</div></div>
-    <div class="stat o"><div class="lbl">मालिक 2 का खर्चा</div><div class="val" id="sT2">₹0</div></div>
+    <div class="stat g"><div class="lbl" id="statLabel1">मालिक 1 का खर्चा</div><div class="val" id="sT1">₹0</div></div>
+    <div class="stat o"><div class="lbl" id="statLabel2">मालिक 2 का खर्चा</div><div class="val" id="sT2">₹0</div></div>
     <div class="stat r"><div class="lbl">अंतिम हिसाब</div><div class="val" id="sOwes">—</div></div>
   </div>
 
-  <!-- मालिक लॉगिन प्रबंधन -->
-  <div class="box">
-    <h3>👤 मालिक लॉगिन प्रबंधन</h3>
-    <div id="userList"></div>
-    <div class="note">नाम, यूजर आईडी और पासवर्ड बदल सकते हैं। "सेव" करते ही नया लॉगिन लागू हो जाएगा।</div>
+  <!-- एडमिन टैब -->
+  <div class="admin-tabs">
+    <button class="atab active" onclick="showAdminTab('users', this)">👤 मालिक लॉगिन प्रबंधन</button>
+    <button class="atab" onclick="showAdminTab('share', this)">📊 हिस्सेदारी सेटिंग</button>
+    <button class="atab" onclick="showAdminTab('services', this)">🔧 सेवाएं और रेट</button>
+    <button class="atab" onclick="showAdminTab('entries', this)">📋 सभी खर्चे</button>
+    <button class="atab" onclick="showAdminTab('bills', this)">🧾 सभी बिल</button>
   </div>
 
-  <div class="box">
-    <h3>📊 हिस्सेदारी (शेयर) सेटिंग</h3>
-    <div class="share-row">
-      <div class="fld"><label>मालिक 1 का हिस्सा (%)</label><input type="number" id="share1" min="0" max="100" value="50"></div>
-      <div class="fld"><label>मालिक 2 का हिस्सा (%)</label><input type="number" id="share2" min="0" max="100" value="50" readonly></div>
-      <button class="btn green" onclick="saveShare()">सेव करें</button>
+  <!-- टैब: मालिक लॉगिन प्रबंधन -->
+  <div class="admin-panel active" id="panel-users">
+    <div class="box">
+      <h3>👤 मालिक लॉगिन प्रबंधन</h3>
+      <div id="userList"></div>
+      <div class="note">नाम, यूजर आईडी और पासवर्ड बदल सकते हैं। "सेव" करते ही नया लॉगिन लागू हो जाएगा।</div>
     </div>
-    <div class="note">मालिक 1 का प्रतिशत बदलेंगे तो मालिक 2 का अपने आप (100 − वह) हो जाएगा।</div>
   </div>
 
-  <div class="box">
-    <h3>🔧 सेवाएं और रेट (होम पेज पर दिखेंगे)</h3>
-    <div class="svc-form">
-      <div class="row">
-        <div><label>सेवा का नाम</label><input type="text" id="svcName" placeholder="जैसे: जुताई / हल चलाना"></div>
-        <div><label>श्रेणी</label><select id="svcType"><option value="kheti">खेती का काम</option><option value="other">अन्य काम</option></select></div>
-        <div><label>रेट (₹)</label><input type="text" id="svcPrice" placeholder="जैसे: 1200/एकड़"></div>
+  <!-- टैब: हिस्सेदारी सेटिंग -->
+  <div class="admin-panel" id="panel-share">
+    <div class="box">
+      <h3>📊 हिस्सेदारी (शेयर) सेटिंग</h3>
+      <div class="share-row">
+        <div class="fld"><label id="shareLabel1">मालिक 1 का हिस्सा (%)</label><input type="number" id="share1" min="0" max="100" value="50"></div>
+        <div class="fld"><label id="shareLabel2">मालिक 2 का हिस्सा (%)</label><input type="number" id="share2" min="0" max="100" value="50" readonly></div>
+        <button class="btn green" onclick="saveShare()">सेव करें</button>
       </div>
-      <div class="row" style="grid-template-columns:1fr;">
-        <div><label>विवरण (वैकल्पिक)</label><input type="text" id="svcDesc" placeholder="जैसे: गहरी जुताई, 2-3 घंटे प्रति एकड़"></div>
+      <div class="note">मालिक 1 का प्रतिशत बदलेंगे तो मालिक 2 का अपने आप (100 − वह) हो जाएगा।</div>
+    </div>
+  </div>
+
+  <!-- टैब: सेवाएं और रेट -->
+  <div class="admin-panel" id="panel-services">
+    <div class="box">
+      <h3>🔧 सेवाएं और रेट (होम पेज पर दिखेंगे)</h3>
+      <div class="svc-form">
+        <div class="row">
+          <div><label>सेवा का नाम</label><input type="text" id="svcName" placeholder="जैसे: जुताई / हल चलाना"></div>
+          <div><label>श्रेणी</label><select id="svcType"><option value="kheti">खेती का काम</option><option value="other">अन्य काम</option></select></div>
+          <div><label>रेट (₹)</label><input type="text" id="svcPrice" placeholder="जैसे: 1200/एकड़"></div>
+        </div>
+        <div class="row" style="grid-template-columns:1fr;">
+          <div><label>विवरण (वैकल्पिक)</label><input type="text" id="svcDesc" placeholder="जैसे: गहरी जुताई, 2-3 घंटे प्रति एकड़"></div>
+        </div>
+        <div class="btn-row"><button class="btn green" onclick="addService()">+ सेवा जोड़ें</button></div>
       </div>
-      <div class="btn-row"><button class="btn green" onclick="addService()">+ सेवा जोड़ें</button></div>
-    </div>
-    <div style="overflow-x:auto; margin-top:12px;">
-      <table>
-        <thead><tr><th>सेवा</th><th>श्रेणी</th><th>रेट</th><th>क्रिया</th></tr></thead>
-        <tbody id="svcTbody"></tbody>
-      </table>
-    </div>
-    <div class="empty" id="svcEmpty">कोई सेवा नहीं जोड़ी गई।</div>
-  </div>
-
-  <div class="box">
-    <h3>📋 सभी खर्चे (मालिक की एंट्री)</h3>
-    <div class="filter-row">
-      <span>फिल्टर:</span>
-      <button class="fbtn active" onclick="setFilter('all', this)">सभी</button>
-      <button class="fbtn" onclick="setFilter('मालिक 1', this)">मालिक 1</button>
-      <button class="fbtn" onclick="setFilter('मालिक 2', this)">मालिक 2</button>
-    </div>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead><tr><th>तारीख</th><th>किसने जोड़ा</th><th>प्रकार</th><th>राशि</th><th>नोट</th><th>क्रिया</th></tr></thead>
-        <tbody id="adminTbody"></tbody>
-      </table>
-      <div class="empty" id="adminEmpty">कोई एंट्री नहीं।</div>
+      <div style="overflow-x:auto; margin-top:12px;">
+        <table>
+          <thead><tr><th>सेवा</th><th>श्रेणी</th><th>रेट</th><th>क्रिया</th></tr></thead>
+          <tbody id="svcTbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="svcEmpty">कोई सेवा नहीं जोड़ी गई।</div>
     </div>
   </div>
 
-  <div class="box">
-    <h3>🧾 सभी बिल (एडमिन)</h3>
-    <div style="overflow-x:auto;">
-      <table>
-        <thead><tr><th>बिल नं.</th><th>तारीख</th><th>ग्राहक</th><th>मालिक</th><th>कुल</th><th>जमा</th><th>बाकी</th><th>क्रिया</th></tr></thead>
-        <tbody id="adminBillsTbody"></tbody>
-      </table>
+  <!-- टैब: सभी खर्चे -->
+  <div class="admin-panel" id="panel-entries">
+    <div class="box">
+      <h3>📋 सभी खर्चे (मालिक की एंट्री)</h3>
+      <div class="filter-row">
+        <span>फिल्टर:</span>
+        <button class="fbtn active" onclick="setFilter('all', this)">सभी</button>
+        <button class="fbtn" onclick="setFilter('मालिक 1', this)" id="filtBtn1">मालिक 1</button>
+        <button class="fbtn" onclick="setFilter('मालिक 2', this)" id="filtBtn2">मालिक 2</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>तारीख</th><th>किसने जोड़ा</th><th>प्रकार</th><th>राशि</th><th>नोट</th><th>क्रिया</th></tr></thead>
+          <tbody id="adminTbody"></tbody>
+        </table>
+        <div class="empty" id="adminEmpty">कोई एंट्री नहीं।</div>
+      </div>
     </div>
-    <div class="empty" id="adminBillsEmpty">कोई बिल नहीं।</div>
   </div>
 
-  <div class="box">
+  <!-- टैब: सभी बिल -->
+  <div class="admin-panel" id="panel-bills">
+    <div class="box">
+      <h3>🧾 सभी बिल (एडमिन)</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>बिल नं.</th><th>तारीख</th><th>ग्राहक</th><th>मालिक</th><th>कुल</th><th>जमा</th><th>बाकी</th><th>क्रिया</th></tr></thead>
+          <tbody id="adminBillsTbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="adminBillsEmpty">कोई बिल नहीं।</div>
+    </div>
+  </div>
+
+  <!-- बैकअप (अलग से नीचे) -->
+  <div class="box" style="margin-top:18px;">
     <h3>💾 बैकअप और रीस्टोर</h3>
     <div class="io-row">
       <button class="btn green" onclick="exportData()">⬇️ डेटा एक्सपोर्ट (JSON)</button>
@@ -502,7 +540,7 @@ const BILLS_KEY = 'tractor_bills';
 const USERS_KEY = 'tractor_users';
 const PAYMENTS_KEY = 'tractor_payments';
 
-/* डिफ़ॉल्ट यूजर (पहली बार) — admin इसे बाद में बदल सकता है */
+/* डिफ़ॉल्ट यूजर — सिर्फ पहली बार (जब पहले से सेव न हों) */
 const DEFAULT_USERS = [
   { role: 'owner1', name: 'मालिक 1', username: 'owner1', password: 'malik1@123' },
   { role: 'owner2', name: 'मालिक 2', username: 'owner2', password: 'malik2@123' },
@@ -532,6 +570,8 @@ let currentBill = null;
 /* ================== सामान्य ================== */
 function money(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function owner1Name() { return (users.find(u => u.role === 'owner1') || {}).name || 'मालिक 1'; }
+function owner2Name() { return (users.find(u => u.role === 'owner2') || {}).name || 'मालिक 2'; }
 
 function loadAllData() {
   try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { entries = []; }
@@ -547,8 +587,12 @@ function loadAllData() {
   try { bills = JSON.parse(localStorage.getItem(BILLS_KEY)) || []; } catch(e) { bills = []; }
   try { payments = JSON.parse(localStorage.getItem(PAYMENTS_KEY)) || []; } catch(e) { payments = []; }
 
-  try { users = JSON.parse(localStorage.getItem(USERS_KEY)); } catch(e) { users = null; }
-  if (!Array.isArray(users) || users.length !== 3) {
+  /* ==== जरूरी: सेव किए हुए यूजर को कभी अपने आप ओवरराइट न करें ==== */
+  let savedUsers = null;
+  try { savedUsers = JSON.parse(localStorage.getItem(USERS_KEY)); } catch(e) { savedUsers = null; }
+  if (Array.isArray(savedUsers) && savedUsers.length >= 2) {
+    users = savedUsers;
+  } else {
     users = JSON.parse(JSON.stringify(DEFAULT_USERS));
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
   }
@@ -612,23 +656,25 @@ function logout() {
 }
 
 function startSession(role, username) {
-  const userObj = users.find(u => u.username === username) || {};
+  hideAll();
+  loadAllData();
+  const uo = users.find(u => u.username === username) || {};
   me = {
     username: username,
     role: role,
-    ownerName: role === 'owner1' ? (userObj.name || 'मालिक 1') : (role === 'owner2' ? (userObj.name || 'मालिक 2') : null)
+    ownerName: role === 'owner1' ? (uo.name || owner1Name()) : (role === 'owner2' ? (uo.name || owner2Name()) : null)
   };
-  hideAll();
-  loadAllData();
-
-  // लॉगिन के बाद users फिर से लोड हो सकते हैं, नाम फिर से लें
-  const uo = users.find(u => u.username === username) || {};
-  me.ownerName = role === 'owner1' ? (uo.name || 'मालिक 1') : (role === 'owner2' ? (uo.name || 'मालिक 2') : null);
 
   if (role === 'admin') {
     document.getElementById('adminView').style.display = 'block';
     document.getElementById('share1').value = share1;
     document.getElementById('share2').value = 100 - share1;
+    document.getElementById('shareLabel1').textContent = owner1Name() + ' का हिस्सा (%)';
+    document.getElementById('shareLabel2').textContent = owner2Name() + ' का हिस्सा (%)';
+    document.getElementById('statLabel1').textContent = owner1Name() + ' का खर्चा';
+    document.getElementById('statLabel2').textContent = owner2Name() + ' का खर्चा';
+    document.getElementById('filtBtn1').textContent = owner1Name();
+    document.getElementById('filtBtn2').textContent = owner2Name();
     renderUserManagement();
     adminRender();
     renderServicesAdmin();
@@ -667,7 +713,13 @@ function startSession(role, username) {
   renderHomeServices();
   const raw = sessionStorage.getItem('logged_user');
   if (raw) {
-    try { const u = JSON.parse(raw); startSession(u.role, u.username); } catch(e) { showHome(); }
+    try {
+      const u = JSON.parse(raw);
+      // अगर सेव किया हुआ यूजर अब भी मौजूद है तो ही सत्र शुरू करें
+      const stillExists = users.find(x => x.username === u.username && x.role === u.role);
+      if (stillExists) startSession(u.role, u.username);
+      else { sessionStorage.removeItem('logged_user'); showHome(); }
+    } catch(e) { showHome(); }
   } else showHome();
 })();
 
@@ -681,29 +733,43 @@ function ownerAddEntry() {
   const note = document.getElementById('note').value.trim();
   if (!amount || amount <= 0) { alert('सही राशि डालें'); return; }
   if (!date) { alert('तारीख चुनें'); return; }
-  entries.push({ owner: me.ownerName, addedBy: me.username, category, amount, date, note, id: Date.now(), locked: true });
+
+  // जिस मालिक ने जोड़ा, उसी के खाते में
+  entries.push({
+    owner: me.ownerName,
+    ownerRole: me.role,
+    addedBy: me.username,
+    category, amount, date, note,
+    id: Date.now(), locked: true
+  });
   saveEntries();
   ownerRender(); renderOwnerAllEntries();
   document.getElementById('amount').value = '';
   document.getElementById('note').value = '';
-  alert('एंट्री जोड़ दी गई। इसे अब सिर्फ एडमिन हटा सकता है।');
+  alert('एंट्री ' + me.ownerName + ' के खाते में जोड़ दी गई। इसे अब सिर्फ एडमिन हटा सकता है।');
 }
 
 function ownerRender() {
   const mine = ownerMyEntries().reduce((s, e) => s + e.amount, 0);
   document.getElementById('myTotal').textContent = money(mine);
 
-  const t1 = entries.filter(e => e.owner === 'मालिक 1').reduce((s, e) => s + e.amount, 0);
-  const t2 = entries.filter(e => e.owner === 'मालिक 2').reduce((s, e) => s + e.amount, 0);
+  const t1 = entries.filter(e => e.owner === owner1Name() || e.ownerRole === 'owner1').reduce((s, e) => s + e.amount, 0);
+  const t2 = entries.filter(e => e.owner === owner2Name() || e.ownerRole === 'owner2').reduce((s, e) => s + e.amount, 0);
   const total = t1 + t2;
+
+  document.getElementById('expLabel1').textContent = owner1Name() + ' का खर्चा';
+  document.getElementById('expLabel2').textContent = owner2Name() + ' का खर्चा';
+  document.getElementById('expTotal1').textContent = money(t1);
+  document.getElementById('expTotal2').textContent = money(t2);
+
   const owesEl = document.getElementById('myOwes');
   if (entries.length === 0) owesEl.textContent = '—';
   else {
     const exp1 = total * share1 / 100;
     const diff = t1 - exp1;
     if (Math.abs(diff) < 0.5) owesEl.textContent = 'बराबर — कुछ देना नहीं';
-    else if (diff > 0) owesEl.textContent = me.ownerName === 'मालिक 1' ? 'मालिक 2 से लेना है: ' + money(diff) : 'मालिक 1 को देना है: ' + money(diff);
-    else owesEl.textContent = me.ownerName === 'मालिक 2' ? 'मालिक 1 से लेना है: ' + money(-diff) : 'मालिक 2 को देना है: ' + money(-diff);
+    else if (diff > 0) owesEl.textContent = me.ownerName === owner1Name() ? owner2Name() + ' से लेना है: ' + money(diff) : owner1Name() + ' को देना है: ' + money(diff);
+    else owesEl.textContent = me.ownerName === owner2Name() ? owner1Name() + ' से लेना है: ' + money(-diff) : owner2Name() + ' को देना है: ' + money(-diff);
   }
 }
 
@@ -717,7 +783,7 @@ function renderOwnerAllEntries() {
   empty.style.display = 'none';
   list.forEach(e => {
     const tr = document.createElement('tr');
-    const cls = e.owner === 'मालिक 1' ? 'o1' : 'o2';
+    const cls = (e.owner === owner1Name() || e.ownerRole === 'owner1') ? 'o1' : 'o2';
     tr.innerHTML = `<td>${esc(e.date)}</td><td><span class="tag ${cls}">${esc(e.owner)}</span></td>
       <td>${esc(e.category)}</td><td class="amount">${money(e.amount)}</td><td>${esc(e.note || '-')}</td>`;
     body.appendChild(tr);
@@ -731,7 +797,6 @@ function onPhoneInput() {
     document.getElementById('ownerCustHistory').innerHTML = '';
     return;
   }
-  // पहले से जिस ग्राहक का यह नंबर है उसका नाम भरें
   const existing = bills.find(b => b.custPhone === phone);
   if (existing && !document.getElementById('custName').value.trim()) {
     document.getElementById('custName').value = existing.custName || '';
@@ -795,14 +860,11 @@ function previewBill() {
   saveBills();
 
   renderOwnerAllBills();
-  if (me.role === 'admin') { renderAdminBills(); renderAdminCustHistoryAll(); }
+  if (me.role === 'admin') renderAdminBills();
 
-  // ग्राहक हिस्ट्री रीफ्रेश
   renderCustomerHistory(custPhone);
-
   document.getElementById('billModal').classList.add('show');
 
-  // अगली बार के लिए बिल फॉर्म खाली (नाम-नंबर रहने दें ताकि उसी ग्राहक का अगला बिल बने)
   document.getElementById('billQty').value = '';
   document.getElementById('billNote').value = '';
 }
@@ -886,7 +948,7 @@ function renderOwnerAllBills() {
   empty.style.display = 'none';
   list.forEach(b => {
     const tr = document.createElement('tr');
-    const cls = b.owner === 'मालिक 1' ? 'o1' : 'o2';
+    const cls = b.owner === owner1Name() ? 'o1' : 'o2';
     tr.innerHTML = `<td>${esc(b.billNo)}</td><td>${esc(b.date)}</td><td>${esc(b.custName)}<div style="font-size:11px;color:#888;">${esc(b.custPhone)}</div></td>
       <td><span class="tag ${cls}">${esc(b.owner)}</span></td><td class="amount">${money(b.total)}</td>
       <td><button class="del-btn" onclick='viewBill(${b.id})'>देखें / PDF</button></td>`;
@@ -979,7 +1041,15 @@ function addPaymentForCustomer() {
   savePayments();
   renderCustomerHistory(phone);
   renderOwnerAllBills();
-  if (me.role === 'admin') { renderAdminBills(); renderAdminCustHistoryAll(); }
+  if (me.role === 'admin') renderAdminBills();
+}
+
+/* ================== एडमिन — टैब ================== */
+function showAdminTab(name, btn) {
+  document.querySelectorAll('.atab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
 }
 
 /* ================== एडमिन — यूजर प्रबंधन ================== */
@@ -1011,36 +1081,42 @@ function saveUserRow(btn) {
 
   if (!name || !username || !password) { alert('नाम, यूजर आईडी और पासवर्ड — तीनों भरें'); return; }
 
-  // दूसरे यूजर के साथ यूजर आईडी डुप्लीकेट न हो
   const dup = users.find(u => u.role !== role && u.username === username);
   if (dup) { alert('यह यूजर आईडी "' + dup.name + '" के पास पहले से है। दूसरा चुनें।'); return; }
 
   const u = users.find(x => x.role === role);
   if (!u) return;
+
+  const oldName = u.name;
   const oldUsername = u.username;
+
   u.name = name; u.username = username; u.password = password;
   saveUsers();
 
-  // अगर वर्तमान एडमिन का ही यूजर बदला जा रहा है तो
   if (me && me.role === role && me.username === oldUsername) {
     me.username = username;
+    me.ownerName = (role === 'owner1' || role === 'owner2') ? name : me.ownerName;
     sessionStorage.setItem('logged_user', JSON.stringify({ username: username, role: role }));
   }
 
-  // entries में पुराना owner का नाम बदलें (अगर मालिक का नाम बदला है)
-  if (role === 'owner1' || role === 'owner2') {
-    const oldDefault = role === 'owner1' ? 'मालिक 1' : 'मालिक 2';
-    // entries में owner नाम अपडेट (जहां पुराना default नाम था)
-    entries.forEach(e => { if (e.owner === oldDefault && name !== oldDefault) e.owner = name; });
-    // बिल में owner अपडेट
-    bills.forEach(b => { if (b.owner === oldDefault && name !== oldDefault) b.owner = name; });
-    payments.forEach(p => { if (p.owner === oldDefault && name !== oldDefault) p.owner = name; });
+  // नाम बदला है तो पुरानी एंट्री/बिल/पेमेंट में नाम अपडेट करें
+  if (oldName !== name) {
+    entries.forEach(e => { if (e.owner === oldName) e.owner = name; });
+    bills.forEach(b => { if (b.owner === oldName) b.owner = name; });
+    payments.forEach(p => { if (p.owner === oldName) p.owner = name; });
     saveEntries(); saveBills(); savePayments();
+  }
+  // यूजर आईडी बदली है तो addedBy अपडेट करें
+  if (oldUsername !== username) {
+    entries.forEach(e => { if (e.addedBy === oldUsername) e.addedBy = username; });
+    payments.forEach(p => { if (p.addedBy === oldUsername) p.addedBy = username; });
+    bills.forEach(b => { if (b.ownerUsername === oldUsername) b.ownerUsername = username; });
+    saveEntries(); savePayments(); saveBills();
   }
 
   alert('सेव हो गया: ' + name + ' (यूजर: ' + username + ')');
   renderUserManagement();
-  if (me && me.role === 'admin') { adminRender(); renderAdminBills(); renderAdminCustHistoryAll(); }
+  if (me && me.role === 'admin') { adminRender(); renderAdminBills(); }
 }
 
 /* ================== एडमिन — बाकी ================== */
@@ -1068,8 +1144,8 @@ function ownerNameForUsername(username) {
 }
 
 function adminRenderStats() {
-  const t1 = entries.filter(e => e.owner === (users.find(u=>u.role==='owner1')||{}).name || e.owner === 'मालिक 1').reduce((s, e) => s + e.amount, 0);
-  const t2 = entries.filter(e => e.owner === (users.find(u=>u.role==='owner2')||{}).name || e.owner === 'मालिक 2').reduce((s, e) => s + e.amount, 0);
+  const t1 = entries.filter(e => e.ownerRole === 'owner1' || e.owner === owner1Name()).reduce((s, e) => s + e.amount, 0);
+  const t2 = entries.filter(e => e.ownerRole === 'owner2' || e.owner === owner2Name()).reduce((s, e) => s + e.amount, 0);
   const total = t1 + t2;
   document.getElementById('sCount').textContent = entries.length;
   document.getElementById('sT1').textContent = money(t1);
@@ -1079,23 +1155,23 @@ function adminRenderStats() {
   const exp1 = total * share1 / 100;
   const diff = t1 - exp1;
   if (Math.abs(diff) < 0.5) el.textContent = 'बराबर — कुछ नहीं';
-  else if (diff > 0) el.textContent = 'मालिक 2 → मालिक 1 को ' + money(diff);
-  else el.textContent = 'मालिक 1 → मालिक 2 को ' + money(-diff);
+  else if (diff > 0) el.textContent = owner2Name() + ' → ' + owner1Name() + ' को ' + money(diff);
+  else el.textContent = owner1Name() + ' → ' + owner2Name() + ' को ' + money(-diff);
 }
 
 function adminRenderTable() {
   const body = document.getElementById('adminTbody');
   const empty = document.getElementById('adminEmpty');
   body.innerHTML = '';
-  const o1name = (users.find(u=>u.role==='owner1')||{}).name || 'मालिक 1';
-  const o2name = (users.find(u=>u.role==='owner2')||{}).name || 'मालिक 2';
-  let list = currentFilter === 'all' ? entries : entries.filter(e => e.owner === (currentFilter === 'मालिक 1' ? o1name : o2name) || e.owner === currentFilter);
+  let list = entries;
+  if (currentFilter === 'मालिक 1') list = entries.filter(e => e.ownerRole === 'owner1' || e.owner === owner1Name());
+  else if (currentFilter === 'मालिक 2') list = entries.filter(e => e.ownerRole === 'owner2' || e.owner === owner2Name());
   list = [...list].sort((a, b) => b.date.localeCompare(a.date));
   if (list.length === 0) { empty.style.display = 'block'; return; }
   empty.style.display = 'none';
   list.forEach(e => {
     const tr = document.createElement('tr');
-    const cls = (e.owner === o1name) ? 'o1' : 'o2';
+    const cls = (e.ownerRole === 'owner1' || e.owner === owner1Name()) ? 'o1' : 'o2';
     const addedBy = e.addedBy ? ownerNameForUsername(e.addedBy) : e.owner;
     tr.innerHTML = `<td>${esc(e.date)}</td>
       <td><span class="tag ${cls}">${esc(e.owner)}</span><div style="font-size:10px;color:#999;margin-top:2px;">जोड़ा: ${esc(addedBy)}</div></td>
@@ -1107,18 +1183,18 @@ function adminRenderTable() {
 
 function adminEditEntry(id) {
   const e = entries.find(x => x.id === id); if (!e) return;
-  const o1name = (users.find(u=>u.role==='owner1')||{}).name || 'मालिक 1';
-  const o2name = (users.find(u=>u.role==='owner2')||{}).name || 'मालिक 2';
-  const owner = prompt('मालिक का नाम ("' + o1name + '" या "' + o2name + '"):', e.owner);
+  const o1 = owner1Name(), o2 = owner2Name();
+  const owner = prompt('मालिक का नाम ("' + o1 + '" या "' + o2 + '"):', e.owner);
   if (owner === null) return;
-  if (owner !== o1name && owner !== o2name) { alert('सिर्फ "' + o1name + '" या "' + o2name + '" लिखें'); return; }
+  if (owner !== o1 && owner !== o2) { alert('सिर्फ "' + o1 + '" या "' + o2 + '" लिखें'); return; }
   const category = prompt('प्रकार:', e.category); if (category === null) return;
   const amtStr = prompt('राशि (₹):', e.amount); if (amtStr === null) return;
   const amount = parseFloat(amtStr); if (isNaN(amount) || amount <= 0) { alert('सही राशि डालें'); return; }
   const date = prompt('तारीख (YYYY-MM-DD):', e.date); if (date === null) return;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert('YYYY-MM-DD फॉर्मेट'); return; }
   const note = prompt('नोट:', e.note || ''); if (note === null) return;
-  e.owner = owner; e.category = category; e.amount = amount; e.date = date; e.note = note.trim();
+  e.owner = owner; e.ownerRole = owner === o1 ? 'owner1' : 'owner2';
+  e.category = category; e.amount = amount; e.date = date; e.note = note.trim();
   saveEntries(); adminRender();
 }
 function adminDeleteEntry(id) {
@@ -1181,8 +1257,7 @@ function deleteService(id) {
   saveServices(); renderServicesAdmin(); renderHomeServices();
 }
 
-/* एडमिन बिल + ग्राहक हिस्ट्री */
-function billPaid(billId) { return payments.filter(p => p.billId === billId).reduce((s, p) => s + p.amount, 0); }
+/* एडमिन बिल */
 function custPaid(phone) { return payments.filter(p => p.custPhone === phone).reduce((s, p) => s + p.amount, 0); }
 
 function renderAdminBills() {
@@ -1200,7 +1275,7 @@ function renderAdminBills() {
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${esc(b.billNo)}</td><td>${esc(b.date)}</td>
       <td>${esc(b.custName)}<div style="font-size:11px;color:#888;">${esc(b.custPhone)}</div></td>
-      <td><span class="tag ${b.owner === (users.find(u=>u.role==='owner1')||{}).name ? 'o1' : 'o2'}">${esc(b.owner)}</span></td>
+      <td><span class="tag ${b.owner === owner1Name() ? 'o1' : 'o2'}">${esc(b.owner)}</span></td>
       <td class="amount">${money(b.total)}</td>
       <td class="amount" style="color:#1a7a4a;">${money(paid)}</td>
       <td class="amount" style="color:#c0392b;">${money(due)}</td>
@@ -1220,7 +1295,6 @@ function adminDeleteBill(id) {
   bills = bills.filter(x => x.id !== id);
   saveBills(); renderAdminBills();
 }
-function renderAdminCustHistoryAll() { /* वैकल्पिक — फिलहाल जरूरत नहीं */ }
 
 /* ================== बैकअप ================== */
 function exportData() {
@@ -1246,7 +1320,7 @@ function importData(ev) {
       if (Array.isArray(data.services)) services = data.services;
       if (Array.isArray(data.bills)) bills = data.bills;
       if (Array.isArray(data.payments)) payments = data.payments;
-      if (Array.isArray(data.users)) users = data.users;
+      if (Array.isArray(data.users) && data.users.length >= 2) users = data.users;
       saveEntries(); saveServices(); saveBills(); savePayments(); saveUsers();
       document.getElementById('share1').value = share1;
       document.getElementById('share2').value = 100 - share1;
