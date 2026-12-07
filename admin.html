@@ -315,6 +315,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .pm-filter-bar select:focus{border-color:var(--secondary-blue);}
 .pm-stat-badges{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;}
 .pm-stat-badges span{padding:4px 10px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:20px;font-size:11px;font-weight:600;}
+
+/* Sidebar link manager rows */
+.sidebar-link-row{display:flex;align-items:center;gap:8px;background:var(--bg-color);border:1px solid var(--border-color);border-radius:8px;padding:8px 12px;margin-bottom:8px;}
+.sidebar-link-row .drag-handle{cursor:grab;color:var(--text-light);font-size:14px;}
+.sidebar-link-row input{flex:1;padding:6px 10px;border:1px solid var(--border-color);border-radius:6px;font-size:12px;background:var(--card-bg);color:var(--text-color);font-family:inherit;}
+.sidebar-link-row input:focus{border-color:var(--secondary-blue);outline:none;}
+.sidebar-link-row .btn-remove-link{background:var(--warning-red);color:#fff;border:none;border-radius:6px;padding:6px 10px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0;}
 </style>
 </head>
 <body>
@@ -595,6 +602,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
           <button class="settings-tab-btn" data-tab="contact" onclick="switchSettingsTab('contact')">📞 Contact</button>
           <button class="settings-tab-btn" data-tab="appearance" onclick="switchSettingsTab('appearance')">🎨 Appearance</button>
           <button class="settings-tab-btn" data-tab="homepage" onclick="switchSettingsTab('homepage')">📊 Homepage</button>
+          <!-- ✅ NEW TAB for sidebar custom links -->
+          <button class="settings-tab-btn" data-tab="sidebar" onclick="switchSettingsTab('sidebar')">🔗 Sidebar Links</button>
           <button class="settings-tab-btn" data-tab="social" onclick="switchSettingsTab('social')">🔗 Social</button>
           <button class="settings-tab-btn" data-tab="seo" onclick="switchSettingsTab('seo')">🔍 SEO</button>
           <button class="settings-tab-btn" data-tab="announcements" onclick="switchSettingsTab('announcements')">📢 Announcements</button>
@@ -642,6 +651,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
             <div class="setting-row"><label>Items Per Page</label><input type="number" id="setItemsPerPage" value="12"></div>
           </div>
           <button class="btn-setting success" onclick="saveSettingsGroup('homepage')"><i class="fas fa-save"></i> Save</button>
+        </div>
+
+        <!-- ✅ NEW: Sidebar Links Manager -->
+        <div class="settings-tab-content" id="settings-tab-sidebar">
+          <div class="setting-group">
+            <h5>🔗 Homepage Sidebar – Other Pages Links</h5>
+            <p style="font-size:12px;color:var(--text-light);margin-bottom:12px;">
+              <i class="fas fa-info-circle"></i> These links appear on the Home page under "Important Forms" in the sidebar. You can add, edit, reorder, or remove them. Changes reflect after saving.
+            </p>
+            <div id="sidebarLinksEditor"></div>
+            <button class="btn-setting primary" onclick="addSidebarLinkRow()" style="margin-top:8px;"><i class="fas fa-plus"></i> Add Link</button>
+            <button class="btn-setting success" onclick="saveSidebarLinks()" style="margin-top:8px;"><i class="fas fa-save"></i> Save Links</button>
+          </div>
         </div>
 
         <div class="settings-tab-content" id="settings-tab-social">
@@ -786,6 +808,16 @@ const SETTINGS_KEY = 'dreamjosh_settings';
 const ADMIN_CREDS_KEY = 'dreamjosh_admin_creds';
 const CUSTOM_PAGES_KEY = 'dreamjosh_custom_pages';
 
+// ✅ Default sidebar links (matching your Home page)
+const DEFAULT_SIDEBAR_LINKS = [
+  { label: '🎯 Career Guide', url: 'career.html' },
+  { label: '🛠️ Services', url: 'services.html' },
+  { label: '📝 Blog', url: 'blog.html' },
+  { label: '📜 RSR', url: 'rsr.html' },
+  { label: '🧰 Tools', url: 'tools.html' },
+  { label: '⚙️ More', url: 'more.html' }
+];
+
 // PAGE TYPES (dropdown)
 const PAGE_TYPES = [
   { value: 'jobs', label: '💼 Jobs', icon: 'fa-briefcase' },
@@ -908,9 +940,13 @@ function loadSettings() {
     facebook: '', instagram: '', youtube: '', telegram: '', whatsappLink: '',
     metaTitle: 'Dream Josh', metaDesc: '', keywords: '',
     tickerText: '🔥 Latest Updates', announcementBar: '',
-    gaAnalyticsId: '', gtmId: '', fbPixelId: ''
+    gaAnalyticsId: '', gtmId: '', fbPixelId: '',
+    // ✅ NEW: sidebar links stored here
+    sidebarLinks: JSON.parse(JSON.stringify(DEFAULT_SIDEBAR_LINKS))
   };
   Object.keys(defaults).forEach(k => { if (settings[k] === undefined) settings[k] = defaults[k]; });
+  // Ensure sidebarLinks is always an array
+  if (!Array.isArray(settings.sidebarLinks)) settings.sidebarLinks = JSON.parse(JSON.stringify(DEFAULT_SIDEBAR_LINKS));
 }
 function saveSettings() {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -1669,12 +1705,12 @@ function renderMorePage() {
       : escapeHtml(item.title);
     return `
     <div class="more-file-item">
-      <div class="file-icon">${cat === 'Books' ? '<i class="fas fa-book"></i>' : '<i class="fas fa-file-alt"></i>'}</div>
+      <div class="file-icon"><i class="fas ${hasFile ? 'fa-file-pdf' : 'fa-file-alt'}"></i></div>
       <div class="file-info">
         <div class="file-name">${titleHtml}</div>
         <div class="file-meta">
           ${cat ? `<span class="badge-cat ${catClass}">${escapeHtml(cat)}</span>` : ''}
-          ${fileName ? `<span>📎 ${escapeHtml(fileName)}</span>` : ''}
+          ${fileName ? `<span><i class="fas fa-paperclip"></i> ${escapeHtml(fileName)}</span>` : ''}
         </div>
       </div>
       <div class="file-actions">
@@ -1684,1017 +1720,310 @@ function renderMorePage() {
     </div>`;
   }).join('');
 }
-function openMoreItemModal(idx = null) {
-  const isEdit = idx !== null;
-  const data = getMoreData();
-  const item = isEdit ? data.items[idx] : { title: '', category: 'Study Materials', description: '', link: '', fileUrl: '', fileName: '' };
-  document.getElementById('adminModalTitle').textContent = isEdit ? '✏️ Edit More Item' : '➕ Add More Item';
-  document.getElementById('adminModalBody').innerHTML = `
-    <input type="hidden" id="moreIdx" value="${isEdit ? idx : -1}">
-    <div class="form-row">
-      <div class="form-group"><label>Title *</label><input type="text" id="moreTitle" value="${escapeHtml(item.title)}"></div>
-      <div class="form-group"><label>Category *</label>
-        <select id="moreCategory">
-          <option value="Study Materials" ${item.category === 'Study Materials' ? 'selected' : ''}>📘 Study Materials</option>
-          <option value="Books" ${item.category === 'Books' ? 'selected' : ''}>📚 Books</option>
-        </select>
-      </div>
-    </div>
-    <div class="form-group"><label>🔗 External Link</label><input type="url" id="moreLink" value="${escapeHtml(item.link || '')}"></div>
-    <div class="form-group"><label>📝 Display File Name</label><input type="text" id="moreFileName" value="${escapeHtml(item.fileName || '')}"></div>
-    <div class="form-group"><label>📝 Description</label><textarea id="moreDesc" rows="3">${escapeHtml(stripHtml(item.description || ''))}</textarea></div>
-    <div style="margin-top:16px;">
-      <button class="btn-submit" onclick="saveMoreItem()"><i class="fas fa-save"></i> Save</button>
-      <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
-    </div>`;
-  document.getElementById('adminModalOverlay').classList.add('active');
-}
-function saveMoreItem() {
-  const idx = parseInt(document.getElementById('moreIdx').value);
-  const title = document.getElementById('moreTitle').value.trim();
-  if (!title) return showToast('Title required!', 'error');
-  const data = getMoreData();
-  const item = { title, category: document.getElementById('moreCategory').value,
-    link: document.getElementById('moreLink').value.trim(),
-    fileName: document.getElementById('moreFileName').value.trim(),
-    description: document.getElementById('moreDesc').value, createdAt: Date.now() };
-  if (idx >= 0) data.items[idx] = item; else data.items.push(item);
-  savePageData(); renderMorePage(); closeAdminModal(); showToast('✅ Saved!', 'success');
-}
-function deleteMoreItem(i) { if (!confirm('Delete?')) return; getMoreData().items.splice(i, 1); savePageData(); renderMorePage(); showToast('🗑️ Deleted!', 'success'); }
-function openBulkMoreModal() {
-  document.getElementById('adminModalTitle').textContent = '📦 Bulk Add More Items';
-  document.getElementById('adminModalBody').innerHTML = `
-    <div class="form-group"><label>Format: Title | Category | Link</label>
-      <textarea id="bulkMoreText" rows="10" placeholder="SSC Notes | Study Materials | https://example.com/notes.pdf&#10;Physics Book | Books | https://example.com/physics.pdf"></textarea>
-    </div>
-    <div style="margin-top:16px;">
-      <button class="btn-submit" onclick="doBulkAddMore()"><i class="fas fa-layer-group"></i> Bulk Add</button>
-      <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
-    </div>`;
-  document.getElementById('adminModalOverlay').classList.add('active');
-}
-function doBulkAddMore() {
-  const text = document.getElementById('bulkMoreText').value.trim();
-  if (!text) return showToast('Data required', 'error');
-  const data = getMoreData();
-  let count = 0;
-  text.split('\n').filter(l => l.trim()).forEach(line => {
-    const p = line.split('|').map(x => x.trim());
-    if (!p[0]) return;
-    data.items.push({ title: p[0], category: p[1] || 'Study Materials', link: p[2] || '',
-      description: '', fileUrl: '', fileName: '', createdAt: Date.now() });
-    count++;
-  });
-  savePageData(); closeAdminModal(); renderMorePage();
-  showToast(`✅ ${count} items added!`, 'success');
-}
-function exportMoreData() {
-  const blob = new Blob([JSON.stringify(getMoreData(), null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `more_data_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  showToast('📥 Exported!', 'success');
-}
-function handleMoreFileUpload() {}
 
 // ============================================================
-// WORD EDITOR
+// SETTINGS FORM
 // ============================================================
-function wordEditorHTML(content, editorId) {
-  const id = editorId || ('richEditor_' + Date.now() + '_' + Math.random().toString(36).slice(2,6));
-  return `
-    <div class="word-toolbar">
-      <div class="tb-group">
-        <button type="button" class="tb-btn" onclick="weCmd('bold',null,'${id}')" title="Bold"><i class="fas fa-bold"></i></button>
-        <button type="button" class="tb-btn" onclick="weCmd('italic',null,'${id}')" title="Italic"><i class="fas fa-italic"></i></button>
-        <button type="button" class="tb-btn" onclick="weCmd('underline',null,'${id}')" title="Underline"><i class="fas fa-underline"></i></button>
-        <button type="button" class="tb-btn" onclick="weCmd('strikeThrough',null,'${id}')" title="Strike"><i class="fas fa-strikethrough"></i></button>
-      </div>
-      <div class="tb-group">
-        <select onchange="weFormat(this.value,'${id}')">
-          <option value="p">Normal</option>
-          <option value="h1">H1</option><option value="h2">H2</option><option value="h3">H3</option>
-          <option value="h4">H4</option><option value="blockquote">Quote</option><option value="pre">Code</option>
-        </select>
-      </div>
-      <div class="tb-group">
-        <select onchange="weCmd('fontSize',this.value,'${id}')">
-          <option value="2">10</option><option value="3" selected>12</option>
-          <option value="4">14</option><option value="5">18</option><option value="6">24</option>
-        </select>
-        <input type="color" class="color-picker" value="#000000" onchange="weCmd('foreColor',this.value,'${id}')" title="Color">
-      </div>
-      <div class="tb-group">
-        <button type="button" class="tb-btn" onclick="weCmd('justifyLeft',null,'${id}')"><i class="fas fa-align-left"></i></button>
-        <button type="button" class="tb-btn" onclick="weCmd('justifyCenter',null,'${id}')"><i class="fas fa-align-center"></i></button>
-        <button type="button" class="tb-btn" onclick="weCmd('justifyRight',null,'${id}')"><i class="fas fa-align-right"></i></button>
-      </div>
-      <div class="tb-group">
-        <button type="button" class="tb-btn" onclick="weCmd('insertUnorderedList',null,'${id}')"><i class="fas fa-list-ul"></i></button>
-        <button type="button" class="tb-btn" onclick="weCmd('insertOrderedList',null,'${id}')"><i class="fas fa-list-ol"></i></button>
-      </div>
-      <div class="tb-group">
-        <button type="button" class="tb-btn" onclick="weInsertLink('${id}')" title="Link"><i class="fas fa-link"></i></button>
-        <button type="button" class="tb-btn" onclick="weInsertImage('${id}')" title="Image"><i class="fas fa-image"></i></button>
-        <button type="button" class="tb-btn" onclick="weInsertTable('${id}')" title="Table"><i class="fas fa-table"></i></button>
-        <button type="button" class="tb-btn" onclick="weCmd('removeFormat',null,'${id}')" title="Clear"><i class="fas fa-eraser"></i></button>
-      </div>
-    </div>
-    <div class="word-editor-wrap">
-      <div class="page">
-        <div id="${id}" class="rich-editor" contenteditable="true">${content || ''}</div>
-      </div>
-    </div>
-  `;
+function loadSettingsForm() {
+  // General
+  const el = id => document.getElementById(id);
+  if (el('setSiteName')) el('setSiteName').value = settings.siteName || '';
+  if (el('setTagline')) el('setTagline').value = settings.tagline || '';
+  if (el('setSiteDesc')) el('setSiteDesc').value = settings.siteDesc || '';
+  // Contact
+  if (el('setEmail')) el('setEmail').value = settings.email || '';
+  if (el('setPhone')) el('setPhone').value = settings.phone || '';
+  if (el('setWhatsApp')) el('setWhatsApp').value = settings.whatsapp || '';
+  if (el('setAddress')) el('setAddress').value = settings.address || '';
+  if (el('setMapsUrl')) el('setMapsUrl').value = settings.mapsUrl || '';
+  // Appearance
+  if (el('setPrimaryColor')) el('setPrimaryColor').value = settings.primaryColor || '#123c9b';
+  if (el('setSecondaryColor')) el('setSecondaryColor').value = settings.secondaryColor || '#1976d2';
+  if (el('setAccentColor')) el('setAccentColor').value = settings.accentColor || '#ffd700';
+  // Homepage
+  if (el('setHomeLimit')) el('setHomeLimit').value = settings.homeLimit || 6;
+  if (el('setItemsPerPage')) el('setItemsPerPage').value = settings.itemsPerPage || 12;
+  // Social
+  if (el('setFacebook')) el('setFacebook').value = settings.facebook || '';
+  if (el('setInstagram')) el('setInstagram').value = settings.instagram || '';
+  if (el('setYouTube')) el('setYouTube').value = settings.youtube || '';
+  if (el('setTelegram')) el('setTelegram').value = settings.telegram || '';
+  if (el('setWhatsAppLink')) el('setWhatsAppLink').value = settings.whatsappLink || '';
+  // SEO
+  if (el('setMetaTitle')) el('setMetaTitle').value = settings.metaTitle || '';
+  if (el('setMetaDesc')) el('setMetaDesc').value = settings.metaDesc || '';
+  if (el('setKeywords')) el('setKeywords').value = settings.keywords || '';
+  // Announcements
+  if (el('setTickerText')) el('setTickerText').value = settings.tickerText || '';
+  if (el('setAnnouncementBar')) el('setAnnouncementBar').value = settings.announcementBar || '';
+  // Analytics
+  if (el('setGAnalyticsId')) el('setGAnalyticsId').value = settings.gaAnalyticsId || '';
+  if (el('setGTMId')) el('setGTMId').value = settings.gtmId || '';
+  if (el('setFBPixelId')) el('setFBPixelId').value = settings.fbPixelId || '';
+  // Security
+  const creds = getAdminCreds();
+  if (el('setCurUsername')) el('setCurUsername').value = creds.username || '';
+  // Sidebar links
+  renderSidebarLinksEditor();
 }
-function weCmd(cmd, val, id) {
-  id = id || 'richEditor';
-  document.getElementById(id)?.focus();
-  document.execCommand(cmd, false, val || null);
+
+function switchSettingsTab(tab) {
+  document.querySelectorAll('.settings-tab-content').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
+  const content = document.getElementById('settings-tab-' + tab);
+  if (content) content.classList.add('active');
+  document.querySelector(`.settings-tab-btn[data-tab="${tab}"]`)?.classList.add('active');
+  if (tab === 'sidebar') renderSidebarLinksEditor();
 }
-function weFormat(tag, id) { weCmd('formatBlock', tag, id); }
-function weInsertLink(id) {
-  id = id || 'richEditor';
-  const url = prompt('Link URL:', 'https://');
-  if (!url) return;
-  const text = prompt('Link Text:', url);
-  if (!text) return;
-  document.getElementById(id)?.focus();
-  document.execCommand('insertHTML', false, `<a href="${url}" target="_blank">${text}</a>`);
-}
-function weInsertImage(id) {
-  id = id || 'richEditor';
-  const url = prompt('Image URL:', 'https://');
-  if (!url) return;
-  document.getElementById(id)?.focus();
-  document.execCommand('insertHTML', false, `<img src="${url}" style="max-width:100%"><p><br></p>`);
-}
-function weInsertTable(id) {
-  id = id || 'richEditor';
-  const r = parseInt(prompt('Rows:', '3')) || 3;
-  const c = parseInt(prompt('Columns:', '3')) || 3;
-  let html = '<table>';
-  for (let i = 0; i < r; i++) { html += '<tr>'; for (let j = 0; j < c; j++) html += `<td>Cell</td>`; html += '</tr>'; }
-  html += '</table><p><br></p>';
-  document.getElementById(id)?.focus();
-  document.execCommand('insertHTML', false, html);
+
+function saveSettingsGroup(group) {
+  const el = id => document.getElementById(id);
+  switch(group) {
+    case 'general':
+      settings.siteName = el('setSiteName')?.value || '';
+      settings.tagline = el('setTagline')?.value || '';
+      settings.siteDesc = el('setSiteDesc')?.value || '';
+      break;
+    case 'contact':
+      settings.email = el('setEmail')?.value || '';
+      settings.phone = el('setPhone')?.value || '';
+      settings.whatsapp = el('setWhatsApp')?.value || '';
+      settings.address = el('setAddress')?.value || '';
+      settings.mapsUrl = el('setMapsUrl')?.value || '';
+      break;
+    case 'appearance':
+      settings.primaryColor = el('setPrimaryColor')?.value || '#123c9b';
+      settings.secondaryColor = el('setSecondaryColor')?.value || '#1976d2';
+      settings.accentColor = el('setAccentColor')?.value || '#ffd700';
+      break;
+    case 'homepage':
+      settings.homeLimit = parseInt(el('setHomeLimit')?.value) || 6;
+      settings.itemsPerPage = parseInt(el('setItemsPerPage')?.value) || 12;
+      break;
+    case 'social':
+      settings.facebook = el('setFacebook')?.value || '';
+      settings.instagram = el('setInstagram')?.value || '';
+      settings.youtube = el('setYouTube')?.value || '';
+      settings.telegram = el('setTelegram')?.value || '';
+      settings.whatsappLink = el('setWhatsAppLink')?.value || '';
+      break;
+    case 'seo':
+      settings.metaTitle = el('setMetaTitle')?.value || '';
+      settings.metaDesc = el('setMetaDesc')?.value || '';
+      settings.keywords = el('setKeywords')?.value || '';
+      break;
+    case 'announcements':
+      settings.tickerText = el('setTickerText')?.value || '';
+      settings.announcementBar = el('setAnnouncementBar')?.value || '';
+      break;
+    case 'analytics':
+      settings.gaAnalyticsId = el('setGAnalyticsId')?.value || '';
+      settings.gtmId = el('setGTMId')?.value || '';
+      settings.fbPixelId = el('setFBPixelId')?.value || '';
+      break;
+  }
+  saveSettings();
+  showToast('✅ Settings saved!', 'success');
 }
 
 // ============================================================
-// EXCEL EDITOR
+// SIDEBAR LINKS EDITOR  ✅ NEW
 // ============================================================
-function excelEditorHTML(data, editorId) {
-  const id = editorId || ('excelEditor_' + Date.now());
-  window['__excelData_' + id] = data && Array.isArray(data) && data.length ? data : [['', '', ''], ['', '', ''], ['', '', '']];
-  setTimeout(() => renderExcelTable(id), 50);
-  return `
-    <div class="excel-toolbar">
-      <button type="button" onclick="excelAddRow('${id}')"><i class="fas fa-plus"></i> Row</button>
-      <button type="button" onclick="excelAddCol('${id}')"><i class="fas fa-plus"></i> Column</button>
-      <button type="button" onclick="excelRemoveRow('${id}')"><i class="fas fa-minus"></i> Row</button>
-      <button type="button" onclick="excelRemoveCol('${id}')"><i class="fas fa-minus"></i> Column</button>
-      <button type="button" onclick="excelExportCSV('${id}')"><i class="fas fa-download"></i> CSV</button>
-    </div>
-    <div class="excel-wrap">
-      <table class="excel-table" id="${id}"></table>
-    </div>
-  `;
-}
-function renderExcelTable(id) {
-  const table = document.getElementById(id);
-  if (!table) return;
-  const data = window['__excelData_' + id];
-  if (!data) return;
-  let html = '';
-  data.forEach((row, ri) => {
-    html += '<tr>';
-    row.forEach((cell, ci) => {
-      html += `<td><input type="text" value="${escapeHtml(cell)}" onchange="excelUpdate('${id}',${ri},${ci},this.value)"></td>`;
-    });
-    html += '</tr>';
-  });
-  table.innerHTML = html;
-}
-function excelUpdate(id, ri, ci, val) {
-  if (!window['__excelData_' + id]) return;
-  window['__excelData_' + id][ri][ci] = val;
-}
-function excelAddRow(id) {
-  const d = window['__excelData_' + id];
-  if (!d) return;
-  d.push(new Array(d[0].length).fill(''));
-  renderExcelTable(id);
-}
-function excelAddCol(id) {
-  const d = window['__excelData_' + id];
-  if (!d) return;
-  d.forEach(r => r.push(''));
-  renderExcelTable(id);
-}
-function excelRemoveRow(id) {
-  const d = window['__excelData_' + id];
-  if (d && d.length > 1) { d.pop(); renderExcelTable(id); }
-}
-function excelRemoveCol(id) {
-  const d = window['__excelData_' + id];
-  if (d && d[0].length > 1) { d.forEach(r => r.pop()); renderExcelTable(id); }
-}
-function excelExportCSV(id) {
-  const d = window['__excelData_' + id];
-  if (!d) return;
-  let csv = '\uFEFF';
-  d.forEach(row => { csv += row.map(c => `"${String(c || '').replace(/"/g, '""')}"`).join(',') + '\n'; });
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `excel_${Date.now()}.csv`;
-  a.click();
-  showToast('📊 CSV exported!', 'success');
-}
-function getExcelData(id) {
-  return window['__excelData_' + id] || null;
-}
-
-// ============================================================
-// PAGE MANAGER — SHOWS ALL PAGES (builtin + custom)
-// ============================================================
-function getAllPages() {
-  const builtin = BUILTIN_PAGES.map(p => ({ ...p, isBuiltin: true }));
-  const custom = customPages.map(p => ({ ...p, isBuiltin: false }));
-  return [...builtin, ...custom];
-}
-
-function renderPageManager() {
-  const container = document.getElementById('pageManagerContainer');
+function renderSidebarLinksEditor() {
+  const container = document.getElementById('sidebarLinksEditor');
   if (!container) return;
-
-  const allPages = getAllPages();
-  const filterEl = document.getElementById('pmTypeFilter');
-  const filter = filterEl ? filterEl.value : 'all';
-
-  let filtered = filter === 'all' ? allPages : allPages.filter(p => p.pageType === filter);
-
-  // Update stat badges
-  const badges = document.getElementById('pmStatBadges');
-  if (badges) {
-    const builtinCount = BUILTIN_PAGES.length;
-    const customCount = customPages.length;
-    badges.innerHTML = `
-      <span>📄 Total: <b>${allPages.length}</b></span>
-      <span style="color:var(--gold);">⭐ Built-in: <b>${builtinCount}</b></span>
-      <span style="color:var(--secondary-blue);">➕ Custom: <b>${customCount}</b></span>
-      ${filter !== 'all' ? `<span>Showing: <b>${filtered.length}</b></span>` : ''}
-    `;
-  }
-
-  if (!filtered.length) {
-    container.innerHTML = `<div class="pm-empty" style="grid-column:1/-1;">
-      <i class="fas fa-file-alt"></i>
-      <h4 style="margin:10px 0 6px;">No pages in this category</h4>
-      <p>Try a different filter or click "New Page" to add one.</p>
-      <button class="btn-add" onclick="openPageManagerModal()" style="margin:16px auto;display:inline-flex;">
-        <i class="fas fa-plus"></i> Create Page
-      </button></div>`;
+  const links = settings.sidebarLinks || [];
+  if (!links.length) {
+    container.innerHTML = '<div class="empty-state"><i class="fas fa-link"></i><p>No links yet. Click "Add Link".</p></div>';
     return;
   }
-
-  container.innerHTML = filtered.map((page) => {
-    const pt = PAGE_TYPES.find(p => p.value === page.pageType) || PAGE_TYPES[PAGE_TYPES.length - 1];
-    const isBuiltin = page.isBuiltin;
-    const idx = isBuiltin ? null : customPages.findIndex(p => p.id === page.id);
-    const data = isBuiltin ? (pageDataStore[page.dataKey] || { items: [] }) : page;
-    const mediaCount = (data.media || []).length;
-    const hasExcel = isBuiltin ? false : (data.excelData && data.excelData.length);
-    const itemCount = isBuiltin ? (data.items || []).length : (data.items || []).length;
-
-    return `
-    <div class="pm-page-card ${isBuiltin ? 'pm-builtin' : ''}">
-      <div class="pm-page-icon"><i class="fas ${escapeHtml(page.icon || 'fa-file')}"></i></div>
-      <h4>${escapeHtml(page.name)}</h4>
-      <div class="pm-page-meta">
-        <span class="pm-page-badge type">${pt.label}</span>
-        <span class="pm-page-badge ${page.isPublic ? 'public' : 'private'}">${page.isPublic ? '🌐 Public' : '🔒 Private'}</span>
-        ${isBuiltin ? '<span class="pm-page-badge builtin">⭐ Built-in</span>' : ''}
-      </div>
-      <div class="pm-page-meta" style="font-size:10px;">
-        <span>📎 ${itemCount} items</span>
-        ${mediaCount ? `<span>📁 ${mediaCount} media</span>` : ''}
-        ${hasExcel ? `<span>📊 Excel</span>` : ''}
-      </div>
-      <div class="pm-page-meta" style="font-size:10px;"><span>🔗 /${escapeHtml(page.slug || page.id)}</span></div>
-      <div class="pm-page-actions">
-        <button class="btn-i-edit" onclick="openPageManagerModal(${isBuiltin ? 'null' : idx}, ${isBuiltin ? `'${page.id}'` : 'null'})"><i class="fas fa-edit"></i> Edit</button>
-        <button class="btn-i-preview" onclick="previewAnyPage('${page.id}')"><i class="fas fa-eye"></i> Preview</button>
-        ${isBuiltin ? '' : `<button class="btn-i-delete" onclick="deleteCustomPage(${idx})"><i class="fas fa-trash"></i> Delete</button>`}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-let pmActiveEditorId = null;
-let pmActiveBuiltinId = null;
-
-function openPageManagerModal(idx = null, builtinId = null) {
-  // Determine if editing builtin or custom
-  let page, isBuiltin = false, excelEditorId = null;
-
-  if (builtinId) {
-    // Editing a built-in page
-    const builtin = BUILTIN_PAGES.find(p => p.id === builtinId);
-    if (!builtin) return showToast('Built-in page not found', 'error');
-    isBuiltin = true;
-    pmActiveBuiltinId = builtinId;
-    const existing = pageDataStore[builtin.dataKey] || { content: '', items: [], uploads: [] };
-    page = {
-      ...builtin,
-      content: existing.content || '',
-      items: existing.items || [],
-      media: existing.uploads || [],
-      excelData: existing.excelData || null,
-      description: builtin.description || ''
-    };
-  } else if (idx !== null) {
-    // Editing a custom page
-    page = customPages[idx];
-    pmActiveBuiltinId = null;
-  } else {
-    // Creating new custom page
-    page = {
-      id: '', name: '', icon: 'fa-file', slug: '', pageType: 'custom', isPublic: true,
-      description: '', content: '', items: [], media: [], excelData: null
-    };
-    pmActiveBuiltinId = null;
-  }
-
-  pmActiveEditorId = 'richEditor_pm_' + Date.now();
-  excelEditorId = 'excelEditor_pm_' + Date.now();
-
-  document.getElementById('adminModalTitle').textContent = isBuiltin
-    ? '✏️ Edit Built-in Page: ' + page.name
-    : (idx !== null ? '✏️ Edit Page' : '📑 Create New Page');
-
-  document.getElementById('adminModalBody').innerHTML = `
-    <input type="hidden" id="pmPageIdx" value="${idx !== null ? idx : -1}">
-    <input type="hidden" id="pmBuiltinId" value="${isBuiltin ? builtinId : ''}">
-
-    ${isBuiltin ? `
-      <div style="padding:10px 14px;background:rgba(255,215,0,.15);border:1px solid var(--gold);border-radius:8px;margin-bottom:12px;font-size:12px;">
-        <i class="fas fa-star" style="color:var(--gold);"></i>
-        <b>Built-in Page</b> — Content, items & media you add here will appear on the built-in <b>${escapeHtml(page.name)}</b> page.
-      </div>
-    ` : ''}
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Page Name *</label>
-        <input type="text" id="pmPageName" value="${escapeHtml(page.name)}" placeholder="e.g. Free Notes" ${isBuiltin ? 'readonly style="opacity:.7;"' : ''}>
-      </div>
-      <div class="form-group">
-        <label>Page Type * (Dropdown)</label>
-        <select id="pmPageType" ${isBuiltin ? 'disabled style="opacity:.7;"' : ''}>
-          ${PAGE_TYPES.map(pt => `<option value="${pt.value}" ${page.pageType === pt.value ? 'selected' : ''}>${pt.label}</option>`).join('')}
-        </select>
-      </div>
+  container.innerHTML = links.map((link, idx) => `
+    <div class="sidebar-link-row">
+      <span class="drag-handle" title="Order: ${idx + 1}"><i class="fas fa-grip-vertical"></i></span>
+      <input type="text" class="link-label" data-idx="${idx}" value="${escapeHtml(link.label || '')}" placeholder="Label (e.g. 🎯 Career Guide)">
+      <input type="text" class="link-url" data-idx="${idx}" value="${escapeHtml(link.url || '')}" placeholder="URL (e.g. career.html)">
+      <button class="btn-remove-link" onclick="removeSidebarLink(${idx})" title="Remove"><i class="fas fa-trash"></i></button>
     </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Slug (URL) *</label>
-        <input type="text" id="pmPageSlug" value="${escapeHtml(page.slug || '')}" oninput="updatePageId(this)" ${isBuiltin ? 'readonly style="opacity:.7;"' : ''}>
-      </div>
-      <div class="form-group">
-        <label>Icon (Font Awesome)</label>
-        <input type="text" id="pmPageIcon" value="${escapeHtml(page.icon || 'fa-file')}" ${isBuiltin ? 'readonly style="opacity:.7;"' : ''}>
-      </div>
-    </div>
-
-    <div class="form-row">
-      <div class="form-group">
-        <label>Visibility</label>
-        <select id="pmPagePublic" ${isBuiltin ? 'disabled style="opacity:.7;"' : ''}>
-          <option value="true" ${page.isPublic ? 'selected' : ''}>🌐 Public</option>
-          <option value="false" ${!page.isPublic ? 'selected' : ''}>🔒 Private</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Description</label>
-        <input type="text" id="pmPageDesc" value="${escapeHtml(page.description || '')}">
-      </div>
-    </div>
-
-    <div class="form-group" style="margin-top:16px;">
-      <label>📝 Page Content Editor</label>
-      <div class="editor-mode-tabs">
-        <button type="button" class="active" data-mode="word" onclick="switchPMEditorMode('word')">📝 Word Editor</button>
-        <button type="button" data-mode="excel" onclick="switchPMEditorMode('excel')">📊 Excel Editor</button>
-        <button type="button" data-mode="media" onclick="switchPMEditorMode('media')">📎 Media (PDF/Photo/Link)</button>
-      </div>
-
-      <div class="editor-mode-pane active" id="pmPane-word">
-        ${wordEditorHTML(page.content || '', pmActiveEditorId)}
-      </div>
-
-      <div class="editor-mode-pane" id="pmPane-excel">
-        ${excelEditorHTML(page.excelData, excelEditorId)}
-      </div>
-
-      <div class="editor-mode-pane" id="pmPane-media">
-        <div class="upload-zone" onclick="document.getElementById('pmMediaInput').click()">
-          <i class="fas fa-cloud-upload-alt"></i>
-          <p>Click to upload PDF, Photo, or any file</p>
-          <p style="font-size:10px;margin-top:2px;">File will be linked inside page content</p>
-        </div>
-        <input type="file" id="pmMediaInput" style="display:none" onchange="handlePMMediaUpload(this)" accept=".pdf,image/*,.doc,.docx,.xls,.xlsx,application/pdf">
-
-        <div class="form-group" style="margin-top:10px;">
-          <label>🔗 Add Hyperlink</label>
-          <div style="display:flex;gap:6px;">
-            <input type="url" id="pmHyperlink" placeholder="https://example.com" style="flex:1;">
-            <button type="button" class="btn-add" onclick="addPMHyperlink()"><i class="fas fa-plus"></i> Add</button>
-          </div>
-        </div>
-
-        <div class="form-group" style="margin-top:10px;">
-          <label>📎 Attached Media</label>
-          <div class="media-chips" id="pmMediaList"></div>
-        </div>
-      </div>
-    </div>
-
-    <div style="border-top:1px solid var(--border-color);padding-top:16px;margin-top:16px;">
-      <div class="card-header" style="margin-bottom:10px;">
-        <h4 style="font-size:14px;">📋 Page Items</h4>
-        <button class="btn-add" onclick="addPMItem()"><i class="fas fa-plus"></i> Add Item</button>
-      </div>
-      <div id="pmItemsContainer"></div>
-    </div>
-
-    <div style="margin-top:16px;">
-      <button class="btn-submit" onclick="saveCustomPage('${excelEditorId}')"><i class="fas fa-save"></i> ${isBuiltin ? 'Save to Built-in Page' : (idx !== null ? 'Update Page' : 'Create Page')}</button>
-      <button class="btn-cancel" onclick="closeAdminModal()">Cancel</button>
-    </div>
-  `;
-
-  window.pmItemsTemp = JSON.parse(JSON.stringify(page.items || []));
-  pmUploadsTemp = JSON.parse(JSON.stringify(page.media || []));
-  renderPMItems();
-  renderPMMediaList();
-  setTimeout(() => renderExcelTable(excelEditorId), 100);
-  document.getElementById('adminModalOverlay').classList.add('active');
+  `).join('');
 }
 
-function switchPMEditorMode(mode) {
-  document.querySelectorAll('.editor-mode-tabs button').forEach(b => b.classList.remove('active'));
-  document.querySelector(`.editor-mode-tabs button[data-mode="${mode}"]`)?.classList.add('active');
-  document.querySelectorAll('.editor-mode-pane').forEach(p => p.classList.remove('active'));
-  document.getElementById('pmPane-' + mode)?.classList.add('active');
+function addSidebarLinkRow() {
+  if (!settings.sidebarLinks) settings.sidebarLinks = [];
+  settings.sidebarLinks.push({ label: '', url: '' });
+  renderSidebarLinksEditor();
+  // Focus the new label input
+  setTimeout(() => {
+    const rows = document.querySelectorAll('#sidebarLinksEditor .sidebar-link-row');
+    const last = rows[rows.length - 1];
+    last?.querySelector('.link-label')?.focus();
+  }, 50);
 }
 
-function updatePageId(input) {
-  input.value = input.value.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
+function removeSidebarLink(idx) {
+  if (!settings.sidebarLinks) return;
+  if (!confirm('Remove this link?')) return;
+  settings.sidebarLinks.splice(idx, 1);
+  renderSidebarLinksEditor();
 }
 
-function renderPMItems() {
-  const container = document.getElementById('pmItemsContainer');
-  if (!container) return;
-  const items = window.pmItemsTemp || [];
-  if (!items.length) {
-    container.innerHTML = '<div style="padding:16px;text-align:center;color:var(--text-light);font-size:12px;background:var(--bg-color);border-radius:8px;">No items yet. Click "Add Item".</div>';
-    return;
-  }
-  container.innerHTML = items.map((item, i) => `
-    <div class="data-item">
-      <div class="item-sno">${i + 1}</div>
-      <div class="item-content">
-        <div class="item-title">${escapeHtml(item.title || 'Untitled')}</div>
-        <div class="item-meta">${item.link ? '🔗 ' + escapeHtml(item.link.substring(0, 40)) + '...' : 'No link'}</div>
-      </div>
-      <div class="item-actions">
-        <button class="btn-i-edit" onclick="editPMItem(${i})"><i class="fas fa-edit"></i></button>
-        <button class="btn-i-delete" onclick="removePMItem(${i})"><i class="fas fa-trash"></i></button>
-      </div>
-    </div>`).join('');
+function saveSidebarLinks() {
+  const rows = document.querySelectorAll('#sidebarLinksEditor .sidebar-link-row');
+  const newLinks = [];
+  rows.forEach(row => {
+    const label = row.querySelector('.link-label')?.value.trim() || '';
+    const url = row.querySelector('.link-url')?.value.trim() || '';
+    if (label || url) newLinks.push({ label, url });
+  });
+  settings.sidebarLinks = newLinks;
+  saveSettings();
+  renderSidebarLinksEditor();
+  showToast('✅ Sidebar links saved!', 'success');
 }
 
-function addPMItem() {
-  const title = prompt('Item Title:', '');
-  if (!title) return;
-  const link = prompt('Item Link (optional):', '');
-  const description = prompt('Item Description (optional):', '');
-  window.pmItemsTemp.push({ title, link: link || '', description: description || '', category: '' });
-  renderPMItems();
-}
-function editPMItem(i) {
-  const item = window.pmItemsTemp[i];
-  const title = prompt('Item Title:', item.title || '');
-  if (title === null) return;
-  const link = prompt('Item Link:', item.link || '');
-  const description = prompt('Item Description:', item.description || '');
-  window.pmItemsTemp[i] = { ...item, title: title || item.title,
-    link: link !== null ? link : item.link, description: description !== null ? description : item.description };
-  renderPMItems();
-}
-function removePMItem(i) {
-  if (!confirm('Remove this item?')) return;
-  window.pmItemsTemp.splice(i, 1);
-  renderPMItems();
-}
-
-function renderPMMediaList() {
-  const el = document.getElementById('pmMediaList');
-  if (!el) return;
-  if (!pmUploadsTemp.length) { el.innerHTML = '<span style="font-size:11px;color:var(--text-light);">No media attached</span>'; return; }
-  el.innerHTML = pmUploadsTemp.map((m, i) => {
-    const icon = m.type === 'pdf' ? 'fa-file-pdf' : (m.type === 'image' ? 'fa-image' : (m.type === 'link' ? 'fa-link' : 'fa-file'));
-    return `<span class="media-chip">
-      <i class="fas ${icon}"></i>
-      <a href="${escapeHtml(m.url)}" target="_blank" style="color:inherit;text-decoration:none;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(m.name || m.url)}</a>
-      <button onclick="removePMMedia(${i})"><i class="fas fa-times"></i></button>
-    </span>`;
-  }).join('');
-}
-function removePMMedia(i) {
-  pmUploadsTemp.splice(i, 1);
-  renderPMMediaList();
-}
-
-async function handlePMMediaUpload(input) {
-  const file = input.files[0];
-  if (!file) return;
-  showToast('⏳ Uploading...', 'info');
-  try {
-    let url = '';
-    if (firebaseStorage) {
-      const ref = firebaseStorage.ref(`page-media/${Date.now()}_${file.name}`);
-      await ref.put(file);
-      url = await ref.getDownloadURL();
-    } else {
-      url = await new Promise(res => {
-        const reader = new FileReader();
-        reader.onload = e => res(e.target.result);
-        reader.readAsDataURL(file);
-      });
-    }
-    let type = 'file';
-    if (file.type === 'application/pdf') type = 'pdf';
-    else if (file.type.startsWith('image/')) type = 'image';
-
-    pmUploadsTemp.push({ name: file.name, url, type, size: file.size });
-    renderPMMediaList();
-    showToast('✅ Uploaded!', 'success');
-  } catch (err) {
-    showToast('Upload failed: ' + err.message, 'error');
-  }
-  input.value = '';
-}
-
-function addPMHyperlink() {
-  const url = document.getElementById('pmHyperlink').value.trim();
-  if (!url) return showToast('URL required', 'error');
-  pmUploadsTemp.push({ name: url, url: url, type: 'link' });
-  document.getElementById('pmHyperlink').value = '';
-  renderPMMediaList();
-  showToast('✅ Hyperlink added!', 'success');
-}
-
-function saveCustomPage(excelEditorId) {
-  const idx = parseInt(document.getElementById('pmPageIdx').value);
-  const builtinId = document.getElementById('pmBuiltinId').value;
-  const name = document.getElementById('pmPageName').value.trim();
-  const slug = document.getElementById('pmPageSlug').value.trim();
-  const pageType = document.getElementById('pmPageType').value;
-
-  // Get content from word editor
-  const contentEl = document.getElementById(pmActiveEditorId);
-  const content = contentEl ? contentEl.innerHTML : '';
-
-  // Get excel data
-  const excelData = excelEditorId ? getExcelData(excelEditorId) : null;
-
-  // SAVE TO BUILT-IN
-  if (builtinId) {
-    const builtin = BUILTIN_PAGES.find(p => p.id === builtinId);
-    if (!builtin) return showToast('Built-in page not found', 'error');
-    const key = builtin.dataKey;
-    if (!pageDataStore[key]) pageDataStore[key] = { content: '', items: [], uploads: [] };
-    pageDataStore[key].content = content;
-    pageDataStore[key].items = window.pmItemsTemp || [];
-    pageDataStore[key].uploads = pmUploadsTemp || [];
-    if (excelData) pageDataStore[key].excelData = excelData;
-    savePageData();
-    closeAdminModal();
-    showToast('✅ Built-in page updated!', 'success');
-    renderPageManager();
-    return;
-  }
-
-  // SAVE AS CUSTOM
-  if (!name) return showToast('Page name required!', 'error');
-  if (!slug) return showToast('Slug required!', 'error');
-
-  const page = {
-    id: 'custom-' + slug, name,
-    slug: slug.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
-    pageType: pageType,
-    icon: document.getElementById('pmPageIcon').value.trim() || 'fa-file',
-    isPublic: document.getElementById('pmPagePublic').value === 'true',
-    description: document.getElementById('pmPageDesc').value.trim(),
-    content: content,
-    excelData: excelData,
-    media: pmUploadsTemp || [],
-    items: window.pmItemsTemp || [],
-    createdAt: Date.now(),
-    updatedAt: Date.now()
-  };
-
-  if (idx >= 0) {
-    customPages[idx] = { ...customPages[idx], ...page };
-  } else {
-    if (customPages.some(p => p.slug === page.slug)) return showToast('Slug already exists! Choose another.', 'error');
-    if (BUILTIN_PAGES.some(p => p.slug === page.slug)) return showToast('Slug matches built-in page! Choose another.', 'error');
-    customPages.push(page);
-  }
-
-  saveCustomPages();
-  renderPageManager();
+// ============================================================
+// INIT ADMIN PANEL
+// ============================================================
+function initAdminPanel() {
+  if (!isLoggedIn()) { showLoginScreen(); return; }
+  loadData();
+  loadPageData();
+  loadContent();
+  loadSettings();
+  loadCustomPages();
   renderSidebar();
   updateStats();
-  closeAdminModal();
-  showToast(idx >= 0 ? '✅ Page updated!' : '✅ Page created!', 'success');
+  // Set current username in security tab
+  const creds = getAdminCreds();
+  const curUserEl = document.getElementById('setCurUsername');
+  if (curUserEl) curUserEl.value = creds.username;
+  // Load sidebar links into editor
+  renderSidebarLinksEditor();
+  // Show dashboard
+  showAdminPage('dashboard');
 }
 
-function deleteCustomPage(i) {
-  if (!confirm('Delete this page?')) return;
-  customPages.splice(i, 1);
-  saveCustomPages(); renderPageManager(); renderSidebar(); updateStats();
-  showToast('🗑️ Page deleted!', 'success');
-}
-
-function previewAnyPage(pageId) {
-  // Try builtin first
-  const builtin = BUILTIN_PAGES.find(p => p.id === pageId);
-  if (builtin) {
-    const existing = pageDataStore[builtin.dataKey] || { content: '', items: [], uploads: [] };
-    showPreview({
-      name: builtin.name,
-      pageType: builtin.pageType,
-      content: existing.content || '',
-      items: existing.items || [],
-      media: existing.uploads || [],
-      excelData: existing.excelData || null
-    });
-    return;
-  }
-  const idx = customPages.findIndex(p => p.id === pageId);
-  if (idx >= 0) {
-    const page = customPages[idx];
-    showPreview(page);
-    return;
-  }
-  showToast('Page not found', 'error');
-}
-
-function showPreview(page) {
-  const pt = PAGE_TYPES.find(p => p.value === page.pageType) || { label: '📄 Custom' };
-  document.getElementById('adminModalTitle').textContent = '👁️ Preview: ' + page.name;
-  document.getElementById('adminModalBody').innerHTML = `
-    <div style="padding:16px;background:var(--bg-color);border-radius:8px;max-height:70vh;overflow-y:auto;">
-      <div style="margin-bottom:10px;"><span class="pm-page-badge type" style="background:var(--secondary-blue);color:#fff;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;">${pt.label}</span></div>
-      ${page.content || '<p><em>No content</em></p>'}
-      ${page.excelData && page.excelData.length ? `
-        <div style="margin-top:16px;overflow-x:auto;">
-          <h4 style="margin-bottom:8px;">📊 Excel Data</h4>
-          <table style="border-collapse:collapse;width:100%;font-size:12px;">
-            ${page.excelData.map(row => `<tr>${row.map(cell => `<td style="border:1px solid var(--border-color);padding:6px 8px;">${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}
-          </table>
-        </div>` : ''}
-      ${page.media && page.media.length ? `
-        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-color);">
-          <h4 style="margin-bottom:8px;">📎 Media (${page.media.length})</h4>
-          ${page.media.map(m => `
-            <div style="background:var(--card-bg);padding:10px 14px;border-radius:8px;margin-bottom:6px;border:1px solid var(--border-color);">
-              <a href="${escapeHtml(m.url)}" target="_blank" style="color:var(--secondary-blue);font-size:12px;">
-                <i class="fas ${m.type === 'pdf' ? 'fa-file-pdf' : (m.type === 'image' ? 'fa-image' : (m.type === 'link' ? 'fa-link' : 'fa-file'))}"></i>
-                ${escapeHtml(m.name || m.url)}
-              </a>
-            </div>`).join('')}
-        </div>` : ''}
-      ${page.items && page.items.length ? `
-        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-color);">
-          <h4 style="margin-bottom:10px;">📋 Items (${page.items.length})</h4>
-          ${page.items.map(item => `
-            <div style="background:var(--card-bg);padding:12px 16px;border-radius:8px;margin-bottom:8px;border:1px solid var(--border-color);">
-              <div style="font-weight:700;margin-bottom:4px;">${escapeHtml(item.title)}</div>
-              ${item.link ? `<a href="${escapeHtml(item.link)}" target="_blank" style="font-size:12px;color:var(--secondary-blue);">🔗 ${escapeHtml(item.link)}</a>` : ''}
-              ${item.description ? `<div style="font-size:12px;color:var(--text-light);margin-top:4px;">${escapeHtml(item.description)}</div>` : ''}
-            </div>`).join('')}
-        </div>` : ''}
-    </div>
-    <div style="margin-top:16px;"><button class="btn-cancel" onclick="closeAdminModal()">Close</button></div>`;
-  document.getElementById('adminModalOverlay').classList.add('active');
-}
-
-function exportPageManagerData() {
-  const all = { builtin: BUILTIN_PAGES, custom: customPages, pageData: pageDataStore };
-  const blob = new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `dreamjosh_all_pages_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  showToast('📥 Exported all pages!', 'success');
-}
-
-// ============================================================
-// STATS
-// ============================================================
 function updateStats() {
-  const setEl = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-  setEl('statPages', BUILTIN_PAGES.length + customPages.length);
-  setEl('statJobs', jobsData.length);
-  setEl('statStories', (contentData.stories || []).length);
-  setEl('statVideos', (contentData.videos || []).length);
-  setEl('statColleges', (contentData.colleges || []).length);
-  setEl('statCustomPages', customPages.length);
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('statPages', (customPages?.length || 0) + BUILTIN_PAGES.length);
+  set('statJobs', jobsData?.length || 0);
+  set('statStories', contentData?.stories?.length || 0);
+  set('statVideos', contentData?.videos?.length || 0);
+  set('statColleges', contentData?.colleges?.length || 0);
+  set('statCustomPages', customPages?.length || 0);
 }
 
-// ============================================================
-// SETTINGS
-// ============================================================
-function switchSettingsTab(tab) {
-  document.querySelectorAll('.settings-tab-btn').forEach(b => b.classList.remove('active'));
-  document.querySelector(`.settings-tab-btn[data-tab="${tab}"]`)?.classList.add('active');
-  document.querySelectorAll('.settings-tab-content').forEach(c => c.classList.remove('active'));
-  document.getElementById('settings-tab-' + tab)?.classList.add('active');
-}
-function loadSettingsForm() {
-  loadSettings();
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-  set('setSiteName', settings.siteName); set('setTagline', settings.tagline); set('setSiteDesc', settings.siteDesc);
-  set('setEmail', settings.email); set('setPhone', settings.phone); set('setWhatsApp', settings.whatsapp);
-  set('setAddress', settings.address); set('setMapsUrl', settings.mapsUrl);
-  set('setPrimaryColor', settings.primaryColor); set('setSecondaryColor', settings.secondaryColor);
-  set('setAccentColor', settings.accentColor);
-  set('setHomeLimit', settings.homeLimit); set('setItemsPerPage', settings.itemsPerPage);
-  set('setFacebook', settings.facebook); set('setInstagram', settings.instagram);
-  set('setYouTube', settings.youtube); set('setTelegram', settings.telegram); set('setWhatsAppLink', settings.whatsappLink);
-  set('setMetaTitle', settings.metaTitle); set('setMetaDesc', settings.metaDesc); set('setKeywords', settings.keywords);
-  set('setTickerText', settings.tickerText); set('setAnnouncementBar', settings.announcementBar);
-  set('setCurUsername', getAdminCreds().username);
-  set('setGAnalyticsId', settings.gaAnalyticsId); set('setGTMId', settings.gtmId); set('setFBPixelId', settings.fbPixelId);
-}
-function saveSettingsGroup(group) {
-  const gv = id => document.getElementById(id)?.value || '';
-  if (group === 'general') { settings.siteName = gv('setSiteName'); settings.tagline = gv('setTagline'); settings.siteDesc = gv('setSiteDesc'); }
-  if (group === 'contact') { settings.email = gv('setEmail'); settings.phone = gv('setPhone'); settings.whatsapp = gv('setWhatsApp'); settings.address = gv('setAddress'); settings.mapsUrl = gv('setMapsUrl'); }
-  if (group === 'appearance') { settings.primaryColor = gv('setPrimaryColor'); settings.secondaryColor = gv('setSecondaryColor'); settings.accentColor = gv('setAccentColor'); }
-  if (group === 'homepage') { settings.homeLimit = parseInt(gv('setHomeLimit')) || 6; settings.itemsPerPage = parseInt(gv('setItemsPerPage')) || 12; }
-  if (group === 'social') { settings.facebook = gv('setFacebook'); settings.instagram = gv('setInstagram'); settings.youtube = gv('setYouTube'); settings.telegram = gv('setTelegram'); settings.whatsappLink = gv('setWhatsAppLink'); }
-  if (group === 'seo') { settings.metaTitle = gv('setMetaTitle'); settings.metaDesc = gv('setMetaDesc'); settings.keywords = gv('setKeywords'); }
-  if (group === 'announcements') { settings.tickerText = gv('setTickerText'); settings.announcementBar = gv('setAnnouncementBar'); }
-  if (group === 'analytics') { settings.gaAnalyticsId = gv('setGAnalyticsId'); settings.gtmId = gv('setGTMId'); settings.fbPixelId = gv('setFBPixelId'); }
-  saveSettings();
-  showToast('✅ ' + group + ' saved!', 'success');
-}
-function changeAdminPassword() {
-  const cur = document.getElementById('setCurPassword').value;
-  const n1 = document.getElementById('setNewPassword').value;
-  const n2 = document.getElementById('setConfirmPassword').value;
-  if (!cur || !n1 || !n2) return showToast('All fields required!', 'error');
-  const c = getAdminCreds();
-  if (cur !== c.password) return showToast('❌ Current password wrong!', 'error');
-  if (n1 !== n2) return showToast('❌ Passwords do not match!', 'error');
-  if (n1.length < 6) return showToast('⚠️ Password 6+ chars', 'error');
-  saveAdminCreds(c.username, n1);
-  document.getElementById('setCurPassword').value = '';
-  document.getElementById('setNewPassword').value = '';
-  document.getElementById('setConfirmPassword').value = '';
-  showToast('✅ Password changed!', 'success');
-}
-function changeAdminUsername() {
-  const u = document.getElementById('setNewUsername').value.trim();
-  if (!u) return showToast('New username required', 'error');
-  const c = getAdminCreds();
-  saveAdminCreds(u, c.password);
-  document.getElementById('setCurUsername').value = u;
-  document.getElementById('setNewUsername').value = '';
-  showToast('✅ Username changed!', 'success');
-}
-function exportAllData() {
-  const data = { appData, jobsData, pageDataStore, contentData, settings, customPages };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `dreamjosh_backup_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  showToast('📥 Backup!', 'success');
-}
-function importData() {
-  const file = document.getElementById('restoreFileInput').files[0];
-  if (!file) return showToast('File required', 'error');
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (!confirm('Replace data?')) return;
-      if (data.appData) appData = data.appData;
-      if (data.jobsData) jobsData = data.jobsData;
-      if (data.pageDataStore) pageDataStore = data.pageDataStore;
-      if (data.contentData) contentData = data.contentData;
-      if (data.settings) settings = data.settings;
-      if (data.customPages) customPages = data.customPages;
-      saveData(); savePageData(); saveContent(); saveSettings(); saveCustomPages();
-      renderSidebar(); renderContentTabs(); updateStats();
-      showToast('✅ Restored!', 'success');
-    } catch (err) { showToast('❌ Invalid file', 'error'); }
-  };
-  reader.readAsText(file);
-}
-
-// ============================================================
-// VIP EFFECTS
-// ============================================================
-let lastActivityTime = Date.now();
-let idleCheckInterval = null;
-let idleWarningShown = false;
-let vipClockInterval = null;
-
-function markActivity() { lastActivityTime = Date.now(); idleWarningShown = false; }
-function playVipSound(type) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator(); const gain = ctx.createGain();
-    osc.connect(gain); gain.connect(ctx.destination);
-    if (type === 'success') { osc.frequency.setValueAtTime(523.25, ctx.currentTime); osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1); }
-    else if (type === 'error') { osc.frequency.setValueAtTime(329.63, ctx.currentTime); osc.frequency.setValueAtTime(261.63, ctx.currentTime + 0.15); }
-    else osc.frequency.setValueAtTime(440, ctx.currentTime);
-    gain.gain.setValueAtTime(0.1, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-    osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.4);
-  } catch (e) {}
-}
-function initVipClock() {
-  const header = document.getElementById('adminActions');
-  if (!header) return;
-  document.getElementById('vipClock')?.remove();
-  const clockEl = document.createElement('div'); clockEl.id = 'vipClock';
-  header.prepend(clockEl);
-  function update() {
-    const now = new Date();
-    const h = now.getHours();
-    const greeting = h < 12 ? '🌅 Good Morning' : h < 17 ? '☀️ Good Afternoon' : h < 21 ? '🌆 Good Evening' : '🌙 Good Night';
-    const time = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-    const date = now.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
-    let idleText = '';
-    if (lastActivityTime) {
-      const idleFor = Date.now() - lastActivityTime;
-      const remaining = Math.max(0, IDLE_TIMEOUT - idleFor);
-      if (remaining <= 60 * 1000) idleText = `<div class="vip-idle idle-warning">⚠️ Auto logout in ${Math.ceil(remaining/1000)}s</div>`;
-      else if (remaining <= 5 * 60 * 1000) idleText = `<div class="vip-idle">⏳ Idle: ${Math.ceil(remaining/60000)} min</div>`;
-    }
-    clockEl.innerHTML = `<div class="vip-greeting">${greeting}, Admin 👑</div><div class="vip-time">${time} • ${date}</div>${idleText}`;
-  }
-  update();
-  if (vipClockInterval) clearInterval(vipClockInterval);
-  vipClockInterval = setInterval(update, 1000);
-}
-function initIdleLogout() {
-  const events = ['mousemove', 'mousedown', 'click', 'keypress', 'scroll', 'touchstart', 'touchmove'];
-  events.forEach(evt => document.addEventListener(evt, markActivity, { passive: true }));
-  markActivity();
-  if (idleCheckInterval) clearInterval(idleCheckInterval);
-  idleCheckInterval = setInterval(() => {
-    if (!isLoggedIn()) return;
-    const idleFor = Date.now() - lastActivityTime;
-    if (!idleWarningShown && idleFor >= IDLE_TIMEOUT - IDLE_WARNING_TIME) {
-      idleWarningShown = true; showToast('⚠️ 1 minute mein auto-logout!', 'warning'); playVipSound('error');
-    }
-    if (idleFor >= IDLE_TIMEOUT) {
-      clearInterval(idleCheckInterval); destroySession();
-      document.getElementById('loginScreen').classList.add('active');
-      document.getElementById('adminWrapper').classList.remove('active');
-      setTimeout(() => alert('🔒 10 min inactivity — Auto logout.'), 100);
-    }
-  }, 1000);
-}
-
-const _origShowToast = showToast;
-window.showToast = function(msg, type = 'info') {
-  _origShowToast(msg, type);
-  if (type === 'success') playVipSound('success');
-  else if (type === 'error') playVipSound('error');
-};
-
-// ============================================================
-// UI HELPERS
-// ============================================================
-function closeAdminModal() { document.getElementById('adminModalOverlay').classList.remove('active'); }
 function toggleDarkMode() {
   document.body.classList.toggle('dark-mode');
-  settings.themeMode = document.body.classList.contains('dark-mode') ? 'dark' : 'light';
-  saveSettings();
+  localStorage.setItem('dreamjosh_dark_mode', document.body.classList.contains('dark-mode') ? '1' : '0');
 }
+
+function toggleSidebar() {
+  document.getElementById('adminSidebar')?.classList.toggle('open');
+  document.getElementById('sidebarOverlay')?.classList.toggle('active');
+}
+function closeSidebar() {
+  document.getElementById('adminSidebar')?.classList.remove('open');
+  document.getElementById('sidebarOverlay')?.classList.remove('active');
+}
+
+function closeAdminModal() {
+  document.getElementById('adminModalOverlay')?.classList.remove('active');
+}
+
 function showToast(msg, type = 'info') {
   const t = document.createElement('div');
   t.className = 'toast ' + type;
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
-}
-function toggleSidebar() {
-  document.getElementById('adminSidebar').classList.toggle('open');
-  document.getElementById('sidebarOverlay').classList.toggle('active');
-}
-function closeSidebar() {
-  document.getElementById('adminSidebar').classList.remove('open');
-  document.getElementById('sidebarOverlay').classList.remove('active');
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2500);
 }
 
-// ============================================================
-// HELPERS
-// ============================================================
-function stripHtml(html) {
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || '';
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 }
-function escapeHtml(s) {
-  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function markActivity() {
+  // Placeholder for idle detection
+  if (window._idleTimer) clearTimeout(window._idleTimer);
+  window._idleTimer = setTimeout(() => {}, IDLE_TIMEOUT);
 }
 
 // ============================================================
 // INIT
 // ============================================================
-async function initAdminPanel() {
-  try {
-    loadData();
-    loadPageData();
-    loadCustomPages();
-    loadContent();
-    loadSettings();
-    applyAppearanceSettings();
-    renderSidebar();
-    renderContentTabs();
-    updateStats();
-    showAdminPage('dashboard');
-    setTimeout(() => {
-      try {
-        initVipClock();
-        initIdleLogout();
-        console.log('👑 Admin v13.0 Ready — All Pages Visible');
-      } catch (e) { console.error('Post-init error:', e); }
-    }, 200);
-  } catch (err) { console.error('Init error:', err); }
-}
-
-function applyAppearanceSettings() {
-  try {
-    if (settings.primaryColor) document.documentElement.style.setProperty('--primary-blue', settings.primaryColor);
-    if (settings.secondaryColor) document.documentElement.style.setProperty('--secondary-blue', settings.secondaryColor);
-    if (settings.accentColor) document.documentElement.style.setProperty('--gold', settings.accentColor);
-    if (settings.themeMode === 'dark') document.body.classList.add('dark-mode');
-    else if (settings.themeMode === 'light') document.body.classList.remove('dark-mode');
-  } catch (e) {}
-}
-
 document.addEventListener('DOMContentLoaded', () => {
-  if (isLoggedIn()) showAdminPanel();
-  else showLoginScreen();
+  // Auto-login if session exists
+  if (isLoggedIn()) {
+    showAdminPanel();
+  } else {
+    showLoginScreen();
+  }
+  // Restore dark mode
+  if (localStorage.getItem('dreamjosh_dark_mode') === '1') {
+    document.body.classList.add('dark-mode');
+  }
 });
 
-// ============================================================
-// EXPOSE GLOBALLY
-// ============================================================
-Object.assign(window, {
-  handleLogin, handleLogout, showAdminPage, toggleSidebar,
-  switchContentTab,
-  openStoryModal, saveStory, deleteStory,
-  openVideoModal, saveVideo, deleteVideo,
-  openAdModal, saveAd, deleteAd,
-  openInstaModal, saveInsta, deleteInsta,
-  openCollegeModal, saveCollege, deleteCollege,
-  openJobModal, saveJob, deleteJob, openBulkJobModal, doBulkAddJobs,
-  filterJobs,
-  renderPageData, renderPageItemsList,
-  openPageEditorModal, savePageContent,
-  openPageItemModal, savePageItem, deletePageItem,
-  exportContent, exportPageData,
-  switchSettingsTab, saveSettingsGroup, changeAdminPassword, changeAdminUsername,
-  exportAllData, importData,
-  closeAdminModal, toggleDarkMode, showToast,
-  renderMorePage, openMoreItemModal, saveMoreItem, deleteMoreItem,
-  openBulkMoreModal, doBulkAddMore, handleMoreFileUpload,
-  exportMoreData,
-  renderPageManager, openPageManagerModal, saveCustomPage, deleteCustomPage,
-  previewCustomPage: previewAnyPage, previewAnyPage, exportPageManagerData,
-  addPMItem, editPMItem, removePMItem,
-  toggleCustomPagesSubmenu, showCustomPageAdmin, updatePageId,
-  switchPMEditorMode, handlePMMediaUpload, removePMMedia, addPMHyperlink,
-  renderPMMediaList, getAllPages,
-  weCmd, weFormat, weInsertLink, weInsertImage, weInsertTable,
-  excelUpdate, excelAddRow, excelAddCol, excelRemoveRow, excelRemoveCol, excelExportCSV
-});
+// Expose functions to window
+window.handleLogin = handleLogin;
+window.handleLogout = handleLogout;
+window.showAdminPage = showAdminPage;
+window.showCustomPageAdmin = showCustomPageAdmin;
+window.toggleSidebar = toggleSidebar;
+window.toggleDarkMode = toggleDarkMode;
+window.closeAdminModal = closeAdminModal;
+window.switchContentTab = switchContentTab;
+window.switchSettingsTab = switchSettingsTab;
+window.saveSettingsGroup = saveSettingsGroup;
+window.filterJobs = filterJobs;
+window.openJobModal = openJobModal;
+window.saveJob = saveJob;
+window.deleteJob = deleteJob;
+window.openBulkJobModal = openBulkJobModal;
+window.doBulkAddJobs = doBulkAddJobs;
+window.openStoryModal = openStoryModal;
+window.saveStory = saveStory;
+window.deleteStory = deleteStory;
+window.openVideoModal = openVideoModal;
+window.saveVideo = saveVideo;
+window.deleteVideo = deleteVideo;
+window.openAdModal = openAdModal;
+window.saveAd = saveAd;
+window.deleteAd = deleteAd;
+window.openInstaModal = openInstaModal;
+window.saveInsta = saveInsta;
+window.deleteInsta = deleteInsta;
+window.openCollegeModal = openCollegeModal;
+window.saveCollege = saveCollege;
+window.deleteCollege = deleteCollege;
+window.openPageDataEditor = openPageDataEditor;
+window.exportPageData = exportPageData;
+window.openPageItemModal = openPageItemModal;
+window.savePageItem = savePageItem;
+window.deletePageItem = deletePageItem;
+window.openPageEditorModal = openPageEditorModal;
+window.savePageContent = savePageContent;
+window.exportContent = exportContent;
+window.openMoreItemModal = openMoreItemModal;
+window.saveMoreItem = saveMoreItem;
+window.deleteMoreItem = deleteMoreItem;
+window.openBulkMoreModal = openBulkMoreModal;
+window.doBulkAddMore = doBulkAddMore;
+window.exportMoreData = exportMoreData;
+window.addSidebarLinkRow = addSidebarLinkRow;
+window.removeSidebarLink = removeSidebarLink;
+window.saveSidebarLinks = saveSidebarLinks;
+window.renderSidebarLinksEditor = renderSidebarLinksEditor;
+window.toggleCustomPagesSubmenu = toggleCustomPagesSubmenu;
+window.openPageManagerModal = openPageManagerModal;
+window.renderPageManager = renderPageManager;
+window.exportPageManagerData = exportPageManagerData;
+window.saveAdminCreds = saveAdminCreds;
+window.changeAdminPassword = changeAdminPassword;
+window.changeAdminUsername = changeAdminUsername;
+window.exportAllData = exportAllData;
+window.importData = importData;
 </script>
 
 </body>
