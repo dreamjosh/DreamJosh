@@ -206,6 +206,14 @@
   /* रिमाइंडर बैज */
   .rem-badge { display: inline-block; background: #fff3cd; color: #856404; font-size: 10px; padding: 1px 7px; border-radius: 8px; font-weight: 600; }
 
+  /* फोटो */
+  .bill-photo { max-width: 100%; max-height: 220px; border-radius: 6px; border: 1px solid #ddd; margin-top: 8px; display: block; }
+  .photo-thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 5px; border: 1px solid #ddd; cursor: pointer; }
+  .photo-row { display: flex; align-items: center; gap: 8px; }
+
+  /* रेट इनपुट */
+  .rate-input { width: 120px; padding: 7px; font-size: 13px; margin-bottom: 0; }
+
   @media (max-width: 700px) {
     .features, .parts, .service-grid { grid-template-columns: 1fr; }
     .cards, .stats, .ch-summary { grid-template-columns: 1fr 1fr; }
@@ -302,16 +310,16 @@
     <div class="card hint"><div class="lbl">अंतिम हिसाब</div><div class="val" id="myOwes">—</div></div>
   </div>
 
-  <!-- मालिक टैब -->
   <div class="owner-tabs">
-    <button class="otab active" onclick="showOwnerTab('bill', this)">🧾 ग्राहक का बिल बनाएं</button>
-    <button class="otab" onclick="showOwnerTab('expense', this)">📝 नया खर्चा जोड़ें</button>
-    <button class="otab" onclick="showOwnerTab('whospent', this)">📊 किसने कितना खर्चा किया</button>
+    <button class="otab active" onclick="showOwnerTab('bill', this)">🧾 ग्राहक का बिल</button>
+    <button class="otab" onclick="showOwnerTab('expense', this)">📝 खर्चा</button>
+    <button class="otab" onclick="showOwnerTab('service', this)">🛠️ ट्रैक्टर सर्विस/पेमेंट</button>
+    <button class="otab" onclick="showOwnerTab('whospent', this)">📊 किसने कितना</button>
     <button class="otab" onclick="showOwnerTab('entries', this)">📋 सभी खर्चे</button>
     <button class="otab" onclick="showOwnerTab('bills', this)">🧾 सभी बिल</button>
   </div>
 
-  <!-- टैब: बिल बनाएं -->
+  <!-- टैब: बिल -->
   <div class="owner-panel active" id="opanel-bill">
     <div class="box">
       <h2>🧾 ग्राहक का बिल बनाएं</h2>
@@ -354,11 +362,21 @@
           <input type="text" id="billNote" placeholder="जैसे: 2 एकड़ जुताई, शाम को">
         </div>
       </div>
+      <div class="row" style="grid-template-columns:1fr;">
+        <div>
+          <label>बिल की फोटो (वैकल्पिक)</label>
+          <input type="file" id="billPhoto" accept="image/*" onchange="previewBillPhoto(this)">
+          <img id="billPhotoPreview" class="bill-photo" style="display:none;">
+        </div>
+      </div>
       <div class="btn-row">
         <button class="main-btn blue-btn" onclick="previewBill()">बिल देखें और PDF बनाएं</button>
         <button class="main-btn" onclick="newBillForm()">+ नया बिल</button>
       </div>
-      <div class="lock-note">ग्राहक का नंबर डालते ही पुराना नाम भर जाएगा और उसका पूरा हिसाब नीचे दिखेगा।</div>
+      <div class="lock-note">बिना बिल (सिर्फ फोटो/जानकारी) वाला रिकॉर्ड जोड़ना हो तो नीचे "बिना बिल एंट्री" बटन दबाएं।</div>
+      <div class="btn-row" style="margin-top:8px;">
+        <button class="main-btn orange-btn" onclick="addNoBillRecord()">+ बिना बिल एंट्री जोड़ें</button>
+      </div>
     </div>
 
     <div id="ownerCustHistory"></div>
@@ -393,11 +411,59 @@
       <div class="btn-row">
         <button class="main-btn" onclick="ownerAddEntry()">+ खर्चा जोड़ें</button>
       </div>
-      <div class="lock-note">एंट्री जोड़ने के बाद उसे सिर्फ एडमिन ही हटा सकता है। एंट्री उसी मालिक के खाते में जुड़ेगी जिसने जोड़ी है, पर दोनों को दिखेगी।</div>
+      <div class="lock-note">एंट्री जोड़ने के बाद उसे सिर्फ एडमिन ही हटा सकता है।</div>
     </div>
   </div>
 
-  <!-- टैब: किसने कितना खर्चा किया -->
+  <!-- टैब: ट्रैक्टर सर्विस/पेमेंट -->
+  <div class="owner-panel" id="opanel-service">
+    <div class="box">
+      <h2>🛠️ ट्रैक्टर की सर्विस/पेमेंट रिकॉर्ड</h2>
+      <div class="row">
+        <div>
+          <label>काम का नाम / विवरण</label>
+          <input type="text" id="svcLogName" placeholder="जैसे: इंजन ऑयल बदला">
+        </div>
+        <div>
+          <label>तारीख</label>
+          <input type="date" id="svcLogDate">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>राशि (₹)</label>
+          <input type="number" id="svcLogAmount" placeholder="जैसे 1500" min="0">
+        </div>
+        <div>
+          <label>कहां/किससे</label>
+          <input type="text" id="svcLogVendor" placeholder="जैसे: शर्मा मोटर गैराज">
+        </div>
+      </div>
+      <div class="row" style="grid-template-columns:1fr;">
+        <div>
+          <label>नोट (वैकल्पिक)</label>
+          <input type="text" id="svcLogNote" placeholder="जैसे: नया फिल्टर भी लगा">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="main-btn" onclick="addServiceLog()">+ सर्विस/पेमेंट जोड़ें</button>
+      </div>
+      <div class="lock-note">यह रिकॉर्ड दोनों मालिकों को दिखेगा; जोड़ने वाले का नाम भी साथ आएगा।</div>
+    </div>
+
+    <div class="box">
+      <h2>सभी सर्विस/पेमेंट रिकॉर्ड</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>तारीख</th><th>काम</th><th>राशि</th><th>कहां/किससे</th><th>नोट</th><th>जोड़ा</th></tr></thead>
+          <tbody id="svcLogTbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="svcLogEmpty">अभी कोई सर्विस/पेमेंट रिकॉर्ड नहीं।</div>
+    </div>
+  </div>
+
+  <!-- टैब: किसने कितना -->
   <div class="owner-panel" id="opanel-whospent">
     <div class="box">
       <h2>📊 किसने कितना खर्चा किया</h2>
@@ -405,7 +471,6 @@
         <div class="card mine"><div class="lbl" id="expLabel1">मालिक 1 का खर्चा</div><div class="val" id="expTotal1">₹0</div></div>
         <div class="card hint" style="border-top-color:#d97a1e; background:#fffaf3;"><div class="lbl" id="expLabel2">मालिक 2 का खर्चा</div><div class="val" id="expTotal2" style="color:#d97a1e;">₹0</div></div>
       </div>
-      <div class="lock-note">यह हिसाब हर मालिक के जोड़े गए खर्चों से अपने आप बनता है।</div>
     </div>
     <div class="box">
       <h2>किसने कितना बिल जमा किया</h2>
@@ -413,7 +478,7 @@
         <div class="card mine"><div class="lbl" id="payLabel1">मालिक 1 ने जमा किया</div><div class="val" id="payTotal1">₹0</div></div>
         <div class="card hint" style="border-top-color:#d97a1e; background:#fffaf3;"><div class="lbl" id="payLabel2">मालिक 2 ने जमा किया</div><div class="val" id="payTotal2" style="color:#d97a1e;">₹0</div></div>
       </div>
-      <div class="lock-note">कोई भी मालिक किसी भी बिल का पेमेंट जमा कर सकता है — यहां किसने कितना जमा किया, उसका कुल हिसाब है।</div>
+      <div class="lock-note">कोई भी मालिक किसी भी बिल का पेमेंट जमा कर सकता है।</div>
     </div>
   </div>
 
@@ -437,7 +502,7 @@
       <h2>सभी बिल (दोनों मालिकों के)</h2>
       <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>बिल नं.</th><th>तारीख</th><th>ग्राहक</th><th>मालिक</th><th>कुल</th><th>जमा</th><th>बाकी</th><th>क्रिया</th></tr></thead>
+          <thead><tr><th>बिल नं.</th><th>तारीख</th><th>ग्राहक</th><th>मालिक</th><th>कुल</th><th>जमा</th><th>बाकी</th><th>फोटो</th><th>क्रिया</th></tr></thead>
           <tbody id="ownerAllBillsTbody"></tbody>
         </table>
       </div>
@@ -461,9 +526,9 @@
   </div>
 
   <div class="admin-tabs">
-    <button class="atab active" onclick="showAdminTab('users', this)">👤 मालिक लॉगिन प्रबंधन</button>
-    <button class="atab" onclick="showAdminTab('share', this)">📊 हिस्सेदारी सेटिंग</button>
-    <button class="atab" onclick="showAdminTab('services', this)">🔧 सेवाएं और रेट</button>
+    <button class="atab active" onclick="showAdminTab('users', this)">👤 मालिक लॉगिन</button>
+    <button class="atab" onclick="showAdminTab('share', this)">📊 हिस्सेदारी</button>
+    <button class="atab" onclick="showAdminTab('services', this)">🔧 सेवाएं व रेट</button>
     <button class="atab" onclick="showAdminTab('entries', this)">📋 सभी खर्चे</button>
     <button class="atab" onclick="showAdminTab('bills', this)">🧾 सभी बिल</button>
   </div>
@@ -472,7 +537,7 @@
     <div class="box">
       <h3>👤 मालिक लॉगिन प्रबंधन</h3>
       <div id="userList"></div>
-      <div class="note">नाम, यूजर आईडी और पासवर्ड बदल सकते हैं। "सेव" करते ही नया लॉगिन लागू हो जाएगा।</div>
+      <div class="note">नाम, यूजर आईडी और पासवर्ड बदल सकते हैं।</div>
     </div>
   </div>
 
@@ -484,7 +549,6 @@
         <div class="fld"><label id="shareLabel2">मालिक 2 का हिस्सा (%)</label><input type="number" id="share2" min="0" max="100" value="50" readonly></div>
         <button class="btn green" onclick="saveShare()">सेव करें</button>
       </div>
-      <div class="note">मालिक 1 का प्रतिशत बदलेंगे तो मालिक 2 का अपने आप (100 − वह) हो जाएगा।</div>
     </div>
   </div>
 
@@ -504,11 +568,12 @@
       </div>
       <div style="overflow-x:auto; margin-top:12px;">
         <table>
-          <thead><tr><th>सेवा</th><th>श्रेणी</th><th>रेट</th><th>क्रिया</th></tr></thead>
+          <thead><tr><th>सेवा</th><th>श्रेणी</th><th>रेट (सीधे बदलें)</th><th>क्रिया</th></tr></thead>
           <tbody id="svcTbody"></tbody>
         </table>
       </div>
       <div class="empty" id="svcEmpty">कोई सेवा नहीं जोड़ी गई।</div>
+      <div class="note">रेट बदलकर "रेट अपडेट" दबाएं — होम पेज पर तुरंत नया रेट दिखेगा।</div>
     </div>
   </div>
 
@@ -536,7 +601,7 @@
       <h3>🧾 सभी बिल (एडमिन)</h3>
       <div style="overflow-x:auto;">
         <table>
-          <thead><tr><th>बिल नं.</th><th>तारीख</th><th>ग्राहक</th><th>मालिक</th><th>कुल</th><th>जमा</th><th>बाकी</th><th>क्रिया</th></tr></thead>
+          <thead><tr><th>बिल नं.</th><th>तारीख</th><th>ग्राहक</th><th>मालिक</th><th>कुल</th><th>जमा</th><th>बाकी</th><th>फोटो</th><th>क्रिया</th></tr></thead>
           <tbody id="adminBillsTbody"></tbody>
         </table>
       </div>
@@ -552,7 +617,7 @@
       <button class="btn red" onclick="clearAll()">🗑️ सारा डेटा मिटाएं</button>
     </div>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-    <div class="note">एक्सपोर्ट से बैकअप फाइल मिलेगी। किसी दूसरे फोन/कंप्यूटर पर इम्पोर्ट करके वही हिसाब वापस ला सकते हैं।</div>
+    <div class="note">एक्सपोर्ट से बैकअप फाइल मिलेगी।</div>
   </div>
 </div>
 
@@ -576,6 +641,7 @@ const BILLS_KEY = 'tractor_bills';
 const USERS_KEY = 'tractor_users';
 const PAYMENTS_KEY = 'tractor_payments';
 const REMINDERS_KEY = 'tractor_reminders';
+const SVCLOG_KEY = 'tractor_svclog';
 
 const DEFAULT_USERS = [
   { role: 'owner1', name: 'मालिक 1', username: 'owner1', password: 'malik1@123' },
@@ -600,9 +666,12 @@ let bills = [];
 let payments = [];
 let reminders = [];
 let users = [];
+let svcLog = [];
 let share1 = 50;
 let currentFilter = 'all';
 let currentBill = null;
+let pendingBillPhoto = null;   // dataURL
+let currentPhotoData = null;   // बिल मॉडल में दिखाने के लिए
 
 /* ================== सामान्य ================== */
 function money(n) { return '₹' + Number(n || 0).toLocaleString('en-IN'); }
@@ -626,15 +695,12 @@ function loadAllData() {
   try { bills = JSON.parse(localStorage.getItem(BILLS_KEY)) || []; } catch(e) { bills = []; }
   try { payments = JSON.parse(localStorage.getItem(PAYMENTS_KEY)) || []; } catch(e) { payments = []; }
   try { reminders = JSON.parse(localStorage.getItem(REMINDERS_KEY)) || []; } catch(e) { reminders = []; }
+  try { svcLog = JSON.parse(localStorage.getItem(SVCLOG_KEY)) || []; } catch(e) { svcLog = []; }
 
   let savedUsers = null;
   try { savedUsers = JSON.parse(localStorage.getItem(USERS_KEY)); } catch(e) { savedUsers = null; }
-  if (Array.isArray(savedUsers) && savedUsers.length >= 2) {
-    users = savedUsers;
-  } else {
-    users = JSON.parse(JSON.stringify(DEFAULT_USERS));
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  }
+  if (Array.isArray(savedUsers) && savedUsers.length >= 2) users = savedUsers;
+  else { users = JSON.parse(JSON.stringify(DEFAULT_USERS)); localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
 }
 function saveEntries() { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); localStorage.setItem(SHARE_KEY, String(share1)); }
 function saveServices() { localStorage.setItem(SERVICES_KEY, JSON.stringify(services)); }
@@ -642,6 +708,7 @@ function saveBills() { localStorage.setItem(BILLS_KEY, JSON.stringify(bills)); }
 function savePayments() { localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments)); }
 function saveReminders() { localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders)); }
 function saveUsers() { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function saveSvcLog() { localStorage.setItem(SVCLOG_KEY, JSON.stringify(svcLog)); }
 
 /* ================== व्यू ================== */
 function hideAll() {
@@ -733,6 +800,7 @@ function startSession(role, username) {
 
     document.getElementById('date').valueAsDate = new Date();
     document.getElementById('billDate').valueAsDate = new Date();
+    document.getElementById('svcLogDate').valueAsDate = new Date();
 
     const sel = document.getElementById('billService');
     sel.innerHTML = '<option value="">-- सेवा चुनें --</option>' +
@@ -741,11 +809,15 @@ function startSession(role, username) {
     document.getElementById('custPhone').value = '';
     document.getElementById('custName').value = '';
     document.getElementById('ownerCustHistory').innerHTML = '';
+    pendingBillPhoto = null;
+    const prev = document.getElementById('billPhotoPreview'); if (prev) prev.style.display = 'none';
+    const fi = document.getElementById('billPhoto'); if (fi) fi.value = '';
 
     ownerRender();
     renderOwnerAllEntries();
     renderOwnerAllBills();
     renderOwnerStats();
+    renderSvcLog();
   }
 }
 
@@ -782,18 +854,12 @@ function ownerAddEntry() {
   if (!amount || amount <= 0) { alert('सही राशि डालें'); return; }
   if (!date) { alert('तारीख चुनें'); return; }
 
-  entries.push({
-    owner: me.ownerName,
-    ownerRole: me.role,
-    addedBy: me.username,
-    category, amount, date, note,
-    id: Date.now(), locked: true
-  });
+  entries.push({ owner: me.ownerName, ownerRole: me.role, addedBy: me.username, category, amount, date, note, id: Date.now(), locked: true });
   saveEntries();
   ownerRender(); renderOwnerAllEntries(); renderOwnerStats();
   document.getElementById('amount').value = '';
   document.getElementById('note').value = '';
-  alert('एंट्री ' + me.ownerName + ' के खाते में जोड़ दी गई। इसे अब सिर्फ एडमिन हटा सकता है।');
+  alert('एंट्री ' + me.ownerName + ' के खाते में जोड़ दी गई।');
 }
 
 function ownerRender() {
@@ -823,7 +889,6 @@ function renderOwnerStats() {
   document.getElementById('expTotal1').textContent = money(t1);
   document.getElementById('expTotal2').textContent = money(t2);
 
-  // किसने कितना जमा किया
   const p1 = payments.filter(p => p.paidByRole === 'owner1' || p.addedBy === owner1Username() || p.owner === owner1Name()).reduce((s, p) => s + p.amount, 0);
   const p2 = payments.filter(p => p.paidByRole === 'owner2' || p.addedBy === owner2Username() || p.owner === owner2Name()).reduce((s, p) => s + p.amount, 0);
   document.getElementById('payLabel1').textContent = owner1Name() + ' ने जमा किया';
@@ -851,6 +916,43 @@ function renderOwnerAllEntries() {
   });
 }
 
+/* ================== सर्विस लॉग ================== */
+function addServiceLog() {
+  const name = document.getElementById('svcLogName').value.trim();
+  const date = document.getElementById('svcLogDate').value;
+  const amount = parseFloat(document.getElementById('svcLogAmount').value);
+  const vendor = document.getElementById('svcLogVendor').value.trim();
+  const note = document.getElementById('svcLogNote').value.trim();
+  if (!name) { alert('काम का नाम डालें'); return; }
+  if (!date) { alert('तारीख चुनें'); return; }
+  if (!amount || amount <= 0) { alert('सही राशि डालें'); return; }
+
+  svcLog.push({ id: Date.now(), name, date, amount, vendor, note, addedBy: me.username, addedByRole: me.role, owner: me.ownerName });
+  saveSvcLog(); renderSvcLog();
+  document.getElementById('svcLogName').value = '';
+  document.getElementById('svcLogAmount').value = '';
+  document.getElementById('svcLogVendor').value = '';
+  document.getElementById('svcLogNote').value = '';
+  alert('सर्विस/पेमेंट रिकॉर्ड जोड़ दिया गया।');
+}
+
+function renderSvcLog() {
+  const body = document.getElementById('svcLogTbody');
+  const empty = document.getElementById('svcLogEmpty');
+  if (!body) return;
+  body.innerHTML = '';
+  const list = [...svcLog].sort((a, b) => b.date.localeCompare(a.date));
+  if (list.length === 0) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+  list.forEach(s => {
+    const addedBy = s.addedBy ? ownerNameForUsername(s.addedBy) : (s.owner || '');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${esc(s.date)}</td><td>${esc(s.name)}</td><td class="amount">${money(s.amount)}</td>
+      <td>${esc(s.vendor || '-')}</td><td>${esc(s.note || '-')}</td><td>${esc(addedBy)}</td>`;
+    body.appendChild(tr);
+  });
+}
+
 /* ================== बिल ================== */
 function onPhoneInput() {
   const phone = document.getElementById('custPhone').value.trim();
@@ -874,6 +976,18 @@ function fillRate() {
   if (unitMatch) document.getElementById('billUnit').value = unitMatch[1].trim();
 }
 
+function previewBillPhoto(input) {
+  const file = input.files && input.files[0];
+  const prev = document.getElementById('billPhotoPreview');
+  if (!file) { pendingBillPhoto = null; if (prev) prev.style.display = 'none'; return; }
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    pendingBillPhoto = evt.target.result;
+    if (prev) { prev.src = pendingBillPhoto; prev.style.display = 'block'; }
+  };
+  reader.readAsDataURL(file);
+}
+
 function newBillForm() {
   document.getElementById('custPhone').value = '';
   document.getElementById('custName').value = '';
@@ -884,6 +998,9 @@ function newBillForm() {
   document.getElementById('billNote').value = '';
   document.getElementById('billDate').valueAsDate = new Date();
   document.getElementById('ownerCustHistory').innerHTML = '';
+  pendingBillPhoto = null;
+  const prev = document.getElementById('billPhotoPreview'); if (prev) prev.style.display = 'none';
+  const fi = document.getElementById('billPhoto'); if (fi) fi.value = '';
 }
 
 function previewBill() {
@@ -912,9 +1029,9 @@ function previewBill() {
     custName, custPhone,
     serviceName: svc ? svc.name : 'सेवा',
     rate, qty, unit, total, note,
-    owner: me.ownerName,
-    ownerRole: me.role,
-    ownerUsername: me.username
+    photo: pendingBillPhoto || null,
+    noBill: false,
+    owner: me.ownerName, ownerRole: me.role, ownerUsername: me.username
   };
 
   document.getElementById('billPaper').innerHTML = billHTML(currentBill);
@@ -923,12 +1040,54 @@ function previewBill() {
 
   renderOwnerAllBills(); renderOwnerStats();
   if (me.role === 'admin') renderAdminBills();
-
   renderCustomerHistory(custPhone);
   document.getElementById('billModal').classList.add('show');
 
   document.getElementById('billQty').value = '';
   document.getElementById('billNote').value = '';
+  pendingBillPhoto = null;
+  const prev = document.getElementById('billPhotoPreview'); if (prev) prev.style.display = 'none';
+  const fi = document.getElementById('billPhoto'); if (fi) fi.value = '';
+}
+
+/* बिना बिल एंट्री */
+function addNoBillRecord() {
+  const custPhone = document.getElementById('custPhone').value.trim();
+  const custName = document.getElementById('custName').value.trim();
+  const svcId = parseInt(document.getElementById('billService').value);
+  const date = document.getElementById('billDate').value;
+  const rate = parseFloat(document.getElementById('billRate').value) || 0;
+  const qty = parseFloat(document.getElementById('billQty').value) || 0;
+  const unit = document.getElementById('billUnit').value.trim() || 'इकाई';
+  const note = document.getElementById('billNote').value.trim();
+
+  if (!custPhone) { alert('ग्राहक का कॉन्टैक्ट नंबर डालें'); return; }
+  if (!custName) { alert('ग्राहक का नाम डालें'); return; }
+  if (!date) { alert('तारीख चुनें'); return; }
+
+  const svc = services.find(x => x.id === svcId);
+  const total = rate * qty;
+  const billNo = 'NB-' + Date.now().toString().slice(-6);
+
+  const b = {
+    id: Date.now(), billNo, date,
+    custName, custPhone,
+    serviceName: svc ? svc.name : 'बिना बिल (सिर्फ जानकारी)',
+    rate, qty, unit, total, note,
+    photo: pendingBillPhoto || null,
+    noBill: true,
+    owner: me.ownerName, ownerRole: me.role, ownerUsername: me.username
+  };
+  bills.push(b);
+  saveBills();
+  renderOwnerAllBills(); renderOwnerStats();
+  if (me.role === 'admin') renderAdminBills();
+  renderCustomerHistory(custPhone);
+  alert('बिना बिल एंट्री जोड़ दी गई (' + billNo + ')।');
+
+  pendingBillPhoto = null;
+  const prev = document.getElementById('billPhotoPreview'); if (prev) prev.style.display = 'none';
+  const fi = document.getElementById('billPhoto'); if (fi) fi.value = '';
 }
 
 function billHTML(b) {
@@ -939,6 +1098,7 @@ function billHTML(b) {
       <div class="brand">
         <h2>🚜 ट्रैक्टर सेवा</h2>
         <p>खेती और अन्य कामों की सेवाएं</p>
+        ${b.noBill ? '<p style="color:#c0392b;font-weight:600;">(बिना बिल — सिर्फ जानकारी)</p>' : ''}
       </div>
       <div class="bill-no">
         <div>बिल नंबर: <b>${esc(b.billNo)}</b></div>
@@ -981,6 +1141,7 @@ function billHTML(b) {
     </div>
 
     ${b.note ? '<div class="bill-note"><b>नोट:</b> ' + esc(b.note) + '</div>' : ''}
+    ${b.photo ? '<div class="bill-note"><b>बिल की फोटो:</b><br><img src="' + b.photo + '" class="bill-photo"></div>' : ''}
 
     <div class="bill-sign">
       <div>ग्राहक के हस्ताक्षर</div>
@@ -1022,19 +1183,26 @@ function renderOwnerAllBills() {
     const due = b.total - paid;
     const tr = document.createElement('tr');
     const cls = (b.ownerRole === 'owner1' || b.owner === owner1Name()) ? 'o1' : 'o2';
-    tr.innerHTML = `<td>${esc(b.billNo)}</td><td>${esc(b.date)}</td>
+    tr.innerHTML = `<td>${esc(b.billNo)}${b.noBill ? '<div style="font-size:10px;color:#c0392b;">बिना बिल</div>' : ''}</td>
+      <td>${esc(b.date)}</td>
       <td>${esc(b.custName)}<div style="font-size:11px;color:#888;">${esc(b.custPhone)}</div></td>
       <td><span class="tag ${cls}">${esc(b.owner)}</span></td>
       <td class="amount">${money(b.total)}</td>
       <td class="amount" style="color:#1a7a4a;">${money(paid)}</td>
       <td class="amount" style="color:${due > 0 ? '#c0392b' : '#1a7a4a'};">${money(due)}</td>
+      <td>${b.photo ? '<img src="' + b.photo + '" class="photo-thumb" onclick="viewPhoto(\'' + b.photo + '\')">' : '—'}</td>
       <td class="act">
         <button class="edit" onclick="viewBill(${b.id})">देखें</button>
-        ${due > 0 ? `<button class="edit" onclick="openPayModal(${b.id})">जमा करें</button>` : ''}
+        ${due > 0 && !b.noBill ? `<button class="edit" onclick="openPayModal(${b.id})">जमा</button>` : ''}
         ${due > 0 ? `<button class="del" onclick="sendReminder(${b.id})">रिमाइंडर</button>` : ''}
       </td>`;
     body.appendChild(tr);
   });
+}
+
+function viewPhoto(data) {
+  const w = window.open('');
+  if (w) w.document.write('<img src="' + data + '" style="max-width:100%;">');
 }
 
 function viewBill(id) {
@@ -1044,7 +1212,7 @@ function viewBill(id) {
   document.getElementById('billModal').classList.add('show');
 }
 
-/* ================== बिल जमा करना ================== */
+/* ================== बिल जमा ================== */
 function openPayModal(billId) {
   const b = bills.find(x => x.id === billId); if (!b) return;
   const paid = billPayments(b.id).reduce((s, p) => s + p.amount, 0);
@@ -1093,25 +1261,14 @@ function sendReminder(billId) {
   const msg = 'नमस्ते ' + b.custName + ' जी,\n\nआपका ट्रैक्टर सेवा बिल ' + b.billNo + ' (' + b.date + ') बाकी है।\nकुल राशि: ₹' + b.total + '\nजमा: ₹' + paid + '\nबाकी: ₹' + due + '\n\nकृपया जल्द भुगतान करें।\nधन्यवाद।\n— ' + owner1Name() + ' / ' + owner2Name();
   const phone = String(b.custPhone).replace(/[^\d]/g, '');
 
-  reminders.push({
-    id: Date.now(), billId: b.id, billNo: b.billNo, custPhone: b.custPhone, custName: b.custName,
-    amount: due, date: new Date().toISOString().slice(0, 10),
-    sentBy: me.username, sentByRole: me.role, sentByName: me.ownerName, msg
-  });
+  reminders.push({ id: Date.now(), billId: b.id, billNo: b.billNo, custPhone: b.custPhone, custName: b.custName, amount: due, date: new Date().toISOString().slice(0, 10), sentBy: me.username, sentByRole: me.role, sentByName: me.ownerName, msg });
   saveReminders();
 
-  const choice = confirm('रिमाइंडर तैयार है।\n\nWhatsApp पर भेजने के लिए OK दबाएं, या Cancel दबाकर सिर्फ SMS/कॉपी का विकल्प लें।\n\nसंदेश:\n' + msg);
-  if (choice) {
-    const wa = 'https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg);
-    window.open(wa, '_blank');
-  } else {
-    const sms = 'sms:+91' + phone + '?body=' + encodeURIComponent(msg);
-    window.open(sms, '_blank');
-  }
+  const choice = confirm('रिमाइंडर तैयार है।\n\nWhatsApp पर भेजने के लिए OK दबाएं, Cancel दबाकर SMS का विकल्प लें।\n\nसंदेश:\n' + msg);
+  if (choice) window.open('https://wa.me/91' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  else window.open('sms:+91' + phone + '?body=' + encodeURIComponent(msg), '_blank');
   refreshAfterPayment(b.custPhone);
 }
-
-function remindersForBill(billId) { return reminders.filter(r => r.billId === billId); }
 
 /* ================== ग्राहक हिस्ट्री ================== */
 function custBills(phone) { return bills.filter(b => b.custPhone === phone); }
@@ -1122,7 +1279,7 @@ function renderCustomerHistory(phone) {
   const bs = custBills(phone);
   const ps = custPayments(phone);
   if (bs.length === 0 && ps.length === 0) {
-    box.innerHTML = '<div class="cust-history"><h3>📁 ग्राहक हिस्ट्री</h3><div class="empty">इस नंबर का कोई पुराना बिल या पेमेंट नहीं है। पहला बिल बनाएं।</div></div>';
+    box.innerHTML = '<div class="cust-history"><h3>📁 ग्राहक हिस्ट्री</h3><div class="empty">इस नंबर का कोई पुराना बिल या पेमेंट नहीं है।</div></div>';
     return;
   }
   const totalBill = bs.reduce((s, b) => s + b.total, 0);
@@ -1130,23 +1287,28 @@ function renderCustomerHistory(phone) {
   const due = totalBill - totalPaid;
   const custName = (bs[0] && bs[0].custName) || (ps[0] && ps[0].custName) || '';
 
-  let historyHTML = '';
-  const all = [];
-  bs.forEach(b => all.push({ kind: 'bill', date: b.date, id: b.id, desc: 'बिल ' + b.billNo + ' — ' + b.serviceName, amount: b.total, who: b.owner, data: b }));
-  ps.forEach(p => all.push({ kind: 'pay', date: p.date, id: p.id, desc: 'पेमेंट — ' + (p.mode || 'नगद') + (p.note ? ' (' + p.note + ')' : '') + ' — जमा करने वाला: ' + (p.paidByName || p.owner || p.addedBy || ''), amount: p.amount, who: p.paidByName || p.owner, data: p }));
-  all.sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id);
-
-  historyHTML += '<table><thead><tr><th>तारीख</th><th>विवरण</th><th>राशि</th><th>किसने</th><th></th></tr></thead><tbody>';
-  all.forEach(x => {
-    historyHTML += `<tr>
-      <td>${esc(x.date)}</td>
-      <td>${esc(x.desc)}</td>
-      <td class="amount">${x.kind === 'pay' ? '−' : ''}${money(x.amount)}</td>
-      <td>${esc(x.who || '-')}</td>
-      <td>${x.kind === 'bill' ? '<button class="del-btn" onclick="viewBill(' + x.id + ')">बिल देखें</button>' : ''}</td>
+  let billsHTML = '<table><thead><tr><th>बिल नं.</th><th>तारीख</th><th>सेवा</th><th>कुल</th><th>जमा</th><th>बाकी</th><th></th></tr></thead><tbody>';
+  bs.sort((a, b) => b.id - a.id).forEach(b => {
+    const paid = billPayments(b.id).reduce((s, p) => s + p.amount, 0);
+    const dueB = b.total - paid;
+    billsHTML += `<tr>
+      <td>${esc(b.billNo)}${b.noBill ? '<div style="font-size:10px;color:#c0392b;">बिना बिल</div>' : ''}</td>
+      <td>${esc(b.date)}</td><td>${esc(b.serviceName)}</td>
+      <td class="amount">${money(b.total)}</td>
+      <td class="amount" style="color:#1a7a4a;">${money(paid)}</td>
+      <td class="amount" style="color:${dueB > 0 ? '#c0392b' : '#1a7a4a'};">${money(dueB)}</td>
+      <td><button class="del-btn" onclick="viewBill(${b.id})">देखें</button></td>
     </tr>`;
   });
-  historyHTML += '</tbody></table>';
+  billsHTML += '</tbody></table>';
+
+  let payHTML = '<table><thead><tr><th>तारीख</th><th>बिल नं.</th><th>राशि</th><th>माध्यम</th><th>जमा करने वाला</th><th>नोट</th></tr></thead><tbody>';
+  ps.sort((a, b) => a.date.localeCompare(b.date)).forEach(p => {
+    payHTML += `<tr><td>${esc(p.date)}</td><td>${esc(p.billNo || '-')}</td>
+      <td class="amount">${money(p.amount)}</td><td>${esc(p.mode || 'नगद')}</td>
+      <td><b>${esc(p.paidByName || p.owner || '')}</b></td><td>${esc(p.note || '-')}</td></tr>`;
+  });
+  payHTML += '</tbody></table>';
 
   box.innerHTML = `
     <div class="cust-history">
@@ -1156,13 +1318,15 @@ function renderCustomerHistory(phone) {
         <div class="ch-stat paid"><div class="l">कुल जमा</div><div class="v">${money(totalPaid)}</div></div>
         <div class="ch-stat due"><div class="l">बाकी</div><div class="v">${money(due)}</div></div>
       </div>
-      <div style="overflow-x:auto; margin-top:10px;">${historyHTML}</div>
-      <div class="lock-note">यहां बिल और पेमेंट दोनों मिलकर ग्राहक की पूरी हिस्ट्री दिख रही है। हर पेमेंट में जमा करने वाले का नाम भी है।</div>
+      <h4 style="font-size:14px;color:#1a4d2e;margin:14px 0 6px;">🧾 सभी बिल</h4>
+      <div style="overflow-x:auto;">${billsHTML}</div>
+      <h4 style="font-size:14px;color:#1a4d2e;margin:16px 0 6px;">💵 सभी पेमेंट (जमा करने वाले सहित)</h4>
+      <div style="overflow-x:auto;">${payHTML}</div>
     </div>
   `;
 }
 
-/* ================== एडमिन — टैब ================== */
+/* ================== एडमिन टैब ================== */
 function showAdminTab(name, btn) {
   document.querySelectorAll('.atab').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -1170,21 +1334,17 @@ function showAdminTab(name, btn) {
   document.getElementById('panel-' + name).classList.add('active');
 }
 
-/* ================== एडमिन — यूजर प्रबंधन ================== */
+/* ================== एडमिन यूजर ================== */
 function renderUserManagement() {
   const box = document.getElementById('userList'); if (!box) return;
   let html = '';
   users.forEach(u => {
-    html += `
-      <div class="user-row" data-role="${esc(u.role)}">
-        <div><label>नाम</label><input type="text" class="u-name" value="${esc(u.name)}"></div>
-        <div><label>यूजर आईडी</label><input type="text" class="u-username" value="${esc(u.username)}"></div>
-        <div><label>पासवर्ड</label><input type="text" class="u-password" value="${esc(u.password)}"></div>
-        <div style="display:flex; gap:6px; align-items:flex-end;">
-          <button class="btn green" onclick="saveUserRow(this)">सेव</button>
-        </div>
-      </div>
-    `;
+    html += `<div class="user-row" data-role="${esc(u.role)}">
+      <div><label>नाम</label><input type="text" class="u-name" value="${esc(u.name)}"></div>
+      <div><label>यूजर आईडी</label><input type="text" class="u-username" value="${esc(u.username)}"></div>
+      <div><label>पासवर्ड</label><input type="text" class="u-password" value="${esc(u.password)}"></div>
+      <div style="display:flex; gap:6px; align-items:flex-end;"><button class="btn green" onclick="saveUserRow(this)">सेव</button></div>
+    </div>`;
   });
   html += '<div class="note">ध्यान: यूजर आईडी या पासवर्ड बदलने पर संबंधित मालिक को नई जानकारी से लॉगिन करना होगा।</div>';
   box.innerHTML = html;
@@ -1196,48 +1356,43 @@ function saveUserRow(btn) {
   const name = row.querySelector('.u-name').value.trim();
   const username = row.querySelector('.u-username').value.trim();
   const password = row.querySelector('.u-password').value.trim();
-
   if (!name || !username || !password) { alert('नाम, यूजर आईडी और पासवर्ड — तीनों भरें'); return; }
 
   const dup = users.find(u => u.role !== role && u.username === username);
-  if (dup) { alert('यह यूजर आईडी "' + dup.name + '" के पास पहले से है। दूसरा चुनें।'); return; }
+  if (dup) { alert('यह यूजर आईडी "' + dup.name + '" के पास पहले से है।'); return; }
 
-  const u = users.find(x => x.role === role);
-  if (!u) return;
-
-  const oldName = u.name;
-  const oldUsername = u.username;
-
+  const u = users.find(x => x.role === role); if (!u) return;
+  const oldName = u.name, oldUsername = u.username;
   u.name = name; u.username = username; u.password = password;
   saveUsers();
 
   if (me && me.role === role && me.username === oldUsername) {
     me.username = username;
     me.ownerName = (role === 'owner1' || role === 'owner2') ? name : me.ownerName;
-    sessionStorage.setItem('logged_user', JSON.stringify({ username: username, role: role }));
+    sessionStorage.setItem('logged_user', JSON.stringify({ username, role }));
   }
-
   if (oldName !== name) {
     entries.forEach(e => { if (e.owner === oldName) e.owner = name; });
     bills.forEach(b => { if (b.owner === oldName) b.owner = name; });
     payments.forEach(p => { if (p.paidByName === oldName) p.paidByName = name; });
     reminders.forEach(r => { if (r.sentByName === oldName) r.sentByName = name; });
-    saveEntries(); saveBills(); savePayments(); saveReminders();
+    svcLog.forEach(s => { if (s.owner === oldName) s.owner = name; });
+    saveEntries(); saveBills(); savePayments(); saveReminders(); saveSvcLog();
   }
   if (oldUsername !== username) {
     entries.forEach(e => { if (e.addedBy === oldUsername) e.addedBy = username; });
     payments.forEach(p => { if (p.paidBy === oldUsername) p.paidBy = username; });
     reminders.forEach(r => { if (r.sentBy === oldUsername) r.sentBy = username; });
     bills.forEach(b => { if (b.ownerUsername === oldUsername) b.ownerUsername = username; });
-    saveEntries(); savePayments(); saveReminders(); saveBills();
+    svcLog.forEach(s => { if (s.addedBy === oldUsername) s.addedBy = username; });
+    saveEntries(); savePayments(); saveReminders(); saveBills(); saveSvcLog();
   }
-
   alert('सेव हो गया: ' + name + ' (यूजर: ' + username + ')');
   renderUserManagement();
   if (me && me.role === 'admin') { adminRender(); renderAdminBills(); }
 }
 
-/* ================== एडमिन — बाकी ================== */
+/* ================== एडमिन बाकी ================== */
 document.getElementById('share1').addEventListener('input', function() {
   let v = parseFloat(this.value); if (isNaN(v)) v = 0; if (v > 100) v = 100; if (v < 0) v = 0;
   document.getElementById('share2').value = 100 - v;
@@ -1260,7 +1415,6 @@ function ownerNameForUsername(username) {
   const u = users.find(x => x.username === username);
   return u ? u.name : (username || '');
 }
-
 function adminRenderStats() {
   const t1 = entries.filter(e => e.ownerRole === 'owner1' || e.owner === owner1Name()).reduce((s, e) => s + e.amount, 0);
   const t2 = entries.filter(e => e.ownerRole === 'owner2' || e.owner === owner2Name()).reduce((s, e) => s + e.amount, 0);
@@ -1276,7 +1430,6 @@ function adminRenderStats() {
   else if (diff > 0) el.textContent = owner2Name() + ' → ' + owner1Name() + ' को ' + money(diff);
   else el.textContent = owner1Name() + ' → ' + owner2Name() + ' को ' + money(-diff);
 }
-
 function adminRenderTable() {
   const body = document.getElementById('adminTbody');
   const empty = document.getElementById('adminEmpty');
@@ -1298,7 +1451,6 @@ function adminRenderTable() {
     body.appendChild(tr);
   });
 }
-
 function adminEditEntry(id) {
   const e = entries.find(x => x.id === id); if (!e) return;
   const o1 = owner1Name(), o2 = owner2Name();
@@ -1321,14 +1473,14 @@ function adminDeleteEntry(id) {
   saveEntries(); adminRender();
 }
 function clearAll() {
-  if (!confirm('सारा डेटा (खर्चा + बिल + पेमेंट + रिमाइंडर) मिट जाएगा। पक्का?')) return;
+  if (!confirm('सारा डेटा (खर्चा + बिल + पेमेंट + रिमाइंडर + सर्विस लॉग) मिट जाएगा। पक्का?')) return;
   if (!confirm('आखिरी बार — सच में सब मिटाना है?')) return;
-  entries = []; bills = []; payments = []; reminders = [];
-  saveEntries(); saveBills(); savePayments(); saveReminders();
+  entries = []; bills = []; payments = []; reminders = []; svcLog = [];
+  saveEntries(); saveBills(); savePayments(); saveReminders(); saveSvcLog();
   adminRender(); renderAdminBills();
 }
 
-/* सेवाएं एडमिन */
+/* सेवाएं */
 function renderServicesAdmin() {
   const body = document.getElementById('svcTbody');
   const empty = document.getElementById('svcEmpty');
@@ -1338,10 +1490,16 @@ function renderServicesAdmin() {
   empty.style.display = 'none';
   services.forEach(s => {
     const tr = document.createElement('tr');
+    tr.setAttribute('data-id', s.id);
     const typeLabel = s.type === 'kheti' ? '<span class="svc-tag kheti">खेती</span>' : '<span class="svc-tag other">अन्य</span>';
     tr.innerHTML = `<td>${esc(s.name)}${s.desc ? '<div style="font-size:11px;color:#888;">' + esc(s.desc) + '</div>' : ''}</td>
-      <td>${typeLabel}</td><td>${esc(s.price)}</td>
-      <td class="act"><button class="edit" onclick="editService(${s.id})">सुधारें</button><button class="del" onclick="deleteService(${s.id})">हटाएं</button></td>`;
+      <td>${typeLabel}</td>
+      <td><input type="text" class="rate-input svc-rate-input" value="${esc(s.price)}"></td>
+      <td class="act">
+        <button class="edit" onclick="updateServiceRate(${s.id})">रेट अपडेट</button>
+        <button class="edit" onclick="editService(${s.id})">सुधारें</button>
+        <button class="del" onclick="deleteService(${s.id})">हटाएं</button>
+      </td>`;
     body.appendChild(tr);
   });
 }
@@ -1357,6 +1515,18 @@ function addService() {
   document.getElementById('svcName').value = '';
   document.getElementById('svcPrice').value = '';
   document.getElementById('svcDesc').value = '';
+}
+function updateServiceRate(id) {
+  const row = document.querySelector('tr[data-id="' + id + '"]');
+  if (!row) return;
+  const input = row.querySelector('.svc-rate-input');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) { alert('रेट खाली नहीं'); return; }
+  const s = services.find(x => x.id === id); if (!s) return;
+  s.price = val;
+  saveServices(); renderServicesAdmin(); renderHomeServices();
+  alert('रेट अपडेट हो गया: ' + val);
 }
 function editService(id) {
   const s = services.find(x => x.id === id); if (!s) return;
@@ -1376,8 +1546,6 @@ function deleteService(id) {
 }
 
 /* एडमिन बिल */
-function custPaid(phone) { return payments.filter(p => p.custPhone === phone).reduce((s, p) => s + p.amount, 0); }
-
 function renderAdminBills() {
   const body = document.getElementById('adminBillsTbody');
   const empty = document.getElementById('adminBillsEmpty');
@@ -1390,16 +1558,14 @@ function renderAdminBills() {
     const paid = billPayments(b.id).reduce((s, p) => s + p.amount, 0);
     const due = b.total - paid;
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${esc(b.billNo)}</td><td>${esc(b.date)}</td>
-      <td>${esc(b.custName)}<div style="font-size:11px;color:#888;">${esc(b.custPhone)}</div></td>
+    tr.innerHTML = `<td>${esc(b.billNo)}${b.noBill ? '<div style="font-size:10px;color:#c0392b;">बिना बिल</div>' : ''}</td>
+      <td>${esc(b.date)}</td><td>${esc(b.custName)}<div style="font-size:11px;color:#888;">${esc(b.custPhone)}</div></td>
       <td><span class="tag ${(b.ownerRole === 'owner1' || b.owner === owner1Name()) ? 'o1' : 'o2'}">${esc(b.owner)}</span></td>
       <td class="amount">${money(b.total)}</td>
       <td class="amount" style="color:#1a7a4a;">${money(paid)}</td>
       <td class="amount" style="color:${due > 0 ? '#c0392b' : '#1a7a4a'};">${money(due)}</td>
-      <td class="act">
-        <button class="edit" onclick="adminViewBill(${b.id})">देखें</button>
-        <button class="del" onclick="adminDeleteBill(${b.id})">हटाएं</button>
-      </td>`;
+      <td>${b.photo ? '<img src="' + b.photo + '" class="photo-thumb" onclick="viewPhoto(\'' + b.photo + '\')">' : '—'}</td>
+      <td class="act"><button class="edit" onclick="adminViewBill(${b.id})">देखें</button><button class="del" onclick="adminDeleteBill(${b.id})">हटाएं</button></td>`;
     body.appendChild(tr);
   });
 }
@@ -1417,7 +1583,7 @@ function adminDeleteBill(id) {
 
 /* ================== बैकअप ================== */
 function exportData() {
-  const data = { entries, share1, services, bills, payments, reminders, users, exportedAt: new Date().toISOString() };
+  const data = { entries, share1, services, bills, payments, reminders, svcLog, users, exportedAt: new Date().toISOString() };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -1440,8 +1606,9 @@ function importData(ev) {
       if (Array.isArray(data.bills)) bills = data.bills;
       if (Array.isArray(data.payments)) payments = data.payments;
       if (Array.isArray(data.reminders)) reminders = data.reminders;
+      if (Array.isArray(data.svcLog)) svcLog = data.svcLog;
       if (Array.isArray(data.users) && data.users.length >= 2) users = data.users;
-      saveEntries(); saveServices(); saveBills(); savePayments(); saveReminders(); saveUsers();
+      saveEntries(); saveServices(); saveBills(); savePayments(); saveReminders(); saveSvcLog(); saveUsers();
       document.getElementById('share1').value = share1;
       document.getElementById('share2').value = 100 - share1;
       adminRender(); renderServicesAdmin(); renderAdminBills(); renderHomeServices(); renderUserManagement();
