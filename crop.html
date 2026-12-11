@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dream Josh – Smart ID Card Crop & Print</title>
+  <style>
+    /* ==================== GLOBAL STYLES ==================== */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    :root {
+      --nav-bg: #0f172a;
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --bg-grid: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+
+    body {
+      background-color: var(--bg-grid);
+      background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-size: 40px 40px;
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==================== NAVIGATION ==================== */
+    .top-nav {
+      background: var(--nav-bg); color: white; padding: 0.75rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.9rem; position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.2rem; cursor: pointer; }
+    .brand-icon { background: var(--primary); color: #000; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; }
+    .nav-links { display: flex; gap: 1.5rem; }
+    .nav-links a { color: #e2e8f0; text-decoration: none; transition: color 0.2s; cursor: pointer; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+    .mobile-menu-btn { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+
+    /* ==================== MAIN CONTAINER ==================== */
+    .page-container { flex: 1; display: flex; flex-direction: column; }
+    .page-section { display: none; flex: 1; flex-direction: column; }
+    .page-section.active { display: flex; }
+
+    /* ==================== HOME PAGE ==================== */
+    .toolbar-wrapper { background: white; padding: 1rem 2rem; display: flex; justify-content: center; gap: 0.75rem; flex-wrap: wrap; border-bottom: 1px solid var(--border); box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+    .tool-badge { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.8rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--text-main); background: #f8fafc; cursor: pointer; transition: all 0.2s; }
+    .tool-badge:hover { background: white; border-color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    
+    .hero { text-align: center; padding: 3rem 1rem 2rem; }
+    .hero-badge { display: inline-block; background: white; border: 1px solid var(--border); padding: 0.3rem 1rem; border-radius: 99px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 1rem; }
+    .hero h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -1px; }
+    .hero h1 span { color: var(--primary); }
+    .hero p { max-width: 600px; margin: 0 auto 1.5rem; color: var(--text-muted); font-size: 1.05rem; }
+    .hero-features { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-main); font-weight: 500; }
+    .hero-features span::before { content: "●"; color: var(--success); margin-right: 0.4rem; font-size: 0.7rem; }
+
+    .main-layout { display: grid; grid-template-columns: 260px 1fr 260px; gap: 2rem; max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; align-items: start; flex: 1; }
+    .sidebar-title { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 1rem; text-transform: uppercase; }
+    .doc-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .doc-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+    .doc-card:hover { border-color: var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); transform: translateY(-1px); }
+    .doc-icon { background: #f1f5f9; border-radius: 4px; width: 36px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: var(--text-muted); border-bottom: 2px solid var(--primary); flex-shrink: 0; }
+    .doc-info h4 { font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.1rem; }
+    .doc-info p { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; }
+
+    .workspace { background: white; border: 1px solid var(--border); border-radius: 12px; min-height: 400px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); position: relative; overflow: hidden; }
+    .workspace::after { content: ""; position: absolute; bottom: -50px; right: -50px; width: 200px; height: 200px; border: 1px solid #f1f5f9; border-radius: 50%; }
+    .workspace-icon { width: 50px; height: 50px; border: 2px dashed var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--text-muted); margin-bottom: 1rem; }
+    .workspace h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; text-align: center; }
+    .workspace p { font-size: 0.85rem; color: var(--text-muted); text-align: center; max-width: 300px; }
+    .workspace-actions { display: none; margin-top: 1.5rem; width: 100%; max-width: 400px; }
+    .workspace-actions input { width: 100%; padding: 0.6rem; margin-bottom: 0.5rem; border: 1px solid var(--border); border-radius: 6px; }
+    .workspace-actions button { width: 100%; padding: 0.6rem; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+    .workspace-actions button:hover { background: var(--primary-hover); }
+
+    /* ==================== SUB PAGES (TOOLS, ABOUT, ETC) ==================== */
+    .sub-page-content { max-width: 900px; margin: 2rem auto; padding: 0 1rem; width: 100%; }
+    .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 2rem; border: 1px solid var(--border); }
+    .card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; }
+    .card p { color: var(--text-muted); margin-bottom: 1rem; }
+    
+    /* ==================== ADMIN STYLES ==================== */
+    .login-box { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; margin: 4rem auto; }
+    .login-box h2 { text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #475569; }
+    .form-group input { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+    .btn { padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: none; font-size: 0.9rem; transition: 0.2s; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: white; border: 1px solid var(--border); color: var(--text-main); }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #dc2626; }
+
+    .admin-container { display: none; max-width: 1000px; margin: 0 auto; padding: 2rem 1rem; width: 100%; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+    .admin-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 2rem; border: 1px solid var(--border); }
+    .admin-card h3 { font-size: 1.2rem; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
+    .grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .doc-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
+    .doc-row input { flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; }
+    .actions-bar { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem; }
+
+    /* ==================== FOOTER ==================== */
+    .site-footer { border-top: 1px solid var(--border); padding: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text-muted); background: white; margin-top: auto; }
+    .admin-float { position: fixed; bottom: 20px; right: 20px; background: var(--nav-bg); color: white; padding: 0.6rem 1.2rem; border-radius: 99px; text-decoration: none; font-size: 0.8rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 100; cursor: pointer; }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 900px) {
+      .main-layout { grid-template-columns: 1fr; }
+      .sidebar-column { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+      .sidebar-title { grid-column: 1 / -1; }
+      .workspace { min-height: 300px; order: -1; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: var(--nav-bg); padding: 1rem; }
+      .nav-links.open { display: flex; }
+      .mobile-menu-btn { display: block; }
+      .admin-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <nav class="top-nav">
+    <div class="nav-brand" onclick="navigate('home')">
+      <div class="brand-icon">SC</div> Dream Josh
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a onclick="navigate('home')" id="nav-home" class="active">Home</a>
+      <a onclick="navigate('tools')" id="nav-tools">All Tools</a>
+      <a onclick="navigate('print')" id="nav-print">Print Sizes</a>
+      <a onclick="navigate('how')" id="nav-how">How it works</a>
+      <a onclick="navigate('about')" id="nav-about">About Us</a>
+      <a onclick="navigate('contact')" id="nav-contact">Contact</a>
+    </div>
+    <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+  </nav>
+
+  <!-- MAIN CONTAINER -->
+  <div class="page-container">
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <div id="page-home" class="page-section active">
+      <div class="toolbar-wrapper" id="topToolbar"></div>
+      
+      <header class="hero">
+        <div class="hero-badge">100% BROWSER-BASED · NO UPLOAD TO ANY SERVER</div>
+        <h1>Welcome to <span>Dream Josh</span></h1>
+        <p>Pick your document, upload your Id Card PDF or a plain photo, choose 4x6 photo-paper or A4 sheet, and Ready to Print front-and-back layout.</p>
+        <div class="hero-features">
+          <span>Works on mobile & desktop</span>
+          <span>No sign-up required</span>
+          <span>Files never leave your device</span>
+          <span>Supports password-protected PDFs</span>
+        </div>
+      </header>
+
+      <main class="main-layout">
+        <div class="sidebar-column">
+          <div class="sidebar-title">Identity Documents</div>
+          <div class="doc-list" id="leftDocList"></div>
+        </div>
+
+        <div class="workspace" id="workspace">
+          <div id="workspaceDefault">
+            <div class="workspace-icon" style="margin: 0 auto 1rem;">?</div>
+            <h2>Select a document to begin</h2>
+            <p>Choose any tool from the left or right — your workspace will appear right here.</p>
+          </div>
+          <div class="workspace-actions" id="workspaceActions">
+            <h3 style="margin-bottom: 0.5rem; text-align: center;" id="selectedDocTitle"></h3>
+            <input type="file" accept="image/*,.pdf">
+            <button onclick="alert('Auto Crop simulation complete! Your layout is ready to print.')">Upload & Auto Crop</button>
+            <button onclick="closeWorkspace()" style="background: #64748b; margin-top: 0.5rem;">Cancel</button>
+          </div>
+        </div>
+
+        <div class="sidebar-column">
+          <div class="sidebar-title">Identity Documents</div>
+          <div class="doc-list" id="rightDocList"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ==================== ALL TOOLS PAGE ==================== -->
+    <div id="page-tools" class="page-section">
+      <div class="sub-page-content">
+        <h1 style="margin-bottom: 1rem;">All ID Tools</h1>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Select any document to start cropping and printing.</p>
+        <div class="grid-form" id="allToolsGrid"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PRINT SIZES PAGE ==================== -->
+    <div id="page-print" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>Print Output Specifications</h2>
+          <p>Every document on this site can be exported in either of these two print-ready layouts.</p>
+          <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+              <tr style="background: #f8fafc; text-align: left;">
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Output</th>
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Pixels</th>
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Orientation</th>
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Best for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">4x6 Photo Paper</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">1200 × 1800 px</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Portrait</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">PVC card printing at a photo studio</td>
+              </tr>
+              <tr>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">A4 Sheet</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">3508 × 2480 px</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Landscape</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Multiple cards on a home/office printer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HOW IT WORKS PAGE ==================== -->
+    <div id="page-how" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>How the crop & print tool works</h2>
+          <p>Four simple steps, entirely inside your browser.</p>
+          <ol style="margin-left: 1.5rem; color: var(--text-muted); line-height: 2;">
+            <li><strong>Choose your document</strong> — Tap the ID card you need.</li>
+            <li><strong>Upload your PDF or photo</strong> — Select your file. Enter password if protected.</li>
+            <li><strong>Pick a paper size</strong> — Choose 4x6 photo paper, A4 sheet, or both.</li>
+            <li><strong>Print instantly</strong> — Get a correctly cropped, front-and-back print layout.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ABOUT PAGE ==================== -->
+    <div id="page-about" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>About Dream Josh</h2>
+          <p>Dream Josh is a free, browser-based utility designed to help you crop and arrange ID cards (like Aadhaar, PAN, Voter ID) into print-ready layouts.</p>
+          <p><strong>Privacy First:</strong> We do not upload, store, or transmit your files. All processing happens locally in your browser using HTML5 Canvas.</p>
+          <p><strong>No Sign-Up:</strong> Use the tools instantly. No account needed.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CONTACT PAGE ==================== -->
+    <div id="page-contact" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>Contact Us</h2>
+          <p>Have a feature request or found a bug? Drop us a message.</p>
+          <form onsubmit="event.preventDefault(); alert('Message sent successfully! (Demo)'); this.reset();">
+            <div class="form-group"><label>Name</label><input type="text" required></div>
+            <div class="form-group"><label>Email</label><input type="email" required></div>
+            <div class="form-group"><label>Message</label><input type="text" required style="height: 80px;"></div>
+            <button class="btn btn-primary" type="submit">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ADMIN LOGIN & DASHBOARD ==================== -->
+    <div id="page-admin" class="page-section">
+      <!-- Login -->
+      <div class="login-box" id="adminLoginBox">
+        <h2>🔒 Admin Login</h2>
+        <div class="form-group"><label>Username</label><input type="text" id="adminUser" placeholder="admin"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="••••••••"></div>
+        <button class="btn btn-primary" style="width: 100%;" onclick="adminLogin()">Login</button>
+      </div>
+
+      <!-- Dashboard -->
+      <div class="admin-container" id="adminDashboard">
+        <div class="admin-header">
+          <h1>⚙️ Admin Panel</h1>
+          <div>
+            <button class="btn btn-secondary" onclick="navigate('home')">← Back to Home</button>
+            <button class="btn btn-danger" onclick="adminLogout()">Logout</button>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3>Top Toolbar Badges</h3>
+          <div id="toolbarEditGrid" class="grid-form"></div>
+        </div>
+
+        <div class="admin-card">
+          <h3>Left Sidebar Documents</h3>
+          <div id="leftDocsEdit"></div>
+        </div>
+
+        <div class="admin-card">
+          <h3>Right Sidebar Documents</h3>
+          <div id="rightDocsEdit"></div>
+        </div>
+
+        <div class="actions-bar">
+          <button class="btn btn-danger" onclick="resetData()">Reset to Default</button>
+          <button class="btn btn-primary" onclick="saveAdminData()">💾 Save All Changes</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="site-footer">
+    © 2026 Dream Josh · 100% browser-based · Your files never leave your device.
+  </footer>
+
+  <div class="admin-float" onclick="navigate('admin')">🔒 Admin</div>
+
+  <script>
+    // ==================== DATA MANAGEMENT ====================
+    const defaultData = {
+      toolbar: [
+        { icon: '🖨️', name: 'Smart Print Hub' },
+        { icon: '💳', name: 'PVC Card Print' },
+        { icon: '📑', name: 'Multiple ID Print' },
+        { icon: '📱', name: 'WhatsApp Print' },
+        { icon: '📸', name: 'Passport Photo' },
+        { icon: '🧑‍🌾', name: 'Farmer Card' },
+        { icon: '📜', name: 'Affidavit Format' },
+        { icon: '🏦', name: 'Bank Application' },
+        { icon: '💰', name: 'Service Rate List' }
+      ],
+      leftDocs: [
+        { code: 'AAD', name: 'Aadhaar', type: '4x6 / A4' },
+        { code: 'PAN', name: 'PAN', type: '4x6 / A4' },
+        { code: 'EPIC', name: 'Voter', type: '4x6 / A4' },
+        { code: 'ABY', name: 'Ayushman', type: '4x6 / A4' },
+        { code: 'ABHA', name: 'ABHA', type: '4x6 / A4' },
+        { code: 'APAAR', name: 'APAAR', type: '4x6 / A4' }
+      ],
+      rightDocs: [
+        { code: 'ESHRAM', name: 'e-Shram', type: '4x6 / A4' },
+        { code: 'KISAN', name: 'Kisan ID', type: '4x6 / A4' },
+        { code: 'PPT', name: 'Passport', type: '4x6 / A4' },
+        { code: 'DL', name: 'DL', type: '4x6 / A4' },
+        { code: 'RC', name: 'Ration Card', type: '4x6 / A4' },
+        { code: 'ID', name: 'Any Other ID', type: '4x6 / A4' }
+      ]
+    };
+
+    let appData = null;
+    let editData = null;
+
+    function loadAppData() {
+      const saved = localStorage.getItem('dreamJoshData');
+      appData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
+      editData = JSON.parse(JSON.stringify(appData)); // For admin editing
+    }
+
+    // ==================== PAGE NAVIGATION ====================
+    function navigate(pageId) {
+      // Hide all pages
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      // Show target page
+      const target = document.getElementById('page-' + pageId);
+      if(target) target.classList.add('active');
+
+      // Update nav links active state
+      document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+      const activeLink = document.getElementById('nav-' + pageId);
+      if(activeLink) activeLink.classList.add('active');
+
+      // Close mobile menu
+      document.getElementById('navLinks').classList.remove('open');
+
+      // If navigating to admin, reset login state
+      if(pageId === 'admin') {
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('adminLoginBox').style.display = 'block';
+      }
+    }
+
+    // ==================== RENDER HOME PAGE ====================
+    function renderHome() {
+      // Toolbar
+      document.getElementById('topToolbar').innerHTML = appData.toolbar.map(t => `
+        <div class="tool-badge"><span>${t.icon}</span> ${t.name}</div>
+      `).join('');
+
+      // Doc cards
+      const renderDocCards = (docs, containerId) => {
+        document.getElementById(containerId).innerHTML = docs.map(d => `
+          <div class="doc-card" onclick="openWorkspace('${d.name}')">
+            <div class="doc-icon">${d.code}</div>
+            <div class="doc-info"><h4>${d.name}</h4><p>${d.type}</p></div>
+          </div>
+        `).join('');
+      };
+      renderDocCards(appData.leftDocs, 'leftDocList');
+      renderDocCards(appData.rightDocs, 'rightDocList');
+
+      // All Tools Grid
+      const allDocs = [...appData.leftDocs, ...appData.rightDocs];
+      document.getElementById('allToolsGrid').innerHTML = allDocs.map(d => `
+        <div class="doc-card" onclick="openWorkspace('${d.name}'); navigate('home');">
+          <div class="doc-icon">${d.code}</div>
+          <div class="doc-info"><h4>${d.name}</h4><p>${d.type}</p></div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== WORKSPACE LOGIC ====================
+    function openWorkspace(docName) {
+      document.getElementById('workspaceDefault').style.display = 'none';
+      document.getElementById('workspaceActions').style.display = 'block';
+      document.getElementById('selectedDocTitle').innerText = docName + ' Workspace';
+    }
+
+    function closeWorkspace() {
+      document.getElementById('workspaceDefault').style.display = 'block';
+      document.getElementById('workspaceActions').style.display = 'none';
+    }
+
+    // ==================== ADMIN LOGIN ====================
+    function adminLogin() {
+      const user = document.getElementById('adminUser').value.trim();
+      const pass = document.getElementById('adminPass').value.trim();
+      
+      if (user === 'admin' && pass === 'admin123') {
+        document.getElementById('adminLoginBox').style.display = 'none';
+        document.getElementById('adminDashboard').style.display = 'block';
+        renderAdminForms();
+      } else {
+        alert('❌ Invalid credentials! Use "admin" / "admin123"');
+      }
+    }
+
+    function adminLogout() {
+      document.getElementById('adminDashboard').style.display = 'none';
+      document.getElementById('adminLoginBox').style.display = 'block';
+      document.getElementById('adminUser').value = '';
+      document.getElementById('adminPass').value = '';
+      editData = JSON.parse(JSON.stringify(appData)); // Reset edits
+    }
+
+    // ==================== RENDER ADMIN FORMS ====================
+    function renderAdminForms() {
+      // Toolbar
+      document.getElementById('toolbarEditGrid').innerHTML = editData.toolbar.map((t, i) => `
+        <div class="form-group">
+          <label>Badge ${i + 1}</label>
+          <div class="doc-row">
+            <input type="text" value="${t.icon}" style="width: 50px; text-align:center;" oninput="editToolbar(${i}, 'icon', this.value)">
+            <input type="text" value="${t.name}" oninput="editToolbar(${i}, 'name', this.value)">
+          </div>
+        </div>
+      `).join('');
+
+      renderDocEditor('leftDocsEdit', 'leftDocs');
+      renderDocEditor('rightDocsEdit', 'rightDocs');
+    }
+
+    function renderDocEditor(containerId, dataKey) {
+      document.getElementById(containerId).innerHTML = editData[dataKey].map((d, i) => `
+        <div class="doc-row">
+          <input type="text" value="${d.code}" placeholder="Code" style="width: 80px;" oninput="editDoc('${dataKey}', ${i}, 'code', this.value)">
+          <input type="text" value="${d.name}" placeholder="Name" oninput="editDoc('${dataKey}', ${i}, 'name', this.value)">
+          <input type="text" value="${d.type}" placeholder="Type" style="width: 100px;" oninput="editDoc('${dataKey}', ${i}, 'type', this.value)">
+          <button class="btn btn-danger" style="padding:0.4rem 0.6rem;" onclick="removeDoc('${dataKey}', ${i})">✕</button>
+        </div>
+      `).join('') + `
+        <button class="btn btn-secondary" style="margin-top: 0.5rem; font-size: 0.8rem;" onclick="addDoc('${dataKey}')">+ Add Document</button>
+      `;
+    }
+
+    // ==================== ADMIN EDITING ====================
+    function editToolbar(index, field, value) { editData.toolbar[index][field] = value; }
+    function editDoc(dataKey, index, field, value) { editData[dataKey][index][field] = value; }
+    
+    function addDoc(dataKey) {
+      editData[dataKey].push({ code: 'NEW', name: 'New Doc', type: '4x6 / A4' });
+      renderAdminForms();
+    }
+
+    function removeDoc(dataKey, index) {
+      if (confirm('Remove this document?')) {
+        editData[dataKey].splice(index, 1);
+        renderAdminForms();
+      }
+    }
+
+    function saveAdminData() {
+      localStorage.setItem('dreamJoshData', JSON.stringify(editData));
+      appData = JSON.parse(JSON.stringify(editData)); // Update live app data
+      renderHome(); // Re-render home immediately
+      alert('✅ Changes saved successfully!');
+    }
+
+    function resetData() {
+      if (confirm('Reset everything to default? This cannot be undone.')) {
+        localStorage.removeItem('dreamJoshData');
+        appData = JSON.parse(JSON.stringify(defaultData));
+        editData = JSON.parse(JSON.stringify(defaultData));
+        renderHome();
+        renderAdminForms();
+        alert('🔄 Data reset to default.');
+      }
+    }
+
+    // ==================== INIT ====================
+    loadAppData();
+    renderHome();
+  </script>
+</body>
+</html>
