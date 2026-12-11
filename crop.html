@@ -4,28 +4,27 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dream Josh – Smart ID Card Crop & Print</title>
+  <!-- Cropper.js CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  
   <style>
     /* ==================== DREAM JOSH THEME ==================== */
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-family), sans-serif; }
     
     :root {
-      /* Dream Josh Colors based on website */
-      --nav-bg: #0f172a; /* Deep Blue */
-      --primary: #f59e0b; /* Golden Yellow */
+      --nav-bg: #0f172a;
+      --primary: #f59e0b; 
       --primary-hover: #d97706;
-      --accent: #3b82f6; /* Blue */
+      --accent: #3b82f6; 
       --bg-body: #f8fafc;
       --text-main: #1e293b;
       --text-muted: #64748b;
       --border: #e2e8f0;
       --success: #10b981;
       --danger: #ef4444;
-      
-      /* Card Text Formatting Variables */
-      --card-text-color: #1e293b;
-      --card-text-size: 0.75rem;
-      --card-text-weight: normal;
-      --card-text-style: normal;
+      --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
     body {
@@ -62,10 +61,10 @@
     .page-section.active { display: flex; }
 
     /* ==================== HOME PAGE ==================== */
-    .hero { text-align: center; padding: 3rem 1rem 2rem; }
+    .hero { text-align: center; padding: 2rem 1rem 1rem; }
     .hero h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -1px; color: #0f172a; }
     .hero h1 span { color: var(--primary); }
-    .hero p { max-width: 600px; margin: 0 auto 1.5rem; color: var(--text-muted); font-size: 1rem; }
+    .hero p { max-width: 600px; margin: 0 auto 1rem; color: var(--text-muted); font-size: 1rem; }
     .hero-features { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-main); font-weight: 600; }
     .hero-features span::before { content: "✦"; color: var(--primary); margin-right: 0.4rem; font-size: 0.8rem; }
 
@@ -92,12 +91,21 @@
     .tool-header h2 { font-size: 1.4rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.2rem; }
     .tool-header p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; }
 
-    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.5rem; }
     .form-group label { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-    .form-group input[type="file"], .form-group input[type="password"], .form-group select {
-      padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; color: var(--text-main); background: #f8fafc; width: 100%;
+    .form-group input[type="file"], .form-group input[type="password"], .form-group select, .form-group input[type="text"], .form-group textarea {
+      padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; color: var(--text-main); background: #f8fafc; width: 100%; font-family: inherit;
     }
     
+    /* Drag & Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--border); border-radius: 8px; padding: 2rem; text-align: center; background: #f8fafc; cursor: pointer; transition: 0.2s;
+    }
+    .drop-zone.dragover { border-color: var(--primary); background: #fffbeb; }
+    .drop-zone input { display: none; }
+    .drop-zone p { font-weight: 600; color: var(--text-main); margin-bottom: 0.2rem; }
+    .drop-zone small { color: var(--text-muted); }
+
     .format-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 0.5rem; }
     .format-option { border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; text-align: center; cursor: pointer; transition: all 0.2s; background: #f8fafc; }
     .format-option:hover { border-color: var(--primary); background: white; }
@@ -108,11 +116,18 @@
     .btn-generate { background: var(--primary); color: #000; border: none; padding: 0.8rem; border-radius: 6px; font-weight: 800; font-size: 0.95rem; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; width: 100%; }
     .btn-generate:hover { background: var(--primary-hover); }
 
-    /* ==================== FARMER CARD PREVIEW ==================== */
-    .farmer-preview-section { margin-top: 1.5rem; background: #f8fafc; border: 1px dashed var(--border); border-radius: 8px; padding: 1rem; }
+    /* Crop Area */
+    #imageToCrop { max-width: 100%; display: none; }
+    .crop-container { display: none; margin-top: 1rem; text-align: center; background: #f1f5f9; padding: 1rem; border-radius: 8px;}
+    .crop-container img { max-width: 100%; max-height: 300px; display: block; margin: 0 auto; }
+
+    /* ==================== FARMER & BANK PREVIEW ==================== */
+    .farmer-preview-section { margin-top: 1.5rem; background: #f8fafc; border: 1px dashed var(--border); border-radius: 8px; padding: 1rem; position: relative; }
+    .watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-size: 2rem; font-weight: 900; color: rgba(0,0,0,0.05); pointer-events: none; text-transform: uppercase; }
+    
     .id-card {
       width: 100%; max-width: 360px; background: white; border: 1px solid #cbd5e1; border-radius: 10px;
-      padding: 1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 0 auto 1rem; position: relative;
+      padding: 1rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin: 0 auto 1rem; position: relative; overflow: hidden;
     }
     .card-front { display: flex; gap: 1rem; }
     .card-photo {
@@ -123,8 +138,9 @@
     .card-photo img { width: 100%; height: 100%; object-fit: cover; }
     
     .card-details { flex: 1; line-height: 1.4; }
-    .card-details p { margin-bottom: 0.2rem; color: var(--card-text-color); font-size: var(--card-text-size); font-weight: var(--card-text-weight); font-style: var(--card-text-style); }
+    .card-details p { margin-bottom: 0.2rem; color: var(--text-main); font-size: 0.75rem; }
     .card-details strong { color: #64748b; font-weight: 600; display: inline-block; width: 55px; }
+    .qr-container { position: absolute; bottom: 10px; right: 10px; width: 40px; height: 40px; }
     
     .card-back { font-size: 0.65rem; }
     .card-back h4 { text-align: center; margin-bottom: 0.5rem; color: var(--text-main); }
@@ -133,6 +149,9 @@
 
     /* ==================== ADMIN & LOGIN ==================== */
     .sub-page-content { max-width: 900px; margin: 2rem auto; padding: 0 1rem; width: 100%; }
+    .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 2rem; border: 1px solid var(--border); }
+    .card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; }
+    
     .login-box { background: white; padding: 2.5rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 400px; margin: 4rem auto; border-top: 4px solid var(--primary); }
     .login-box h2 { text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; color: #0f172a; }
     .form-group-admin { margin-bottom: 1rem; }
@@ -180,6 +199,8 @@
       .mobile-menu-btn { display: block; }
       .admin-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
       .format-grid { grid-template-columns: 1fr; }
+      .card-front { flex-direction: column; align-items: center; }
+      .card-details { text-align: center; }
     }
   </style>
 </head>
@@ -230,25 +251,29 @@
             <p>Choose any tool from the left or right — your workspace will appear right here.</p>
           </div>
 
-          <!-- Generic ID Tool Content -->
+          <!-- 1. GENERIC ID TOOL (Aadhaar, PAN, etc.) -->
           <div class="tool-content" id="toolContent">
             <div class="tool-header">
               <h2 id="selectedDocTitle">Aadhaar Crop & Print</h2>
-              <p>Upload your PDF (or a scanned photo).</p>
+              <p>Upload your PDF or Image, crop it, and download.</p>
             </div>
             
             <div class="form-group">
-              <label>Upload PDF or Photo</label>
-              <input type="file" accept="image/*,.pdf">
+              <label>Upload File</label>
+              <div class="drop-zone" id="dropZone">
+                <input type="file" id="fileInput" accept="image/*">
+                <p>Drag & Drop File Here</p>
+                <small>or click to browse (JPG, PNG)</small>
+              </div>
+            </div>
+
+            <div class="crop-container" id="cropContainer">
+              <img id="imageToCrop" src="" alt="Image to crop">
+              <button class="btn btn-primary" style="margin-top:0.5rem;" onclick="cropImage()">✂️ Crop Image</button>
             </div>
 
             <div class="form-group">
-              <label>PDF Password (If Locked)</label>
-              <input type="password" placeholder="Enter password, leave blank if not protected">
-            </div>
-
-            <div class="form-group">
-              <label>Output Paper Format</label>
+              <label>Output Format</label>
               <div class="format-grid">
                 <div class="format-option active" onclick="selectFormat(this)">
                   <h4>4x6 Photo</h4>
@@ -256,19 +281,15 @@
                 </div>
                 <div class="format-option" onclick="selectFormat(this)">
                   <h4>A4 Sheet</h4>
-                  <p>Landscape · Office print</p>
-                </div>
-                <div class="format-option" onclick="selectFormat(this)">
-                  <h4>Both</h4>
-                  <p>4x6 + A4</p>
+                  <p>Landscape · Office</p>
                 </div>
               </div>
             </div>
 
-            <button class="btn-generate" onclick="alert('Processing complete! Print layout generated.')">Crop & Generate Print</button>
+            <button class="btn-generate" onclick="downloadImage()">⬇️ Download Cropped Image</button>
           </div>
 
-          <!-- FARMER CARD SPECIFIC TOOL CONTENT -->
+          <!-- 2. FARMER ID TOOL -->
           <div class="tool-content" id="farmerToolContent">
             <div class="tool-header">
               <h2>Farmer ID Card Print</h2>
@@ -277,79 +298,127 @@
             
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
               <div>
-                <h3>Step 1: Crop Photo From PDF</h3>
-                <div class="form-group" style="border: 2px dashed var(--border); padding: 1rem; text-align: center; cursor: pointer;" onclick="document.getElementById('pdfInput').click()">
+                <h3>Step 1: Upload Farmer Data</h3>
+                <div class="drop-zone" onclick="document.getElementById('pdfInput').click()">
                   <div style="font-size: 2rem;">📄</div>
-                  <p style="font-weight: 600; color: var(--text-main);">Choose File (PDF)</p>
-                  <small style="color: var(--text-muted);">Select Farmer Registry PDF</small>
-                  <input type="file" id="pdfInput" accept=".pdf" onchange="handlePdfUpload(event)">
-                </div>
-                
-                <div id="cropContainer" style="display: none; margin-top: 1rem; text-align: center;">
-                  <svg id="cropCanvas" width="300" height="220" style="background:#fff; border:1px solid #cbd5e1; max-width:100%; border-radius:4px;">
-                    <rect x="0" y="0" width="300" height="220" fill="#f8fafc" />
-                    <text x="10" y="20" font-size="8" fill="#64748b">Farmer Registry - Page 1</text>
-                    <rect id="mockPhotoArea" x="20" y="30" width="80" height="100" fill="#e2e8f0" stroke="#cbd5e1" />
-                    <text x="25" y="80" font-size="8" fill="#94a3b8">Photo Here</text>
-                    <rect x="120" y="40" width="150" height="6" fill="#e2e8f0" />
-                    <rect x="120" y="55" width="120" height="6" fill="#e2e8f0" />
-                    <rect x="120" y="70" width="140" height="6" fill="#e2e8f0" />
-                    <rect x="120" y="85" width="100" height="6" fill="#e2e8f0" />
-                    <rect id="selectionBox" x="0" y="0" width="0" height="0" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="1.5" display="none"/>
-                  </svg>
-                  <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;">Mouse se photo ke upar area drag karein crop karne ke liye.</p>
-                  <button class="btn btn-primary" style="margin-top:0.5rem; font-size:0.8rem;" onclick="applyCrop()">Apply Crop</button>
+                  <p>Choose PDF or Image</p>
+                  <input type="file" id="pdfInput" accept=".pdf,image/*" onchange="alert('File Uploaded!')">
                 </div>
               </div>
 
               <div>
-                <h3>Step 2: Review & Edit Details</h3>
+                <h3>Step 2: Select Farmer</h3>
                 <div class="form-group">
                   <label>Select Farmer ID</label>
-                  <select id="farmerSelect" onchange="loadFarmerData(this.value)">
-                    <!-- Populated by JS -->
-                  </select>
+                  <select id="farmerSelect" onchange="loadFarmerData(this.value)"></select>
                 </div>
-                <div style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
+                <div style="max-height: 150px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">
                   <table style="width:100%; border-collapse:collapse; font-size:0.75rem;">
                     <thead style="background:#f8fafc; position:sticky; top:0;">
-                      <tr><th style="padding:0.4rem; text-align:left;">District</th><th style="padding:0.4rem; text-align:left;">Sub Dist</th><th style="padding:0.4rem; text-align:left;">Village</th><th style="padding:0.4rem; text-align:left;">S No</th><th style="padding:0.4rem; text-align:left;">Area</th></tr>
+                      <tr><th style="padding:0.4rem;">District</th><th style="padding:0.4rem;">Village</th><th style="padding:0.4rem;">Area</th></tr>
                     </thead>
-                    <tbody id="landTableBody">
-                      <!-- Populated by JS -->
-                    </tbody>
+                    <tbody id="landTableBody"></tbody>
                   </table>
                 </div>
-                <button class="btn btn-secondary" style="margin-top:0.5rem; width:100%;" onclick="alert('Details extracted!')">Extract & Review</button>
               </div>
             </div>
 
-            <!-- Live Preview inside Workspace -->
             <div class="farmer-preview-section" id="farmerPreviewSection">
-              <h3 style="text-align:center; margin-bottom:0.5rem;">Live Card Preview</h3>
-              <div class="id-card card-front">
+              <div class="watermark" id="cardWatermark">DREAM JOSH</div>
+              <h3 style="text-align:center; margin-bottom:0.5rem;">Live Preview</h3>
+              
+              <div class="id-card card-front" id="captureCardFront">
                 <div class="card-photo" id="previewPhoto">Photo</div>
                 <div class="card-details">
-                  <p><strong>Name:</strong> <span id="previewName">Sita Kumari</span></p>
-                  <p><strong>Father:</strong> <span id="previewFather">Ram Singh</span></p>
-                  <p><strong>DOB:</strong> <span id="previewDOB">01/01/2060</span></p>
-                  <p><strong>Mobile:</strong> <span id="previewMobile">8700353999</span></p>
-                  <p><strong>Aadhaar:</strong> <span id="previewAadhaar">XXXX 2112 XXXX</span></p>
-                  <p><strong>Farmer ID:</strong> <span id="previewFarmerID">XXXX111313213</span></p>
+                  <p><strong>Name:</strong> <span id="previewName">--</span></p>
+                  <p><strong>Father:</strong> <span id="previewFather">--</span></p>
+                  <p><strong>DOB:</strong> <span id="previewDOB">--</span></p>
+                  <p><strong>Mobile:</strong> <span id="previewMobile">--</span></p>
+                  <p><strong>Farmer ID:</strong> <span id="previewFarmerID">--</span></p>
                 </div>
+                <div class="qr-container" id="qrcode"></div>
               </div>
-              <div class="id-card card-back">
+
+              <div class="id-card card-back" id="captureCardBack">
+                <div class="watermark" id="cardWatermarkBack">DREAM JOSH</div>
                 <h4>Land Details</h4>
                 <table>
-                  <thead><tr><th>Dist</th><th>Sub Dist</th><th>Village</th><th>S No</th><th>Area</th></tr></thead>
+                  <thead><tr><th>Dist</th><th>Village</th><th>S No</th><th>Area</th></tr></thead>
                   <tbody id="previewLandBody"></tbody>
                 </table>
               </div>
             </div>
             
             <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:0.5rem;">
-              <button class="btn btn-primary" onclick="alert('Final card generated! Ready to print.')">Generate Final</button>
-              <button class="btn btn-secondary" onclick="window.print()">Print</button>
+              <button class="btn btn-primary" onclick="downloadFarmerCard()">⬇️ Download Card (PNG)</button>
+              <button class="btn btn-secondary" onclick="window.print()">🖨️ Print</button>
+            </div>
+          </div>
+
+          <!-- 3. BANK APPLICATION TOOL -->
+          <div class="tool-content" id="bankToolContent">
+            <div class="tool-header">
+              <h2>Bank Application Generator</h2>
+              <p>Fill the details below to generate a printable bank application form.</p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Bank Name</label>
+                <select id="bankName">
+                  <option>State Bank of India</option>
+                  <option>HDFC Bank</option>
+                  <option>ICICI Bank</option>
+                  <option>Punjab National Bank</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Branch</label>
+                <input type="text" id="bankBranch" placeholder="e.g. Main Branch, Delhi">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div class="form-group">
+                <label>Account Holder Name</label>
+                <input type="text" id="accName" placeholder="Enter full name">
+              </div>
+              <div class="form-group">
+                <label>Account Number</label>
+                <input type="text" id="accNo" placeholder="Enter account number">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Application Subject</label>
+              <input type="text" id="appSubject" placeholder="e.g. Request for Address Change" value="Request for Address Change">
+            </div>
+
+            <div class="form-group">
+              <label>Application Body</label>
+              <textarea id="appBody" rows="3" placeholder="Write your application here...">I kindly request you to update my address in your bank records as per the details provided above. Thank you.</textarea>
+            </div>
+
+            <button class="btn-generate" onclick="generateBankApp()">Generate Application</button>
+            
+            <div id="bankPreview" style="display:none; margin-top:2rem; border:1px solid var(--border); padding:2rem; background:white; border-radius:8px;">
+              <div style="text-align:center; margin-bottom:1.5rem;">
+                <h2 id="pBankName" style="color:#0f172a; margin-bottom:0.2rem;">State Bank of India</h2>
+                <p id="pBankBranch" style="font-size:0.9rem; color:var(--text-muted);">Main Branch, Delhi</p>
+                <hr style="margin:1rem 0; border:0; border-top:1px solid var(--border);">
+              </div>
+              <p style="font-size:0.9rem;"><strong>To,</strong><br>The Branch Manager,<br><span id="pBankName2">State Bank of India</span></p>
+              <p style="font-size:0.9rem; margin-top:1rem;"><strong>Subject:</strong> <span id="pSubject">Request for Address Change</span></p>
+              <p style="font-size:0.9rem; margin-top:1rem;"><strong>Respected Sir/Madam,</strong></p>
+              <p id="pBody" style="font-size:0.9rem; margin-top:0.5rem; line-height:1.8;">I kindly request you...</p>
+              <div style="display:flex; justify-content:space-between; margin-top:2rem; font-size:0.9rem;">
+                <div><strong>Name:</strong> <span id="pAccName">-</span></div>
+                <div><strong>Acc No:</strong> <span id="pAccNo">-</span></div>
+              </div>
+              <p style="text-align:right; margin-top:2rem; font-size:0.9rem;"><strong>Signature:</strong> ___________________</p>
+              <div style="margin-top:2rem; text-align:center;">
+                <button class="btn btn-primary" onclick="window.print()">Print Application</button>
+              </div>
             </div>
           </div>
 
@@ -365,8 +434,85 @@
     <!-- ==================== ALL TOOLS PAGE ==================== -->
     <div id="page-tools" class="page-section">
       <div class="sub-page-content">
-        <h1 style="margin-bottom: 1rem;">All ID Tools</h1>
+        <h1 style="margin-bottom: 1rem;">All Tools</h1>
         <div class="doc-list" id="allToolsGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PRINT SIZES PAGE ==================== -->
+    <div id="page-print" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>Print Output Specifications</h2>
+          <p>Every document on this site can be exported in either of these two print-ready layouts.</p>
+          <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+              <tr style="background: #f8fafc; text-align: left;">
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Output</th>
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Pixels</th>
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Orientation</th>
+                <th style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Best for</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">4x6 Photo Paper</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">1200 × 1800 px</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Portrait</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">PVC card printing at a photo studio</td>
+              </tr>
+              <tr>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">A4 Sheet</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">3508 × 2480 px</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Landscape</td>
+                <td style="padding: 0.75rem; border-bottom: 1px solid var(--border);">Multiple cards on a home/office printer</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== HOW IT WORKS PAGE ==================== -->
+    <div id="page-how" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>How the crop & print tool works</h2>
+          <p>Four simple steps, entirely inside your browser.</p>
+          <ol style="margin-left: 1.5rem; color: var(--text-muted); line-height: 2;">
+            <li><strong>Choose your document</strong> — Tap the ID card you need.</li>
+            <li><strong>Upload your PDF or photo</strong> — Select your file. Enter password if protected.</li>
+            <li><strong>Pick a paper size</strong> — Choose 4x6 photo paper, A4 sheet, or both.</li>
+            <li><strong>Print instantly</strong> — Get a correctly cropped, front-and-back print layout.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ABOUT PAGE ==================== -->
+    <div id="page-about" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>About Dream Josh</h2>
+          <p>Dream Josh is a free, browser-based utility designed to help you crop and arrange ID cards into print-ready layouts.</p>
+          <p><strong>Privacy First:</strong> We do not upload, store, or transmit your files. All processing happens locally in your browser.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CONTACT PAGE ==================== -->
+    <div id="page-contact" class="page-section">
+      <div class="sub-page-content">
+        <div class="card">
+          <h2>Contact Us</h2>
+          <p>Have a feature request or found a bug? Drop us a message.</p>
+          <form onsubmit="event.preventDefault(); alert('Message sent successfully! (Demo)'); this.reset();">
+            <div class="form-group"><label>Name</label><input type="text" required></div>
+            <div class="form-group"><label>Email</label><input type="email" required></div>
+            <div class="form-group"><label>Message</label><input type="text" required style="height: 80px;"></div>
+            <button class="btn btn-primary" type="submit">Send Message</button>
+          </form>
+        </div>
       </div>
     </div>
 
@@ -382,29 +528,41 @@
 
       <div class="admin-container" id="adminDashboard">
         <div class="admin-header">
-          <h1>⚙️ Global Admin Panel</h1>
+          <h1>⚙️ Admin Panel</h1>
           <div>
-            <button class="btn btn-secondary" onclick="navigate('home')">← Back to Home</button>
+            <button class="btn btn-secondary" onclick="navigate('home')">← Back</button>
             <button class="btn btn-danger" onclick="adminLogout()">Logout</button>
           </div>
         </div>
 
         <div class="admin-tabs">
-          <button class="admin-tab active" onclick="switchAdminTab('theme', this)">🎨 Theme & Logo</button>
+          <button class="admin-tab active" onclick="switchAdminTab('theme', this)">🎨 Theme & Branding</button>
           <button class="admin-tab" onclick="switchAdminTab('docs', this)">📂 Documents</button>
-          <button class="admin-tab" onclick="switchAdminTab('farmer', this)">🧑‍🌾 Farmer ID Setup</button>
+          <button class="admin-tab" onclick="switchAdminTab('farmer', this)">🧑‍🌾 Farmer & Card</button>
         </div>
 
         <!-- Theme Tab -->
         <div id="tab-theme" class="tab-content active">
           <div class="admin-card">
-            <h3>Website Colors & Branding</h3>
+            <h3>Website Colors & Font</h3>
             <div class="doc-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-              <div class="form-group-admin"><label>Header Background</label><input type="color" id="colorNav" oninput="updateColor('navBg', this.value)"></div>
               <div class="form-group-admin"><label>Primary Color</label><input type="color" id="colorPrimary" oninput="updateColor('primary', this.value)"></div>
-              <div class="form-group-admin"><label>Nav Logo Text (or Image URL)</label><input type="text" id="editNavLogo" oninput="editContent('navLogo', this.value)"></div>
-              <div class="form-group-admin"><label>Brand Name</label><input type="text" id="editNavBrand" oninput="editContent('navBrandText', this.value)"></div>
+              <div class="form-group-admin"><label>Header Background</label><input type="color" id="colorNav" oninput="updateColor('navBg', this.value)"></div>
             </div>
+            <div class="form-group-admin"><label>Font Family</label>
+              <select id="editFontFamily" onchange="updateFont(this.value)">
+                <option value="'Inter', sans-serif">Inter (Modern)</option>
+                <option value="'Roboto', sans-serif">Roboto (Clean)</option>
+                <option value="'Poppins', sans-serif">Poppins (Friendly)</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-card">
+            <h3>Branding</h3>
+            <div class="form-group-admin"><label>Logo Text</label><input type="text" id="editNavLogo" oninput="editContent('navLogo', this.value)"></div>
+            <div class="form-group-admin"><label>Brand Name</label><input type="text" id="editNavBrand" oninput="editContent('navBrandText', this.value)"></div>
+            <div class="form-group-admin"><label>Hero Title (HTML allowed)</label><input type="text" id="editHeroTitle" oninput="editContent('heroTitle', this.value)"></div>
+            <div class="form-group-admin"><label>Hero Description</label><input type="text" id="editHeroDesc" oninput="editContent('heroDesc', this.value)"></div>
           </div>
         </div>
 
@@ -420,33 +578,21 @@
           </div>
         </div>
 
-        <!-- Farmer Tab -->
+        <!-- Farmer & Card Settings -->
         <div id="tab-farmer" class="tab-content">
           <div class="admin-card">
-            <h3>Format Farmer Card Text</h3>
-            <div class="doc-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
-              <div class="form-group-admin"><label>Text Color</label><input type="color" id="cardTextColor" oninput="updateCardStyle('color', this.value)"></div>
-              <div class="form-group-admin"><label>Font Size (rem)</label><input type="number" step="0.05" id="cardTextSize" oninput="updateCardStyle('size', this.value)"></div>
-              <div class="form-group-admin">
-                <label>Font Style</label>
-                <select id="cardTextWeight" onchange="updateCardStyle('weight', this.value)">
-                  <option value="normal">Normal</option>
-                  <option value="bold">Bold</option>
-                  <option value="italic">Italic</option>
-                </select>
-              </div>
-            </div>
+            <h3>Card Watermark</h3>
+            <div class="form-group-admin"><label>Watermark Text</label><input type="text" id="editWatermark" value="DREAM JOSH" oninput="editContent('watermark', this.value)"></div>
           </div>
-
           <div class="admin-card">
-            <h3>Manage Farmer IDs (Add / Edit / Delete)</h3>
+            <h3>Manage Farmer IDs</h3>
             <div id="farmerAdminList"></div>
-            <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="addFarmer()">+ Add New Farmer ID</button>
+            <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="addFarmer()">+ Add New Farmer</button>
           </div>
         </div>
 
         <div class="actions-bar">
-          <button class="btn btn-primary" onclick="saveAdminData()">💾 Save & Apply All Changes</button>
+          <button class="btn btn-primary" onclick="saveAdminData()">💾 Save All Changes</button>
         </div>
       </div>
     </div>
@@ -465,6 +611,7 @@
         <h4>Quick Links</h4>
         <a onclick="navigate('home')">Home</a>
         <a onclick="navigate('tools')">All Tools</a>
+        <a onclick="navigate('print')">Print Sizes</a>
         <a onclick="navigate('how')">How it works</a>
         <a onclick="navigate('about')">About Us</a>
       </div>
@@ -474,6 +621,7 @@
         <a onclick="navigate('home')">PAN Card</a>
         <a onclick="navigate('home')">Farmer ID</a>
         <a onclick="navigate('home')">Voter ID</a>
+        <a onclick="navigate('home')">Bank Application</a>
       </div>
       <div class="footer-col">
         <h4>Legal</h4>
@@ -487,59 +635,64 @@
     </div>
   </footer>
 
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
   <script>
     // ==================== DEFAULT DATA ====================
     const defaultData = {
-      theme: { navBg: '#0f172a', primary: '#f59e0b', bgGrid: '#f8fafc', textMain: '#1e293b' },
-      content: { navLogo: 'DJ', navBrandText: 'Dream Josh', heroTitle: 'Welcome to <span>Dream Josh</span>', heroDesc: 'Pick your document, upload your Id Card PDF or a plain photo, choose 4x6 photo-paper or A4 sheet, and Ready to Print front-and-back layout.' },
-      cardStyle: { color: '#1e293b', size: '0.75', weight: 'normal' },
+      theme: { navBg: '#0f172a', primary: '#f59e0b' },
+      content: { 
+        navLogo: 'DJ', 
+        navBrandText: 'Dream Josh', 
+        heroTitle: 'Welcome to <span>Dream Josh</span>', 
+        heroDesc: 'Pick your document, upload your Id Card PDF, choose format, and Ready to Print.',
+        watermark: 'DREAM JOSH',
+        fontFamily: "'Inter', sans-serif"
+      },
       leftDocs: [
         { code: 'AAD', name: 'Aadhaar', type: '4x6 / A4' },
         { code: 'PAN', name: 'PAN', type: '4x6 / A4' },
         { code: 'FMR', name: 'Farmer ID', type: 'Special Tool' },
-        { code: 'VOT', name: 'Voter', type: '4x6 / A4' }
+        { code: 'BANK', name: 'Bank App', type: 'Generator' }
       ],
       rightDocs: [
+        { code: 'VOT', name: 'Voter', type: '4x6 / A4' },
         { code: 'DL', name: 'DL', type: '4x6 / A4' },
         { code: 'PAS', name: 'Passport', type: '4x6 / A4' },
-        { code: 'RAT', name: 'Ration Card', type: '4x6 / A4' },
-        { code: 'OTH', name: 'Any Other ID', type: '4x6 / A4' }
+        { code: 'RAT', name: 'Ration Card', type: '4x6 / A4' }
       ],
       farmers: [
-        { id: '1', name: 'Sita Kumari', father: 'Ram Singh', dob: '01/01/2060', mobile: '8700353999', aadhaar: 'XXXX 2112 XXXX', farmerId: 'XXXX111313213', address: 'Village- Youtube, Dist.-Shivani pur, Bihar', land: [
-          { district: 'BIHAR', subDistrict: 'Shahkund', village: 'Khulli', sNo: '100', area: '0.042000' }
-        ]},
-        { id: '2', name: 'Ramesh Kumar', father: 'Shyam Lal', dob: '15/08/1980', mobile: '9876543210', aadhaar: 'XXXX 5555 XXXX', farmerId: 'YYYY222222222', address: 'Village- Test, Dist.-Patna, Bihar', land: [
-          { district: 'BIHAR', subDistrict: 'Patna', village: 'Test', sNo: '50', area: '0.100' }
-        ]}
+        { id: '1', name: 'Sita Kumari', father: 'Ram Singh', dob: '01/01/2060', mobile: '8700353999', aadhaar: 'XXXX 2112 XXXX', farmerId: 'XXXX111313213', land: [{ district: 'BIHAR', subDistrict: 'Shahkund', village: 'Khulli', sNo: '100', area: '0.042' }] }
       ]
     };
 
     let appData = null;
     let editData = null;
     let currentFarmer = null;
+    let cropperInstance = null;
+    let croppedImageURL = null;
 
     // ==================== LOAD & RENDER ====================
     function loadAppData() {
       const saved = localStorage.getItem('dreamJoshData');
       appData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
       if(!appData.farmers) appData.farmers = defaultData.farmers;
-      if(!appData.cardStyle) appData.cardStyle = defaultData.cardStyle;
+      if(!appData.content.watermark) appData.content.watermark = 'DREAM JOSH';
+      if(!appData.content.fontFamily) appData.content.fontFamily = "'Inter', sans-serif";
       editData = JSON.parse(JSON.stringify(appData));
     }
 
     function applyTheme() {
       const t = appData.theme;
+      const c = appData.content;
       document.documentElement.style.setProperty('--nav-bg', t.navBg);
       document.documentElement.style.setProperty('--primary', t.primary);
-      document.documentElement.style.setProperty('--bg-body', t.bgGrid);
-      document.documentElement.style.setProperty('--text-main', t.textMain);
+      document.documentElement.style.setProperty('--font-family', c.fontFamily);
       
-      const cs = appData.cardStyle;
-      document.documentElement.style.setProperty('--card-text-color', cs.color);
-      document.documentElement.style.setProperty('--card-text-size', cs.size + 'rem');
-      document.documentElement.style.setProperty('--card-text-weight', cs.weight);
-      document.documentElement.style.setProperty('--card-text-style', cs.weight === 'italic' ? 'italic' : 'normal');
+      if(document.getElementById('cardWatermark')) document.getElementById('cardWatermark').innerText = c.watermark;
+      if(document.getElementById('cardWatermarkBack')) document.getElementById('cardWatermarkBack').innerText = c.watermark;
     }
 
     function renderHome() {
@@ -594,18 +747,84 @@
       document.getElementById('doc-' + docCode)?.classList.add('active');
 
       document.getElementById('workspaceEmpty').style.display = 'none';
-      document.getElementById('farmerPreviewSection').style.display = 'none'; 
       document.getElementById('toolContent').classList.remove('active');
       document.getElementById('farmerToolContent').classList.remove('active');
+      document.getElementById('bankToolContent').classList.remove('active');
+      
+      // Reset crop states
+      document.getElementById('cropContainer').style.display = 'none';
+      if(cropperInstance) { cropperInstance.destroy(); cropperInstance = null; }
 
       if (docCode === 'FMR') {
         document.getElementById('farmerToolContent').classList.add('active');
-        document.getElementById('farmerPreviewSection').style.display = 'block';
         if(appData.farmers.length > 0) loadFarmerData(appData.farmers[0].id);
+      } else if (docCode === 'BANK') {
+        document.getElementById('bankToolContent').classList.add('active');
       } else {
         document.getElementById('toolContent').classList.add('active');
         document.getElementById('selectedDocTitle').innerText = docName + ' Crop & Print';
       }
+    }
+
+    // ==================== DRAG & DROP + CROP LOGIC ====================
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const imageToCrop = document.getElementById('imageToCrop');
+    const cropContainer = document.getElementById('cropContainer');
+
+    dropZone?.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone?.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput?.addEventListener('change', (e) => { if (e.target.files.length) handleFile(e.target.files[0]); });
+
+    function handleFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        imageToCrop.src = e.target.result;
+        cropContainer.style.display = 'block';
+        
+        if(cropperInstance) cropperInstance.destroy();
+        cropperInstance = new Cropper(imageToCrop, {
+          aspectRatio: NaN, 
+          viewMode: 1,
+          background: false
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function cropImage() {
+      if(!cropperInstance) return alert('No image loaded');
+      const canvas = cropperInstance.getCroppedCanvas();
+      croppedImageURL = canvas.toDataURL('image/png');
+      
+      const croppedImg = document.createElement('img');
+      croppedImg.src = croppedImageURL;
+      croppedImg.style.maxWidth = '100%';
+      croppedImg.style.marginTop = '1rem';
+      croppedImg.style.borderRadius = '8px';
+      
+      const oldImg = cropContainer.querySelector('.cropped-result');
+      if(oldImg) oldImg.remove();
+      croppedImg.className = 'cropped-result';
+      cropContainer.appendChild(croppedImg);
+      
+      alert('✅ Image Cropped Successfully! You can now download it.');
+    }
+
+    function downloadImage() {
+      if(!croppedImageURL) return alert('Please crop an image first.');
+      const a = document.createElement('a');
+      a.href = croppedImageURL;
+      a.download = 'dreamjosh-cropped-image.png';
+      a.click();
     }
 
     function selectFormat(el) {
@@ -622,9 +841,16 @@
       document.getElementById('previewFather').innerText = currentFarmer.father;
       document.getElementById('previewDOB').innerText = currentFarmer.dob;
       document.getElementById('previewMobile').innerText = currentFarmer.mobile;
-      document.getElementById('previewAadhaar').innerText = currentFarmer.aadhaar;
       document.getElementById('previewFarmerID').innerText = currentFarmer.farmerId;
       
+      const qrDiv = document.getElementById('qrcode');
+      qrDiv.innerHTML = '';
+      new QRCode(qrDiv, {
+        text: `Name: ${currentFarmer.name}, ID: ${currentFarmer.farmerId}, Mob: ${currentFarmer.mobile}`,
+        width: 40,
+        height: 40
+      });
+
       renderLandTable(currentFarmer.land);
     }
 
@@ -635,15 +861,13 @@
       tbody.innerHTML = landData.map((row, index) => `
         <tr>
           <td><input type="text" value="${row.district}" style="width:100%; border:none; background:transparent;" onchange="updateLandData(${index}, 'district', this.value)"></td>
-          <td><input type="text" value="${row.subDistrict}" style="width:100%; border:none; background:transparent;" onchange="updateLandData(${index}, 'subDistrict', this.value)"></td>
           <td><input type="text" value="${row.village}" style="width:100%; border:none; background:transparent;" onchange="updateLandData(${index}, 'village', this.value)"></td>
-          <td><input type="text" value="${row.sNo}" style="width:100%; border:none; background:transparent;" onchange="updateLandData(${index}, 'sNo', this.value)"></td>
           <td><input type="text" value="${row.area}" style="width:100%; border:none; background:transparent;" onchange="updateLandData(${index}, 'area', this.value)"></td>
         </tr>
       `).join('');
 
       previewBody.innerHTML = landData.map(row => `
-        <tr><td>${row.district}</td><td>${row.subDistrict}</td><td>${row.village}</td><td>${row.sNo}</td><td>${row.area}</td></tr>
+        <tr><td>${row.district}</td><td>${row.village}</td><td>${row.area}</td></tr>
       `).join('');
     }
 
@@ -654,48 +878,35 @@
       }
     }
 
-    // Crop Logic
-    const cropCanvas = document.getElementById('cropCanvas');
-    const selectionBox = document.getElementById('selectionBox');
-    let isDrawing = false, startX = 0, startY = 0;
-
-    function handlePdfUpload(event) {
-      if (event.target.files.length > 0) {
-        document.getElementById('cropContainer').style.display = 'block';
-        selectionBox.setAttribute('width', 0);
-        selectionBox.setAttribute('height', 0);
-        selectionBox.style.display = 'none';
-      }
+    function downloadFarmerCard() {
+      const cardFront = document.getElementById('captureCardFront');
+      html2canvas(cardFront, { scale: 2 }).then(canvas => {
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'farmer-card-front.png';
+        a.click();
+      });
     }
 
-    cropCanvas?.addEventListener('mousedown', (e) => {
-      const rect = cropCanvas.getBoundingClientRect();
-      startX = e.clientX - rect.left; startY = e.clientY - rect.top; isDrawing = true;
-      selectionBox.setAttribute('x', startX); selectionBox.setAttribute('y', startY);
-      selectionBox.setAttribute('width', 0); selectionBox.setAttribute('height', 0);
-      selectionBox.style.display = 'block';
-    });
+    // ==================== BANK APPLICATION ====================
+    function generateBankApp() {
+      const bankName = document.getElementById('bankName').value;
+      const bankBranch = document.getElementById('bankBranch').value || 'Main Branch';
+      const accName = document.getElementById('accName').value || 'Your Name';
+      const accNo = document.getElementById('accNo').value || 'XXXXXXXXXXXX';
+      const subject = document.getElementById('appSubject').value || 'Bank Application';
+      const body = document.getElementById('appBody').value || 'Please find my request below.';
 
-    cropCanvas?.addEventListener('mousemove', (e) => {
-      if (!isDrawing) return;
-      const rect = cropCanvas.getBoundingClientRect();
-      const currentX = e.clientX - rect.left; const currentY = e.clientY - rect.top;
-      const width = currentX - startX; const height = currentY - startY;
-      selectionBox.setAttribute('width', Math.abs(width));
-      selectionBox.setAttribute('height', Math.abs(height));
-      if (width < 0) selectionBox.setAttribute('x', currentX);
-      if (height < 0) selectionBox.setAttribute('y', currentY);
-    });
+      document.getElementById('pBankName').innerText = bankName;
+      document.getElementById('pBankBranch').innerText = bankBranch;
+      document.getElementById('pBankName2').innerText = bankName;
+      document.getElementById('pSubject').innerText = subject;
+      document.getElementById('pBody').innerText = body;
+      document.getElementById('pAccName').innerText = accName;
+      document.getElementById('pAccNo').innerText = accNo;
 
-    cropCanvas?.addEventListener('mouseup', () => { isDrawing = false; });
-
-    function applyCrop() {
-      const w = parseFloat(selectionBox.getAttribute('width'));
-      const h = parseFloat(selectionBox.getAttribute('height'));
-      if (w > 10 && h > 10) {
-        document.getElementById('previewPhoto').innerHTML = '<span style="color:white; font-weight:bold; font-size:0.6rem;">Cropped</span>';
-        document.getElementById('previewPhoto').style.background = '#f59e0b';
-      } else { alert('Please select an area first.'); }
+      document.getElementById('bankPreview').style.display = 'block';
+      document.getElementById('bankPreview').scrollIntoView({ behavior: 'smooth' });
     }
 
     // ==================== ADMIN LOGIN & FORMS ====================
@@ -723,14 +934,14 @@
     }
 
     function renderAdminForms() {
-      document.getElementById('colorNav').value = editData.theme.navBg;
       document.getElementById('colorPrimary').value = editData.theme.primary;
+      document.getElementById('colorNav').value = editData.theme.navBg;
       document.getElementById('editNavLogo').value = editData.content.navLogo;
       document.getElementById('editNavBrand').value = editData.content.navBrandText;
-      
-      document.getElementById('cardTextColor').value = editData.cardStyle.color;
-      document.getElementById('cardTextSize').value = editData.cardStyle.size;
-      document.getElementById('cardTextWeight').value = editData.cardStyle.weight;
+      document.getElementById('editHeroTitle').value = editData.content.heroTitle;
+      document.getElementById('editHeroDesc').value = editData.content.heroDesc;
+      document.getElementById('editWatermark').value = editData.content.watermark;
+      document.getElementById('editFontFamily').value = editData.content.fontFamily;
 
       renderDocEditor('leftDocsEdit', 'leftDocs');
       renderDocEditor('rightDocsEdit', 'rightDocs');
@@ -760,7 +971,6 @@
             <input type="text" value="${f.father}" placeholder="Father Name" oninput="editFarmer(${i}, 'father', this.value)">
             <input type="text" value="${f.dob}" placeholder="DOB" oninput="editFarmer(${i}, 'dob', this.value)">
             <input type="text" value="${f.mobile}" placeholder="Mobile" oninput="editFarmer(${i}, 'mobile', this.value)">
-            <input type="text" value="${f.aadhaar}" placeholder="Aadhaar" oninput="editFarmer(${i}, 'aadhaar', this.value)">
             <input type="text" value="${f.farmerId}" placeholder="Farmer ID" oninput="editFarmer(${i}, 'farmerId', this.value)">
           </div>
         </div>
@@ -770,19 +980,14 @@
     // ==================== EDIT FUNCTIONS ====================
     function updateColor(key, val) { editData.theme[key] = val; }
     function editContent(key, val) { editData.content[key] = val; }
-    
-    function updateCardStyle(prop, val) {
-      if(prop === 'color') editData.cardStyle.color = val;
-      if(prop === 'size') editData.cardStyle.size = val;
-      if(prop === 'weight') editData.cardStyle.weight = val;
-    }
+    function updateFont(val) { editData.content.fontFamily = val; }
 
     function editDoc(dataKey, index, field, val) { editData[dataKey][index][field] = val; }
     function addDoc(dataKey) { editData[dataKey].push({ code: 'NEW', name: 'New Doc', type: '4x6' }); renderAdminForms(); }
     function removeDoc(dataKey, index) { if(confirm('Remove?')) { editData[dataKey].splice(index, 1); renderAdminForms(); } }
 
     function editFarmer(index, field, val) { editData.farmers[index][field] = val; }
-    function addFarmer() { editData.farmers.push({ id: Date.now().toString(), name: 'New Farmer', father: '', dob: '', mobile: '', aadhaar: '', farmerId: '', land: [] }); renderFarmerAdminList(); }
+    function addFarmer() { editData.farmers.push({ id: Date.now().toString(), name: 'New Farmer', father: '', dob: '', mobile: '', farmerId: '', land: [] }); renderFarmerAdminList(); }
     function removeFarmer(index) { if(confirm('Delete this Farmer?')) { editData.farmers.splice(index, 1); renderFarmerAdminList(); } }
 
     // ==================== SAVE ====================
@@ -790,7 +995,7 @@
       localStorage.setItem('dreamJoshData', JSON.stringify(editData));
       appData = JSON.parse(JSON.stringify(editData));
       renderHome();
-      alert('✅ All changes saved & applied to the website!');
+      alert('✅ All changes saved & applied!');
     }
 
     // ==================== INIT ====================
