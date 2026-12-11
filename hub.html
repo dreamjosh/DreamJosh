@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AKPRINTHUB – Shop Promotion Poster Maker (Working)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family: system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
+body { background:#f5f7fc; display:flex; justify-content:center; padding:1.5rem 1rem; }
+.container { max-width:1400px; width:100%; background:#fff; border-radius:2rem; box-shadow:0 20px 40px rgba(0,0,0,.04); padding:2rem; }
+.header h1 { font-size:2rem; font-weight:700; color:#0b1a33; margin-bottom:.35rem; }
+.subhead { font-size:1rem; color:#5c6b8a; margin-bottom:1.5rem; border-left:4px solid #2d5cff; padding:.75rem 1.2rem; background:#f0f4ff; border-radius:0 12px 12px 0; display:inline-block; }
+.ai-bar { background:linear-gradient(105deg,#eef3ff,#dfe8ff); border-radius:60px; display:flex; align-items:center; flex-wrap:wrap; gap:1rem; padding:.6rem .6rem .6rem 1.8rem; margin-bottom:2.5rem; box-shadow:0 4px 12px rgba(45,92,255,.08); }
+.ai-icon { font-size:1.4rem; color:#2d5cff; }
+.ai-text { font-weight:600; color:#0b1a33; }
+.ai-text span { font-weight:400; color:#3e4c6b; }
+.ai-input-group { display:flex; flex:1; min-width:250px; gap:.5rem; }
+.ai-input-group input { flex:1; border:none; padding:.85rem 1.5rem; border-radius:40px; font-size:.95rem; outline:1px solid transparent; transition:.2s; }
+.ai-input-group input:focus { outline:1px solid #2d5cff; box-shadow:0 0 0 3px rgba(45,92,255,.15); }
+.btn-magic { background:#0b1a33; color:#fff; border:none; font-weight:600; padding:.85rem 1.8rem; border-radius:40px; display:flex; align-items:center; gap:.6rem; cursor:pointer; white-space:nowrap; }
+.btn-magic:hover { background:#1f2f4c; }
+.gallery-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem; flex-wrap:wrap; gap:.5rem; }
+.gallery-header h2 { font-size:1.5rem; color:#0b1a33; }
+.toolbar { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+.toolbar input { padding:.5rem 1rem; border-radius:30px; border:1px solid #d7e0f0; outline:none; font-size:.9rem; }
+.toolbar input:focus { border-color:#2d5cff; }
+.pagination-info { color:#62748e; font-size:.9rem; background:#eef2f9; padding:.35rem 1.2rem; border-radius:40px; font-weight:500; }
+.template-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1.5rem; margin-bottom:2.5rem; }
+.card { background:#fff; border-radius:1.25rem; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.03); border:1px solid #e9eef5; transition:.15s; display:flex; flex-direction:column; }
+.card:hover { transform:translateY(-4px); border-color:#b8ccff; box-shadow:0 18px 30px -8px rgba(45,92,255,.15); }
+.card.selected { border:2px solid #2d5cff; box-shadow:0 0 0 3px rgba(45,92,255,.2); }
+.card-preview { height:140px; background:linear-gradient(145deg,#eef3ff,#d9e3fc); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem; border-bottom:1px solid #dfe7f5; }
+.card-preview i { font-size:2rem; color:#2d5cff; }
+.card-preview span { background:rgba(255,255,255,.75); padding:.2rem .7rem; border-radius:40px; font-size:.7rem; font-weight:700; color:#0b1a33; letter-spacing:.03em; }
+.card-body { padding:.9rem; }
+.start-btn { width:100%; font-size:.8rem; font-weight:700; color:#2d5cff; background:#f0f4ff; padding:.55rem; border-radius:40px; border:none; cursor:pointer; transition:.15s; }
+.start-btn:hover { background:#2d5cff; color:#fff; }
+.bottom-bar { display:flex; justify-content:space-between; align-items:center; border-top:1px solid #e2e9f3; padding-top:1.5rem; flex-wrap:wrap; gap:1rem; }
+.page-btn { background:#fff; border:1px solid #d7e0f0; border-radius:30px; padding:.4rem 1rem; cursor:pointer; font-weight:600; color:#3e4c6b; }
+.page-btn:hover:not(:disabled) { border-color:#2d5cff; color:#2d5cff; }
+.page-btn:disabled { opacity:.4; cursor:not-allowed; }
+.showing { color:#65748e; font-size:.9rem; background:#f3f7fd; padding:.4rem 1.2rem; border-radius:40px; }
+/* ===== MODAL / EDITOR ===== */
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(11,26,51,.55); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center; padding:1rem; }
+.modal-bg.open { display:flex; }
+.editor { background:#fff; border-radius:1.5rem; width:100%; max-width:1000px; max-height:92vh; overflow-y:auto; padding:1.5rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.editor h3 { grid-column:1/-1; color:#0b1a33; display:flex; justify-content:space-between; align-items:center; }
+.close-x { background:none; border:none; font-size:1.5rem; cursor:pointer; color:#7a89a5; }
+.close-x:hover { color:#0b1a33; }
+.form-group { margin-bottom:.9rem; }
+.form-group label { display:block; font-size:.8rem; font-weight:600; color:#3e4c6b; margin-bottom:.3rem; }
+.form-group input, .form-group select, .form-group textarea { width:100%; padding:.6rem .9rem; border:1px solid #d7e0f0; border-radius:10px; font-size:.9rem; outline:none; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#2d5cff; }
+.live-preview { background:#eef3ff; border-radius:1rem; padding:1.5rem; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:350px; border:2px dashed #b8ccff; position:relative; overflow:hidden; }
+.poster-canvas { width:100%; max-width:320px; background:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 10px 30px rgba(0,0,0,.1); text-align:center; }
+.poster-canvas .p-badge { font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:#2d5cff; font-weight:700; margin-bottom:.4rem; }
+.poster-canvas .p-title { font-size:1.3rem; font-weight:800; color:#0b1a33; line-height:1.2; margin-bottom:.3rem; word-break:break-word; }
+.poster-canvas .p-sub { font-size:.85rem; color:#5c6b8a; margin-bottom:.8rem; word-break:break-word; }
+.poster-canvas .p-offer { background:linear-gradient(135deg,#ffd966,#ffb800); color:#0b1a33; font-weight:800; font-size:1.1rem; padding:.5rem; border-radius:10px; margin-bottom:.7rem; }
+.poster-canvas .p-contact { font-size:.75rem; color:#3e4c6b; line-height:1.5; border-top:1px solid #eef2f9; padding-top:.6rem; }
+.poster-canvas .p-icon { font-size:2rem; color:#2d5cff; margin-bottom:.4rem; }
+.action-row { grid-column:1/-1; display:flex; gap:.8rem; justify-content:flex-end; flex-wrap:wrap; }
+.btn-primary { background:#2d5cff; color:#fff; border:none; padding:.75rem 1.8rem; border-radius:40px; font-weight:700; cursor:pointer; }
+.btn-primary:hover { background:#1a44d6; }
+.btn-secondary { background:#eef2f9; color:#0b1a33; border:none; padding:.75rem 1.5rem; border-radius:40px; font-weight:600; cursor:pointer; }
+.btn-secondary:hover { background:#dde5f5; }
+.toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(100px); background:#0b1a33; color:#fff; padding:.9rem 1.6rem; border-radius:40px; font-size:.9rem; font-weight:600; opacity:0; transition:.3s; z-index:2000; box-shadow:0 10px 30px rgba(0,0,0,.2); }
+.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+@media (max-width:800px) { .editor { grid-template-columns:1fr; } }
+@media (max-width:700px) {
+  .container { padding:1.2rem; }
+  .ai-bar { border-radius:30px; padding:1rem; flex-direction:column; align-items:stretch; }
+  .ai-input-group { flex-direction:column; }
+  .btn-magic { justify-content:center; }
+  .template-grid { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:1rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>Shop Poster & Promotion Banner Maker</h1>
+    <div class="subhead"><i class="fas fa-bolt" style="color:#2d5cff;margin-right:6px;"></i>Shop promotion, cyber cafe, service list, letter pad, aur banner templates yahin se load honge.</div>
+  </div>
+
+  <!-- AI BAR -->
+  <div class="ai-bar">
+    <div class="ai-icon"><i class="fas fa-robot"></i></div>
+    <div class="ai-text">AI Smart Design <span>— type a prompt and let AI build your poster</span></div>
+    <div class="ai-input-group">
+      <input id="aiPrompt" type="text" placeholder="e.g. 'Diwali offer 50% off mobile shop' ya 'Cyber cafe price list'">
+      <button class="btn-magic" onclick="tryMagic()"><i class="fas fa-magic"></i> Try Magic</button>
+    </div>
+  </div>
+
+  <!-- GALLERY HEADER + SEARCH + FILTER -->
+  <div class="gallery-header">
+    <h2>Free Promotion Builder · Templates</h2>
+    <div class="toolbar">
+      <input id="searchBox" type="text" placeholder="🔍 Search templates..." oninput="renderTemplates()">
+      <select id="filterCat" onchange="renderTemplates()" style="padding:.5rem .9rem;border-radius:30px;border:1px solid #d7e0f0;font-size:.9rem;outline:none;background:#fff;">
+        <option value="all">All Categories</option>
+        <option value="shop">Shop</option>
+        <option value="cyber">Cyber Cafe</option>
+        <option value="service">Service List</option>
+        <option value="letter">Letter Pad</option>
+        <option value="banner">Banner</option>
+      </select>
+      <div class="pagination-info" id="pageInfo">Page 1 of 2</div>
+    </div>
+  </div>
+
+  <!-- TEMPLATE GRID -->
+  <div class="template-grid" id="templateGrid"></div>
+
+  <!-- BOTTOM PAGINATION -->
+  <div class="bottom-bar">
+    <div class="page-indicator">
+      <button class="page-btn" id="prevBtn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i> Prev</button>
+      <span id="pageLabel" style="margin:0 .6rem;font-weight:600;color:#3e4c6b;">Page 1</span>
+      <button class="page-btn" id="nextBtn" onclick="changePage(1)">Next <i class="fas fa-chevron-right"></i></button>
+    </div>
+    <div class="showing" id="showingInfo"><i class="fas fa-eye" style="margin-right:5px;"></i>Showing 1-20 of 28 templates</div>
+  </div>
+</div>
+
+<!-- ===== EDITOR MODAL ===== -->
+<div class="modal-bg" id="modalBg">
+  <div class="editor">
+    <h3><span id="editorTitle"><i class="fas fa-pen-fancy" style="color:#2d5cff;margin-right:8px;"></i>Design Editor</span><button class="close-x" onclick="closeEditor()">✕</button></h3>
+
+    <!-- LEFT: form -->
+    <div>
+      <div class="form-group"><label>Business / Shop Name</label><input id="fName" value="AK Print Hub" oninput="updatePreview()"></div>
+      <div class="form-group"><label>Tagline / Subtitle</label><input id="fSub" value="Best prices in town" oninput="updatePreview()"></div>
+      <div class="form-group"><label>Offer / Main Headline</label><input id="fOffer" value="50% OFF" oninput="updatePreview()"></div>
+      <div class="form-group"><label>Contact Info</label><textarea id="fContact" rows="2" oninput="updatePreview()">Call: 98765 43210 | Shop No. 12, Main Market</textarea></div>
+      <div class="form-group"><label>Icon</label>
+        <select id="fIcon" onchange="updatePreview()">
+          <option value="fa-store">🏪 Store</option>
+          <option value="fa-wifi">📶 Cyber Cafe</option>
+          <option value="fa-tags">🏷️ Offer</option>
+          <option value="fa-mobile-alt">📱 Mobile</option>
+          <option value="fa-utensils">🍽️ Restaurant</option>
+          <option value="fa-cut">💇 Salon</option>
+          <option value="fa-print">🖨️ Printing</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Theme Color</label>
+        <select id="fColor" onchange="updatePreview()">
+          <option value="#2d5cff">Blue</option>
+          <option value="#e63946">Red</option>
+          <option value="#2a9d8f">Teal</option>
+          <option value="#7b2cbf">Purple</option>
+          <option value="#ff7b00">Orange</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RIGHT: live preview -->
+    <div class="live-preview">
+      <div class="poster-canvas" id="posterCanvas">
+        <div class="p-icon"><i class="fas fa-store" id="pIcon"></i></div>
+        <div class="p-badge" id="pBadge">PROMOTION</div>
+        <div class="p-title" id="pTitle">AK Print Hub</div>
+        <div class="p-sub" id="pSub">Best prices in town</div>
+        <div class="p-offer" id="pOffer">50% OFF</div>
+        <div class="p-contact" id="pContact">Call: 98765 43210<br>Shop No. 12, Main Market</div>
+      </div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-secondary" onclick="downloadPoster()"><i class="fas fa-download"></i> Download</button>
+      <button class="btn-secondary" onclick="closeEditor()">Cancel</button>
+      <button class="btn-primary" onclick="saveDesign()"><i class="fas fa-check"></i> Save Design</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Design saved!</div>
+
+<script>
+/* ================= DATA ================= */
+const ALL_TEMPLATES = [
+  // 28 templates (page 1 = 20, page 2 = 8)
+  {id:1,  name:'Shop Promo',      cat:'shop',    icon:'fa-store',          type:'shop'},
+  {id:2,  name:'Cyber Cafe',      cat:'cyber',   icon:'fa-wifi',           type:'cyber'},
+  {id:3,  name:'Service List',    cat:'service', icon:'fa-list-ul',        type:'service'},
+  {id:4,  name:'Letter Pad',      cat:'letter',  icon:'fa-envelope-open-text', type:'letter'},
+  {id:5,  name:'Banner',          cat:'banner',  icon:'fa-image',          type:'banner'},
+  {id:6,  name:'Offer Banner',    cat:'banner',  icon:'fa-tags',           type:'banner'},
+  {id:7,  name:'Discount',        cat:'shop',    icon:'fa-percent',        type:'shop'},
+  {id:8,  name:'Mobile Shop',     cat:'shop',    icon:'fa-mobile-alt',     type:'shop'},
+  {id:9,  name:'Restaurant',      cat:'shop',    icon:'fa-utensils',       type:'shop'},
+  {id:10, name:'Salon',           cat:'shop',    icon:'fa-cut',            type:'shop'},
+  {id:11, name:'Grocery',         cat:'shop',    icon:'fa-cart-plus',      type:'shop'},
+  {id:12, name:'Cyber Zone',      cat:'cyber',   icon:'fa-laptop',         type:'cyber'},
+  {id:13, name:'Printing',        cat:'service', icon:'fa-print',          type:'service'},
+  {id:14, name:'Visiting Card',   cat:'letter',  icon:'fa-id-card',        type:'letter'},
+  {id:15, name:'Letterhead',      cat:'letter',  icon:'fa-file-alt',       type:'letter'},
+  {id:16, name:'Event Poster',    cat:'banner',  icon:'fa-calendar-alt',   type:'banner'},
+  {id:17, name:'Offer Flyer',     cat:'banner',  icon:'fa-bullhorn',       type:'banner'},
+  {id:18, name:'Loan Offer',      cat:'shop',    icon:'fa-hand-holding-usd',type:'shop'},
+  {id:19, name:'Coaching',        cat:'service', icon:'fa-chalkboard-teacher', type:'service'},
+  {id:20, name:'Celebration',     cat:'banner',  icon:'fa-birthday-cake',  type:'banner'},
+  // page 2
+  {id:21, name:'Festival Sale',   cat:'shop',    icon:'fa-gift',           type:'shop'},
+  {id:22, name:'Cafe Menu',       cat:'cyber',   icon:'fa-coffee',         type:'cyber'},
+  {id:23, name:'Price List',      cat:'service', icon:'fa-rupee-sign',     type:'service'},
+  {id:24, name:'Business Card',   cat:'letter',  icon:'fa-address-card',   type:'letter'},
+  {id:25, name:'Standee Banner',  cat:'banner',  icon:'fa-scroll',         type:'banner'},
+  {id:26, name:'Grand Opening',   cat:'shop',    icon:'fa-door-open',      type:'shop'},
+  {id:27, name:'Repair Service',  cat:'service', icon:'fa-tools',          type:'service'},
+  {id:28, name:'New Arrival',     cat:'shop',    icon:'fa-star',           type:'shop'}
+];
+
+const PAGE_SIZE = 20;
+let currentPage = 1;
+let selectedTemplate = null;
+let activeFilter = 'all';
+let searchTerm = '';
+
+/* ================= RENDER TEMPLATES ================= */
+function getFiltered() {
+  return ALL_TEMPLATES.filter(t => {
+    const matchCat = activeFilter === 'all' || t.cat === activeFilter;
+    const matchSearch = searchTerm === '' || t.name.toLowerCase().includes(searchTerm) || t.cat.toLowerCase().includes(searchTerm);
+    return matchCat && matchSearch;
+  });
+}
+
+function renderTemplates() {
+  activeFilter = document.getElementById('filterCat').value;
+  searchTerm = document.getElementById('searchBox').value.trim().toLowerCase();
+
+  const filtered = getFiltered();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+  const grid = document.getElementById('templateGrid');
+  grid.innerHTML = '';
+
+  if (pageItems.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:#7a89a5;">😕 No templates found. Try a different search or filter.</div>';
+  } else {
+    pageItems.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'card' + (selectedTemplate && selectedTemplate.id === t.id ? ' selected' : '');
+      card.innerHTML = `
+        <div class="card-preview">
+          <i class="fas ${t.icon}"></i>
+          <span>${t.name.toUpperCase()}</span>
+        </div>
+        <div class="card-body">
+          <button class="start-btn" onclick="openEditor(${t.id})">START DESIGN</button>
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  // Update pagination info
+  document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
+  document.getElementById('pageLabel').textContent = `Page ${currentPage}`;
+  document.getElementById('showingInfo').innerHTML = `<i class="fas fa-eye" style="margin-right:5px;"></i>Showing ${filtered.length === 0 ? 0 : start+1}-${Math.min(start+PAGE_SIZE, filtered.length)} of ${filtered.length} templates`;
+  document.getElementById('prevBtn').disabled = currentPage <= 1;
+  document.getElementById('nextBtn').disabled = currentPage >= totalPages;
+}
+
+function changePage(dir) {
+  const filtered = getFiltered();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const newPage = currentPage + dir;
+  if (newPage < 1 || newPage > totalPages) return;
+  currentPage = newPage;
+  renderTemplates();
+  window.scrollTo({top: 300, behavior: 'smooth'});
+}
+
+/* ================= EDITOR LOGIC ================= */
+const PRESET_DATA = {
+  shop:    {badge:'SHOP PROMOTION', offer:'50% OFF', icon:'fa-store', color:'#2d5cff', sub:'Best prices in town'},
+  cyber:   {badge:'CYBER CAFE',     offer:'₹20 / HOUR', icon:'fa-wifi', color:'#2a9d8f', sub:'High-speed internet & printing'},
+  service: {badge:'SERVICE LIST',   offer:'STARTING ₹99', icon:'fa-list-ul', color:'#e63946', sub:'All services at one place'},
+  letter:  {badge:'LETTER PAD',     offer:'OFFICIAL', icon:'fa-envelope-open-text', color:'#7b2cbf', sub:'Professional business letterhead'},
+  banner:  {badge:'BANNER',         offer:'GRAND SALE', icon:'fa-image', color:'#ff7b00', sub:'Eye-catching promotion banner'}
+};
+
+function openEditor(templateId) {
+  const t = ALL_TEMPLATES.find(x => x.id === templateId);
+  if (!t) return;
+  selectedTemplate = t;
+  const preset = PRESET_DATA[t.type] || PRESET_DATA.shop;
+
+  document.getElementById('fName').value = t.name + ' Store';
+  document.getElementById('fSub').value = preset.sub;
+  document.getElementById('fOffer').value = preset.offer;
+  document.getElementById('fContact').value = 'Call: 98765 43210\nShop No. 12, Main Market';
+  document.getElementById('fIcon').value = preset.icon;
+  document.getElementById('fColor').value = preset.color;
+  document.getElementById('editorTitle').innerHTML = `<i class="fas ${t.icon}" style="color:#2d5cff;margin-right:8px;"></i>Design: ${t.name}`;
+
+  updatePreview();
+  document.getElementById('modalBg').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  // highlight selected card
+  renderTemplates();
+}
+
+function closeEditor() {
+  document.getElementById('modalBg').classList.remove('open');
+  document.body.style.overflow = '';
+  selectedTemplate = null;
+  renderTemplates();
+}
+
+function updatePreview() {
+  const name = document.getElementById('fName').value || 'Your Shop';
+  const sub = document.getElementById('fSub').value || '';
+  const offer = document.getElementById('fOffer').value || 'OFFER';
+  const contact = document.getElementById('fContact').value || '';
+  const icon = document.getElementById('fIcon').value;
+  const color = document.getElementById('fColor').value;
+
+  document.getElementById('pTitle').textContent = name;
+  document.getElementById('pSub').textContent = sub;
+  document.getElementById('pOffer').textContent = offer;
+  document.getElementById('pContact').innerHTML = contact.replace(/\n/g, '<br>');
+  document.getElementById('pIcon').className = 'fas ' + icon;
+  document.getElementById('pIcon').style.color = color;
+  document.getElementById('pOffer').style.background = `linear-gradient(135deg, ${color}22, ${color}55)`;
+  document.getElementById('pOffer').style.color = color;
+  document.getElementById('pBadge').style.color = color;
+  document.getElementById('pBadge').textContent = (selectedTemplate?.name || 'PROMOTION').toUpperCase();
+}
+
+/* ================= AI MAGIC ================= */
+function tryMagic() {
+  const prompt = document.getElementById('aiPrompt').value.trim();
+  if (!prompt) {
+    showToast('⚠️ Pehle prompt likhein (e.g. "Diwali offer 50% off")');
+    return;
+  }
+  const lower = prompt.toLowerCase();
+
+  // simple keyword matching for AI simulation
+  let type = 'shop';
+  if (lower.includes('cyber') || lower.includes('cafe') || lower.includes('internet')) type = 'cyber';
+  else if (lower.includes('service') || lower.includes('repair') || lower.includes('list')) type = 'service';
+  else if (lower.includes('letter') || lower.includes('letterhead')) type = 'letter';
+  else if (lower.includes('banner') || lower.includes('sale') || lower.includes('offer')) type = 'banner';
+
+  // extract offer percentage if present
+  let offer = PRESET_DATA[type].offer;
+  const pctMatch = prompt.match(/(\d{1,2})\s*%/);
+  if (pctMatch) offer = pctMatch[1] + '% OFF';
+  const rsMatch = prompt.match(/₹\s*(\d+)/);
+  if (rsMatch) offer = '₹' + rsMatch[1] + ' ONLY';
+
+  // pick matching template
+  const match = ALL_TEMPLATES.find(t => t.type === type) || ALL_TEMPLATES[0];
+
+  // open editor with prefilled
+  openEditor(match.id);
+
+  // override with AI-generated content
+  document.getElementById('fOffer').value = offer;
+  // Try to extract business name from prompt (first capitalized word or use prompt)
+  const words = prompt.split(' ');
+  let shopName = 'My Shop';
+  if (words.length > 0) {
+    shopName = prompt.length > 25 ? prompt.substring(0, 25) + '...' : prompt;
+  }
+  document.getElementById('fName').value = shopName;
+  document.getElementById('fSub').value = 'AI Generated Design ✨';
+  document.getElementById('fContact').value = 'Call: 98765 43210\nAI Magic Design';
+  updatePreview();
+
+  showToast('🤖 AI design ready! Customize and save.');
+}
+
+/* ================= SAVE / DOWNLOAD ================= */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function saveDesign() {
+  showToast('✅ Design saved successfully!');
+  setTimeout(closeEditor, 1200);
+}
+
+function downloadPoster() {
+  // generate a simple downloadable HTML/SVG representation of the poster
+  const name = document.getElementById('fName').value || 'poster';
+  const sub = document.getElementById('fSub').value || '';
+  const offer = document.getElementById('fOffer').value || '';
+  const contact = document.getElementById('fContact').value || '';
+  const icon = document.getElementById('fIcon').value;
+  const color = document.getElementById('fColor').value;
+
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+  <rect width="600" height="800" fill="#ffffff"/>
+  <rect width="600" height="800" fill="#f8faff"/>
+  <rect x="30" y="30" width="540" height="740" rx="20" fill="#ffffff" stroke="${color}" stroke-width="3"/>
+  <text x="300" y="130" text-anchor="middle" font-family="Arial" font-size="20" fill="${color}" font-weight="bold">${escapeXml((selectedTemplate?.name || 'PROMOTION').toUpperCase())}</text>
+  <text x="300" y="220" text-anchor="middle" font-family="Arial" font-size="40" fill="#0b1a33" font-weight="bold">${escapeXml(name)}</text>
+  <text x="300" y="270" text-anchor="middle" font-family="Arial" font-size="22" fill="#5c6b8a">${escapeXml(sub)}</text>
+  <rect x="100" y="340" width="400" height="100" rx="16" fill="${color}22" stroke="${color}" stroke-width="2"/>
+  <text x="300" y="400" text-anchor="middle" font-family="Arial" font-size="40" fill="${color}" font-weight="bold">${escapeXml(offer)}</text>
+  <text x="300" y="520" text-anchor="middle" font-family="Arial" font-size="18" fill="#3e4c6b">${escapeXml(contact.split('\n')[0] || '')}</text>
+  <text x="300" y="560" text-anchor="middle" font-family="Arial" font-size="16" fill="#3e4c6b">${escapeXml(contact.split('\n')[1] || '')}</text>
+  <text x="300" y="720" text-anchor="middle" font-family="Arial" font-size="14" fill="#9aa8c2">Generated by AKPRINTHUB</text>
+</svg>`;
+
+  const blob = new Blob([svg], {type: 'image/svg+xml'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (name.replace(/\s+/g, '_') || 'poster') + '.svg';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('⬇️ Poster downloaded as SVG!');
+}
+
+function escapeXml(str) {
+  return String(str).replace(/[<>&'"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;'}[c]));
+}
+
+/* ================= INIT ================= */
+document.addEventListener('DOMContentLoaded', () => {
+  renderTemplates();
+
+  // close modal on background click
+  document.getElementById('modalBg').addEventListener('click', (e) => {
+    if (e.target === document.getElementById('modalBg')) closeEditor();
+  });
+
+  // ESC to close
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('modalBg').classList.contains('open')) closeEditor();
+  });
+
+  // AI prompt enter key
+  document.getElementById('aiPrompt').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') tryMagic();
+  });
+});
+</script>
+</body>
+</html>
