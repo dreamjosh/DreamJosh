@@ -79,10 +79,12 @@
 
     /* Workspace */
     .workspace { background: white; border: 1px solid var(--border); border-radius: 12px; min-height: 450px; padding: 1.5rem; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
-    .workspace-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; }
-    .workspace-empty .icon { width: 50px; height: 50px; border: 2px dashed var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--text-muted); margin-bottom: 1rem; }
-    .workspace-empty h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--text-heading); }
-    .workspace-empty p { font-size: 0.85rem; color: var(--text-muted); max-width: 300px; }
+    
+    /* UNIQUE EMPTY STATE */
+    .workspace-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; padding: 2rem; }
+    .empty-illustration { margin-bottom: 1.5rem; width: 120px; height: 120px; }
+    .workspace-empty h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text-heading); }
+    .workspace-empty p { font-size: 0.95rem; color: var(--text-muted); max-width: 320px; line-height: 1.6; }
     
     /* Tool Content */
     .tool-content { display: none; flex-direction: column; gap: 1.2rem; width: 100%; }
@@ -146,6 +148,7 @@
     .form-group-admin label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #475569; }
     .form-group-admin input, .form-group-admin textarea, .form-group-admin select { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; font-family: inherit; }
     .form-group-admin input[type="color"] { height: 40px; padding: 0.2rem; cursor: pointer; }
+    .form-group-admin input[type="range"] { padding: 0; }
     
     .btn { padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 700; cursor: pointer; border: none; font-size: 0.9rem; transition: 0.2s; }
     .btn-primary { background: var(--primary); color: var(--text-btn); }
@@ -233,10 +236,22 @@
         </div>
 
         <div class="workspace" id="workspaceArea">
+          
+          <!-- ==================== UNIQUE EMPTY STATE ==================== -->
           <div class="workspace-empty" id="workspaceEmpty">
-            <div class="icon">?</div>
-            <h2>Select a document to begin</h2>
-            <p>Choose any tool from the left or right — your workspace will appear right here.</p>
+            <!-- Dynamic SVG Illustration -->
+            <div class="empty-illustration" id="emptyIllustrationContainer">
+              <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="45" fill="#fffbeb" />
+                <path d="M30 40 L50 30 L70 40 L70 65 L50 75 L30 65 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/>
+                <circle cx="50" cy="50" r="8" fill="#f59e0b" />
+                <path d="M20 70 L30 60" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+                <path d="M80 70 L70 60" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+                <path d="M25 25 L35 35" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h2 id="emptyStateTitle">Select a document to begin</h2>
+            <p id="emptyStateDesc">Choose any tool from the left or right — your workspace will appear right here.</p>
           </div>
 
           <!-- 1. GENERIC ID TOOL -->
@@ -508,6 +523,7 @@
         <!-- Admin Tabs -->
         <div class="admin-tabs">
           <button class="admin-tab active" onclick="switchAdminTab('theme', this)">🎨 Theme & Colors</button>
+          <button class="admin-tab" onclick="switchAdminTab('empty', this)">📝 Empty State</button>
           <button class="admin-tab" onclick="switchAdminTab('pages', this)">📄 Page Content</button>
           <button class="admin-tab" onclick="switchAdminTab('docs', this)">📂 ID Tools</button>
           <button class="admin-tab" onclick="switchAdminTab('farmer', this)">🧑‍🌾 Farmer & Card</button>
@@ -540,6 +556,22 @@
             <div class="form-group-admin"><label>Logo Text (or Image URL)</label><input type="text" id="editNavLogo" oninput="editContent('navLogo', this.value)"></div>
             <div class="form-group-admin"><label>Brand Name</label><input type="text" id="editNavBrand" oninput="editContent('navBrandText', this.value)"></div>
             <div class="form-group-admin"><label>Upload Logo Image</label><input type="file" accept="image/*" onchange="handleLogoUpload(event)"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Empty State (NEW) -->
+        <div id="tab-empty" class="tab-content">
+          <div class="admin-card">
+            <h3>Empty State Configuration</h3>
+            <div class="form-group-admin"><label>Heading Text</label><input type="text" id="editEmptyTitle" oninput="editContent('emptyTitle', this.value)"></div>
+            <div class="form-group-admin"><label>Description Text</label><textarea id="editEmptyDesc" rows="2" oninput="editContent('emptyDesc', this.value)"></textarea></div>
+            
+            <div class="form-group-admin"><label>Image Size (px)</label><input type="number" id="editEmptyImgSize" oninput="editContent('emptyImgSize', parseInt(this.value))"></div>
+            <div class="form-group-admin">
+              <label>Upload Custom Image (Optional)</label>
+              <input type="file" accept="image/*" onchange="handleEmptyImageUpload(event)">
+            </div>
+            <button class="btn btn-secondary" onclick="resetEmptyImage()">Reset to Default SVG</button>
           </div>
         </div>
 
@@ -671,7 +703,12 @@
         heroTitle: 'Welcome to <span>Dream Josh</span>', 
         heroDesc: 'Pick your document, upload your Id Card PDF, choose format, and Ready to Print.',
         watermark: 'DREAM JOSH', fontFamily: "'Inter', sans-serif",
-        logoImage: ''
+        logoImage: '',
+        // EMPTY STATE DEFAULTS
+        emptyTitle: 'Select a document to begin',
+        emptyDesc: 'Choose any tool from the left or right — your workspace will appear right here.',
+        emptyImg: '', // Empty means use default SVG
+        emptyImgSize: 120
       },
       pages: {
         tools: { title: 'All Tools', desc: 'Select any document to start cropping and printing.' },
@@ -718,9 +755,11 @@
     function loadAppData() {
       const saved = localStorage.getItem('dreamJoshData');
       appData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
-      // Deep merge to ensure all default keys exist
       appData = Object.assign(JSON.parse(JSON.stringify(defaultData)), appData);
-      if(!appData.pages) appData.pages = defaultData.pages;
+      // Ensure empty state defaults exist
+      if(!appData.content.emptyTitle) appData.content.emptyTitle = defaultData.content.emptyTitle;
+      if(!appData.content.emptyDesc) appData.content.emptyDesc = defaultData.content.emptyDesc;
+      if(!appData.content.emptyImgSize) appData.content.emptyImgSize = 120;
       editData = JSON.parse(JSON.stringify(appData));
     }
 
@@ -751,6 +790,27 @@
       document.getElementById('footerBrand').innerText = appData.content.navBrandText;
       document.getElementById('heroTitle').innerHTML = appData.content.heroTitle;
       document.getElementById('heroDesc').innerText = appData.content.heroDesc;
+
+      // Empty State
+      document.getElementById('emptyStateTitle').innerText = appData.content.emptyTitle;
+      document.getElementById('emptyStateDesc').innerText = appData.content.emptyDesc;
+      
+      const emptyImgContainer = document.getElementById('emptyIllustrationContainer');
+      if(appData.content.emptyImg) {
+        emptyImgContainer.innerHTML = `<img src="${appData.content.emptyImg}" style="width: ${appData.content.emptyImgSize}px; height: ${appData.content.emptyImgSize}px; object-fit: contain; border-radius: 12px;">`;
+      } else {
+        // Default SVG
+        emptyImgContainer.innerHTML = `
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: ${appData.content.emptyImgSize}px; height: ${appData.content.emptyImgSize}px;">
+            <circle cx="50" cy="50" r="45" fill="#fffbeb" />
+            <path d="M30 40 L50 30 L70 40 L70 65 L50 75 L30 65 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="50" cy="50" r="8" fill="#f59e0b" />
+            <path d="M20 70 L30 60" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M80 70 L70 60" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M25 25 L35 35" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
 
       // Pages
       document.getElementById('toolsTitle').innerText = appData.pages.tools.title;
@@ -996,6 +1056,11 @@
       document.getElementById('editNavLogo').value = editData.content.navLogo;
       document.getElementById('editNavBrand').value = editData.content.navBrandText;
 
+      // Empty State
+      document.getElementById('editEmptyTitle').value = editData.content.emptyTitle;
+      document.getElementById('editEmptyDesc').value = editData.content.emptyDesc;
+      document.getElementById('editEmptyImgSize').value = editData.content.emptyImgSize;
+
       // Pages Content
       document.getElementById('editHeroTitle').value = editData.content.heroTitle;
       document.getElementById('editHeroDesc').value = editData.content.heroDesc;
@@ -1107,7 +1172,7 @@
     function addFarmer() { editData.farmers.push({ id: Date.now().toString(), name: 'New Farmer', father: '', dob: '', mobile: '', farmerId: '', land: [] }); renderFarmerAdminList(); }
     function removeFarmer(index) { if(confirm('Delete this Farmer?')) { editData.farmers.splice(index, 1); renderFarmerAdminList(); } }
 
-    // Logo Upload
+    // Image Upload Handlers
     function handleLogoUpload(event) {
       const file = event.target.files[0];
       if(file) {
@@ -1118,6 +1183,23 @@
         };
         reader.readAsDataURL(file);
       }
+    }
+
+    function handleEmptyImageUpload(event) {
+      const file = event.target.files[0];
+      if(file) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          editData.content.emptyImg = e.target.result;
+          alert('Empty State image uploaded! Click "Save All Changes" to apply.');
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    function resetEmptyImage() {
+      editData.content.emptyImg = '';
+      alert('Custom image removed. Default SVG will be used. Click "Save All Changes".');
     }
 
     // ==================== SAVE ====================
