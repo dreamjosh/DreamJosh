@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dream Josh – Smart ID Card Crop & Print</title>
   <style>
-    /* ==================== GLOBAL STYLES ==================== */
+    /* ==================== GLOBAL & DYNAMIC THEME ==================== */
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    
     :root {
+      /* Default Theme - JS will override these */
       --nav-bg: #0f172a;
       --primary: #d97706;
       --primary-hover: #b45309;
@@ -21,13 +23,14 @@
 
     body {
       background-color: var(--bg-grid);
-      background-image: linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+      background-image: linear-gradient(to right, rgba(0,0,0,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(0,0,0,0.03) 1px, transparent 1px);
       background-size: 40px 40px;
       color: var(--text-main);
       line-height: 1.5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.3s;
     }
 
     /* ==================== NAVIGATION ==================== */
@@ -37,10 +40,13 @@
       font-size: 0.9rem; position: sticky; top: 0; z-index: 100;
     }
     .nav-brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.2rem; cursor: pointer; }
-    .brand-icon { background: var(--primary); color: #000; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; }
-    .nav-links { display: flex; gap: 1.5rem; }
+    .brand-icon { background: var(--primary); color: #000; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; overflow: hidden; }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
     .nav-links a { color: #e2e8f0; text-decoration: none; transition: color 0.2s; cursor: pointer; }
     .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+    .admin-nav-btn { background: var(--primary); color: white !important; padding: 0.4rem 1rem; border-radius: 6px; font-weight: 600; font-size: 0.8rem; }
+    .admin-nav-btn:hover { background: var(--primary-hover); color: white !important; }
     .mobile-menu-btn { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
 
     /* ==================== MAIN CONTAINER ==================== */
@@ -61,12 +67,20 @@
     .hero-features { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-main); font-weight: 500; }
     .hero-features span::before { content: "●"; color: var(--success); margin-right: 0.4rem; font-size: 0.7rem; }
 
+    /* Slider */
+    .slider-container { max-width: 1200px; margin: 0 auto; padding: 0 1rem 1rem; overflow: hidden; }
+    .slider-track { display: flex; transition: transform 0.5s ease; gap: 1rem; }
+    .slide { min-width: 100%; background: white; border-radius: 12px; padding: 2rem; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid var(--border); display: none; }
+    .slide.active { display: block; }
+    .slide h3 { font-size: 1.5rem; margin-bottom: 0.5rem; color: var(--text-main); }
+    .slide p { color: var(--text-muted); }
+
     .main-layout { display: grid; grid-template-columns: 260px 1fr 260px; gap: 2rem; max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; align-items: start; flex: 1; }
     .sidebar-title { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); letter-spacing: 0.5px; margin-bottom: 1rem; text-transform: uppercase; }
     .doc-list { display: flex; flex-direction: column; gap: 0.75rem; }
     .doc-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; display: flex; align-items: center; gap: 0.75rem; cursor: pointer; transition: all 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
     .doc-card:hover { border-color: var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.05); transform: translateY(-1px); }
-    .doc-icon { background: #f1f5f9; border-radius: 4px; width: 36px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: var(--text-muted); border-bottom: 2px solid var(--primary); flex-shrink: 0; }
+    .doc-icon { background: #f1f5f9; border-radius: 4px; width: 36px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 800; color: var(--text-muted); border-bottom: 2px solid var(--primary); flex-shrink: 0; overflow: hidden; }
     .doc-info h4 { font-size: 0.85rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.1rem; }
     .doc-info p { font-size: 0.65rem; color: var(--text-muted); font-weight: 500; }
 
@@ -80,7 +94,7 @@
     .workspace-actions button { width: 100%; padding: 0.6rem; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
     .workspace-actions button:hover { background: var(--primary-hover); }
 
-    /* ==================== SUB PAGES (TOOLS, ABOUT, ETC) ==================== */
+    /* ==================== SUB PAGES ==================== */
     .sub-page-content { max-width: 900px; margin: 2rem auto; padding: 0 1rem; width: 100%; }
     .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 2rem; border: 1px solid var(--border); }
     .card h2 { font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; }
@@ -91,7 +105,8 @@
     .login-box h2 { text-align: center; margin-bottom: 1.5rem; font-size: 1.5rem; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #475569; }
-    .form-group input { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; }
+    .form-group input, .form-group textarea { width: 100%; padding: 0.7rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem; font-family: inherit; }
+    .form-group input[type="color"] { height: 40px; padding: 0.2rem; cursor: pointer; }
     .btn { padding: 0.6rem 1.2rem; border-radius: 6px; font-weight: 600; cursor: pointer; border: none; font-size: 0.9rem; transition: 0.2s; }
     .btn-primary { background: var(--primary); color: white; }
     .btn-primary:hover { background: var(--primary-hover); }
@@ -104,13 +119,19 @@
     .admin-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 2rem; border: 1px solid var(--border); }
     .admin-card h3 { font-size: 1.2rem; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.5rem; }
     .grid-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-    .doc-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; }
-    .doc-row input { flex: 1; padding: 0.5rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; }
+    .doc-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; align-items: center; background: #f8fafc; padding: 0.5rem; border-radius: 6px; }
+    .doc-row input { flex: 1; padding: 0.4rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.85rem; }
     .actions-bar { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem; }
+    
+    /* Tabs for Admin */
+    .admin-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; flex-wrap: wrap; }
+    .admin-tab { padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; background: #e2e8f0; border: none; }
+    .admin-tab.active { background: var(--primary); color: white; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
 
     /* ==================== FOOTER ==================== */
     .site-footer { border-top: 1px solid var(--border); padding: 1.5rem; text-align: center; font-size: 0.85rem; color: var(--text-muted); background: white; margin-top: auto; }
-    .admin-float { position: fixed; bottom: 20px; right: 20px; background: var(--nav-bg); color: white; padding: 0.6rem 1.2rem; border-radius: 99px; text-decoration: none; font-size: 0.8rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 100; cursor: pointer; }
 
     /* ==================== RESPONSIVE ==================== */
     @media (max-width: 900px) {
@@ -130,7 +151,7 @@
   <!-- TOP NAVIGATION -->
   <nav class="top-nav">
     <div class="nav-brand" onclick="navigate('home')">
-      <div class="brand-icon">SC</div> Dream Josh
+      <div class="brand-icon" id="navLogo">SC</div> <span id="navBrandText">Dream Josh</span>
     </div>
     <div class="nav-links" id="navLinks">
       <a onclick="navigate('home')" id="nav-home" class="active">Home</a>
@@ -139,6 +160,7 @@
       <a onclick="navigate('how')" id="nav-how">How it works</a>
       <a onclick="navigate('about')" id="nav-about">About Us</a>
       <a onclick="navigate('contact')" id="nav-contact">Contact</a>
+      <a onclick="navigate('admin')" id="nav-admin" class="admin-nav-btn">🔒 Admin</a>
     </div>
     <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
   </nav>
@@ -152,8 +174,8 @@
       
       <header class="hero">
         <div class="hero-badge">100% BROWSER-BASED · NO UPLOAD TO ANY SERVER</div>
-        <h1>Welcome to <span>Dream Josh</span></h1>
-        <p>Pick your document, upload your Id Card PDF or a plain photo, choose 4x6 photo-paper or A4 sheet, and Ready to Print front-and-back layout.</p>
+        <h1 id="heroTitle">Welcome to <span>Dream Josh</span></h1>
+        <p id="heroDesc">Pick your document, upload your Id Card PDF or a plain photo, choose 4x6 photo-paper or A4 sheet, and Ready to Print front-and-back layout.</p>
         <div class="hero-features">
           <span>Works on mobile & desktop</span>
           <span>No sign-up required</span>
@@ -161,6 +183,11 @@
           <span>Supports password-protected PDFs</span>
         </div>
       </header>
+
+      <!-- Dynamic Slider -->
+      <div class="slider-container" id="heroSliderContainer">
+        <div class="slider-track" id="sliderTrack"></div>
+      </div>
 
       <main class="main-layout">
         <div class="sidebar-column">
@@ -255,7 +282,6 @@
           <h2>About Dream Josh</h2>
           <p>Dream Josh is a free, browser-based utility designed to help you crop and arrange ID cards (like Aadhaar, PAN, Voter ID) into print-ready layouts.</p>
           <p><strong>Privacy First:</strong> We do not upload, store, or transmit your files. All processing happens locally in your browser using HTML5 Canvas.</p>
-          <p><strong>No Sign-Up:</strong> Use the tools instantly. No account needed.</p>
         </div>
       </div>
     </div>
@@ -276,7 +302,7 @@
       </div>
     </div>
 
-    <!-- ==================== ADMIN LOGIN & DASHBOARD ==================== -->
+    <!-- ==================== ADMIN PAGE ==================== -->
     <div id="page-admin" class="page-section">
       <!-- Login -->
       <div class="login-box" id="adminLoginBox">
@@ -284,36 +310,82 @@
         <div class="form-group"><label>Username</label><input type="text" id="adminUser" placeholder="admin"></div>
         <div class="form-group"><label>Password</label><input type="password" id="adminPass" placeholder="••••••••"></div>
         <button class="btn btn-primary" style="width: 100%;" onclick="adminLogin()">Login</button>
+        <p style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin-top:1rem;">Demo: admin / admin123</p>
       </div>
 
       <!-- Dashboard -->
       <div class="admin-container" id="adminDashboard">
         <div class="admin-header">
-          <h1>⚙️ Admin Panel</h1>
+          <h1>⚙️ Global Admin Panel</h1>
           <div>
             <button class="btn btn-secondary" onclick="navigate('home')">← Back to Home</button>
             <button class="btn btn-danger" onclick="adminLogout()">Logout</button>
           </div>
         </div>
 
-        <div class="admin-card">
-          <h3>Top Toolbar Badges</h3>
-          <div id="toolbarEditGrid" class="grid-form"></div>
+        <!-- Admin Tabs -->
+        <div class="admin-tabs">
+          <button class="admin-tab active" onclick="switchAdminTab('theme', this)">🎨 Theme & Colors</button>
+          <button class="admin-tab" onclick="switchAdminTab('content', this)">📝 Text & Hero</button>
+          <button class="admin-tab" onclick="switchAdminTab('slider', this)">🖼️ Slider</button>
+          <button class="admin-tab" onclick="switchAdminTab('docs', this)">📂 Documents & Toolbar</button>
         </div>
 
-        <div class="admin-card">
-          <h3>Left Sidebar Documents</h3>
-          <div id="leftDocsEdit"></div>
+        <!-- Tab: Theme -->
+        <div id="tab-theme" class="tab-content active">
+          <div class="admin-card">
+            <h3>Website Colors</h3>
+            <div class="grid-form">
+              <div class="form-group"><label>Header Background</label><input type="color" id="colorNav" oninput="updateColor('navBg', this.value)"></div>
+              <div class="form-group"><label>Primary Color (Buttons/Links)</label><input type="color" id="colorPrimary" oninput="updateColor('primary', this.value)"></div>
+              <div class="form-group"><label>Background Grid</label><input type="color" id="colorBgGrid" oninput="updateColor('bgGrid', this.value)"></div>
+              <div class="form-group"><label>Text Color</label><input type="color" id="colorText" oninput="updateColor('textMain', this.value)"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="admin-card">
-          <h3>Right Sidebar Documents</h3>
-          <div id="rightDocsEdit"></div>
+        <!-- Tab: Content -->
+        <div id="tab-content" class="tab-content">
+          <div class="admin-card">
+            <h3>Navigation Brand</h3>
+            <div class="form-group"><label>Logo Text / Icon (Text)</label><input type="text" id="editNavLogo" oninput="editContent('navLogo', this.value)"></div>
+            <div class="form-group"><label>Brand Name</label><input type="text" id="editNavBrand" oninput="editContent('navBrandText', this.value)"></div>
+          </div>
+          <div class="admin-card">
+            <h3>Hero Section</h3>
+            <div class="form-group"><label>Hero Title (HTML allowed)</label><input type="text" id="editHeroTitle" oninput="editContent('heroTitle', this.value)"></div>
+            <div class="form-group"><label>Hero Description</label><input type="text" id="editHeroDesc" oninput="editContent('heroDesc', this.value)"></div>
+          </div>
+        </div>
+
+        <!-- Tab: Slider -->
+        <div id="tab-slider" class="tab-content">
+          <div class="admin-card">
+            <h3>Manage Slider Banners</h3>
+            <div id="sliderAdminList"></div>
+            <button class="btn btn-secondary" style="margin-top: 1rem;" onclick="addSlide()">+ Add New Slide</button>
+          </div>
+        </div>
+
+        <!-- Tab: Documents -->
+        <div id="tab-docs" class="tab-content">
+          <div class="admin-card">
+            <h3>Top Toolbar Badges</h3>
+            <div id="toolbarEditGrid" class="grid-form"></div>
+          </div>
+          <div class="admin-card">
+            <h3>Left Sidebar Documents</h3>
+            <div id="leftDocsEdit"></div>
+          </div>
+          <div class="admin-card">
+            <h3>Right Sidebar Documents</h3>
+            <div id="rightDocsEdit"></div>
+          </div>
         </div>
 
         <div class="actions-bar">
           <button class="btn btn-danger" onclick="resetData()">Reset to Default</button>
-          <button class="btn btn-primary" onclick="saveAdminData()">💾 Save All Changes</button>
+          <button class="btn btn-primary" onclick="saveAdminData()">💾 Save & Apply All Changes</button>
         </div>
       </div>
     </div>
@@ -321,14 +393,28 @@
   </div>
 
   <footer class="site-footer">
-    © 2026 Dream Josh · 100% browser-based · Your files never leave your device.
+    © 2026 <span id="footerBrand">Dream Josh</span> · 100% browser-based · Your files never leave your device.
   </footer>
 
-  <div class="admin-float" onclick="navigate('admin')">🔒 Admin</div>
-
   <script>
-    // ==================== DATA MANAGEMENT ====================
+    // ==================== DEFAULT DATA ====================
     const defaultData = {
+      theme: {
+        navBg: '#0f172a',
+        primary: '#d97706',
+        bgGrid: '#f1f5f9',
+        textMain: '#1e293b'
+      },
+      content: {
+        navLogo: 'SC',
+        navBrandText: 'Dream Josh',
+        heroTitle: 'Welcome to <span>Dream Josh</span>',
+        heroDesc: 'Pick your document, upload your Id Card PDF or a plain photo, choose 4x6 photo-paper or A4 sheet, and Ready to Print front-and-back layout.'
+      },
+      slider: [
+        { title: 'Instant PVC Card Printing', desc: 'Upload Aadhaar or PAN, choose 4x6, and get a print-ready layout instantly.' },
+        { title: '100% Secure & Private', desc: 'All processing happens in your browser. No files are uploaded to any server.' }
+      ],
       toolbar: [
         { icon: '🖨️', name: 'Smart Print Hub' },
         { icon: '💳', name: 'PVC Card Print' },
@@ -360,38 +446,29 @@
 
     let appData = null;
     let editData = null;
+    let currentSlide = 0;
+    let slideInterval;
 
+    // ==================== LOAD & RENDER ====================
     function loadAppData() {
       const saved = localStorage.getItem('dreamJoshData');
       appData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
-      editData = JSON.parse(JSON.stringify(appData)); // For admin editing
+      // Merge missing keys if structure changed
+      appData = Object.assign(JSON.parse(JSON.stringify(defaultData)), appData);
+      editData = JSON.parse(JSON.stringify(appData));
     }
 
-    // ==================== PAGE NAVIGATION ====================
-    function navigate(pageId) {
-      // Hide all pages
-      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
-      // Show target page
-      const target = document.getElementById('page-' + pageId);
-      if(target) target.classList.add('active');
-
-      // Update nav links active state
-      document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
-      const activeLink = document.getElementById('nav-' + pageId);
-      if(activeLink) activeLink.classList.add('active');
-
-      // Close mobile menu
-      document.getElementById('navLinks').classList.remove('open');
-
-      // If navigating to admin, reset login state
-      if(pageId === 'admin') {
-        document.getElementById('adminDashboard').style.display = 'none';
-        document.getElementById('adminLoginBox').style.display = 'block';
-      }
+    function applyTheme() {
+      const t = appData.theme;
+      document.documentElement.style.setProperty('--nav-bg', t.navBg);
+      document.documentElement.style.setProperty('--primary', t.primary);
+      document.documentElement.style.setProperty('--bg-grid', t.bgGrid);
+      document.documentElement.style.setProperty('--text-main', t.textMain);
     }
 
-    // ==================== RENDER HOME PAGE ====================
     function renderHome() {
+      applyTheme();
+
       // Toolbar
       document.getElementById('topToolbar').innerHTML = appData.toolbar.map(t => `
         <div class="tool-badge"><span>${t.icon}</span> ${t.name}</div>
@@ -417,9 +494,83 @@
           <div class="doc-info"><h4>${d.name}</h4><p>${d.type}</p></div>
         </div>
       `).join('');
+
+      // Text & Brand
+      document.getElementById('navBrandText').innerText = appData.content.navBrandText;
+      document.getElementById('navLogo').innerText = appData.content.navLogo;
+      document.getElementById('heroTitle').innerHTML = appData.content.heroTitle;
+      document.getElementById('heroDesc').innerText = appData.content.heroDesc;
+      document.getElementById('footerBrand').innerText = appData.content.navBrandText;
+
+      // Render Slider
+      renderSlider();
+
+      // Sync Admin Form fields
+      if(document.getElementById('colorNav')) {
+        document.getElementById('colorNav').value = appData.theme.navBg;
+        document.getElementById('colorPrimary').value = appData.theme.primary;
+        document.getElementById('colorBgGrid').value = appData.theme.bgGrid;
+        document.getElementById('colorText').value = appData.theme.textMain;
+
+        document.getElementById('editNavLogo').value = appData.content.navLogo;
+        document.getElementById('editNavBrand').value = appData.content.navBrandText;
+        document.getElementById('editHeroTitle').value = appData.content.heroTitle;
+        document.getElementById('editHeroDesc').value = appData.content.heroDesc;
+      }
     }
 
-    // ==================== WORKSPACE LOGIC ====================
+    function renderSlider() {
+      const track = document.getElementById('sliderTrack');
+      const container = document.getElementById('heroSliderContainer');
+      
+      if(appData.slider.length === 0) {
+        container.style.display = 'none';
+        return;
+      } else {
+        container.style.display = 'block';
+      }
+
+      track.innerHTML = appData.slider.map((s, i) => `
+        <div class="slide ${i === 0 ? 'active' : ''}">
+          <h3>${s.title}</h3>
+          <p>${s.desc}</p>
+        </div>
+      `).join('');
+
+      currentSlide = 0;
+      startSlideShow();
+    }
+
+    function startSlideShow() {
+      clearInterval(slideInterval);
+      slideInterval = setInterval(() => {
+        const slides = document.querySelectorAll('.slide');
+        if(slides.length <= 1) return;
+        slides[currentSlide].classList.remove('active');
+        currentSlide = (currentSlide + 1) % slides.length;
+        slides[currentSlide].classList.add('active');
+      }, 3000);
+    }
+
+    // ==================== NAVIGATION ====================
+    function navigate(pageId) {
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if(target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+      const activeLink = document.getElementById('nav-' + pageId);
+      if(activeLink) activeLink.classList.add('active');
+
+      document.getElementById('navLinks').classList.remove('open');
+
+      if(pageId === 'admin') {
+        document.getElementById('adminDashboard').style.display = 'none';
+        document.getElementById('adminLoginBox').style.display = 'block';
+      }
+    }
+
+    // ==================== WORKSPACE ====================
     function openWorkspace(docName) {
       document.getElementById('workspaceDefault').style.display = 'none';
       document.getElementById('workspaceActions').style.display = 'block';
@@ -439,7 +590,9 @@
       if (user === 'admin' && pass === 'admin123') {
         document.getElementById('adminLoginBox').style.display = 'none';
         document.getElementById('adminDashboard').style.display = 'block';
+        editData = JSON.parse(JSON.stringify(appData)); // fresh copy
         renderAdminForms();
+        switchAdminTab('theme', document.querySelector('.admin-tab'));
       } else {
         alert('❌ Invalid credentials! Use "admin" / "admin123"');
       }
@@ -450,16 +603,47 @@
       document.getElementById('adminLoginBox').style.display = 'block';
       document.getElementById('adminUser').value = '';
       document.getElementById('adminPass').value = '';
-      editData = JSON.parse(JSON.stringify(appData)); // Reset edits
+      editData = JSON.parse(JSON.stringify(appData));
     }
 
-    // ==================== RENDER ADMIN FORMS ====================
+    function switchAdminTab(tabId, btn) {
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      
+      if(btn) btn.classList.add('active');
+      document.getElementById('tab-' + tabId).classList.add('active');
+    }
+
+    // ==================== ADMIN FORMS ====================
     function renderAdminForms() {
+      // Colors
+      document.getElementById('colorNav').value = editData.theme.navBg;
+      document.getElementById('colorPrimary').value = editData.theme.primary;
+      document.getElementById('colorBgGrid').value = editData.theme.bgGrid;
+      document.getElementById('colorText').value = editData.theme.textMain;
+
+      // Content
+      document.getElementById('editNavLogo').value = editData.content.navLogo;
+      document.getElementById('editNavBrand').value = editData.content.navBrandText;
+      document.getElementById('editHeroTitle').value = editData.content.heroTitle;
+      document.getElementById('editHeroDesc').value = editData.content.heroDesc;
+
+      // Slider
+      document.getElementById('sliderAdminList').innerHTML = editData.slider.map((s, i) => `
+        <div class="doc-row" style="margin-bottom: 1rem; flex-direction: column; align-items: stretch;">
+          <div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;">
+            <input type="text" value="${s.title}" placeholder="Slide Title" oninput="editSlide(${i}, 'title', this.value)" style="flex:1;">
+            <button class="btn btn-danger" style="padding:0.4rem 0.6rem;" onclick="removeSlide(${i})">✕</button>
+          </div>
+          <input type="text" value="${s.desc}" placeholder="Slide Description" oninput="editSlide(${i}, 'desc', this.value)">
+        </div>
+      `).join('');
+
       // Toolbar
       document.getElementById('toolbarEditGrid').innerHTML = editData.toolbar.map((t, i) => `
         <div class="form-group">
           <label>Badge ${i + 1}</label>
-          <div class="doc-row">
+          <div class="doc-row" style="padding:0.4rem;">
             <input type="text" value="${t.icon}" style="width: 50px; text-align:center;" oninput="editToolbar(${i}, 'icon', this.value)">
             <input type="text" value="${t.name}" oninput="editToolbar(${i}, 'name', this.value)">
           </div>
@@ -483,10 +667,45 @@
       `;
     }
 
-    // ==================== ADMIN EDITING ====================
-    function editToolbar(index, field, value) { editData.toolbar[index][field] = value; }
-    function editDoc(dataKey, index, field, value) { editData[dataKey][index][field] = value; }
-    
+    // ==================== EDIT FUNCTIONS (Live Preview) ====================
+    function updateColor(key, val) {
+      editData.theme[key] = val;
+      // Live preview immediately
+      document.documentElement.style.setProperty(
+        key === 'navBg' ? '--nav-bg' : 
+        key === 'primary' ? '--primary' : 
+        key === 'bgGrid' ? '--bg-grid' : '--text-main', val
+      );
+    }
+
+    function editContent(key, val) {
+      editData.content[key] = val;
+      // Live preview
+      if(key === 'navLogo') document.getElementById('navLogo').innerText = val;
+      if(key === 'navBrandText') { document.getElementById('navBrandText').innerText = val; document.getElementById('footerBrand').innerText = val; }
+      if(key === 'heroTitle') document.getElementById('heroTitle').innerHTML = val;
+      if(key === 'heroDesc') document.getElementById('heroDesc').innerText = val;
+    }
+
+    function editSlide(index, field, val) {
+      editData.slider[index][field] = val;
+    }
+
+    function addSlide() {
+      editData.slider.push({ title: 'New Slide Title', desc: 'New Slide Description here.' });
+      renderAdminForms();
+    }
+
+    function removeSlide(index) {
+      if(confirm('Remove this slide?')) {
+        editData.slider.splice(index, 1);
+        renderAdminForms();
+      }
+    }
+
+    function editToolbar(index, field, val) { editData.toolbar[index][field] = val; }
+    function editDoc(dataKey, index, field, val) { editData[dataKey][index][field] = val; }
+
     function addDoc(dataKey) {
       editData[dataKey].push({ code: 'NEW', name: 'New Doc', type: '4x6 / A4' });
       renderAdminForms();
@@ -499,11 +718,12 @@
       }
     }
 
+    // ==================== SAVE & RESET ====================
     function saveAdminData() {
       localStorage.setItem('dreamJoshData', JSON.stringify(editData));
-      appData = JSON.parse(JSON.stringify(editData)); // Update live app data
-      renderHome(); // Re-render home immediately
-      alert('✅ Changes saved successfully!');
+      appData = JSON.parse(JSON.stringify(editData)); // Update live app
+      renderHome(); // Re-render everything
+      alert('✅ All changes saved & applied to the website!');
     }
 
     function resetData() {
@@ -513,7 +733,7 @@
         editData = JSON.parse(JSON.stringify(defaultData));
         renderHome();
         renderAdminForms();
-        alert('🔄 Data reset to default.');
+        alert('🔄 Website reset to default.');
       }
     }
 
