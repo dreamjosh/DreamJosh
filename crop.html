@@ -15,6 +15,7 @@
     
     :root {
       --nav-bg: #0f172a;
+      --footer-bg: #0f172a;
       --primary: #f59e0b; 
       --primary-hover: #d97706;
       --bg-body: #ffffff;
@@ -54,13 +55,43 @@
     .admin-nav-btn:hover { background: var(--primary-hover); color: var(--text-btn) !important; }
     .mobile-menu-btn { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
 
+    /* ==================== SCROLLING MARQUEE ==================== */
+    .marquee-container {
+      background: #fffbeb; /* Light Amber */
+      border-bottom: 1px solid var(--border);
+      padding: 0.5rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+    .marquee-content {
+      display: inline-block;
+      animation: marquee 25s linear infinite;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .marquee-content span {
+      margin-right: 3rem;
+      display: inline-block;
+    }
+    .marquee-content span::before {
+      content: "✦";
+      color: var(--primary);
+      margin-right: 0.5rem;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
     /* ==================== MAIN CONTAINER ==================== */
     .page-container { flex: 1; display: flex; flex-direction: column; }
     .page-section { display: none; flex: 1; flex-direction: column; }
     .page-section.active { display: flex; }
 
     /* ==================== HOME PAGE ==================== */
-    .hero { text-align: center; padding: 3rem 1rem 2rem; }
+    .hero { text-align: center; padding: 2rem 1rem 1rem; }
     .hero h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; letter-spacing: -1px; color: var(--text-heading); }
     .hero h1 span { color: var(--primary); }
     .hero p { max-width: 600px; margin: 0 auto 1rem; color: var(--text-muted); font-size: 1rem; }
@@ -172,7 +203,7 @@
     .tab-content.active { display: block; }
 
     /* ==================== FOOTER ==================== */
-    .site-footer { background: var(--nav-bg); color: #cbd5e1; padding: 3rem 1rem; margin-top: auto; border-top: 4px solid var(--primary); }
+    .site-footer { background: var(--footer-bg); color: #cbd5e1; padding: 3rem 1rem; margin-top: auto; border-top: 4px solid var(--primary); }
     .footer-grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; }
     .footer-col h4 { color: white; font-size: 1rem; margin-bottom: 1rem; }
     .footer-col p { font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.5rem; }
@@ -214,6 +245,13 @@
     <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
   </nav>
 
+  <!-- SCROLLING MARQUEE (3 Lines) -->
+  <div class="marquee-container">
+    <div class="marquee-content" id="marqueeText">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
   <div class="page-container">
 
     <!-- ==================== HOME PAGE ==================== -->
@@ -239,7 +277,6 @@
           
           <!-- ==================== UNIQUE EMPTY STATE ==================== -->
           <div class="workspace-empty" id="workspaceEmpty">
-            <!-- Dynamic SVG Illustration -->
             <div class="empty-illustration" id="emptyIllustrationContainer">
               <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <circle cx="50" cy="50" r="45" fill="#fffbeb" />
@@ -523,6 +560,7 @@
         <!-- Admin Tabs -->
         <div class="admin-tabs">
           <button class="admin-tab active" onclick="switchAdminTab('theme', this)">🎨 Theme & Colors</button>
+          <button class="admin-tab" onclick="switchAdminTab('marquee', this)">📢 Scrolling Text</button>
           <button class="admin-tab" onclick="switchAdminTab('empty', this)">📝 Empty State</button>
           <button class="admin-tab" onclick="switchAdminTab('pages', this)">📄 Page Content</button>
           <button class="admin-tab" onclick="switchAdminTab('docs', this)">📂 ID Tools</button>
@@ -536,6 +574,7 @@
             <div class="doc-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
               <div class="form-group-admin"><label>Primary Color</label><input type="color" id="colorPrimary" oninput="updateColor('primary', this.value)"></div>
               <div class="form-group-admin"><label>Header Background</label><input type="color" id="colorNav" oninput="updateColor('navBg', this.value)"></div>
+              <div class="form-group-admin"><label>Footer Background</label><input type="color" id="colorFooter" oninput="updateColor('footerBg', this.value)"></div>
               <div class="form-group-admin"><label>Heading Text</label><input type="color" id="colorTextHeading" oninput="updateColor('textHeading', this.value)"></div>
               <div class="form-group-admin"><label>Main Text</label><input type="color" id="colorTextMain" oninput="updateColor('textMain', this.value)"></div>
               <div class="form-group-admin"><label>Button Text</label><input type="color" id="colorTextBtn" oninput="updateColor('textBtn', this.value)"></div>
@@ -559,7 +598,28 @@
           </div>
         </div>
 
-        <!-- Tab: Empty State (NEW) -->
+        <!-- Tab: Scrolling Text (NEW) -->
+        <div id="tab-marquee" class="tab-content">
+          <div class="admin-card">
+            <h3>Scrolling Text (Marquee)</h3>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Add up to 3 lines of text separated by a comma or new line. They will scroll continuously on the home page.</p>
+            
+            <div class="form-group-admin">
+              <label>Line 1</label>
+              <input type="text" id="editMarquee1" oninput="editContent('marquee1', this.value)">
+            </div>
+            <div class="form-group-admin">
+              <label>Line 2</label>
+              <input type="text" id="editMarquee2" oninput="editContent('marquee2', this.value)">
+            </div>
+            <div class="form-group-admin">
+              <label>Line 3</label>
+              <input type="text" id="editMarquee3" oninput="editContent('marquee3', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Empty State -->
         <div id="tab-empty" class="tab-content">
           <div class="admin-card">
             <h3>Empty State Configuration</h3>
@@ -695,7 +755,7 @@
     // ==================== DEFAULT DATA ====================
     const defaultData = {
       theme: { 
-        navBg: '#0f172a', primary: '#f59e0b',
+        navBg: '#0f172a', primary: '#f59e0b', footerBg: '#0f172a',
         textHeading: '#0f172a', textMain: '#1e293b', textBtn: '#000000'
       },
       content: { 
@@ -704,11 +764,15 @@
         heroDesc: 'Pick your document, upload your Id Card PDF, choose format, and Ready to Print.',
         watermark: 'DREAM JOSH', fontFamily: "'Inter', sans-serif",
         logoImage: '',
-        // EMPTY STATE DEFAULTS
+        // EMPTY STATE
         emptyTitle: 'Select a document to begin',
         emptyDesc: 'Choose any tool from the left or right — your workspace will appear right here.',
-        emptyImg: '', // Empty means use default SVG
-        emptyImgSize: 120
+        emptyImg: '', 
+        emptyImgSize: 120,
+        // MARQUEE TEXT
+        marquee1: 'नमस्ते! स्वागत है Dream Josh पर।',
+        marquee2: 'यहाँ आप अपने सभी दस्तावेज़ (आधार, पैन, फार्मर आईडी) को फ्री में क्रॉप और प्रिंट कर सकते हैं।',
+        marquee3: '100% सुरक्षित, कोई लॉगिन जरूरी नहीं।'
       },
       pages: {
         tools: { title: 'All Tools', desc: 'Select any document to start cropping and printing.' },
@@ -756,10 +820,13 @@
       const saved = localStorage.getItem('dreamJoshData');
       appData = saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
       appData = Object.assign(JSON.parse(JSON.stringify(defaultData)), appData);
-      // Ensure empty state defaults exist
-      if(!appData.content.emptyTitle) appData.content.emptyTitle = defaultData.content.emptyTitle;
-      if(!appData.content.emptyDesc) appData.content.emptyDesc = defaultData.content.emptyDesc;
-      if(!appData.content.emptyImgSize) appData.content.emptyImgSize = 120;
+      
+      // Ensure defaults
+      if(!appData.content.marquee1) appData.content.marquee1 = defaultData.content.marquee1;
+      if(!appData.content.marquee2) appData.content.marquee2 = defaultData.content.marquee2;
+      if(!appData.content.marquee3) appData.content.marquee3 = defaultData.content.marquee3;
+      if(!appData.theme.footerBg) appData.theme.footerBg = '#0f172a';
+
       editData = JSON.parse(JSON.stringify(appData));
     }
 
@@ -767,6 +834,7 @@
       const t = appData.theme;
       const c = appData.content;
       document.documentElement.style.setProperty('--nav-bg', t.navBg);
+      document.documentElement.style.setProperty('--footer-bg', t.footerBg);
       document.documentElement.style.setProperty('--primary', t.primary);
       document.documentElement.style.setProperty('--text-heading', t.textHeading);
       document.documentElement.style.setProperty('--text-main', t.textMain);
@@ -780,6 +848,11 @@
       }
       if(document.getElementById('cardWatermark')) document.getElementById('cardWatermark').innerText = c.watermark;
       if(document.getElementById('cardWatermarkBack')) document.getElementById('cardWatermarkBack').innerText = c.watermark;
+
+      // Marquee
+      const marqueeContainer = document.getElementById('marqueeText');
+      const lines = [c.marquee1, c.marquee2, c.marquee3].filter(l => l && l.trim() !== '');
+      marqueeContainer.innerHTML = lines.map(l => `<span>${l}</span>`).join('');
     }
 
     function renderAll() {
@@ -799,7 +872,6 @@
       if(appData.content.emptyImg) {
         emptyImgContainer.innerHTML = `<img src="${appData.content.emptyImg}" style="width: ${appData.content.emptyImgSize}px; height: ${appData.content.emptyImgSize}px; object-fit: contain; border-radius: 12px;">`;
       } else {
-        // Default SVG
         emptyImgContainer.innerHTML = `
           <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: ${appData.content.emptyImgSize}px; height: ${appData.content.emptyImgSize}px;">
             <circle cx="50" cy="50" r="45" fill="#fffbeb" />
@@ -1047,10 +1119,16 @@
       // Theme
       document.getElementById('colorPrimary').value = editData.theme.primary;
       document.getElementById('colorNav').value = editData.theme.navBg;
+      document.getElementById('colorFooter').value = editData.theme.footerBg;
       document.getElementById('colorTextHeading').value = editData.theme.textHeading;
       document.getElementById('colorTextMain').value = editData.theme.textMain;
       document.getElementById('colorTextBtn').value = editData.theme.textBtn;
       document.getElementById('editFontFamily').value = editData.content.fontFamily;
+
+      // Marquee
+      document.getElementById('editMarquee1').value = editData.content.marquee1 || '';
+      document.getElementById('editMarquee2').value = editData.content.marquee2 || '';
+      document.getElementById('editMarquee3').value = editData.content.marquee3 || '';
 
       // Branding
       document.getElementById('editNavLogo').value = editData.content.navLogo;
