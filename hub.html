@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AKPRINTHUB – Shop Promotion Poster Maker (Working)</title>
+<title>AKPRINTHUB – Letter Pad & Poster Maker (A4 Working)</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
 * { margin:0; padding:0; box-sizing:border-box; font-family: system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; }
@@ -23,8 +23,8 @@ body { background:#f5f7fc; display:flex; justify-content:center; padding:1.5rem 
 .gallery-header { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:1.5rem; flex-wrap:wrap; gap:.5rem; }
 .gallery-header h2 { font-size:1.5rem; color:#0b1a33; }
 .toolbar { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
-.toolbar input { padding:.5rem 1rem; border-radius:30px; border:1px solid #d7e0f0; outline:none; font-size:.9rem; }
-.toolbar input:focus { border-color:#2d5cff; }
+.toolbar input, .toolbar select { padding:.5rem 1rem; border-radius:30px; border:1px solid #d7e0f0; outline:none; font-size:.9rem; background:#fff; }
+.toolbar input:focus, .toolbar select:focus { border-color:#2d5cff; }
 .pagination-info { color:#62748e; font-size:.9rem; background:#eef2f9; padding:.35rem 1.2rem; border-radius:40px; font-weight:500; }
 .template-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1.5rem; margin-bottom:2.5rem; }
 .card { background:#fff; border-radius:1.25rem; overflow:hidden; box-shadow:0 6px 18px rgba(0,0,0,.03); border:1px solid #e9eef5; transition:.15s; display:flex; flex-direction:column; }
@@ -41,47 +41,71 @@ body { background:#f5f7fc; display:flex; justify-content:center; padding:1.5rem 
 .page-btn:hover:not(:disabled) { border-color:#2d5cff; color:#2d5cff; }
 .page-btn:disabled { opacity:.4; cursor:not-allowed; }
 .showing { color:#65748e; font-size:.9rem; background:#f3f7fd; padding:.4rem 1.2rem; border-radius:40px; }
+
 /* ===== MODAL / EDITOR ===== */
-.modal-bg { display:none; position:fixed; inset:0; background:rgba(11,26,51,.55); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center; padding:1rem; }
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(11,26,51,.6); backdrop-filter:blur(5px); z-index:1000; align-items:flex-start; justify-content:center; padding:1rem; overflow-y:auto; }
 .modal-bg.open { display:flex; }
-.editor { background:#fff; border-radius:1.5rem; width:100%; max-width:1000px; max-height:92vh; overflow-y:auto; padding:1.5rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.editor { background:#fff; border-radius:1.5rem; width:100%; max-width:1200px; padding:1.5rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin:auto; }
 .editor h3 { grid-column:1/-1; color:#0b1a33; display:flex; justify-content:space-between; align-items:center; }
 .close-x { background:none; border:none; font-size:1.5rem; cursor:pointer; color:#7a89a5; }
 .close-x:hover { color:#0b1a33; }
-.form-group { margin-bottom:.9rem; }
-.form-group label { display:block; font-size:.8rem; font-weight:600; color:#3e4c6b; margin-bottom:.3rem; }
-.form-group input, .form-group select, .form-group textarea { width:100%; padding:.6rem .9rem; border:1px solid #d7e0f0; border-radius:10px; font-size:.9rem; outline:none; }
-.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#2d5cff; }
-.live-preview { background:#eef3ff; border-radius:1rem; padding:1.5rem; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:350px; border:2px dashed #b8ccff; position:relative; overflow:hidden; }
-.poster-canvas { width:100%; max-width:320px; background:#fff; border-radius:12px; padding:1.5rem; box-shadow:0 10px 30px rgba(0,0,0,.1); text-align:center; }
-.poster-canvas .p-badge { font-size:.7rem; letter-spacing:.15em; text-transform:uppercase; color:#2d5cff; font-weight:700; margin-bottom:.4rem; }
-.poster-canvas .p-title { font-size:1.3rem; font-weight:800; color:#0b1a33; line-height:1.2; margin-bottom:.3rem; word-break:break-word; }
-.poster-canvas .p-sub { font-size:.85rem; color:#5c6b8a; margin-bottom:.8rem; word-break:break-word; }
-.poster-canvas .p-offer { background:linear-gradient(135deg,#ffd966,#ffb800); color:#0b1a33; font-weight:800; font-size:1.1rem; padding:.5rem; border-radius:10px; margin-bottom:.7rem; }
-.poster-canvas .p-contact { font-size:.75rem; color:#3e4c6b; line-height:1.5; border-top:1px solid #eef2f9; padding-top:.6rem; }
-.poster-canvas .p-icon { font-size:2rem; color:#2d5cff; margin-bottom:.4rem; }
-.action-row { grid-column:1/-1; display:flex; gap:.8rem; justify-content:flex-end; flex-wrap:wrap; }
-.btn-primary { background:#2d5cff; color:#fff; border:none; padding:.75rem 1.8rem; border-radius:40px; font-weight:700; cursor:pointer; }
+.form-section { border:1px solid #e2e9f3; border-radius:1rem; padding:1rem; margin-bottom:1rem; background:#fbfcff; }
+.form-section h4 { font-size:.85rem; text-transform:uppercase; letter-spacing:.08em; color:#2d5cff; margin-bottom:.7rem; display:flex; align-items:center; gap:.4rem; }
+.form-group { margin-bottom:.75rem; }
+.form-group label { display:block; font-size:.78rem; font-weight:600; color:#3e4c6b; margin-bottom:.25rem; }
+.form-group input, .form-group select, .form-group textarea { width:100%; padding:.55rem .8rem; border:1px solid #d7e0f0; border-radius:8px; font-size:.85rem; outline:none; background:#fff; }
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#2d5cff; box-shadow:0 0 0 2px rgba(45,92,255,.12); }
+.row-2 { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+.row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.6rem; }
+
+/* ===== A4 LIVE PREVIEW ===== */
+.preview-wrap { position:sticky; top:1rem; align-self:start; }
+.preview-label { font-size:.75rem; font-weight:700; color:#7a89a5; text-transform:uppercase; letter-spacing:.1em; margin-bottom:.5rem; text-align:center; }
+.a4-preview { width:100%; max-width:400px; margin:0 auto; background:#fff; box-shadow:0 10px 40px rgba(0,0,0,.15); border-radius:4px; overflow:hidden; position:relative; aspect-ratio:210/297; border:1px solid #e2e9f3; display:flex; flex-direction:column; }
+.a4-preview .pad-header { padding:6% 6% 3%; display:flex; align-items:center; gap:.5rem; border-bottom:2px solid #2d5cff; }
+.a4-preview .pad-header .logo-box { width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; font-size:1.3rem; flex-shrink:0; }
+.a4-preview .pad-header .brand { flex:1; min-width:0; }
+.a4-preview .pad-header .brand .brand-name { font-size:1rem; font-weight:800; color:#0b1a33; line-height:1.15; word-break:break-word; }
+.a4-preview .pad-header .brand .brand-tag { font-size:.6rem; color:#7a89a5; }
+.a4-preview .pad-header .header-contact { text-align:right; font-size:.5rem; color:#3e4c6b; line-height:1.5; flex-shrink:0; }
+.a4-preview .pad-body { flex:1; padding:4% 6%; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+.a4-preview .pad-body .body-icon { font-size:1.6rem; margin-bottom:.4rem; }
+.a4-preview .pad-body .body-badge { font-size:.55rem; letter-spacing:.15em; font-weight:700; text-transform:uppercase; margin-bottom:.3rem; }
+.a4-preview .pad-body .body-title { font-size:1.15rem; font-weight:800; color:#0b1a33; line-height:1.2; margin-bottom:.2rem; word-break:break-word; }
+.a4-preview .pad-body .body-sub { font-size:.7rem; color:#5c6b8a; margin-bottom:.6rem; }
+.a4-preview .pad-body .body-offer { font-size:.95rem; font-weight:800; padding:.4rem .9rem; border-radius:8px; margin-bottom:.5rem; }
+.a4-preview .pad-body .body-msg { font-size:.6rem; color:#3e4c6b; line-height:1.4; max-width:90%; }
+.a4-preview .pad-footer { padding:3% 6%; border-top:1px solid #e2e9f3; background:#fbfcff; display:flex; justify-content:space-between; align-items:flex-end; gap:.4rem; }
+.a4-preview .pad-footer .f-left { flex:1; min-width:0; }
+.a4-preview .pad-footer .f-line { font-size:.45rem; color:#3e4c6b; line-height:1.6; display:flex; align-items:center; gap:.25rem; word-break:break-word; }
+.a4-preview .pad-footer .f-line i { color:#2d5cff; width:8px; flex-shrink:0; font-size:.45rem; }
+.a4-preview .pad-footer .f-social { display:flex; gap:.35rem; flex-shrink:0; align-self:flex-end; }
+.a4-preview .pad-footer .f-social i { font-size:.55rem; color:#2d5cff; }
+
+.action-row { grid-column:1/-1; display:flex; gap:.8rem; justify-content:flex-end; flex-wrap:wrap; border-top:1px solid #eef2f9; padding-top:1rem; }
+.btn-primary { background:#2d5cff; color:#fff; border:none; padding:.75rem 1.8rem; border-radius:40px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:.5rem; }
 .btn-primary:hover { background:#1a44d6; }
-.btn-secondary { background:#eef2f9; color:#0b1a33; border:none; padding:.75rem 1.5rem; border-radius:40px; font-weight:600; cursor:pointer; }
+.btn-secondary { background:#eef2f9; color:#0b1a33; border:none; padding:.75rem 1.5rem; border-radius:40px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:.5rem; }
 .btn-secondary:hover { background:#dde5f5; }
 .toast { position:fixed; bottom:2rem; left:50%; transform:translateX(-50%) translateY(100px); background:#0b1a33; color:#fff; padding:.9rem 1.6rem; border-radius:40px; font-size:.9rem; font-weight:600; opacity:0; transition:.3s; z-index:2000; box-shadow:0 10px 30px rgba(0,0,0,.2); }
 .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
-@media (max-width:800px) { .editor { grid-template-columns:1fr; } }
+
+@media (max-width:900px) { .editor { grid-template-columns:1fr; } .preview-wrap { position:static; } }
 @media (max-width:700px) {
   .container { padding:1.2rem; }
   .ai-bar { border-radius:30px; padding:1rem; flex-direction:column; align-items:stretch; }
   .ai-input-group { flex-direction:column; }
   .btn-magic { justify-content:center; }
   .template-grid { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:1rem; }
+  .row-2, .row-3 { grid-template-columns:1fr; }
 }
 </style>
 </head>
 <body>
 <div class="container">
   <div class="header">
-    <h1>Shop Poster & Promotion Banner Maker</h1>
-    <div class="subhead"><i class="fas fa-bolt" style="color:#2d5cff;margin-right:6px;"></i>Shop promotion, cyber cafe, service list, letter pad, aur banner templates yahin se load honge.</div>
+    <h1>Shop Poster & Letter Pad Maker (A4)</h1>
+    <div class="subhead"><i class="fas fa-bolt" style="color:#2d5cff;margin-right:6px;"></i>Letter Pad header upar, footer sabhi fields custom edit — A4 size download.</div>
   </div>
 
   <!-- AI BAR -->
@@ -89,17 +113,17 @@ body { background:#f5f7fc; display:flex; justify-content:center; padding:1.5rem 
     <div class="ai-icon"><i class="fas fa-robot"></i></div>
     <div class="ai-text">AI Smart Design <span>— type a prompt and let AI build your poster</span></div>
     <div class="ai-input-group">
-      <input id="aiPrompt" type="text" placeholder="e.g. 'Diwali offer 50% off mobile shop' ya 'Cyber cafe price list'">
+      <input id="aiPrompt" type="text" placeholder="e.g. 'Diwali 50% off mobile shop' ya 'Cyber cafe price list'">
       <button class="btn-magic" onclick="tryMagic()"><i class="fas fa-magic"></i> Try Magic</button>
     </div>
   </div>
 
-  <!-- GALLERY HEADER + SEARCH + FILTER -->
+  <!-- GALLERY HEADER -->
   <div class="gallery-header">
     <h2>Free Promotion Builder · Templates</h2>
     <div class="toolbar">
       <input id="searchBox" type="text" placeholder="🔍 Search templates..." oninput="renderTemplates()">
-      <select id="filterCat" onchange="renderTemplates()" style="padding:.5rem .9rem;border-radius:30px;border:1px solid #d7e0f0;font-size:.9rem;outline:none;background:#fff;">
+      <select id="filterCat" onchange="renderTemplates()">
         <option value="all">All Categories</option>
         <option value="shop">Shop</option>
         <option value="cyber">Cyber Cafe</option>
@@ -111,80 +135,128 @@ body { background:#f5f7fc; display:flex; justify-content:center; padding:1.5rem 
     </div>
   </div>
 
-  <!-- TEMPLATE GRID -->
   <div class="template-grid" id="templateGrid"></div>
 
-  <!-- BOTTOM PAGINATION -->
   <div class="bottom-bar">
     <div class="page-indicator">
       <button class="page-btn" id="prevBtn" onclick="changePage(-1)"><i class="fas fa-chevron-left"></i> Prev</button>
       <span id="pageLabel" style="margin:0 .6rem;font-weight:600;color:#3e4c6b;">Page 1</span>
       <button class="page-btn" id="nextBtn" onclick="changePage(1)">Next <i class="fas fa-chevron-right"></i></button>
     </div>
-    <div class="showing" id="showingInfo"><i class="fas fa-eye" style="margin-right:5px;"></i>Showing 1-20 of 28 templates</div>
+    <div class="showing" id="showingInfo"></div>
   </div>
 </div>
 
 <!-- ===== EDITOR MODAL ===== -->
 <div class="modal-bg" id="modalBg">
   <div class="editor">
-    <h3><span id="editorTitle"><i class="fas fa-pen-fancy" style="color:#2d5cff;margin-right:8px;"></i>Design Editor</span><button class="close-x" onclick="closeEditor()">✕</button></h3>
+    <h3><span id="editorTitle"><i class="fas fa-pen-fancy" style="color:#2d5cff;margin-right:8px;"></i>A4 Letter Pad Editor</span><button class="close-x" onclick="closeEditor()">✕</button></h3>
 
-    <!-- LEFT: form -->
+    <!-- LEFT: FORM -->
     <div>
-      <div class="form-group"><label>Business / Shop Name</label><input id="fName" value="AK Print Hub" oninput="updatePreview()"></div>
-      <div class="form-group"><label>Tagline / Subtitle</label><input id="fSub" value="Best prices in town" oninput="updatePreview()"></div>
-      <div class="form-group"><label>Offer / Main Headline</label><input id="fOffer" value="50% OFF" oninput="updatePreview()"></div>
-      <div class="form-group"><label>Contact Info</label><textarea id="fContact" rows="2" oninput="updatePreview()">Call: 98765 43210 | Shop No. 12, Main Market</textarea></div>
-      <div class="form-group"><label>Icon</label>
-        <select id="fIcon" onchange="updatePreview()">
-          <option value="fa-store">🏪 Store</option>
-          <option value="fa-wifi">📶 Cyber Cafe</option>
-          <option value="fa-tags">🏷️ Offer</option>
-          <option value="fa-mobile-alt">📱 Mobile</option>
-          <option value="fa-utensils">🍽️ Restaurant</option>
-          <option value="fa-cut">💇 Salon</option>
-          <option value="fa-print">🖨️ Printing</option>
-        </select>
+      <!-- HEADER SECTION -->
+      <div class="form-section">
+        <h4><i class="fas fa-heading"></i> Header (Letter Pad)</h4>
+        <div class="form-group"><label>Business / Shop Name</label><input id="fName" value="AK Print Hub" oninput="updatePreview()"></div>
+        <div class="form-group"><label>Tagline</label><input id="fTagline" value="Printing & Design Solutions" oninput="updatePreview()"></div>
+        <div class="row-2">
+          <div class="form-group"><label>Header Icon</label>
+            <select id="fIcon" onchange="updatePreview()">
+              <option value="fa-store">🏪 Store</option>
+              <option value="fa-wifi">📶 Cyber Cafe</option>
+              <option value="fa-print">🖨️ Printing</option>
+              <option value="fa-cut">💇 Salon</option>
+              <option value="fa-utensils">🍽️ Restaurant</option>
+              <option value="fa-mobile-alt">📱 Mobile</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Theme Color</label>
+            <select id="fColor" onchange="updatePreview()">
+              <option value="#2d5cff">Blue</option>
+              <option value="#e63946">Red</option>
+              <option value="#2a9d8f">Teal</option>
+              <option value="#7b2cbf">Purple</option>
+              <option value="#ff7b00">Orange</option>
+              <option value="#111111">Black</option>
+            </select>
+          </div>
+        </div>
       </div>
-      <div class="form-group"><label>Theme Color</label>
-        <select id="fColor" onchange="updatePreview()">
-          <option value="#2d5cff">Blue</option>
-          <option value="#e63946">Red</option>
-          <option value="#2a9d8f">Teal</option>
-          <option value="#7b2cbf">Purple</option>
-          <option value="#ff7b00">Orange</option>
-        </select>
+
+      <!-- BODY SECTION -->
+      <div class="form-section">
+        <h4><i class="fas fa-align-center"></i> Body Content</h4>
+        <div class="form-group"><label>Badge / Category (top small text)</label><input id="fBadge" value="PROMOTION" oninput="updatePreview()"></div>
+        <div class="form-group"><label>Main Title</label><input id="fTitle" value="Grand Sale Offer" oninput="updatePreview()"></div>
+        <div class="form-group"><label>Subtitle</label><input id="fSub" value="Limited period offer" oninput="updatePreview()"></div>
+        <div class="form-group"><label>Offer / Highlight</label><input id="fOffer" value="50% OFF" oninput="updatePreview()"></div>
+        <div class="form-group"><label>Message (body text)</label><textarea id="fMsg" rows="2" oninput="updatePreview()">Visit our shop for best deals on all printing services.</textarea></div>
+      </div>
+
+      <!-- FOOTER SECTION -->
+      <div class="form-section">
+        <h4><i class="fas fa-shoe-prints"></i> Footer (Custom Edit)</h4>
+        <div class="form-group"><label>Address</label><input id="fAddress" value="Shop No. 12, Main Market, Delhi" oninput="updatePreview()"></div>
+        <div class="row-2">
+          <div class="form-group"><label>Phone</label><input id="fPhone" value="+91 98765 43210" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Email</label><input id="fEmail" value="info@akprinthub.com" oninput="updatePreview()"></div>
+        </div>
+        <div class="row-2">
+          <div class="form-group"><label>Website</label><input id="fWebsite" value="www.akprinthub.com" oninput="updatePreview()"></div>
+          <div class="form-group"><label>GST / Reg. No.</label><input id="fGst" value="GST: 07ABCDE1234F1Z5" oninput="updatePreview()"></div>
+        </div>
+        <div class="form-group"><label>Custom Footer Text (optional)</label><input id="fCustom" placeholder="e.g. Follow us on Instagram" oninput="updatePreview()"></div>
+        <div class="row-3">
+          <div class="form-group"><label>Facebook</label><input id="fFb" placeholder="fb.com/yourpage" oninput="updatePreview()"></div>
+          <div class="form-group"><label>Instagram</label><input id="fIg" placeholder="@yourhandle" oninput="updatePreview()"></div>
+          <div class="form-group"><label>WhatsApp</label><input id="fWa" placeholder="+91 98765 43210" oninput="updatePreview()"></div>
+        </div>
       </div>
     </div>
 
-    <!-- RIGHT: live preview -->
-    <div class="live-preview">
-      <div class="poster-canvas" id="posterCanvas">
-        <div class="p-icon"><i class="fas fa-store" id="pIcon"></i></div>
-        <div class="p-badge" id="pBadge">PROMOTION</div>
-        <div class="p-title" id="pTitle">AK Print Hub</div>
-        <div class="p-sub" id="pSub">Best prices in town</div>
-        <div class="p-offer" id="pOffer">50% OFF</div>
-        <div class="p-contact" id="pContact">Call: 98765 43210<br>Shop No. 12, Main Market</div>
+    <!-- RIGHT: LIVE A4 PREVIEW -->
+    <div class="preview-wrap">
+      <div class="preview-label"><i class="fas fa-file-alt"></i> A4 Live Preview (210 × 297 mm)</div>
+      <div class="a4-preview" id="a4Preview">
+        <!-- HEADER -->
+        <div class="pad-header" id="pvHeader">
+          <div class="logo-box" id="pvLogo"><i class="fas fa-store" id="pvIcon"></i></div>
+          <div class="brand">
+            <div class="brand-name" id="pvName">AK Print Hub</div>
+            <div class="brand-tag" id="pvTagline">Printing & Design Solutions</div>
+          </div>
+          <div class="header-contact" id="pvHeaderContact"></div>
+        </div>
+        <!-- BODY -->
+        <div class="pad-body">
+          <div class="body-icon" id="pvBodyIcon"><i class="fas fa-bullhorn"></i></div>
+          <div class="body-badge" id="pvBadge">PROMOTION</div>
+          <div class="body-title" id="pvTitle">Grand Sale Offer</div>
+          <div class="body-sub" id="pvSub">Limited period offer</div>
+          <div class="body-offer" id="pvOffer">50% OFF</div>
+          <div class="body-msg" id="pvMsg">Visit our shop for best deals on all printing services.</div>
+        </div>
+        <!-- FOOTER -->
+        <div class="pad-footer" id="pvFooter">
+          <div class="f-left" id="pvFooterLeft"></div>
+          <div class="f-social" id="pvFooterSocial"></div>
+        </div>
       </div>
     </div>
 
     <div class="action-row">
-      <button class="btn-secondary" onclick="downloadPoster()"><i class="fas fa-download"></i> Download</button>
+      <button class="btn-secondary" onclick="downloadA4()"><i class="fas fa-download"></i> Download A4</button>
       <button class="btn-secondary" onclick="closeEditor()">Cancel</button>
       <button class="btn-primary" onclick="saveDesign()"><i class="fas fa-check"></i> Save Design</button>
     </div>
   </div>
 </div>
 
-<!-- TOAST -->
-<div class="toast" id="toast">✅ Design saved!</div>
+<div class="toast" id="toast">✅ Saved!</div>
 
 <script>
 /* ================= DATA ================= */
 const ALL_TEMPLATES = [
-  // 28 templates (page 1 = 20, page 2 = 8)
   {id:1,  name:'Shop Promo',      cat:'shop',    icon:'fa-store',          type:'shop'},
   {id:2,  name:'Cyber Cafe',      cat:'cyber',   icon:'fa-wifi',           type:'cyber'},
   {id:3,  name:'Service List',    cat:'service', icon:'fa-list-ul',        type:'service'},
@@ -205,7 +277,6 @@ const ALL_TEMPLATES = [
   {id:18, name:'Loan Offer',      cat:'shop',    icon:'fa-hand-holding-usd',type:'shop'},
   {id:19, name:'Coaching',        cat:'service', icon:'fa-chalkboard-teacher', type:'service'},
   {id:20, name:'Celebration',     cat:'banner',  icon:'fa-birthday-cake',  type:'banner'},
-  // page 2
   {id:21, name:'Festival Sale',   cat:'shop',    icon:'fa-gift',           type:'shop'},
   {id:22, name:'Cafe Menu',       cat:'cyber',   icon:'fa-coffee',         type:'cyber'},
   {id:23, name:'Price List',      cat:'service', icon:'fa-rupee-sign',     type:'service'},
@@ -263,7 +334,6 @@ function renderTemplates() {
     });
   }
 
-  // Update pagination info
   document.getElementById('pageInfo').textContent = `Page ${currentPage} of ${totalPages}`;
   document.getElementById('pageLabel').textContent = `Page ${currentPage}`;
   document.getElementById('showingInfo').innerHTML = `<i class="fas fa-eye" style="margin-right:5px;"></i>Showing ${filtered.length === 0 ? 0 : start+1}-${Math.min(start+PAGE_SIZE, filtered.length)} of ${filtered.length} templates`;
@@ -281,33 +351,45 @@ function changePage(dir) {
   window.scrollTo({top: 300, behavior: 'smooth'});
 }
 
-/* ================= EDITOR LOGIC ================= */
+/* ================= EDITOR ================= */
 const PRESET_DATA = {
-  shop:    {badge:'SHOP PROMOTION', offer:'50% OFF', icon:'fa-store', color:'#2d5cff', sub:'Best prices in town'},
-  cyber:   {badge:'CYBER CAFE',     offer:'₹20 / HOUR', icon:'fa-wifi', color:'#2a9d8f', sub:'High-speed internet & printing'},
-  service: {badge:'SERVICE LIST',   offer:'STARTING ₹99', icon:'fa-list-ul', color:'#e63946', sub:'All services at one place'},
-  letter:  {badge:'LETTER PAD',     offer:'OFFICIAL', icon:'fa-envelope-open-text', color:'#7b2cbf', sub:'Professional business letterhead'},
-  banner:  {badge:'BANNER',         offer:'GRAND SALE', icon:'fa-image', color:'#ff7b00', sub:'Eye-catching promotion banner'}
+  shop:    {badge:'SHOP PROMOTION', title:'Grand Sale Offer', offer:'50% OFF', icon:'fa-store', color:'#2d5cff', sub:'Best prices in town', msg:'Visit our shop for best deals on all products.'},
+  cyber:   {badge:'CYBER CAFE', title:'High-Speed Internet', offer:'₹20 / HOUR', icon:'fa-wifi', color:'#2a9d8f', sub:'Printing & browsing', msg:'Fast internet, printing, scanning and more.'},
+  service: {badge:'SERVICE LIST', title:'All Services', offer:'STARTING ₹99', icon:'fa-list-ul', color:'#e63946', sub:'One-stop solution', msg:'Professional services at affordable prices.'},
+  letter:  {badge:'LETTER PAD', title:'Official Letterhead', offer:'PROFESSIONAL', icon:'fa-envelope-open-text', color:'#7b2cbf', sub:'Business correspondence', msg:'Use this letter pad for official communication.'},
+  banner:  {badge:'BANNER', title:'Mega Sale', offer:'GRAND SALE', icon:'fa-image', color:'#ff7b00', sub:'Eye-catching banner', msg:'Grab the biggest discounts of the season.'}
 };
 
 function openEditor(templateId) {
   const t = ALL_TEMPLATES.find(x => x.id === templateId);
   if (!t) return;
   selectedTemplate = t;
-  const preset = PRESET_DATA[t.type] || PRESET_DATA.shop;
+  const p = PRESET_DATA[t.type] || PRESET_DATA.shop;
 
   document.getElementById('fName').value = t.name + ' Store';
-  document.getElementById('fSub').value = preset.sub;
-  document.getElementById('fOffer').value = preset.offer;
-  document.getElementById('fContact').value = 'Call: 98765 43210\nShop No. 12, Main Market';
-  document.getElementById('fIcon').value = preset.icon;
-  document.getElementById('fColor').value = preset.color;
-  document.getElementById('editorTitle').innerHTML = `<i class="fas ${t.icon}" style="color:#2d5cff;margin-right:8px;"></i>Design: ${t.name}`;
+  document.getElementById('fTagline').value = 'Quality & Trust Since 2015';
+  document.getElementById('fIcon').value = p.icon;
+  document.getElementById('fColor').value = p.color;
+  document.getElementById('fBadge').value = p.badge;
+  document.getElementById('fTitle').value = p.title;
+  document.getElementById('fSub').value = p.sub;
+  document.getElementById('fOffer').value = p.offer;
+  document.getElementById('fMsg').value = p.msg;
+  document.getElementById('fAddress').value = 'Shop No. 12, Main Market, Delhi';
+  document.getElementById('fPhone').value = '+91 98765 43210';
+  document.getElementById('fEmail').value = 'info@akprinthub.com';
+  document.getElementById('fWebsite').value = 'www.akprinthub.com';
+  document.getElementById('fGst').value = 'GST: 07ABCDE1234F1Z5';
+  document.getElementById('fCustom').value = '';
+  document.getElementById('fFb').value = 'fb.com/akprinthub';
+  document.getElementById('fIg').value = '@akprinthub';
+  document.getElementById('fWa').value = '+91 98765 43210';
+
+  document.getElementById('editorTitle').innerHTML = `<i class="fas ${t.icon}" style="color:#2d5cff;margin-right:8px;"></i>A4 Editor: ${t.name}`;
 
   updatePreview();
   document.getElementById('modalBg').classList.add('open');
   document.body.style.overflow = 'hidden';
-  // highlight selected card
   renderTemplates();
 }
 
@@ -318,72 +400,107 @@ function closeEditor() {
   renderTemplates();
 }
 
+/* ================= LIVE PREVIEW ================= */
 function updatePreview() {
-  const name = document.getElementById('fName').value || 'Your Shop';
-  const sub = document.getElementById('fSub').value || '';
-  const offer = document.getElementById('fOffer').value || 'OFFER';
-  const contact = document.getElementById('fContact').value || '';
+  const name = document.getElementById('fName').value || 'Your Business';
+  const tagline = document.getElementById('fTagline').value || '';
   const icon = document.getElementById('fIcon').value;
   const color = document.getElementById('fColor').value;
+  const badge = document.getElementById('fBadge').value || 'PROMOTION';
+  const title = document.getElementById('fTitle').value || 'Your Title';
+  const sub = document.getElementById('fSub').value || '';
+  const offer = document.getElementById('fOffer').value || '';
+  const msg = document.getElementById('fMsg').value || '';
+  const address = document.getElementById('fAddress').value || '';
+  const phone = document.getElementById('fPhone').value || '';
+  const email = document.getElementById('fEmail').value || '';
+  const website = document.getElementById('fWebsite').value || '';
+  const gst = document.getElementById('fGst').value || '';
+  const custom = document.getElementById('fCustom').value || '';
+  const fb = document.getElementById('fFb').value || '';
+  const ig = document.getElementById('fIg').value || '';
+  const wa = document.getElementById('fWa').value || '';
 
-  document.getElementById('pTitle').textContent = name;
-  document.getElementById('pSub').textContent = sub;
-  document.getElementById('pOffer').textContent = offer;
-  document.getElementById('pContact').innerHTML = contact.replace(/\n/g, '<br>');
-  document.getElementById('pIcon').className = 'fas ' + icon;
-  document.getElementById('pIcon').style.color = color;
-  document.getElementById('pOffer').style.background = `linear-gradient(135deg, ${color}22, ${color}55)`;
-  document.getElementById('pOffer').style.color = color;
-  document.getElementById('pBadge').style.color = color;
-  document.getElementById('pBadge').textContent = (selectedTemplate?.name || 'PROMOTION').toUpperCase();
+  // Header
+  document.getElementById('pvIcon').className = 'fas ' + icon;
+  document.getElementById('pvName').textContent = name;
+  document.getElementById('pvTagline').textContent = tagline;
+  document.getElementById('pvLogo').style.background = color;
+  document.getElementById('pvHeader').style.borderBottomColor = color;
+
+  // header contact (right side, small)
+  const hc = [];
+  if (phone) hc.push(phone);
+  if (email) hc.push(email);
+  document.getElementById('pvHeaderContact').innerHTML = hc.join('<br>');
+
+  // Body
+  document.getElementById('pvBodyIcon').innerHTML = `<i class="fas ${icon}" style="color:${color}"></i>`;
+  document.getElementById('pvBadge').textContent = badge.toUpperCase();
+  document.getElementById('pvBadge').style.color = color;
+  document.getElementById('pvTitle').textContent = title;
+  document.getElementById('pvSub').textContent = sub;
+  document.getElementById('pvOffer').textContent = offer;
+  document.getElementById('pvOffer').style.background = color + '22';
+  document.getElementById('pvOffer').style.color = color;
+  document.getElementById('pvMsg').textContent = msg;
+
+  // Footer
+  const fl = [];
+  if (address) fl.push(`<div class="f-line"><i class="fas fa-map-marker-alt"></i>${escapeHtml(address)}</div>`);
+  if (phone) fl.push(`<div class="f-line"><i class="fas fa-phone"></i>${escapeHtml(phone)}</div>`);
+  if (email) fl.push(`<div class="f-line"><i class="fas fa-envelope"></i>${escapeHtml(email)}</div>`);
+  if (website) fl.push(`<div class="f-line"><i class="fas fa-globe"></i>${escapeHtml(website)}</div>`);
+  if (gst) fl.push(`<div class="f-line"><i class="fas fa-id-badge"></i>${escapeHtml(gst)}</div>`);
+  if (custom) fl.push(`<div class="f-line"><i class="fas fa-star"></i>${escapeHtml(custom)}</div>`);
+  document.getElementById('pvFooterLeft').innerHTML = fl.join('');
+  document.getElementById('pvFooter').style.borderTopColor = color + '33';
+
+  // social icons
+  let soc = '';
+  if (fb) soc += '<i class="fab fa-facebook-f" title="Facebook"></i>';
+  if (ig) soc += '<i class="fab fa-instagram" title="Instagram"></i>';
+  if (wa) soc += '<i class="fab fa-whatsapp" title="WhatsApp"></i>';
+  document.getElementById('pvFooterSocial').innerHTML = soc;
+  document.getElementById('pvFooterSocial').querySelectorAll('i').forEach(i => i.style.color = color);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 }
 
 /* ================= AI MAGIC ================= */
 function tryMagic() {
   const prompt = document.getElementById('aiPrompt').value.trim();
-  if (!prompt) {
-    showToast('⚠️ Pehle prompt likhein (e.g. "Diwali offer 50% off")');
-    return;
-  }
+  if (!prompt) { showToast('⚠️ Pehle prompt likhein'); return; }
   const lower = prompt.toLowerCase();
 
-  // simple keyword matching for AI simulation
   let type = 'shop';
   if (lower.includes('cyber') || lower.includes('cafe') || lower.includes('internet')) type = 'cyber';
   else if (lower.includes('service') || lower.includes('repair') || lower.includes('list')) type = 'service';
   else if (lower.includes('letter') || lower.includes('letterhead')) type = 'letter';
   else if (lower.includes('banner') || lower.includes('sale') || lower.includes('offer')) type = 'banner';
 
-  // extract offer percentage if present
   let offer = PRESET_DATA[type].offer;
   const pctMatch = prompt.match(/(\d{1,2})\s*%/);
   if (pctMatch) offer = pctMatch[1] + '% OFF';
   const rsMatch = prompt.match(/₹\s*(\d+)/);
   if (rsMatch) offer = '₹' + rsMatch[1] + ' ONLY';
 
-  // pick matching template
   const match = ALL_TEMPLATES.find(t => t.type === type) || ALL_TEMPLATES[0];
-
-  // open editor with prefilled
   openEditor(match.id);
 
-  // override with AI-generated content
   document.getElementById('fOffer').value = offer;
-  // Try to extract business name from prompt (first capitalized word or use prompt)
-  const words = prompt.split(' ');
-  let shopName = 'My Shop';
-  if (words.length > 0) {
-    shopName = prompt.length > 25 ? prompt.substring(0, 25) + '...' : prompt;
-  }
+  const shopName = prompt.length > 25 ? prompt.substring(0, 25) + '...' : prompt;
   document.getElementById('fName').value = shopName;
-  document.getElementById('fSub').value = 'AI Generated Design ✨';
-  document.getElementById('fContact').value = 'Call: 98765 43210\nAI Magic Design';
+  document.getElementById('fTagline').value = 'AI Generated Design ✨';
+  document.getElementById('fTitle').value = offer + ' Offer';
+  document.getElementById('fMsg').value = prompt;
   updatePreview();
-
-  showToast('🤖 AI design ready! Customize and save.');
+  showToast('🤖 AI design ready! Customize and download.');
 }
 
-/* ================= SAVE / DOWNLOAD ================= */
+/* ================= SAVE / DOWNLOAD A4 ================= */
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -397,40 +514,174 @@ function saveDesign() {
   setTimeout(closeEditor, 1200);
 }
 
-function downloadPoster() {
-  // generate a simple downloadable HTML/SVG representation of the poster
-  const name = document.getElementById('fName').value || 'poster';
-  const sub = document.getElementById('fSub').value || '';
-  const offer = document.getElementById('fOffer').value || '';
-  const contact = document.getElementById('fContact').value || '';
+/* Build A4 SVG (210×297mm → 794×1123 px at 96 DPI) */
+function downloadA4() {
+  const name = document.getElementById('fName').value || 'business';
+  const tagline = document.getElementById('fTagline').value || '';
   const icon = document.getElementById('fIcon').value;
   const color = document.getElementById('fColor').value;
+  const badge = document.getElementById('fBadge').value || 'PROMOTION';
+  const title = document.getElementById('fTitle').value || '';
+  const sub = document.getElementById('fSub').value || '';
+  const offer = document.getElementById('fOffer').value || '';
+  const msg = document.getElementById('fMsg').value || '';
+  const address = document.getElementById('fAddress').value || '';
+  const phone = document.getElementById('fPhone').value || '';
+  const email = document.getElementById('fEmail').value || '';
+  const website = document.getElementById('fWebsite').value || '';
+  const gst = document.getElementById('fGst').value || '';
+  const custom = document.getElementById('fCustom').value || '';
+  const fb = document.getElementById('fFb').value || '';
+  const ig = document.getElementById('fIg').value || '';
+  const wa = document.getElementById('fWa').value || '';
 
-  const svg = `
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
-  <rect width="600" height="800" fill="#ffffff"/>
-  <rect width="600" height="800" fill="#f8faff"/>
-  <rect x="30" y="30" width="540" height="740" rx="20" fill="#ffffff" stroke="${color}" stroke-width="3"/>
-  <text x="300" y="130" text-anchor="middle" font-family="Arial" font-size="20" fill="${color}" font-weight="bold">${escapeXml((selectedTemplate?.name || 'PROMOTION').toUpperCase())}</text>
-  <text x="300" y="220" text-anchor="middle" font-family="Arial" font-size="40" fill="#0b1a33" font-weight="bold">${escapeXml(name)}</text>
-  <text x="300" y="270" text-anchor="middle" font-family="Arial" font-size="22" fill="#5c6b8a">${escapeXml(sub)}</text>
-  <rect x="100" y="340" width="400" height="100" rx="16" fill="${color}22" stroke="${color}" stroke-width="2"/>
-  <text x="300" y="400" text-anchor="middle" font-family="Arial" font-size="40" fill="${color}" font-weight="bold">${escapeXml(offer)}</text>
-  <text x="300" y="520" text-anchor="middle" font-family="Arial" font-size="18" fill="#3e4c6b">${escapeXml(contact.split('\n')[0] || '')}</text>
-  <text x="300" y="560" text-anchor="middle" font-family="Arial" font-size="16" fill="#3e4c6b">${escapeXml(contact.split('\n')[1] || '')}</text>
-  <text x="300" y="720" text-anchor="middle" font-family="Arial" font-size="14" fill="#9aa8c2">Generated by AKPRINTHUB</text>
+  // A4 at 96 DPI: 794 x 1123 px
+  const W = 794, H = 1123;
+  const margin = 50;
+  const contentW = W - margin * 2;
+
+  // header height
+  const headerH = 130;
+  const footerH = 150;
+  const bodyTop = margin + headerH + 20;
+  const bodyBottom = H - margin - footerH - 20;
+
+  // helper to wrap text into lines
+  function wrapText(text, maxWidth, fontSize, fontFamily, fontWeight) {
+    if (!text) return [];
+    const words = text.split(/\s+/);
+    const lines = [];
+    let line = '';
+    const testSvg = `<svg xmlns="http://www.w3.org/2000/svg"><text x="0" y="0" font-family="${fontFamily}" font-size="${fontSize}" font-weight="${fontWeight}">M</text></svg>`;
+    // Approx width per char (we use simple heuristic since no canvas measurement in this context)
+    const avgCharW = fontSize * 0.55;
+    for (const w of words) {
+      const test = line ? line + ' ' + w : w;
+      if (test.length * avgCharW > maxWidth && line) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  const font = 'Arial, Helvetica, sans-serif';
+
+  // build header
+  let headerSvg = `
+    <rect x="${margin}" y="${margin}" width="70" height="70" rx="14" fill="${color}"/>
+    <text x="${margin+35}" y="${margin+48}" text-anchor="middle" font-family="${font}" font-size="34" fill="#ffffff" font-weight="bold">${escapeXml(name.charAt(0).toUpperCase())}</text>
+    <text x="${margin+90}" y="${margin+35}" font-family="${font}" font-size="26" fill="#0b1a33" font-weight="bold">${escapeXml(name)}</text>
+    <text x="${margin+90}" y="${margin+60}" font-family="${font}" font-size="14" fill="#7a89a5">${escapeXml(tagline)}</text>
+  `;
+
+  // header contact right
+  const hcLines = [];
+  if (phone) hcLines.push(phone);
+  if (email) hcLines.push(email);
+  hcLines.forEach((line, i) => {
+    headerSvg += `<text x="${W-margin}" y="${margin+30+i*20}" text-anchor="end" font-family="${font}" font-size="12" fill="#3e4c6b">${escapeXml(line)}</text>`;
+  });
+
+  // header divider
+  headerSvg += `<line x1="${margin}" y1="${margin+headerH-10}" x2="${W-margin}" y2="${margin+headerH-10}" stroke="${color}" stroke-width="2"/>`;
+
+  // body content — center aligned
+  const bodyCenterY = (bodyTop + bodyBottom) / 2;
+  let bodySvg = '';
+
+  // badge
+  let cy = bodyCenterY - 160;
+  bodySvg += `<text x="${W/2}" y="${cy}" text-anchor="middle" font-family="${font}" font-size="16" fill="${color}" font-weight="bold" letter-spacing="4">${escapeXml(badge.toUpperCase())}</text>`;
+  cy += 50;
+
+  // title (wrapped)
+  const titleLines = wrapText(title, contentW, 40, font, 'bold');
+  titleLines.forEach(l => {
+    bodySvg += `<text x="${W/2}" y="${cy}" text-anchor="middle" font-family="${font}" font-size="40" fill="#0b1a33" font-weight="bold">${escapeXml(l)}</text>`;
+    cy += 48;
+  });
+
+  // sub
+  if (sub) {
+    bodySvg += `<text x="${W/2}" y="${cy}" text-anchor="middle" font-family="${font}" font-size="20" fill="#5c6b8a">${escapeXml(sub)}</text>`;
+    cy += 40;
+  }
+
+  // offer box
+  if (offer) {
+    const offerW = Math.min(contentW - 100, Math.max(300, offer.length * 28));
+    const offerX = (W - offerW) / 2;
+    bodySvg += `<rect x="${offerX}" y="${cy}" width="${offerW}" height="60" rx="14" fill="${color}22" stroke="${color}" stroke-width="2"/>`;
+    bodySvg += `<text x="${W/2}" y="${cy+42}" text-anchor="middle" font-family="${font}" font-size="34" fill="${color}" font-weight="bold">${escapeXml(offer)}</text>`;
+    cy += 90;
+  }
+
+  // msg (wrapped)
+  if (msg) {
+    const msgLines = wrapText(msg, contentW - 100, 16, font, 'normal');
+    msgLines.slice(0, 4).forEach(l => {
+      bodySvg += `<text x="${W/2}" y="${cy}" text-anchor="middle" font-family="${font}" font-size="16" fill="#3e4c6b">${escapeXml(l)}</text>`;
+      cy += 24;
+    });
+  }
+
+  // footer
+  const footerTop = H - margin - footerH;
+  let footerSvg = `<line x1="${margin}" y1="${footerTop}" x2="${W-margin}" y2="${footerTop}" stroke="${color}44" stroke-width="1.5"/>`;
+
+  // footer items (left)
+  const footerItems = [];
+  if (address) footerItems.push({icon:'📍', text: address});
+  if (phone) footerItems.push({icon:'📞', text: phone});
+  if (email) footerItems.push({icon:'✉️', text: email});
+  if (website) footerItems.push({icon:'🌐', text: website});
+  if (gst) footerItems.push({icon:'🆔', text: gst});
+  if (custom) footerItems.push({icon:'⭐', text: custom});
+
+  // two columns for footer
+  const colW = (contentW - 150) / 2;
+  let leftY = footerTop + 28;
+  const midX = margin;
+  footerItems.forEach((item, i) => {
+    if (i < 6) {
+      const col = i < 3 ? 0 : 1;
+      const row = i % 3;
+      const x = margin + col * (colW + 20);
+      const y = footerTop + 28 + row * 22;
+      footerSvg += `<text x="${x}" y="${y}" font-family="${font}" font-size="11" fill="#3e4c6b">${item.icon} ${escapeXml(item.text)}</text>`;
+    }
+  });
+
+  // social (right side)
+  let socialY = footerTop + 35;
+  const socialX = W - margin - 10;
+  if (fb) { footerSvg += `<text x="${socialX}" y="${socialY}" text-anchor="end" font-family="${font}" font-size="11" fill="${color}">f  ${escapeXml(fb)}</text>`; socialY += 18; }
+  if (ig) { footerSvg += `<text x="${socialX}" y="${socialY}" text-anchor="end" font-family="${font}" font-size="11" fill="${color}">ig  ${escapeXml(ig)}</text>`; socialY += 18; }
+  if (wa) { footerSvg += `<text x="${socialX}" y="${socialY}" text-anchor="end" font-family="${font}" font-size="11" fill="${color}">wa  ${escapeXml(wa)}</text>`; socialY += 18; }
+
+  // build final SVG (A4 at 96 DPI = 794x1123)
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect width="${W}" height="${H}" fill="#ffffff"/>
+  ${headerSvg}
+  ${bodySvg}
+  ${footerSvg}
 </svg>`;
 
-  const blob = new Blob([svg], {type: 'image/svg+xml'});
+  const blob = new Blob([svg], {type: 'image/svg+xml;charset=utf-8'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = (name.replace(/\s+/g, '_') || 'poster') + '.svg';
+  a.download = (name.replace(/\s+/g, '_') || 'a4_poster') + '_A4.svg';
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('⬇️ Poster downloaded as SVG!');
+  showToast('⬇️ A4 Poster downloaded! (210 × 297 mm)');
 }
 
 function escapeXml(str) {
@@ -441,17 +692,14 @@ function escapeXml(str) {
 document.addEventListener('DOMContentLoaded', () => {
   renderTemplates();
 
-  // close modal on background click
   document.getElementById('modalBg').addEventListener('click', (e) => {
     if (e.target === document.getElementById('modalBg')) closeEditor();
   });
 
-  // ESC to close
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && document.getElementById('modalBg').classList.contains('open')) closeEditor();
   });
 
-  // AI prompt enter key
   document.getElementById('aiPrompt').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') tryMagic();
   });
