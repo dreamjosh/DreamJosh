@@ -32,12 +32,11 @@
     border-radius: 10px;
     margin-bottom: 20px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    position: relative; /* For Admin Button */
+    position: relative;
   }
   header h1 { font-size: 24px; color: #1a7a4a; }
   header p { font-size: 14px; color: #666; margin-top: 5px; }
 
-  /* Admin Button in Header */
   .admin-btn {
     position: absolute; top: 20px; right: 20px;
     background: #333; color: #fff; padding: 8px 15px;
@@ -280,6 +279,18 @@
   .admin-actions button { margin-right: 5px; padding: 4px 8px; font-size: 11px; }
   .admin-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;}
   .admin-form input { padding: 8px; border: 1px solid #ccc; border-radius: 5px; }
+
+  /* Admin search box */
+  .admin-search-wrap {
+    display: flex; gap: 10px; margin: 10px 0 5px;
+    align-items: center; flex-wrap: wrap;
+  }
+  .admin-search-wrap input {
+    flex: 1; min-width: 180px;
+    padding: 8px 12px; border: 1px solid #ccc; border-radius: 5px;
+  }
+  .admin-search-wrap button { padding: 8px 14px; font-size: 13px; }
+  .highlight-row { background: #fff8e1; }
 </style>
 </head>
 <body>
@@ -292,7 +303,7 @@
   </header>
 
   <!-- STEP 1: Upload -->
-  <div class="panel no-print">
+  <div class="panel no-print" id="step1Panel">
     <h2>Step 1: PDF Upload</h2>
     <div class="file-row">
       <input type="file" id="pdfInput" accept="application/pdf">
@@ -432,9 +443,16 @@
 <div class="admin-modal" id="adminModal">
   <div class="admin-content">
     <button class="admin-close" id="closeAdminBtn">&times;</button>
-    <h2>Admin Panel - Generated Cards Data</h2>
-    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">यहाँ वो सारे कार्ड्स हैं जो इस ब्राउज़र पर जनरेट हुए हैं।</p>
-    
+    <h2>Admin Panel - Farmer ID Data</h2>
+    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">यहाँ वो सारे कार्ड्स हैं जो इस ब्राउज़र पर जनरेट हुए हैं। Farmer ID से सर्च करें।</p>
+
+    <!-- SEARCH BOX -->
+    <div class="admin-search-wrap">
+      <input type="text" id="adminSearchInput" placeholder="🔍 Farmer ID या Name से सर्च करें...">
+      <button id="adminSearchBtn" class="secondary" style="padding:8px 16px;">Search</button>
+      <button id="adminClearSearchBtn" style="padding:8px 16px; background:#888;">Clear</button>
+    </div>
+
     <table class="admin-table" id="adminDataTable">
       <thead>
         <tr>
@@ -449,6 +467,32 @@
         <!-- Rows will be injected here -->
       </tbody>
     </table>
+
+    <div style="margin-top: 20px; border-top: 2px dashed #ddd; padding-top: 15px;">
+      <h3 style="color:#1a7a4a; margin-bottom:10px;">📝 ID Card के सभी Text को Edit करें</h3>
+      <p style="font-size:12px; color:#666; margin-bottom:10px;">यहाँ से आप कार्ड पर दिखने वाले सभी labels (जैसे Name, Father, DOB, FARMER ID CARD आदि) बदल सकते हैं। बदलाव तुरंत लागू होंगे।</p>
+      
+      <div class="admin-form" id="labelEditForm">
+        <div><label>Logo Text (English)</label><input id="lblLogo" value="AgriStack"></div>
+        <div><label>Name Label</label><input id="lblName" value="Name:"></div>
+        <div><label>Father Label</label><input id="lblFather" value="Father:"></div>
+        <div><label>DOB Label</label><input id="lblDob" value="DOB:"></div>
+        <div><label>Mobile Label</label><input id="lblMobile" value="Mobile:"></div>
+        <div><label>Aadhaar Label</label><input id="lblAadhaar" value="Aadhaar No:"></div>
+        <div><label>Farmer ID Strip Label</label><input id="lblFarmerIdStrip" value="Farmer ID:"></div>
+        <div><label>Footer Title</label><input id="lblFooterTitle" value="FARMER ID CARD"></div>
+        <div><label>Footer Disclaimer</label><input id="lblFooterDisclaimer" value="This card is only for personal use, not a govt. issued card"></div>
+        <div><label>Address Label</label><input id="lblAddress" value="Address:"></div>
+        <div><label>Land Table Header 1</label><input id="lblLand1" value="District"></div>
+        <div><label>Land Table Header 2</label><input id="lblLand2" value="Sub District"></div>
+        <div><label>Land Table Header 3</label><input id="lblLand3" value="Village"></div>
+        <div><label>Land Table Header 4</label><input id="lblLand4" value="Total Land Area (Hect.)"></div>
+        <div><label>Land Table Header 5</label><input id="lblLand5" value="No. of Lands"></div>
+      </div>
+      <div style="margin-top:12px; text-align:right;">
+        <button id="applyLabelBtn" class="secondary" style="padding:8px 20px;">Apply Changes</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -463,6 +507,7 @@ const pdfInput = document.getElementById('pdfInput');
 const statusEl = document.getElementById('status');
 const progressBar = document.getElementById('progressBar');
 const extractBtn = document.getElementById('extractBtn');
+const step1Panel = document.getElementById('step1Panel');
 const cropPanel = document.getElementById('cropPanel');
 const pdfCanvas = document.getElementById('pdfCanvas');
 const cropOverlay = document.getElementById('cropOverlay');
@@ -475,6 +520,9 @@ const adminModal = document.getElementById('adminModal');
 const openAdminBtn = document.getElementById('openAdminBtn');
 const closeAdminBtn = document.getElementById('closeAdminBtn');
 const adminTableBody = document.getElementById('adminTableBody');
+const adminSearchInput = document.getElementById('adminSearchInput');
+const adminSearchBtn = document.getElementById('adminSearchBtn');
+const adminClearSearchBtn = document.getElementById('adminClearSearchBtn');
 
 // Open/Close Admin Modal
 openAdminBtn.addEventListener('click', () => {
@@ -485,13 +533,21 @@ closeAdminBtn.addEventListener('click', () => {
   adminModal.style.display = 'none';
 });
 
-// Load Data into Admin Table
-function loadAdminData() {
+// Load Data into Admin Table with optional search filter
+function loadAdminData(searchQuery = '') {
   adminTableBody.innerHTML = '';
-  const savedCards = JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]');
+  let savedCards = JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]');
   
+  if (searchQuery.trim() !== '') {
+    const q = searchQuery.trim().toLowerCase();
+    savedCards = savedCards.filter(card => 
+      (card.farmerId && card.farmerId.toLowerCase().includes(q)) || 
+      (card.name && card.name.toLowerCase().includes(q))
+    );
+  }
+
   if(savedCards.length === 0) {
-    adminTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">कोई डेटा नहीं है।</td></tr>';
+    adminTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">कोई डेटा नहीं मिला।</td></tr>';
     return;
   }
 
@@ -511,13 +567,29 @@ function loadAdminData() {
   });
 }
 
+// Search button
+adminSearchBtn.addEventListener('click', () => {
+  loadAdminData(adminSearchInput.value);
+});
+
+// Clear search
+adminClearSearchBtn.addEventListener('click', () => {
+  adminSearchInput.value = '';
+  loadAdminData();
+});
+
+// Search on Enter key
+adminSearchInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') loadAdminData(adminSearchInput.value);
+});
+
 // Global functions for Admin actions
 window.deleteCard = function(index) {
   if(!confirm('क्या आप वाकई इस डेटा को डिलीट करना चाहते हैं?')) return;
   let savedCards = JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]');
   savedCards.splice(index, 1);
   localStorage.setItem('dreamJoshFarmerCards', JSON.stringify(savedCards));
-  loadAdminData();
+  loadAdminData(adminSearchInput.value);
   alert('डेटा डिलीट हो गया!');
 };
 
@@ -537,9 +609,107 @@ window.editCard = function(index) {
   
   // Close admin panel
   adminModal.style.display = 'none';
+  
+  // Show details panel, hide others
+  step1Panel.style.display = 'none';
+  cropPanel.style.display = 'none';
   detailsPanel.style.display = 'block';
+  cardPanel.style.display = 'none';
+  
   alert('डेटा फॉर्म में भर दिया गया है। अब आप इसे एडिट करके फिर से जनरेट कर सकते हैं।');
 };
+
+/* ========== Apply Label Changes from Admin Panel ========== */
+document.getElementById('applyLabelBtn').addEventListener('click', () => {
+  // Helper function to update element text if exists
+  function setText(selector, value) {
+    const el = document.querySelector(selector);
+    if (el) el.textContent = value;
+  }
+
+  // Update logo text (first .logo)
+  const logoEl = document.querySelector('#cardFront .logo');
+  if (logoEl) {
+    logoEl.innerHTML = '🍃 ' + document.getElementById('lblLogo').value.replace(/([A-Z])/g, '<span>$1</span>');
+  }
+  const logoBackEl = document.querySelector('#cardBack .logo');
+  if (logoBackEl) {
+    logoBackEl.innerHTML = '🍃 ' + document.getElementById('lblLogo').value.replace(/([A-Z])/g, '<span>$1</span>');
+  }
+
+  // Update details labels
+  const nameLabel = document.querySelector('#cardFront .details-box p:nth-child(1) b');
+  if (nameLabel) nameLabel.textContent = document.getElementById('lblName').value;
+  const fatherLabel = document.querySelector('#cardFront .details-box p:nth-child(2) b');
+  if (fatherLabel) fatherLabel.textContent = document.getElementById('lblFather').value;
+  const dobLabel = document.querySelector('#cardFront .details-box p:nth-child(3) b');
+  if (dobLabel) dobLabel.textContent = document.getElementById('lblDob').value;
+  const mobileLabel = document.querySelector('#cardFront .details-box p:nth-child(4) b');
+  if (mobileLabel) mobileLabel.textContent = document.getElementById('lblMobile').value;
+  const aadhaarLabel = document.querySelector('#cardFront .details-box p:nth-child(5) b');
+  if (aadhaarLabel) aadhaarLabel.textContent = document.getElementById('lblAadhaar').value;
+
+  // Update farmer ID strip
+  const farmerIdStrip = document.querySelector('.farmer-id-strip');
+  if (farmerIdStrip) {
+    farmerIdStrip.innerHTML = document.getElementById('lblFarmerIdStrip').value + ' <span id="cFarmerId">' + (document.getElementById('cFarmerId').textContent || '-') + '</span>';
+  }
+
+  // Update footer
+  const footerDisclaimer = document.querySelectorAll('.card-footer .disclaimer');
+  footerDisclaimer.forEach(el => el.textContent = document.getElementById('lblFooterDisclaimer').value);
+  const footerTitle = document.querySelectorAll('.card-footer .title');
+  footerTitle.forEach(el => el.textContent = document.getElementById('lblFooterTitle').value);
+
+  // Update address label
+  const addressLabel = document.querySelector('.address-text b');
+  if (addressLabel) addressLabel.textContent = document.getElementById('lblAddress').value;
+
+  // Store land labels globally
+  window.landLabels = {
+    h1: document.getElementById('lblLand1').value,
+    h2: document.getElementById('lblLand2').value,
+    h3: document.getElementById('lblLand3').value,
+    h4: document.getElementById('lblLand4').value,
+    h5: document.getElementById('lblLand5').value
+  };
+
+  // Re-render land table if any card is visible
+  if (document.getElementById('cLandTable').innerHTML !== '') {
+    const rows = document.querySelectorAll('#landTable tbody tr');
+    const globalArea = document.getElementById('fTotalArea').value.trim();
+    const globalCount = document.getElementById('fTotalCount').value.trim();
+    
+    let html = '<table class="land-table"><thead><tr>' +
+      '<th>' + window.landLabels.h1 + '</th>' +
+      '<th>' + window.landLabels.h2 + '</th>' +
+      '<th>' + window.landLabels.h3 + '</th>' +
+      '<th>' + window.landLabels.h4 + '</th>' +
+      '<th>' + window.landLabels.h5 + '</th>' +
+      '</tr></thead><tbody>';
+    
+    if(rows.length === 0) {
+      html += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td><td>${globalArea || '0.003571'}</td><td>${globalCount || '1'}</td></tr>`;
+    } else {
+      rows.forEach((tr) => {
+        const inputs = tr.querySelectorAll('input');
+        html += '<tr>';
+        inputs.forEach((i, colIndex) => {
+          if ((colIndex === 3 || colIndex === 4) && globalArea && globalCount) {
+            html += `<td>${colIndex === 3 ? globalArea : globalCount}</td>`;
+          } else {
+            html += `<td>${i.value || '-'}</td>`;
+          }
+        });
+        html += '</tr>';
+      });
+    }
+    html += '</tbody></table>';
+    document.getElementById('cLandTable').innerHTML = html;
+  }
+
+  alert('सभी लेबल्स अपडेट हो गए! अगर कार्ड दिख रहा है तो बदलाव तुरंत दिखेंगे।');
+});
 
 /* ========== PDF Load ========== */
 pdfInput.addEventListener('change', async (e) => {
@@ -562,6 +732,11 @@ pdfInput.addEventListener('change', async (e) => {
 /* ========== Extract (OCR) ========== */
 extractBtn.addEventListener('click', async () => {
   if (!pdfDoc) { alert('पहले PDF अपलोड करें।'); return; }
+  
+  // Hide Step 1, Show Step 2
+  step1Panel.style.display = 'none';
+  cropPanel.style.display = 'block';
+
   statusEl.textContent = 'OCR चल रहा है... थोड़ा इंतज़ार करें।';
   setProgress(30);
 
@@ -575,15 +750,13 @@ extractBtn.addEventListener('click', async () => {
 
   pdfPageCanvas = canvas;
 
-  cropPanel.style.display = 'block';
   const displayCanvas = document.getElementById('pdfCanvas');
   displayCanvas.width = canvas.width;
   displayCanvas.height = canvas.height;
   displayCanvas.getContext('2d').drawImage(canvas, 0, 0);
 
   setProgress(40);
-  statusEl.textContent = 'OCR हो रहा है (टेक्स्ट निकाल रहे हैं)...';
-
+  
   try {
     const { data: { text } } = await Tesseract.recognize(canvas, 'eng+hin', {
       logger: m => {
@@ -594,12 +767,8 @@ extractBtn.addEventListener('click', async () => {
     });
     autoFillFromText(text);
     setProgress(95);
-    statusEl.textContent = 'Details मिल गईं — नीचे Review/Edit करें।';
-    detailsPanel.style.display = 'block';
   } catch (err) {
     console.error(err);
-    statusEl.textContent = 'OCR fail — details मैन्युअली भर सकते हैं।';
-    detailsPanel.style.display = 'block';
     setProgress(0);
   }
 });
@@ -777,7 +946,7 @@ function autoFillFromText(text) {
   pdfCanvas.addEventListener('touchend', end);
 })();
 
-/* ========== Generate Button ========== */
+/* ========== Generate Button (Step 2 -> Step 3) ========== */
 generateCardBtn.addEventListener('click', () => {
   if (!cropRect || !pdfPageCanvas) { alert('पहले फोटो का एरिया माउस से ड्रैग करके सेलेक्ट करें।'); return; }
   
@@ -788,9 +957,10 @@ generateCardBtn.addEventListener('click', () => {
   octx.drawImage(pdfPageCanvas, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 0, 0, targetW, targetH);
   croppedPhotoData = out.toDataURL('image/jpeg', 1.0); 
   
+  // Hide Step 2, Show Step 3
+  cropPanel.style.display = 'none';
   detailsPanel.style.display = 'block';
   detailsPanel.scrollIntoView({ behavior: 'smooth' });
-  statusEl.textContent = 'Photo Crop हो गई। अब नीचे Details भरें और Generate Final Card दबाएं।';
 });
 
 /* ========== Land Table ========== */
@@ -828,7 +998,7 @@ function addLandRow(data = {}) {
 }
 document.getElementById('addLandRow').addEventListener('click', () => addLandRow());
 
-/* ========== Generate Final Card (SAVE TO LOCAL STORAGE HERE) ========== */
+/* ========== Generate Final Card (Step 3 -> Step 4) ========== */
 document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   // Front Data
   const engName = val('fNameEng');
@@ -876,7 +1046,22 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   const globalArea = val('fTotalArea');
   const globalCount = val('fTotalCount');
 
-  let html = '<table class="land-table"><thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>Total Land Area (Hect.)</th><th>No. of Lands</th></tr></thead><tbody>';
+  // Use custom labels if set, otherwise defaults
+  const labels = window.landLabels || {
+    h1: 'District',
+    h2: 'Sub District',
+    h3: 'Village',
+    h4: 'Total Land Area (Hect.)',
+    h5: 'No. of Lands'
+  };
+
+  let html = '<table class="land-table"><thead><tr>' +
+    '<th>' + labels.h1 + '</th>' +
+    '<th>' + labels.h2 + '</th>' +
+    '<th>' + labels.h3 + '</th>' +
+    '<th>' + labels.h4 + '</th>' +
+    '<th>' + labels.h5 + '</th>' +
+    '</tr></thead><tbody>';
   
   if(rows.length === 0) {
       html += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td><td>${globalArea || '0.003571'}</td><td>${globalCount || '1'}</td></tr>`;
@@ -916,9 +1101,11 @@ Address: ${cleanAddress}`;
       correctLevel: QRCode.CorrectLevel.M
   });
 
-  // ===== SAVE DATA TO ADMIN PANEL (LOCAL STORAGE) =====
+  // Save data to admin panel
   saveDataToAdmin();
 
+  // Hide Step 3, Show Step 4 (Card Panel)
+  detailsPanel.style.display = 'none';
   cardPanel.style.display = 'block';
   cardPanel.scrollIntoView({ behavior: 'smooth' });
 });
@@ -981,6 +1168,15 @@ document.getElementById('downloadPvcBtn').addEventListener('click', () => {
 
 // Add one empty row initially
 addLandRow();
+
+// Initialize label defaults in global
+window.landLabels = {
+  h1: 'District',
+  h2: 'Sub District',
+  h3: 'Village',
+  h4: 'Total Land Area (Hect.)',
+  h5: 'No. of Lands'
+};
 </script>
 </body>
 </html>
