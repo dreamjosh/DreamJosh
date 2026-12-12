@@ -88,8 +88,15 @@
   table.input-table input { width: 100%; border: none; background: transparent; padding: 4px;}
   table.input-table input:focus { outline: 1px solid #1a7a4a; background: #fff;}
 
-  /* ======== ID CARD DESIGN (SIMPLE & CLEAN) ======== */
-  #cardArea { display: flex; flex-direction: column; gap: 20px; align-items: center; margin-top: 20px;}
+  /* ======== ID CARD DESIGN ======== */
+  #cardArea { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 20px; 
+    align-items: flex-end; /* Right Alignment */
+    margin-top: 20px;
+    padding-right: 20px; /* Some space from right edge */
+  }
   
   .card {
     width: 85.6mm;
@@ -182,12 +189,26 @@
 
   .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
+  /* Print Settings for Right Alignment */
   @media print {
-    body { background: #fff; padding: 0; }
+    body { background: #fff; padding: 0; margin: 0; }
     header, .panel h2, .file-row, .status, .progress, .actions, .no-print, .crop-wrap, #detailsPanel { display: none !important; }
     .panel { box-shadow: none; padding: 0; margin: 0; }
-    #cardArea { display: block; margin: 0; }
-    .card { margin: 0 auto 10mm auto; box-shadow: none; page-break-inside: avoid; }
+    
+    #cardArea { 
+      display: block; 
+      margin: 0; 
+      padding: 0;
+      width: 100%;
+    }
+    
+    .card { 
+      margin-left: auto; /* Right align */
+      margin-right: 10mm; /* Margin from right edge */
+      margin-bottom: 10mm; /* Space between cards */
+      box-shadow: none; 
+      page-break-inside: avoid; 
+    }
   }
 </style>
 </head>
@@ -263,6 +284,7 @@
 
   <!-- STEP 4: Card Preview -->
   <div class="panel" id="cardPanel" style="display:none;">
+    <!-- Right aligned card area -->
     <div id="cardArea">
       
       <!-- ===== FRONT CARD ===== -->
@@ -720,26 +742,28 @@ function val(id) { return document.getElementById(id).value.trim(); }
 /* ========== Download & Print Functions ========== */
 const cardArea = document.getElementById('cardArea');
 
-// 1. Download as PDF
+// 1. Download as PDF (Right Aligned)
 document.getElementById('downloadPdfBtn').addEventListener('click', () => {
   const opt = {
-    margin:       10, 
+    margin:       15, // Margin in mm
     filename:     'farmer-id-card.pdf',
     image:        { type: 'jpeg', quality: 1.0 }, 
     html2canvas:  { scale: 4, useCORS: true }, 
-    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+    pagebreak:    { mode: ['css', 'legacy'] }
   };
+  // Passing the whole cardArea, but CSS ensures right alignment
   html2pdf().set(opt).from(cardArea).save();
 });
 
-// 2. Print ID Card
+// 2. Print ID Card (Right Aligned via CSS)
 document.getElementById('printBtn').addEventListener('click', () => {
   window.print();
 });
 
-// 3. Download as JPG
+// 3. Download as JPG (Right Aligned via CSS)
 document.getElementById('downloadJpgBtn').addEventListener('click', () => {
-  html2canvas(cardArea, { scale: 4, useCORS: true }).then(canvas => {
+  html2canvas(cardArea, { scale: 4, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
     const link = document.createElement('a');
     link.download = 'farmer-id-card.jpg';
     link.href = canvas.toDataURL('image/jpeg', 1.0);
