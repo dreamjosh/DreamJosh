@@ -10,6 +10,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
 <!-- html2pdf for PDF download -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- html2canvas for JPG download -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <!-- qrcode generator -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
@@ -86,7 +88,7 @@
   table.input-table input { width: 100%; border: none; background: transparent; padding: 4px;}
   table.input-table input:focus { outline: 1px solid #1a7a4a; background: #fff;}
 
-  /* ======== ID CARD DESIGN ======== */
+  /* ======== ID CARD DESIGN (SIMPLE & CLEAN) ======== */
   #cardArea { display: flex; flex-direction: column; gap: 20px; align-items: center; margin-top: 20px;}
   
   .card {
@@ -165,7 +167,7 @@
   .address-text b { color: #333; }
   
   .land-table {
-    width: 100%; border-collapse: collapse; font-size: 6.5px; text-align: center; /* Font reduced slightly for new columns */
+    width: 100%; border-collapse: collapse; font-size: 6.5px; text-align: center;
   }
   .land-table th, .land-table td { border: 1px solid #999; padding: 1px 2px; }
   .land-table th { background: #e6f5ec; color: #000; font-weight: bold;}
@@ -194,7 +196,7 @@
 
   <header class="no-print">
     <h1>Dream Josh - Farmer ID Card Print</h1>
-    <p>PDF Upload करें → Photo Crop करें → Details सुधारें → PDF डाउनलोड करें</p>
+    <p>PDF Upload करें → Photo Crop करें → Details सुधारें → कार्ड डाउनलोड करें</p>
   </header>
 
   <!-- STEP 1: Upload -->
@@ -244,6 +246,13 @@
             <tbody></tbody>
           </table>
           <button class="secondary" id="addLandRow" style="margin-top:8px; padding: 5px 10px; font-size:12px;">+ Row जोड़ें</button>
+        </div>
+        <!-- New fields for global totals -->
+        <div class="field" style="margin-top: 15px; background: #f0f7f4; padding: 10px; border-radius: 5px;">
+            <label style="color: #1a7a4a;">Total Overall Land Area (Hectare)</label>
+            <input id="fTotalArea" placeholder="e.g. 0.68857">
+            <label style="color: #1a7a4a; margin-top: 8px; display: block;">Total Number of Lands</label>
+            <input id="fTotalCount" placeholder="e.g. 19">
         </div>
       </div>
     </div>
@@ -310,8 +319,11 @@
 
     </div>
 
-    <div class="actions no-print">
-      <button class="secondary" id="downloadPdfBtn">⬇️ Download PDF</button>
+    <!-- 3 Download Buttons -->
+    <div class="actions no-print" style="margin-top: 30px;">
+      <button id="downloadPdfBtn" style="background: #d32f2f;">⬇️ Download PDF</button>
+      <button id="printBtn" style="background: #1976d2;">🖨️ Print ID Card</button>
+      <button id="downloadJpgBtn" style="background: #388e3c;">🖼️ JPG ID Card</button>
     </div>
   </div>
 
@@ -452,7 +464,7 @@ function autoFillFromText(text) {
       document.getElementById('fAddress').value = addressMatch[1].trim();
   }
 
-  // 9. Land Ownership Details Table (Advanced grouping & counting)
+  // 9. Land Ownership Details Table Extraction & Aggregation
   const landStartRegex = /(?:land\s*ownership\s*details|district\s*sub\s*district)/i;
   const landStartMatch = t.match(landStartRegex);
   
@@ -461,40 +473,45 @@ function autoFillFromText(text) {
       const rowRegex = /([A-Za-z]+)\s+([A-Za-z]+)\s+([A-Za-z0-9]+)\s+(\d+)\s+([\d\.]+)/gi;
       let match;
       
-      // Use a Map to group and sum areas by District+SubDistrict+Village
-      let landMap = new Map();
+      let locations = new Set(); 
+      let totalArea = 0;
+      let totalCount = 0;
 
       while ((match = rowRegex.exec(landText)) !== null) {
           if (match[1].toLowerCase() === 'district' || match[1].toLowerCase() === 'sub') continue;
 
-          const key = `${match[1]}_${match[2]}_${match[3]}`.toUpperCase();
-          const area = parseFloat(match[5]);
+          const locKey = `${match[1].toUpperCase()}_${match[2].toUpperCase()}_${match[3].toUpperCase()}`;
+          locations.add(locKey);
 
-          if (landMap.has(key)) {
-              let existing = landMap.get(key);
-              existing.area += area;
-              existing.count += 1;
-          } else {
-              landMap.set(key, {
-                  district: match[1],
-                  subDistrict: match[2],
-                  village: match[3],
-                  area: area,
-                  count: 1
-              });
+          const area = parseFloat(match[5]);
+          if(!isNaN(area)) {
+              totalArea += area;
+              totalCount++;
           }
       }
 
-      // Add the grouped rows to the input table
-      landMap.forEach(val => {
-          addLandRow({
-              district: val.district,
-              subDistrict: val.subDistrict,
-              village: val.village,
-              area: val.area.toFixed(6), // Formatting to 6 decimals
-              count: val.count
-          });
+      document.getElementById('fTotalArea').value = totalArea.toFixed(5);
+      document.getElementById('fTotalCount').value = totalCount;
+
+      let uniqueLocsArray = Array.from(locations).map(key => {
+          const parts = key.split('_');
+          return { district: parts[0], subDistrict: parts[1], village: parts[2] };
       });
+
+      const tbody = document.querySelector('#landTable tbody');
+      tbody.innerHTML = ''; 
+
+      if (uniqueLocsArray.length > 0) {
+          uniqueLocsArray.forEach((loc) => {
+              addLandRow({
+                  district: loc.district,
+                  subDistrict: loc.subDistrict,
+                  village: loc.village,
+                  area: totalArea.toFixed(5), 
+                  count: totalCount
+              });
+          });
+      }
   }
 }
 
@@ -599,7 +616,6 @@ function addLandRow(data = {}) {
     const inp = document.createElement('input');
     inp.dataset.key = key;
     
-    // Set values based on data object passed
     if(key === 'area') inp.value = data.area || '';
     else if(key === 'count') inp.value = data.count || '';
     else inp.value = data[key] || '';
@@ -658,17 +674,26 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
     placeholder.style.display = 'block';
   }
 
-  // Land table HTML generation (Updated Columns)
+  // Land table HTML generation (Grouped View)
   const rows = document.querySelectorAll('#landTable tbody tr');
+  const globalArea = val('fTotalArea');
+  const globalCount = val('fTotalCount');
+
   let html = '<table class="land-table"><thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>Total Land Area (Hect.)</th><th>No. of Lands</th></tr></thead><tbody>';
   
   if(rows.length === 0) {
-      html += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td><td>0.003571</td><td>1</td></tr>`;
+      html += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td><td>${globalArea || '0.003571'}</td><td>${globalCount || '1'}</td></tr>`;
   } else {
-      rows.forEach(tr => {
+      rows.forEach((tr) => {
         const inputs = tr.querySelectorAll('input');
         html += '<tr>';
-        inputs.forEach(i => html += `<td>${i.value || '-'}</td>`);
+        inputs.forEach((i, colIndex) => {
+            if ((colIndex === 3 || colIndex === 4) && globalArea && globalCount) {
+                html += `<td>${colIndex === 3 ? globalArea : globalCount}</td>`;
+            } else {
+                html += `<td>${i.value || '-'}</td>`;
+            }
+        });
         html += '</tr>';
       });
   }
@@ -692,10 +717,11 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
 
 function val(id) { return document.getElementById(id).value.trim(); }
 
-/* ========== Download as PDF ========== */
+/* ========== Download & Print Functions ========== */
+const cardArea = document.getElementById('cardArea');
+
+// 1. Download as PDF
 document.getElementById('downloadPdfBtn').addEventListener('click', () => {
-  const cardArea = document.getElementById('cardArea');
-  
   const opt = {
     margin:       10, 
     filename:     'farmer-id-card.pdf',
@@ -703,8 +729,22 @@ document.getElementById('downloadPdfBtn').addEventListener('click', () => {
     html2canvas:  { scale: 4, useCORS: true }, 
     jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
-
   html2pdf().set(opt).from(cardArea).save();
+});
+
+// 2. Print ID Card
+document.getElementById('printBtn').addEventListener('click', () => {
+  window.print();
+});
+
+// 3. Download as JPG
+document.getElementById('downloadJpgBtn').addEventListener('click', () => {
+  html2canvas(cardArea, { scale: 4, useCORS: true }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'farmer-id-card.jpg';
+    link.href = canvas.toDataURL('image/jpeg', 1.0);
+    link.click();
+  });
 });
 
 // Add one empty row initially
