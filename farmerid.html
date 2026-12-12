@@ -151,7 +151,7 @@
   
   .name-hindi { font-size: 7.5px; color: #555; font-weight: normal; display: block;}
 
-  /* QR Box - Positioned right */
+  /* QR Box */
   .qr-box {
     width: 15mm; height: 15mm; 
     border: 1px solid #ddd;
@@ -244,7 +244,7 @@
         <div class="field"><label>DOB</label><input id="fDob" placeholder="DD/MM/YYYY"></div>
         <div class="field"><label>Mobile</label><input id="fMobile" placeholder="मोबाइल नंबर"></div>
         <div class="field"><label>Aadhaar No</label><input id="fAadhaar" placeholder="XXXX XXXX XXXX"></div>
-        <div class="field"><label>Farmer ID (Only Number part)</label><input id="fFarmerId" placeholder="e.g. 8_629_699_108553_00"></div>
+        <div class="field"><label>Farmer ID (Only Number part)</label><input id="fFarmerId" placeholder="e.g. 78691920787"></div>
         <div class="field"><label>Address (Resident Details)</label><textarea id="fAddress" rows="2" placeholder="Address after 'Resident Details'"></textarea></div>
       </div>
       <div>
@@ -416,38 +416,63 @@ extractBtn.addEventListener('click', async () => {
 
 function setProgress(p) { progressBar.style.width = p + '%'; }
 
-/* ========== Regex-based autofill (UPDATED FOR BOTTOM FARMER ID) ========== */
+/* ========== Advanced Regex-based autofill ========== */
 function autoFillFromText(text) {
-  const t = text.replace(/\s+/g, ' ');
+  // Normalize text: replace multiple newlines/spaces with single space for easier matching
+  const t = text.replace(/\s+/g, ' ').trim();
   
-  // Name English match
-  const nameMatch = t.match(/(?:name|नाम)[:\s]+([A-Za-z ]{2,40})/i);
-  if(nameMatch) document.getElementById('fNameEng').value = nameMatch[1].trim();
+  // 1. Name (English) - Smart Extraction
+  // It looks for "Name", "Farmer Name", etc., but ignores "Father", "Enrollment", etc.
+  let name = "";
+  const nameMatch = t.match(/(?:name|नाम)\s*[:\-]\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)/i);
+  if (nameMatch) {
+      name = nameMatch[1].trim();
+      // Clean up common prefixes that OCR might pick up by mistake
+      name = name.replace(/(?:Farmer|Aadhaar|English|as per|Father|Enrollment)/gi, '').trim();
+      document.getElementById('fNameEng').value = name;
+  }
   
-  // Name Hindi match
-  const nameHinMatch = t.match(/(?:name|नाम)[:\s]+([\u0900-\u097F ]{2,40})/i);
-  if(nameHinMatch) document.getElementById('fNameHin').value = nameHinMatch[1].trim();
-
-  // Extract only Farmer ID (from bottom-most "Farmer ID" occurrence)
-  // This regex looks for "Farmer ID" and takes the alphanumeric/underscore string right after it.
-  const farmerIdMatches = [...t.matchAll(/(?:farmer\s*id|किसान\s*आईडी)[:\s]*([A-Z0-9_]{6,25})/gi)];
-  if(farmerIdMatches.length > 0) {
-      // Get the last match (bottom one)
-      const lastMatch = farmerIdMatches[farmerIdMatches.length - 1];
-      document.getElementById('fFarmerId').value = lastMatch[1].trim();
+  // 2. Name (Hindi)
+  const nameHinMatch = t.match(/(?:name|नाम)\s*[:\-]\s*([\u0900-\u097F]+(?:\s+[\u0900-\u097F]+)*)/i);
+  if(nameHinMatch) {
+      let hinName = nameHinMatch[1].trim();
+      hinName = hinName.replace(/(?:नाम|पिता|पंजीकरण)/g, '').trim();
+      document.getElementById('fNameHin').value = hinName;
   }
 
-  const patterns = {
-    fFather:   /(?:father|पिता)[:\s]+([A-Za-z\u0900-\u097F ]{2,40})/i,
-    fDob:      /(?:dob|जन्म)[^\d]*([\d\/\.-]{6,12})/i,
-    fMobile:   /(?:mobile|मोबाइल|phone)[^\d]*(\d{10})/i,
-    fAadhaar:  /(?:aadhaar|आधार)[^\dX]*([\dX]{4}\s?[\dX]{4}\s?[\dX]{4})/i,
-    fAddress:  /(?:resident details|address|पता)[:\s]+([^\n]{5,120})/i,
-  };
-  
-  for (const [id, re] of Object.entries(patterns)) {
-    const m = t.match(re);
-    if (m && m[1]) document.getElementById(id).value = m[1].trim();
+  // 3. Father Name
+  const fatherMatch = t.match(/(?:father|पिता)\s*(?:name|नाम)?\s*[:\-]\s*([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+)*)/i);
+  if(fatherMatch) {
+      document.getElementById('fFather').value = fatherMatch[1].trim();
+  }
+
+  // 4. DOB
+  const dobMatch = t.match(/(?:dob|जन्म|date of birth)\s*[:\-]?\s*(\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{2,4})/i);
+  if(dobMatch) document.getElementById('fDob').value = dobMatch[1].trim();
+
+  // 5. Mobile
+  const mobileMatch = t.match(/(?:mobile|मोबाइल|phone)\s*[:\-]?\s*(\d{10})/i);
+  if(mobileMatch) document.getElementById('fMobile').value = mobileMatch[1].trim();
+
+  // 6. Aadhaar
+  const aadhaarMatch = t.match(/(?:aadhaar|आधार)\s*[:\-]?\s*(\d{4}\s?\d{4}\s?\d{4})/i);
+  if(aadhaarMatch) document.getElementById('fAadhaar').value = aadhaarMatch[1].trim();
+
+  // 7. Farmer ID (Bottom most) - Bypass Enrollment Number
+  // Find all occurrences of "Farmer ID" and take the LAST one (bottom).
+  const farmerIdMatches = [...t.matchAll(/(?:farmer\s*id|किसान\s*आईडी)\s*[:\-]?\s*([A-Z0-9_]{5,25})/gi)];
+  if(farmerIdMatches.length > 0) {
+      const lastMatch = farmerIdMatches[farmerIdMatches.length - 1];
+      let idStr = lastMatch[1].trim();
+      // Remove any lingering text if OCR merged it
+      idStr = idStr.replace(/[^A-Z0-9_]/gi, '');
+      document.getElementById('fFarmerId').value = idStr;
+  }
+
+  // 8. Address
+  const addressMatch = t.match(/(?:address|पता|resident details)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{10,150})/i);
+  if(addressMatch) {
+      document.getElementById('fAddress').value = addressMatch[1].trim();
   }
 }
 
@@ -582,7 +607,7 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   document.getElementById('cAadhaar').textContent = val('fAadhaar') || '2989 1987 9096';
   
   // Farmer ID Cleanup (only alphanumeric and underscore)
-  let fIdRaw = val('fFarmerId') || '8_629_699_108553_00';
+  let fIdRaw = val('fFarmerId') || '78691920787';
   let fIdClean = fIdRaw.replace(/[^A-Z0-9\_]/gi, ''); 
   document.getElementById('cFarmerId').textContent = fIdClean;
   
