@@ -18,7 +18,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Segoe UI', Arial, sans-serif;
+    font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif; /* Added Hindi font */
     background: #eef2f5;
     color: #333;
     padding: 16px;
@@ -57,6 +57,8 @@
   button.secondary { background: #4a90c2; }
   button.secondary:hover { background: #35739c; }
   button.danger { background: #c94b3f; padding: 5px 10px; font-size: 12px;}
+  button.pvc { background: #6a1b9a; } /* PVC Button color */
+  button.pvc:hover { background: #4a148c; }
   button:disabled { background: #ccc; cursor: not-allowed; }
 
   .status { margin-top: 10px; font-size: 14px; color: #555; }
@@ -97,6 +99,7 @@
     margin-top: 20px;
     padding: 0 20px;
     width: 100%;
+    background: #fff; /* Add white background for capture */
   }
   
   .card {
@@ -108,7 +111,7 @@
     position: relative; overflow: hidden;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     display: flex; flex-direction: column;
-    font-family: Arial, sans-serif;
+    font-family: 'Noto Sans Devanagari', Arial, sans-serif; /* Hindi Support */
     background-image: 
       radial-gradient(circle at 100% 0%, #e6f5ec 25%, transparent 25%),
       radial-gradient(circle at 0% 100%, #e6f5ec 25%, transparent 25%);
@@ -128,7 +131,6 @@
   }
   .card-header .logo span { color: #f39c12; } 
   
-  /* Farmer ID right side in Header for Back Page */
   .card-header .farmer-id-header {
     font-size: 10px; font-weight: bold; color: #1a7a4a;
   }
@@ -153,30 +155,27 @@
   }
   .photo-box .placeholder { font-size: 8px; color: #999; text-align: center; padding: 5px;}
 
-  /* Details Box */
   .details-box {
     flex: 1; font-size: 8.5px; line-height: 1.6; color: #000;
     display: flex; flex-direction: column; justify-content: flex-start; padding-top: 2px;
   }
   .details-box p { display: flex; margin-bottom: 2px; align-items: baseline; }
   .details-box p b { width: 20mm; font-weight: 600; color: #333; flex-shrink: 0; }
-  .details-box p span { flex: 1; font-weight: bold; line-height: 1.2; word-break: break-word; margin-left: 0; /* Gap removed */ }
+  .details-box p span { flex: 1; font-weight: bold; line-height: 1.2; word-break: break-word; margin-left: 0; }
   
   .name-hindi { font-size: 7.5px; color: #555; font-weight: normal; display: block; margin-left: 2px; }
 
-  /* QR Box - Positioned just above Farmer ID line */
   .qr-box {
     width: 15mm; height: 15mm; border: 1px solid #ddd;
     margin-left: auto; 
-    margin-top: auto; /* Push to bottom */
-    margin-bottom: -2px; /* Touch the line below */
+    margin-top: auto; 
+    margin-bottom: -2px; 
     display: flex; justify-content: center; align-items: center;
     background: #fff; padding: 1px; flex-shrink: 0;
     z-index: 2;
   }
   .qr-box img { width: 100%; height: 100%; }
 
-  /* Farmer ID Strip (Only for Front Page now) */
   .farmer-id-strip {
     background: #fff; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0;
     padding: 3px 8px; font-size: 11px; font-weight: bold; color: #1a7a4a;
@@ -186,7 +185,6 @@
     z-index: 2;
   }
 
-  /* Back Body */
   .card-back-body { 
     padding: 0 8px; flex: 1; display: flex; flex-direction: column;
     z-index: 2;
@@ -211,12 +209,11 @@
   .card-footer .disclaimer { opacity: 0.8; font-size: 6px;}
   .card-footer .title { font-weight: bold; font-size: 10px; letter-spacing: 0.5px;}
 
-  /* ======== WATERMARK ======== */
   #cardBack::before {
     content: '';
     position: absolute;
     top: 5%; left: 5%; width: 90%; height: 90%;
-    background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/AABEIAVUB9AMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoLDBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQMCBAQDBQQEBAYGBW0BAgMRAAQhBTESQVFhInGBkQYyobHB0fAUI0Lh8RUzUmJygpKistLwFiQ0Q3ODk6OywvInRFRTY2Rz0+MmNTZUVWZ0hIWSlKOz0+MmJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==');
+    background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/AABEIAVUB9AMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoLDBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQMCBAQDBQQEBAYGBW0BAgMRAAQhBTESQVFhInGBkQYyobHB0fAUI0Lh8RUzUmJygpKistLwFiQ0Q3ODk6OywvInRFRTY2Rz0+MmNTZUVWZ0hIWSlKOz0+MmJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==');
     background-size: contain;
     background-repeat: no-repeat;
     background-position: center;
@@ -348,7 +345,6 @@
               <p><b>Aadhaar No:</b> <span id="cAadhaar">-</span></p>
             </div>
 
-            <!-- QR Box positioned above Farmer ID strip -->
             <div class="qr-box" id="qrcodeContainer"></div>
           </div>
         </div>
@@ -387,11 +383,12 @@
 
     </div>
 
-    <!-- 3 Download Buttons -->
+    <!-- Download Buttons -->
     <div class="actions no-print" style="margin-top: 30px;">
-      <button id="downloadPdfBtn" style="background: #d32f2f;">⬇️ Download PDF</button>
-      <button id="printBtn" style="background: #1976d2;">🖨️ Print ID Card</button>
+      <button id="downloadPdfBtn" style="background: #d32f2f;">⬇️ Download PDF (A4)</button>
+      <button id="printBtn" style="background: #1976d2;">🖨️ Print ID Card (A4)</button>
       <button id="downloadJpgBtn" style="background: #388e3c;">🖼️ JPG ID Card</button>
+      <button id="downloadPvcBtn" class="pvc">💳 PVC Card (PNG)</button>
     </div>
   </div>
 
@@ -483,6 +480,7 @@ function setProgress(p) { progressBar.style.width = p + '%'; }
 
 /* ========== Advanced Regex-based autofill ========== */
 function autoFillFromText(text) {
+  // Normalize text but keep Hindi characters
   const t = text.replace(/\s+/g, ' ').trim();
   
   // 1. Name (English)
@@ -526,14 +524,16 @@ function autoFillFromText(text) {
       document.getElementById('fFarmerId').value = idStr;
   }
 
-  // 8. Address (Clean extraction)
-  let addressMatch = t.match(/(?:address\s*in\s*english|address|resident details)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,150})/i);
+  // 8. Address (Hindi / English extraction)
+  let addressMatch = t.match(/(?:address\s*in\s*english|address|resident details|पता|निवास)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,150})/i);
   if(addressMatch) {
       let addr = addressMatch[1].trim();
+      // Clean up specific words
       addr = addr.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language)/gi, '').trim();
       document.getElementById('fAddress').value = addr;
   } else {
-      let simpleAddr = t.match(/address\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,100})/i);
+      // Fallback
+      let simpleAddr = t.match(/(?:address|पता)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,100})/i);
       if(simpleAddr) {
           let addr = simpleAddr[1].trim();
           addr = addr.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language)/gi, '').trim();
@@ -542,7 +542,7 @@ function autoFillFromText(text) {
   }
 
   // 9. Land Ownership Details & Totals
-  const landStartRegex = /(?:land\s*ownership\s*details|district\s*sub\s*district)/i;
+  const landStartRegex = /(?:land\s*ownership\s*details|district\s*sub\s*district|भूमि)/i;
   const landStartMatch = t.match(landStartRegex);
   
   if (landStartMatch) {
@@ -736,7 +736,6 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   let fIdRaw = val('fFarmerId') || '78691920787';
   let fIdClean = fIdRaw.replace(/[^A-Z0-9\_]/gi, ''); 
   
-  // Set Farmer ID to both Front Strip and Back Header
   document.getElementById('cFarmerId').textContent = fIdClean;
   document.getElementById('cFarmerIdBack').textContent = fIdClean;
   
@@ -794,7 +793,6 @@ DOB: ${val('fDob') || '01/01/1970'}
 Mobile: ${val('fMobile') || '7413056583'}
 Address: ${cleanAddress}`;
 
-  // Generate QR Code using the library
   new QRCode(qrContainer, {
       text: qrText,
       width: 150, 
@@ -811,14 +809,14 @@ function val(id) { return document.getElementById(id).value.trim(); }
 /* ========== Download & Print Functions ========== */
 const cardArea = document.getElementById('cardArea');
 
-// 1. Download as PDF (Side by Side)
+// 1. Download as PDF (A4 Landscape - Side by Side)
 document.getElementById('downloadPdfBtn').addEventListener('click', () => {
   const opt = {
     margin:       10, 
-    filename:     'farmer-id-card.pdf',
+    filename:     'farmer-id-card-A4.pdf',
     image:        { type: 'jpeg', quality: 1.0 }, 
     html2canvas:  { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' }, 
-    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }, // Landscape for side by side
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' },
     pagebreak:    { mode: ['css', 'legacy'] }
   };
   html2pdf().set(opt).from(cardArea).save();
@@ -829,12 +827,23 @@ document.getElementById('printBtn').addEventListener('click', () => {
   window.print();
 });
 
-// 3. Download as JPG (Side by Side)
+// 3. Download as JPG (Landscape - Side by Side)
 document.getElementById('downloadJpgBtn').addEventListener('click', () => {
   html2canvas(cardArea, { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' }).then(canvas => {
     const link = document.createElement('a');
-    link.download = 'farmer-id-card.jpg';
+    link.download = 'farmer-id-card-A4.jpg';
     link.href = canvas.toDataURL('image/jpeg', 1.0);
+    link.click();
+  });
+});
+
+// 4. Download as PVC Card (High Res PNG for Printing)
+document.getElementById('downloadPvcBtn').addEventListener('click', () => {
+  // We will hide the container gap and padding for a single export of side-by-side
+  html2canvas(cardArea, { scale: 6, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'farmer-id-card-PVC.png';
+    link.href = canvas.toDataURL('image/png');
     link.click();
   });
 });
