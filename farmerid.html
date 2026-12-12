@@ -70,6 +70,18 @@
   button.pvc:hover { background: #4a148c; }
   button:disabled { background: #ccc; cursor: not-allowed; }
 
+  /* Back button style */
+  .back-btn {
+    background: #888; padding: 8px 16px; font-size: 13px;
+    margin-right: 10px;
+  }
+  .back-btn:hover { background: #666; }
+
+  .btn-row {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    margin-top: 15px;
+  }
+
   .status { margin-top: 10px; font-size: 14px; color: #555; }
   .progress { height: 6px; background: #eee; border-radius: 3px; margin-top: 8px; overflow: hidden; }
   .progress > div { height: 100%; width: 0; background: #1a7a4a; transition: width 0.3s; }
@@ -320,7 +332,8 @@
       <canvas id="pdfCanvas"></canvas>
       <div id="cropOverlay"></div>
     </div>
-    <div style="margin-top:10px;">
+    <div class="btn-row">
+      <button class="back-btn" id="backToStep1Btn">← Back to Step 1</button>
       <button id="generateCardBtn" class="secondary">Generate Farmer ID Card</button>
     </div>
   </div>
@@ -358,8 +371,9 @@
         </div>
       </div>
     </div>
-    <div style="text-align:center; margin-top:20px;">
-       <button id="finalGenerateBtn" style="padding: 12px 30px; font-size:16px;">Generate Final Card</button>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="back-btn" id="backToStep2Btn">← Back to Crop</button>
+      <button id="finalGenerateBtn" style="padding: 12px 30px; font-size:16px;">Generate Final Card</button>
     </div>
   </div>
 
@@ -426,8 +440,9 @@
 
     </div>
 
-    <!-- Download Buttons -->
+    <!-- Download Buttons + Back -->
     <div class="actions no-print" style="margin-top: 30px;">
+      <button class="back-btn" id="backToStep3Btn">← Back to Details</button>
       <button id="downloadPdfBtn" style="background: #d32f2f;">⬇️ Download PDF (A4)</button>
       <button id="printBtn" style="background: #1976d2;">🖨️ Print ID Card (A4)</button>
       <button id="downloadJpgBtn" style="background: #388e3c;">🖼️ JPG ID Card</button>
@@ -514,6 +529,30 @@ const cropOverlay = document.getElementById('cropOverlay');
 const generateCardBtn = document.getElementById('generateCardBtn');
 const detailsPanel = document.getElementById('detailsPanel');
 const cardPanel = document.getElementById('cardPanel');
+
+// Back buttons
+const backToStep1Btn = document.getElementById('backToStep1Btn');
+const backToStep2Btn = document.getElementById('backToStep2Btn');
+const backToStep3Btn = document.getElementById('backToStep3Btn');
+
+/* ========== Back Navigation ========== */
+backToStep1Btn.addEventListener('click', () => {
+  cropPanel.style.display = 'none';
+  step1Panel.style.display = 'block';
+  step1Panel.scrollIntoView({ behavior: 'smooth' });
+});
+
+backToStep2Btn.addEventListener('click', () => {
+  detailsPanel.style.display = 'none';
+  cropPanel.style.display = 'block';
+  cropPanel.scrollIntoView({ behavior: 'smooth' });
+});
+
+backToStep3Btn.addEventListener('click', () => {
+  cardPanel.style.display = 'none';
+  detailsPanel.style.display = 'block';
+  detailsPanel.scrollIntoView({ behavior: 'smooth' });
+});
 
 /* ========== Admin Panel Logic ========== */
 const adminModal = document.getElementById('adminModal');
