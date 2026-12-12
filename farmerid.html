@@ -95,7 +95,7 @@
     gap: 20px; 
     align-items: flex-end; /* Right Alignment */
     margin-top: 20px;
-    padding-right: 20px; /* Some space from right edge */
+    padding-right: 20px;
   }
   
   .card {
@@ -117,6 +117,7 @@
     padding: 4px 8px;
     display: flex; justify-content: space-between; align-items: center;
     height: 12mm;
+    z-index: 2;
   }
   .card-header .logo {
     font-size: 16px; font-weight: 900; color: #1a7a4a;
@@ -126,7 +127,8 @@
   
   .card-body {
     display: flex; padding: 0 8px; flex: 1;
-    gap: 10px; align-items: flex-start; 
+    gap: 10px; align-items: flex-start;
+    z-index: 2;
   }
   
   .photo-box {
@@ -166,15 +168,21 @@
     padding: 3px 8px; font-size: 11px; font-weight: bold; color: #1a7a4a;
     text-align: center; margin: 2px 0;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    z-index: 2;
   }
 
   /* Back Body */
-  .card-back-body { padding: 0 8px; flex: 1; display: flex; flex-direction: column;}
+  .card-back-body { 
+    padding: 0 8px; flex: 1; display: flex; flex-direction: column;
+    z-index: 2; /* Above watermark */
+    position: relative;
+  }
   .address-text { font-size: 8px; margin-bottom: 4px; color: #000; line-height: 1.2;}
   .address-text b { color: #333; }
   
   .land-table {
     width: 100%; border-collapse: collapse; font-size: 6.5px; text-align: center;
+    background: rgba(255, 255, 255, 0.7); /* Transparent white background for readability */
   }
   .land-table th, .land-table td { border: 1px solid #999; padding: 1px 2px; }
   .land-table th { background: #e6f5ec; color: #000; font-weight: bold;}
@@ -183,9 +191,25 @@
     background: #1a7a4a; color: #fff;
     height: 7mm; display: flex; justify-content: space-between; align-items: center;
     padding: 0 8px; font-size: 7px;
+    z-index: 2;
   }
   .card-footer .disclaimer { opacity: 0.8; font-size: 6px;}
   .card-footer .title { font-weight: bold; font-size: 10px; letter-spacing: 0.5px;}
+
+  /* ======== WATERMARK (Base64 Image) ======== */
+  #cardBack::before {
+    content: '';
+    position: absolute;
+    top: 5%; left: 5%; width: 90%; height: 90%;
+    /* आपकी दी गई इमेज का Base64 फॉर्मेट */
+    background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/AABEIAVUB9AMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoLDBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQMCBAQDBQQEBAYGBW0BAgMRAAQhEjEFQVFhEyJxgTIGFJGhsUIjJBVSwWIzNHKC0UMHJZJT8OHxY3M1FqKygyZEk1RkRcKjdDYX0lXiZfKzhMPTDePzRieUpIW0lcTU5PSltcXV5fVWZnaGlqa2xtbm9jdHV2d3h5ent8fX5/cRAAICAQIEBAMEBQYHBwYFNQEAAhEDITESBEFRYXEiEwUygZEUobFCI8FS0fAzJGLhcoKSQ1MVY3M08SUGFqKygwcmNcLSRJNUoxdkRVU2dGXi8rOEw9N14/NGlKSFtJXE1OT0pbXF1eX1VmZ2hpamtsbW5vYnN0dXZ3eHl6e3x//aAAwDAQACEQMRAD8A9/ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.15; /* हल्का दिखाने के लिए */
+    z-index: 1; /* टेक्स्ट के पीछे */
+    pointer-events: none;
+  }
 
   .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
@@ -203,11 +227,17 @@
     }
     
     .card { 
-      margin-left: auto; /* Right align */
-      margin-right: 10mm; /* Margin from right edge */
-      margin-bottom: 10mm; /* Space between cards */
+      margin-left: auto;
+      margin-right: 10mm;
+      margin-bottom: 10mm;
       box-shadow: none; 
       page-break-inside: avoid; 
+    }
+    
+    /* Ensure watermark prints */
+    #cardBack::before {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
   }
 </style>
@@ -284,7 +314,6 @@
 
   <!-- STEP 4: Card Preview -->
   <div class="panel" id="cardPanel" style="display:none;">
-    <!-- Right aligned card area -->
     <div id="cardArea">
       
       <!-- ===== FRONT CARD ===== -->
@@ -320,7 +349,7 @@
         </div>
       </div>
 
-      <!-- ===== BACK CARD ===== -->
+      <!-- ===== BACK CARD (With Watermark) ===== -->
       <div class="card" id="cardBack">
         <div class="card-header">
           <div class="logo">🍃 Agri<span>Stack</span></div>
@@ -742,26 +771,25 @@ function val(id) { return document.getElementById(id).value.trim(); }
 /* ========== Download & Print Functions ========== */
 const cardArea = document.getElementById('cardArea');
 
-// 1. Download as PDF (Right Aligned)
+// 1. Download as PDF
 document.getElementById('downloadPdfBtn').addEventListener('click', () => {
   const opt = {
-    margin:       15, // Margin in mm
+    margin:       15, 
     filename:     'farmer-id-card.pdf',
     image:        { type: 'jpeg', quality: 1.0 }, 
     html2canvas:  { scale: 4, useCORS: true }, 
     jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
     pagebreak:    { mode: ['css', 'legacy'] }
   };
-  // Passing the whole cardArea, but CSS ensures right alignment
   html2pdf().set(opt).from(cardArea).save();
 });
 
-// 2. Print ID Card (Right Aligned via CSS)
+// 2. Print ID Card
 document.getElementById('printBtn').addEventListener('click', () => {
   window.print();
 });
 
-// 3. Download as JPG (Right Aligned via CSS)
+// 3. Download as JPG
 document.getElementById('downloadJpgBtn').addEventListener('click', () => {
   html2canvas(cardArea, { scale: 4, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
     const link = document.createElement('a');
