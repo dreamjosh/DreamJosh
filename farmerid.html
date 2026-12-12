@@ -18,7 +18,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif; /* Added Hindi font */
+    font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
     background: #eef2f5;
     color: #333;
     padding: 16px;
@@ -32,9 +32,19 @@
     border-radius: 10px;
     margin-bottom: 20px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    position: relative; /* For Admin Button */
   }
   header h1 { font-size: 24px; color: #1a7a4a; }
   header p { font-size: 14px; color: #666; margin-top: 5px; }
+
+  /* Admin Button in Header */
+  .admin-btn {
+    position: absolute; top: 20px; right: 20px;
+    background: #333; color: #fff; padding: 8px 15px;
+    border-radius: 5px; font-size: 12px; text-decoration: none;
+    font-weight: bold; cursor: pointer; border: none;
+  }
+  .admin-btn:hover { background: #555; }
 
   .panel {
     background: #fff;
@@ -57,7 +67,7 @@
   button.secondary { background: #4a90c2; }
   button.secondary:hover { background: #35739c; }
   button.danger { background: #c94b3f; padding: 5px 10px; font-size: 12px;}
-  button.pvc { background: #6a1b9a; } /* PVC Button color */
+  button.pvc { background: #6a1b9a; }
   button.pvc:hover { background: #4a148c; }
   button:disabled { background: #ccc; cursor: not-allowed; }
 
@@ -93,13 +103,13 @@
   /* ======== ID CARD DESIGN ======== */
   #cardArea { 
     display: flex; 
-    flex-direction: row; /* Side by Side */
-    justify-content: space-between; /* Left and Right */
+    flex-direction: row;
+    justify-content: space-between;
     gap: 20px; 
     margin-top: 20px;
     padding: 0 20px;
     width: 100%;
-    background: #fff; /* Add white background for capture */
+    background: #fff;
   }
   
   .card {
@@ -111,7 +121,7 @@
     position: relative; overflow: hidden;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     display: flex; flex-direction: column;
-    font-family: 'Noto Sans Devanagari', Arial, sans-serif; /* Hindi Support */
+    font-family: 'Noto Sans Devanagari', Arial, sans-serif;
     background-image: 
       radial-gradient(circle at 100% 0%, #e6f5ec 25%, transparent 25%),
       radial-gradient(circle at 0% 100%, #e6f5ec 25%, transparent 25%);
@@ -167,9 +177,7 @@
 
   .qr-box {
     width: 15mm; height: 15mm; border: 1px solid #ddd;
-    margin-left: auto; 
-    margin-top: auto; 
-    margin-bottom: -2px; 
+    margin-left: auto; margin-top: auto; margin-bottom: -2px; 
     display: flex; justify-content: center; align-items: center;
     background: #fff; padding: 1px; flex-shrink: 0;
     z-index: 2;
@@ -179,16 +187,14 @@
   .farmer-id-strip {
     background: #fff; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0;
     padding: 3px 8px; font-size: 11px; font-weight: bold; color: #1a7a4a;
-    text-align: center;
-    margin-bottom: 4px;
+    text-align: center; margin-bottom: 4px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     z-index: 2;
   }
 
   .card-back-body { 
     padding: 0 8px; flex: 1; display: flex; flex-direction: column;
-    z-index: 2;
-    position: relative;
+    z-index: 2; position: relative;
   }
   .address-text { font-size: 8px; margin-bottom: 4px; color: #000; line-height: 1.2;}
   .address-text b { color: #333; }
@@ -226,7 +232,7 @@
 
   @media print {
     body { background: #fff; padding: 0; margin: 0; }
-    header, .panel h2, .file-row, .status, .progress, .actions, .no-print, .crop-wrap, #detailsPanel { display: none !important; }
+    header, .panel h2, .file-row, .status, .progress, .actions, .no-print, .crop-wrap, #detailsPanel, .admin-modal { display: none !important; }
     .panel { box-shadow: none; padding: 0; margin: 0; }
     
     #cardArea { 
@@ -249,12 +255,38 @@
         print-color-adjust: exact;
     }
   }
+
+  /* ========================================= */
+  /* ========== ADMIN PANEL CSS ============ */
+  /* ========================================= */
+  .admin-modal {
+    display: none; position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); z-index: 9999;
+    justify-content: center; align-items: center;
+  }
+  .admin-content {
+    background: #fff; width: 90%; max-width: 900px;
+    max-height: 90vh; overflow-y: auto; border-radius: 10px;
+    padding: 20px; position: relative;
+  }
+  .admin-close {
+    position: absolute; top: 10px; right: 15px;
+    font-size: 24px; cursor: pointer; color: #333; border: none; background: none;
+  }
+  .admin-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 13px;}
+  .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 8px; text-align: left;}
+  .admin-table th { background: #f0f7f4; color: #1a7a4a;}
+  .admin-actions button { margin-right: 5px; padding: 4px 8px; font-size: 11px; }
+  .admin-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px;}
+  .admin-form input { padding: 8px; border: 1px solid #ccc; border-radius: 5px; }
 </style>
 </head>
 <body>
 <div class="container">
 
   <header class="no-print">
+    <button class="admin-btn" id="openAdminBtn">🔒 Admin Panel</button>
     <h1>Dream Josh - Farmer ID Card Print</h1>
     <p>PDF Upload करें → Photo Crop करें → Details सुधारें → कार्ड डाउनलोड करें</p>
   </header>
@@ -394,6 +426,32 @@
 
 </div>
 
+<!-- ========================================= -->
+<!-- ========== ADMIN PANEL MODAL ============ -->
+<!-- ========================================= -->
+<div class="admin-modal" id="adminModal">
+  <div class="admin-content">
+    <button class="admin-close" id="closeAdminBtn">&times;</button>
+    <h2>Admin Panel - Generated Cards Data</h2>
+    <p style="font-size: 12px; color: #666; margin-bottom: 10px;">यहाँ वो सारे कार्ड्स हैं जो इस ब्राउज़र पर जनरेट हुए हैं।</p>
+    
+    <table class="admin-table" id="adminDataTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Name</th>
+          <th>Farmer ID</th>
+          <th>Mobile</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="adminTableBody">
+        <!-- Rows will be injected here -->
+      </tbody>
+    </table>
+  </div>
+</div>
+
 <script>
 /* ========== Globals ========== */
 let pdfDoc = null;
@@ -411,6 +469,77 @@ const cropOverlay = document.getElementById('cropOverlay');
 const generateCardBtn = document.getElementById('generateCardBtn');
 const detailsPanel = document.getElementById('detailsPanel');
 const cardPanel = document.getElementById('cardPanel');
+
+/* ========== Admin Panel Logic ========== */
+const adminModal = document.getElementById('adminModal');
+const openAdminBtn = document.getElementById('openAdminBtn');
+const closeAdminBtn = document.getElementById('closeAdminBtn');
+const adminTableBody = document.getElementById('adminTableBody');
+
+// Open/Close Admin Modal
+openAdminBtn.addEventListener('click', () => {
+  loadAdminData();
+  adminModal.style.display = 'flex';
+});
+closeAdminBtn.addEventListener('click', () => {
+  adminModal.style.display = 'none';
+});
+
+// Load Data into Admin Table
+function loadAdminData() {
+  adminTableBody.innerHTML = '';
+  const savedCards = JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]');
+  
+  if(savedCards.length === 0) {
+    adminTableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">कोई डेटा नहीं है।</td></tr>';
+    return;
+  }
+
+  savedCards.forEach((card, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${card.date || 'N/A'}</td>
+      <td>${card.name || 'N/A'}</td>
+      <td>${card.farmerId || 'N/A'}</td>
+      <td>${card.mobile || 'N/A'}</td>
+      <td class="admin-actions">
+        <button class="secondary" onclick="editCard(${index})">Edit</button>
+        <button class="danger" onclick="deleteCard(${index})">Delete</button>
+      </td>
+    `;
+    adminTableBody.appendChild(tr);
+  });
+}
+
+// Global functions for Admin actions
+window.deleteCard = function(index) {
+  if(!confirm('क्या आप वाकई इस डेटा को डिलीट करना चाहते हैं?')) return;
+  let savedCards = JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]');
+  savedCards.splice(index, 1);
+  localStorage.setItem('dreamJoshFarmerCards', JSON.stringify(savedCards));
+  loadAdminData();
+  alert('डेटा डिलीट हो गया!');
+};
+
+window.editCard = function(index) {
+  let savedCards = JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]');
+  const card = savedCards[index];
+  if(!card) return;
+
+  // Fill the form fields with saved data
+  document.getElementById('fNameEng').value = card.name || '';
+  document.getElementById('fFarmerId').value = card.farmerId || '';
+  document.getElementById('fMobile').value = card.mobile || '';
+  document.getElementById('fFather').value = card.father || '';
+  document.getElementById('fDob').value = card.dob || '';
+  document.getElementById('fAadhaar').value = card.aadhaar || '';
+  document.getElementById('fAddress').value = card.address || '';
+  
+  // Close admin panel
+  adminModal.style.display = 'none';
+  detailsPanel.style.display = 'block';
+  alert('डेटा फॉर्म में भर दिया गया है। अब आप इसे एडिट करके फिर से जनरेट कर सकते हैं।');
+};
 
 /* ========== PDF Load ========== */
 pdfInput.addEventListener('change', async (e) => {
@@ -446,7 +575,6 @@ extractBtn.addEventListener('click', async () => {
 
   pdfPageCanvas = canvas;
 
-  // Show crop panel
   cropPanel.style.display = 'block';
   const displayCanvas = document.getElementById('pdfCanvas');
   displayCanvas.width = canvas.width;
@@ -480,10 +608,8 @@ function setProgress(p) { progressBar.style.width = p + '%'; }
 
 /* ========== Advanced Regex-based autofill ========== */
 function autoFillFromText(text) {
-  // Normalize text but keep Hindi characters
   const t = text.replace(/\s+/g, ' ').trim();
   
-  // 1. Name (English)
   const nameMatch = t.match(/(?:name|नाम)\s*[:\-]\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)/i);
   if (nameMatch) {
       let name = nameMatch[1].trim();
@@ -491,7 +617,6 @@ function autoFillFromText(text) {
       document.getElementById('fNameEng').value = name;
   }
   
-  // 2. Name (Hindi)
   const nameHinMatch = t.match(/(?:name|नाम)\s*[:\-]\s*([\u0900-\u097F]+(?:\s+[\u0900-\u097F]+)*)/i);
   if(nameHinMatch) {
       let hinName = nameHinMatch[1].trim();
@@ -499,23 +624,18 @@ function autoFillFromText(text) {
       document.getElementById('fNameHin').value = hinName;
   }
 
-  // 3. Father Name
   const fatherMatch = t.match(/(?:father|पिता)\s*(?:name|नाम)?\s*[:\-]\s*([A-Za-z\u0900-\u097F]+(?:\s+[A-Za-z\u0900-\u097F]+)*)/i);
   if(fatherMatch) document.getElementById('fFather').value = fatherMatch[1].trim();
 
-  // 4. DOB
   const dobMatch = t.match(/(?:dob|जन्म|date of birth)\s*[:\-]?\s*(\d{1,2}[\/\.-]\d{1,2}[\/\.-]\d{2,4})/i);
   if(dobMatch) document.getElementById('fDob').value = dobMatch[1].trim();
 
-  // 5. Mobile
   const mobileMatch = t.match(/(?:mobile|मोबाइल|phone)\s*[:\-]?\s*(\d{10})/i);
   if(mobileMatch) document.getElementById('fMobile').value = mobileMatch[1].trim();
 
-  // 6. Aadhaar
   const aadhaarMatch = t.match(/(?:aadhaar|आधार)\s*[:\-]?\s*(\d{4}\s?\d{4}\s?\d{4})/i);
   if(aadhaarMatch) document.getElementById('fAadhaar').value = aadhaarMatch[1].trim();
 
-  // 7. Farmer ID (Bottom most)
   const farmerIdMatches = [...t.matchAll(/(?:farmer\s*id|किसान\s*आईडी)\s*[:\-]?\s*([A-Z0-9_]{5,25})/gi)];
   if(farmerIdMatches.length > 0) {
       const lastMatch = farmerIdMatches[farmerIdMatches.length - 1];
@@ -524,15 +644,12 @@ function autoFillFromText(text) {
       document.getElementById('fFarmerId').value = idStr;
   }
 
-  // 8. Address (Hindi / English extraction)
   let addressMatch = t.match(/(?:address\s*in\s*english|address|resident details|पता|निवास)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,150})/i);
   if(addressMatch) {
       let addr = addressMatch[1].trim();
-      // Clean up specific words
       addr = addr.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language)/gi, '').trim();
       document.getElementById('fAddress').value = addr;
   } else {
-      // Fallback
       let simpleAddr = t.match(/(?:address|पता)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,100})/i);
       if(simpleAddr) {
           let addr = simpleAddr[1].trim();
@@ -541,7 +658,6 @@ function autoFillFromText(text) {
       }
   }
 
-  // 9. Land Ownership Details & Totals
   const landStartRegex = /(?:land\s*ownership\s*details|district\s*sub\s*district|भूमि)/i;
   const landStartMatch = t.match(landStartRegex);
   
@@ -712,7 +828,7 @@ function addLandRow(data = {}) {
 }
 document.getElementById('addLandRow').addEventListener('click', () => addLandRow());
 
-/* ========== Generate Final Card ========== */
+/* ========== Generate Final Card (SAVE TO LOCAL STORAGE HERE) ========== */
 document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   // Front Data
   const engName = val('fNameEng');
@@ -800,16 +916,35 @@ Address: ${cleanAddress}`;
       correctLevel: QRCode.CorrectLevel.M
   });
 
+  // ===== SAVE DATA TO ADMIN PANEL (LOCAL STORAGE) =====
+  saveDataToAdmin();
+
   cardPanel.style.display = 'block';
   cardPanel.scrollIntoView({ behavior: 'smooth' });
 });
+
+function saveDataToAdmin() {
+  const newCard = {
+    date: new Date().toLocaleString(),
+    name: document.getElementById('cNameEng').textContent,
+    farmerId: document.getElementById('cFarmerId').textContent,
+    mobile: document.getElementById('cMobile').textContent,
+    father: document.getElementById('cFather').textContent,
+    dob: document.getElementById('cDob').textContent,
+    aadhaar: document.getElementById('cAadhaar').textContent,
+    address: document.getElementById('cAddress').textContent
+  };
+
+  let savedCards = JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]');
+  savedCards.unshift(newCard); // Add to top
+  localStorage.setItem('dreamJoshFarmerCards', JSON.stringify(savedCards));
+}
 
 function val(id) { return document.getElementById(id).value.trim(); }
 
 /* ========== Download & Print Functions ========== */
 const cardArea = document.getElementById('cardArea');
 
-// 1. Download as PDF (A4 Landscape - Side by Side)
 document.getElementById('downloadPdfBtn').addEventListener('click', () => {
   const opt = {
     margin:       10, 
@@ -822,12 +957,10 @@ document.getElementById('downloadPdfBtn').addEventListener('click', () => {
   html2pdf().set(opt).from(cardArea).save();
 });
 
-// 2. Print ID Card
 document.getElementById('printBtn').addEventListener('click', () => {
   window.print();
 });
 
-// 3. Download as JPG (Landscape - Side by Side)
 document.getElementById('downloadJpgBtn').addEventListener('click', () => {
   html2canvas(cardArea, { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' }).then(canvas => {
     const link = document.createElement('a');
@@ -837,9 +970,7 @@ document.getElementById('downloadJpgBtn').addEventListener('click', () => {
   });
 });
 
-// 4. Download as PVC Card (High Res PNG for Printing)
 document.getElementById('downloadPvcBtn').addEventListener('click', () => {
-  // We will hide the container gap and padding for a single export of side-by-side
   html2canvas(cardArea, { scale: 6, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' }).then(canvas => {
     const link = document.createElement('a');
     link.download = 'farmer-id-card-PVC.png';
