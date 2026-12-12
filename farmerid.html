@@ -119,7 +119,7 @@
   .card-body {
     display: flex; padding: 0 8px; flex: 1;
     gap: 10px;
-    align-items: flex-start; /* Aligns photo to top */
+    align-items: flex-start; 
   }
   
   /* Photo Box - 4K Quality Fit */
@@ -147,17 +147,16 @@
   }
   .details-box p { display: flex; margin-bottom: 2px; align-items: baseline; }
   .details-box p b { width: 20mm; font-weight: 600; color: #333; flex-shrink: 0; }
-  /* Name layout: Ensure it doesn't wrap awkwardly */
   .details-box p span { flex: 1; font-weight: bold; line-height: 1.2; word-break: break-word;}
   
   .name-hindi { font-size: 7.5px; color: #555; font-weight: normal; display: block;}
 
-  /* QR Box - Positioned exactly like the image (right side, 2nd line) */
+  /* QR Box - Positioned right */
   .qr-box {
     width: 15mm; height: 15mm; 
     border: 1px solid #ddd;
-    margin-left: auto; /* Push to right */
-    margin-top: 10px; /* Align with Mobile/DOB */
+    margin-left: auto;
+    margin-top: 10px; 
     display: flex; justify-content: center; align-items: center;
     background: #fff; padding: 1px;
     flex-shrink: 0;
@@ -230,7 +229,6 @@
       <div id="cropOverlay"></div>
     </div>
     <div style="margin-top:10px;">
-      <!-- Generate Button replaces Apply Crop -->
       <button id="generateCardBtn" class="secondary">Generate Farmer ID Card</button>
     </div>
   </div>
@@ -277,7 +275,7 @@
         </div>
         
         <div class="card-body">
-          <!-- Photo column (Fixed) -->
+          <!-- Photo column -->
           <div class="photo-box">
             <img id="cPhoto" alt="Photo">
             <span class="placeholder" id="photoPlaceholder">Photo</span>
@@ -292,7 +290,7 @@
             <p><b>Aadhaar No:</b> <span id="cAadhaar">-</span></p>
           </div>
 
-          <!-- QR Code Container (Right Side) -->
+          <!-- QR Code Container -->
           <div class="qr-box" id="qrcodeContainer"></div>
         </div>
 
@@ -418,11 +416,11 @@ extractBtn.addEventListener('click', async () => {
 
 function setProgress(p) { progressBar.style.width = p + '%'; }
 
-/* Regex-based autofill */
+/* ========== Regex-based autofill (UPDATED FOR BOTTOM FARMER ID) ========== */
 function autoFillFromText(text) {
   const t = text.replace(/\s+/g, ' ');
   
-  // Name English match (Clean up after Name:)
+  // Name English match
   const nameMatch = t.match(/(?:name|नाम)[:\s]+([A-Za-z ]{2,40})/i);
   if(nameMatch) document.getElementById('fNameEng').value = nameMatch[1].trim();
   
@@ -430,16 +428,23 @@ function autoFillFromText(text) {
   const nameHinMatch = t.match(/(?:name|नाम)[:\s]+([\u0900-\u097F ]{2,40})/i);
   if(nameHinMatch) document.getElementById('fNameHin').value = nameHinMatch[1].trim();
 
+  // Extract only Farmer ID (from bottom-most "Farmer ID" occurrence)
+  // This regex looks for "Farmer ID" and takes the alphanumeric/underscore string right after it.
+  const farmerIdMatches = [...t.matchAll(/(?:farmer\s*id|किसान\s*आईडी)[:\s]*([A-Z0-9_]{6,25})/gi)];
+  if(farmerIdMatches.length > 0) {
+      // Get the last match (bottom one)
+      const lastMatch = farmerIdMatches[farmerIdMatches.length - 1];
+      document.getElementById('fFarmerId').value = lastMatch[1].trim();
+  }
+
   const patterns = {
     fFather:   /(?:father|पिता)[:\s]+([A-Za-z\u0900-\u097F ]{2,40})/i,
     fDob:      /(?:dob|जन्म)[^\d]*([\d\/\.-]{6,12})/i,
     fMobile:   /(?:mobile|मोबाइल|phone)[^\d]*(\d{10})/i,
     fAadhaar:  /(?:aadhaar|आधार)[^\dX]*([\dX]{4}\s?[\dX]{4}\s?[\dX]{4})/i,
-    // Only Farmer ID numbers after "Farmer ID:"
-    fFarmerId: /(?:farmer\s*id|किसान\s*आईडी)[:\s]*([A-Z0-9\_]{6,25})/i,
-    // Address only after "Resident Details:" or "Address:"
     fAddress:  /(?:resident details|address|पता)[:\s]+([^\n]{5,120})/i,
   };
+  
   for (const [id, re] of Object.entries(patterns)) {
     const m = t.match(re);
     if (m && m[1]) document.getElementById(id).value = m[1].trim();
@@ -519,14 +524,13 @@ function autoFillFromText(text) {
 generateCardBtn.addEventListener('click', () => {
   if (!cropRect || !pdfPageCanvas) { alert('पहले फोटो का एरिया माउस से ड्रैग करके सेलेक्ट करें।'); return; }
   
-  // Extract photo - 4K Quality (High Res)
+  // 4K High Res Photo Extraction
   const out = document.createElement('canvas');
-  // Increased resolution for 4K quality fit (approx 1200x1440)
   const targetW = 1200, targetH = 1440; 
   out.width = targetW; out.height = targetH;
   const octx = out.getContext('2d');
   octx.drawImage(pdfPageCanvas, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 0, 0, targetW, targetH);
-  croppedPhotoData = out.toDataURL('image/jpeg', 1.0); // Highest quality
+  croppedPhotoData = out.toDataURL('image/jpeg', 1.0); 
   
   detailsPanel.style.display = 'block';
   detailsPanel.scrollIntoView({ behavior: 'smooth' });
@@ -562,10 +566,8 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   const engName = val('fNameEng');
   const hinName = val('fNameHin');
   
-  // Set Name (English)
   document.getElementById('cNameEng').textContent = engName || 'Naru Meena';
   
-  // Set Name (Hindi) if provided
   const cNameHinEl = document.getElementById('cNameHin');
   if(hinName) {
       cNameHinEl.textContent = '(' + hinName + ')';
@@ -574,18 +576,16 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
       cNameHinEl.style.display = 'none';
   }
 
-  // Set other fields
   document.getElementById('cFather').textContent = val('fFather') || 'Bhera Meena';
   document.getElementById('cDob').textContent = val('fDob') || '01/01/1970';
   document.getElementById('cMobile').textContent = val('fMobile') || '7413056583';
   document.getElementById('cAadhaar').textContent = val('fAadhaar') || '2989 1987 9096';
   
-  // Farmer ID: Remove "Farmer ID:" text if present and take only numbers
+  // Farmer ID Cleanup (only alphanumeric and underscore)
   let fIdRaw = val('fFarmerId') || '8_629_699_108553_00';
-  let fIdClean = fIdRaw.replace(/[^A-Z0-9\_]/gi, ''); // Clean string to only keep alphanumeric and underscore
+  let fIdClean = fIdRaw.replace(/[^A-Z0-9\_]/gi, ''); 
   document.getElementById('cFarmerId').textContent = fIdClean;
   
-  // Back Data
   document.getElementById('cAddress').textContent = val('fAddress') || 'ward no- village - samli pathar';
 
   // Photo
@@ -617,14 +617,13 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   html += '</tbody></table>';
   document.getElementById('cLandTable').innerHTML = html;
 
-  // Generate QR Code (Positioned properly)
+  // Generate QR Code
   const qrContainer = document.getElementById('qrcodeContainer');
-  qrContainer.innerHTML = ''; // clear previous
-  // QR content: Farmer ID and Name
+  qrContainer.innerHTML = ''; 
   const qrData = `Farmer ID: ${fIdClean}\nName: ${engName || 'Naru Meena'}`;
   new QRCode(qrContainer, {
       text: qrData,
-      width: 150, // High res
+      width: 150, 
       height: 150,
       correctLevel: QRCode.CorrectLevel.M
   });
@@ -639,16 +638,14 @@ function val(id) { return document.getElementById(id).value.trim(); }
 document.getElementById('downloadPdfBtn').addEventListener('click', () => {
   const cardArea = document.getElementById('cardArea');
   
-  // PDF options
   const opt = {
-    margin:       10, // mm
+    margin:       10, 
     filename:     'farmer-id-card.pdf',
-    image:        { type: 'jpeg', quality: 1.0 }, // Max quality
-    html2canvas:  { scale: 4, useCORS: true }, // High res render
+    image:        { type: 'jpeg', quality: 1.0 }, 
+    html2canvas:  { scale: 4, useCORS: true }, 
     jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
   };
 
-  // Generate PDF
   html2pdf().set(opt).from(cardArea).save();
 });
 
