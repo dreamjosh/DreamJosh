@@ -93,7 +93,7 @@
     display: flex; 
     flex-direction: column; 
     gap: 20px; 
-    align-items: flex-end; /* Right Alignment for the whole card */
+    align-items: flex-end; 
     margin-top: 20px;
     padding-right: 20px;
   }
@@ -167,7 +167,7 @@
   .farmer-id-strip {
     background: #fff; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0;
     padding: 3px 8px; font-size: 11px; font-weight: bold; color: #1a7a4a;
-    text-align: left; /* Left Aligned */
+    text-align: left;
     margin-bottom: 4px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     z-index: 2;
@@ -198,7 +198,7 @@
   .card-footer .disclaimer { opacity: 0.8; font-size: 6px;}
   .card-footer .title { font-weight: bold; font-size: 10px; letter-spacing: 0.5px;}
 
-  /* ======== WATERMARK (Base64 Image) ======== */
+  /* ======== WATERMARK ======== */
   #cardBack::before {
     content: '';
     position: absolute;
@@ -214,7 +214,6 @@
 
   .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
-  /* Print Settings for Right Alignment */
   @media print {
     body { background: #fff; padding: 0; margin: 0; }
     header, .panel h2, .file-row, .status, .progress, .actions, .no-print, .crop-wrap, #detailsPanel { display: none !important; }
@@ -298,6 +297,7 @@
           </table>
           <button class="secondary" id="addLandRow" style="margin-top:8px; padding: 5px 10px; font-size:12px;">+ Row जोड़ें</button>
         </div>
+        <!-- Global totals for manual entry/override -->
         <div class="field" style="margin-top: 15px; background: #f0f7f4; padding: 10px; border-radius: 5px;">
             <label style="color: #1a7a4a;">Total Overall Land Area (Hectare)</label>
             <input id="fTotalArea" placeholder="e.g. 0.68857">
@@ -346,14 +346,13 @@
         </div>
       </div>
 
-      <!-- ===== BACK CARD (With Watermark and Farmer ID Left Aligned) ===== -->
+      <!-- ===== BACK CARD ===== -->
       <div class="card" id="cardBack">
         <div class="card-header">
           <div class="logo">🍃 Agri<span>Stack</span></div>
         </div>
         
         <div class="card-back-body">
-          <!-- Farmer ID at Left Side -->
           <div class="farmer-id-strip">
             Farmer ID: <span id="cFarmerId">-</span>
           </div>
@@ -470,7 +469,7 @@ function setProgress(p) { progressBar.style.width = p + '%'; }
 function autoFillFromText(text) {
   const t = text.replace(/\s+/g, ' ').trim();
   
-  // 1. Name (English)
+  // 1. Name (English) - Exclude "Farmer Name as per Aadhaar in English"
   const nameMatch = t.match(/(?:name|नाम)\s*[:\-]\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)/i);
   if (nameMatch) {
       let name = nameMatch[1].trim();
@@ -511,13 +510,26 @@ function autoFillFromText(text) {
       document.getElementById('fFarmerId').value = idStr;
   }
 
-  // 8. Address
-  const addressMatch = t.match(/(?:address|पता|resident details)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{10,150})/i);
+  // 8. Address (Clean extraction)
+  // Look for "Address In English" or "Address" and take the text after it.
+  // Then exclude the "Farmer type" and "Occupations" parts.
+  let addressMatch = t.match(/(?:address\s*in\s*english|address|resident details)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,150})/i);
   if(addressMatch) {
-      document.getElementById('fAddress').value = addressMatch[1].trim();
+      let addr = addressMatch[1].trim();
+      // Remove unwanted keywords that might get attached
+      addr = addr.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language)/gi, '').trim();
+      document.getElementById('fAddress').value = addr;
+  } else {
+      // Fallback: Just find the address after "Address"
+      let simpleAddr = t.match(/address\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,100})/i);
+      if(simpleAddr) {
+          let addr = simpleAddr[1].trim();
+          addr = addr.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language)/gi, '').trim();
+          document.getElementById('fAddress').value = addr;
+      }
   }
 
-  // 9. Land Ownership Details Table Extraction & Aggregation
+  // 9. Land Ownership Details & Totals
   const landStartRegex = /(?:land\s*ownership\s*details|district\s*sub\s*district)/i;
   const landStartMatch = t.match(landStartRegex);
   
@@ -543,6 +555,7 @@ function autoFillFromText(text) {
           }
       }
 
+      // Set the totals in the input boxes
       document.getElementById('fTotalArea').value = totalArea.toFixed(5);
       document.getElementById('fTotalCount').value = totalCount;
 
@@ -713,7 +726,10 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   let fIdClean = fIdRaw.replace(/[^A-Z0-9\_]/gi, ''); 
   document.getElementById('cFarmerId').textContent = fIdClean;
   
-  document.getElementById('cAddress').textContent = val('fAddress') || 'ward no- village - samli pathar';
+  // Address: Clean up before setting
+  let rawAddress = val('fAddress') || 'ward no- village - samli pathar';
+  let cleanAddress = rawAddress.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language|Address)/gi, '').trim();
+  document.getElementById('cAddress').textContent = cleanAddress;
 
   // Photo
   const cPhoto = document.getElementById('cPhoto');
@@ -763,7 +779,7 @@ Name: ${engName || 'Naru Meena'}
 Father: ${val('fFather') || 'Bhera Meena'}
 DOB: ${val('fDob') || '01/01/1970'}
 Mobile: ${val('fMobile') || '7413056583'}
-Address: ${val('fAddress') || 'ward no- village - samli pathar'}`;
+Address: ${cleanAddress}`;
 
   new QRCode(qrContainer, {
       text: qrText,
