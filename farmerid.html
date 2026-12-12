@@ -111,6 +111,8 @@
     background-image: 
       radial-gradient(circle at 100% 0%, #e6f5ec 25%, transparent 25%),
       radial-gradient(circle at 0% 100%, #e6f5ec 25%, transparent 25%);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   
   .card-header {
@@ -125,6 +127,11 @@
   }
   .card-header .logo span { color: #f39c12; } 
   
+  /* Farmer ID right side in Header for Back Page */
+  .card-header .farmer-id-header {
+    font-size: 10px; font-weight: bold; color: #1a7a4a;
+  }
+
   .card-body {
     display: flex; padding: 0 8px; flex: 1;
     gap: 10px; align-items: flex-start;
@@ -163,11 +170,11 @@
   }
   .qr-box img { width: 100%; height: 100%; }
 
-  /* Farmer ID Strip (Left Aligned) */
+  /* Farmer ID Strip (Only for Front Page now) */
   .farmer-id-strip {
     background: #fff; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0;
     padding: 3px 8px; font-size: 11px; font-weight: bold; color: #1a7a4a;
-    text-align: left;
+    text-align: center; /* Center as before on front */
     margin-bottom: 4px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     z-index: 2;
@@ -297,7 +304,6 @@
           </table>
           <button class="secondary" id="addLandRow" style="margin-top:8px; padding: 5px 10px; font-size:12px;">+ Row जोड़ें</button>
         </div>
-        <!-- Global totals for manual entry/override -->
         <div class="field" style="margin-top: 15px; background: #f0f7f4; padding: 10px; border-radius: 5px;">
             <label style="color: #1a7a4a;">Total Overall Land Area (Hectare)</label>
             <input id="fTotalArea" placeholder="e.g. 0.68857">
@@ -340,6 +346,11 @@
           </div>
         </div>
 
+        <!-- Farmer ID back on Front Page -->
+        <div class="farmer-id-strip">
+          Farmer ID: <span id="cFarmerId">-</span>
+        </div>
+
         <div class="card-footer">
           <div class="disclaimer">This card is only for personal use, not a govt. issued card</div>
           <div class="title">FARMER ID CARD</div>
@@ -350,13 +361,13 @@
       <div class="card" id="cardBack">
         <div class="card-header">
           <div class="logo">🍃 Agri<span>Stack</span></div>
+          <!-- Farmer ID on Right side of Header -->
+          <div class="farmer-id-header">
+            Farmer ID: <span id="cFarmerIdBack">-</span>
+          </div>
         </div>
         
         <div class="card-back-body">
-          <div class="farmer-id-strip">
-            Farmer ID: <span id="cFarmerId">-</span>
-          </div>
-
           <div class="address-text">
             <b>Address:</b> <span id="cAddress">-</span>
           </div>
@@ -469,7 +480,7 @@ function setProgress(p) { progressBar.style.width = p + '%'; }
 function autoFillFromText(text) {
   const t = text.replace(/\s+/g, ' ').trim();
   
-  // 1. Name (English) - Exclude "Farmer Name as per Aadhaar in English"
+  // 1. Name (English)
   const nameMatch = t.match(/(?:name|नाम)\s*[:\-]\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)/i);
   if (nameMatch) {
       let name = nameMatch[1].trim();
@@ -511,16 +522,12 @@ function autoFillFromText(text) {
   }
 
   // 8. Address (Clean extraction)
-  // Look for "Address In English" or "Address" and take the text after it.
-  // Then exclude the "Farmer type" and "Occupations" parts.
   let addressMatch = t.match(/(?:address\s*in\s*english|address|resident details)\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,150})/i);
   if(addressMatch) {
       let addr = addressMatch[1].trim();
-      // Remove unwanted keywords that might get attached
       addr = addr.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language)/gi, '').trim();
       document.getElementById('fAddress').value = addr;
   } else {
-      // Fallback: Just find the address after "Address"
       let simpleAddr = t.match(/address\s*[:\-]?\s*([A-Za-z0-9\u0900-\u097F\s,\-\.]{5,100})/i);
       if(simpleAddr) {
           let addr = simpleAddr[1].trim();
@@ -555,7 +562,6 @@ function autoFillFromText(text) {
           }
       }
 
-      // Set the totals in the input boxes
       document.getElementById('fTotalArea').value = totalArea.toFixed(5);
       document.getElementById('fTotalCount').value = totalCount;
 
@@ -724,9 +730,11 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   
   let fIdRaw = val('fFarmerId') || '78691920787';
   let fIdClean = fIdRaw.replace(/[^A-Z0-9\_]/gi, ''); 
-  document.getElementById('cFarmerId').textContent = fIdClean;
   
-  // Address: Clean up before setting
+  // Set Farmer ID to both Front Strip and Back Header
+  document.getElementById('cFarmerId').textContent = fIdClean;
+  document.getElementById('cFarmerIdBack').textContent = fIdClean;
+  
   let rawAddress = val('fAddress') || 'ward no- village - samli pathar';
   let cleanAddress = rawAddress.replace(/(?:Farmer\s*type|Owner|Occupations|Agric|Farmer\s*Residential\s*Details|Address\s*In\s*English|Address\s*In\s*Local\s*Language|Address)/gi, '').trim();
   document.getElementById('cAddress').textContent = cleanAddress;
@@ -797,13 +805,13 @@ function val(id) { return document.getElementById(id).value.trim(); }
 /* ========== Download & Print Functions ========== */
 const cardArea = document.getElementById('cardArea');
 
-// 1. Download as PDF
+// 1. Download as PDF (Fixed)
 document.getElementById('downloadPdfBtn').addEventListener('click', () => {
   const opt = {
     margin:       15, 
     filename:     'farmer-id-card.pdf',
     image:        { type: 'jpeg', quality: 1.0 }, 
-    html2canvas:  { scale: 4, useCORS: true }, 
+    html2canvas:  { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' }, 
     jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
     pagebreak:    { mode: ['css', 'legacy'] }
   };
@@ -817,7 +825,7 @@ document.getElementById('printBtn').addEventListener('click', () => {
 
 // 3. Download as JPG
 document.getElementById('downloadJpgBtn').addEventListener('click', () => {
-  html2canvas(cardArea, { scale: 4, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+  html2canvas(cardArea, { scale: 4, useCORS: true, letterRendering: true, backgroundColor: '#ffffff' }).then(canvas => {
     const link = document.createElement('a');
     link.download = 'farmer-id-card.jpg';
     link.href = canvas.toDataURL('image/jpeg', 1.0);
