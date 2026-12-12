@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Josh - Farmer ID Card Print</title>
+<!-- PDF.js for rendering PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<!-- Tesseract for OCR -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+<!-- html2pdf for PDF download -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<!-- qrcode generator -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eef2f5;
+    color: #333;
+    padding: 16px;
+  }
+  .container { max-width: 1000px; margin: 0 auto; }
+  
+  header {
+    text-align: center;
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  header h1 { font-size: 24px; color: #1a7a4a; }
+  header p { font-size: 14px; color: #666; margin-top: 5px; }
+
+  .panel {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .panel h2 { font-size: 18px; margin-bottom: 15px; color: #1a7a4a; border-bottom: 2px solid #e0f0e8; padding-bottom: 8px; }
+
+  .file-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; }
+  input[type=file] { padding: 8px; border: 1px dashed #1a7a4a; border-radius: 5px; background: #f9fffb; }
+
+  button {
+    background: #1a7a4a; color: #fff; border: none;
+    padding: 10px 18px; border-radius: 5px;
+    font-size: 15px; cursor: pointer; transition: 0.2s;
+  }
+  button:hover { background: #145c37; }
+  button.secondary { background: #4a90c2; }
+  button.secondary:hover { background: #35739c; }
+  button.danger { background: #c94b3f; padding: 5px 10px; font-size: 12px;}
+  button:disabled { background: #ccc; cursor: not-allowed; }
+
+  .status { margin-top: 10px; font-size: 14px; color: #555; }
+  .progress { height: 6px; background: #eee; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: #1a7a4a; transition: width 0.3s; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; color: #555; margin-bottom: 5px; font-weight: bold; }
+  .field input, .field textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid #ccc;
+    border-radius: 5px; font-size: 14px; background: #fafafa;
+  }
+  
+  /* Crop tool */
+  .crop-wrap { position: relative; display: inline-block; max-width: 100%; margin-top: 10px;}
+  #pdfCanvas { max-width: 100%; display: block; border: 1px solid #ccc; cursor: crosshair; }
+  #cropOverlay {
+    position: absolute; border: 2px dashed #e0524b; background: rgba(224,82,75,0.15);
+    display: none; pointer-events: none;
+  }
+  
+  /* Land table input */
+  table.input-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px;}
+  table.input-table th, table.input-table td { border: 1px solid #ddd; padding: 5px; }
+  table.input-table th { background: #f0f7f4; color: #1a7a4a; }
+  table.input-table input { width: 100%; border: none; background: transparent; padding: 4px;}
+  table.input-table input:focus { outline: 1px solid #1a7a4a; background: #fff;}
+
+  /* ======== ID CARD DESIGN ======== */
+  #cardArea { display: flex; flex-direction: column; gap: 20px; align-items: center; margin-top: 20px;}
+  
+  .card {
+    width: 85.6mm; /* PVC Card width */
+    height: 54mm;  /* PVC Card height */
+    background: #fff;
+    border: 1px solid #1a7a4a;
+    border-radius: 4px;
+    position: relative; overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    display: flex; flex-direction: column;
+    font-family: Arial, sans-serif;
+    background-image: 
+      radial-gradient(circle at 100% 0%, #e6f5ec 25%, transparent 25%),
+      radial-gradient(circle at 0% 100%, #e6f5ec 25%, transparent 25%);
+  }
+  
+  .card-header {
+    padding: 4px 8px;
+    display: flex; justify-content: space-between; align-items: center;
+    height: 12mm;
+  }
+  .card-header .logo {
+    font-size: 16px; font-weight: 900; color: #1a7a4a;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .card-header .logo span { color: #f39c12; } 
+  
+  /* Front Body */
+  .card-body {
+    display: flex; padding: 0 8px; flex: 1;
+    gap: 10px;
+    align-items: flex-start; /* Aligns photo to top */
+  }
+  
+  /* Photo Box - 4K Quality Fit */
+  .photo-box {
+    width: 22mm; height: 26mm;
+    border: 2px solid #1a7a4a; border-radius: 3px;
+    background: #f9f9f9;
+    overflow: hidden;
+    display: flex; justify-content: center; align-items: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .photo-box img {
+    width: 100%; height: 100%; 
+    object-fit: cover; 
+    object-position: center top;
+    display: none;
+  }
+  .photo-box .placeholder { font-size: 8px; color: #999; text-align: center; padding: 5px;}
+
+  /* Details Box */
+  .details-box {
+    flex: 1; font-size: 8.5px; line-height: 1.6; color: #000;
+    display: flex; flex-direction: column; justify-content: flex-start; padding-top: 2px;
+  }
+  .details-box p { display: flex; margin-bottom: 2px; align-items: baseline; }
+  .details-box p b { width: 20mm; font-weight: 600; color: #333; flex-shrink: 0; }
+  /* Name layout: Ensure it doesn't wrap awkwardly */
+  .details-box p span { flex: 1; font-weight: bold; line-height: 1.2; word-break: break-word;}
+  
+  .name-hindi { font-size: 7.5px; color: #555; font-weight: normal; display: block;}
+
+  /* QR Box - Positioned exactly like the image (right side, 2nd line) */
+  .qr-box {
+    width: 15mm; height: 15mm; 
+    border: 1px solid #ddd;
+    margin-left: auto; /* Push to right */
+    margin-top: 10px; /* Align with Mobile/DOB */
+    display: flex; justify-content: center; align-items: center;
+    background: #fff; padding: 1px;
+    flex-shrink: 0;
+  }
+  .qr-box img { width: 100%; height: 100%; }
+
+  .farmer-id-strip {
+    background: #fff; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0;
+    padding: 3px 8px; font-size: 11px; font-weight: bold; color: #1a7a4a;
+    text-align: center; margin: 2px 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Back Body */
+  .card-back-body { padding: 0 8px; flex: 1; display: flex; flex-direction: column;}
+  .address-text { font-size: 8px; margin-bottom: 4px; color: #000; line-height: 1.2;}
+  .address-text b { color: #333; }
+  
+  .land-table {
+    width: 100%; border-collapse: collapse; font-size: 7px; text-align: center;
+  }
+  .land-table th, .land-table td { border: 1px solid #999; padding: 1px 2px; }
+  .land-table th { background: #e6f5ec; color: #000; font-weight: bold;}
+
+  /* Footer Strip */
+  .card-footer {
+    background: #1a7a4a; color: #fff;
+    height: 7mm; display: flex; justify-content: space-between; align-items: center;
+    padding: 0 8px; font-size: 7px;
+  }
+  .card-footer .disclaimer { opacity: 0.8; font-size: 6px;}
+  .card-footer .title { font-weight: bold; font-size: 10px; letter-spacing: 0.5px;}
+
+  .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+  /* Print Settings */
+  @media print {
+    body { background: #fff; padding: 0; }
+    header, .panel h2, .file-row, .status, .progress, .actions, .no-print, .crop-wrap, #detailsPanel { display: none !important; }
+    .panel { box-shadow: none; padding: 0; margin: 0; }
+    #cardArea { display: block; margin: 0; }
+    .card { margin: 0 auto 10mm auto; box-shadow: none; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="no-print">
+    <h1>Dream Josh - Farmer ID Card Print</h1>
+    <p>PDF Upload करें → Photo Crop करें → Details सुधारें → PDF डाउनलोड करें</p>
+  </header>
+
+  <!-- STEP 1: Upload -->
+  <div class="panel no-print">
+    <h2>Step 1: PDF Upload</h2>
+    <div class="file-row">
+      <input type="file" id="pdfInput" accept="application/pdf">
+      <button id="extractBtn">Extract & Review</button>
+    </div>
+    <div class="status" id="status">कोई फाइल नहीं चुनी गई।</div>
+    <div class="progress"><div id="progressBar"></div></div>
+  </div>
+
+  <!-- STEP 2: Crop (PDF Render) -->
+  <div class="panel no-print" id="cropPanel" style="display:none;">
+    <h2>Step 2: Photo Crop (माउस से खींचकर फोटो सेलेक्ट करें)</h2>
+    <div class="crop-wrap">
+      <canvas id="pdfCanvas"></canvas>
+      <div id="cropOverlay"></div>
+    </div>
+    <div style="margin-top:10px;">
+      <!-- Generate Button replaces Apply Crop -->
+      <button id="generateCardBtn" class="secondary">Generate Farmer ID Card</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Edit Details -->
+  <div class="panel no-print" id="detailsPanel" style="display:none;">
+    <h2>Step 3: Details Review & Edit</h2>
+    <div class="grid">
+      <div>
+        <div class="field"><label>Name (English)</label><input id="fNameEng" placeholder="Name in English"></div>
+        <div class="field"><label>Name (Hindi) - Optional</label><input id="fNameHin" placeholder="नाम हिंदी में"></div>
+        <div class="field"><label>Father's Name</label><input id="fFather" placeholder="पिता का नाम"></div>
+        <div class="field"><label>DOB</label><input id="fDob" placeholder="DD/MM/YYYY"></div>
+        <div class="field"><label>Mobile</label><input id="fMobile" placeholder="मोबाइल नंबर"></div>
+        <div class="field"><label>Aadhaar No</label><input id="fAadhaar" placeholder="XXXX XXXX XXXX"></div>
+        <div class="field"><label>Farmer ID (Only Number part)</label><input id="fFarmerId" placeholder="e.g. 8_629_699_108553_00"></div>
+        <div class="field"><label>Address (Resident Details)</label><textarea id="fAddress" rows="2" placeholder="Address after 'Resident Details'"></textarea></div>
+      </div>
+      <div>
+        <div class="field"><label>Land Details Table</label>
+          <table class="input-table" id="landTable">
+            <thead>
+              <tr><th>District</th><th>Sub District</th><th>Village</th><th>S No.</th><th>Area</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <button class="secondary" id="addLandRow" style="margin-top:8px; padding: 5px 10px; font-size:12px;">+ Row जोड़ें</button>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center; margin-top:20px;">
+       <button id="finalGenerateBtn" style="padding: 12px 30px; font-size:16px;">Generate Final Card</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: Card Preview -->
+  <div class="panel" id="cardPanel" style="display:none;">
+    <div id="cardArea">
+      
+      <!-- ===== FRONT CARD ===== -->
+      <div class="card" id="cardFront">
+        <div class="card-header">
+          <div class="logo">🍃 Agri<span>Stack</span></div>
+        </div>
+        
+        <div class="card-body">
+          <!-- Photo column (Fixed) -->
+          <div class="photo-box">
+            <img id="cPhoto" alt="Photo">
+            <span class="placeholder" id="photoPlaceholder">Photo</span>
+          </div>
+          
+          <!-- Details column -->
+          <div class="details-box">
+            <p><b>Name:</b> <span id="cNameEng">-</span> <span id="cNameHin" class="name-hindi" style="display:none;"></span></p>
+            <p><b>Father:</b> <span id="cFather">-</span></p>
+            <p><b>DOB:</b> <span id="cDob">-</span></p>
+            <p><b>Mobile:</b> <span id="cMobile">-</span></p>
+            <p><b>Aadhaar No:</b> <span id="cAadhaar">-</span></p>
+          </div>
+
+          <!-- QR Code Container (Right Side) -->
+          <div class="qr-box" id="qrcodeContainer"></div>
+        </div>
+
+        <div class="farmer-id-strip">
+          Farmer ID: <span id="cFarmerId">-</span>
+        </div>
+
+        <div class="card-footer">
+          <div class="disclaimer">This card is only for personal use, not a govt. issued card</div>
+          <div class="title">FARMER ID CARD</div>
+        </div>
+      </div>
+
+      <!-- ===== BACK CARD ===== -->
+      <div class="card" id="cardBack">
+        <div class="card-header">
+          <div class="logo">🍃 Agri<span>Stack</span></div>
+        </div>
+        
+        <div class="card-back-body">
+          <div class="address-text">
+            <b>Address:</b> <span id="cAddress">-</span>
+          </div>
+          <div id="cLandTable"></div>
+        </div>
+
+        <div class="card-footer">
+          <div class="disclaimer">This card is only for personal use, not a govt. issued card</div>
+          <div class="title">FARMER ID CARD</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="actions no-print">
+      <button class="secondary" id="downloadPdfBtn">⬇️ Download PDF</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ========== Globals ========== */
+let pdfDoc = null;
+let pdfPageCanvas = null;      
+let cropRect = null;           
+let croppedPhotoData = null;   
+
+const pdfInput = document.getElementById('pdfInput');
+const statusEl = document.getElementById('status');
+const progressBar = document.getElementById('progressBar');
+const extractBtn = document.getElementById('extractBtn');
+const cropPanel = document.getElementById('cropPanel');
+const pdfCanvas = document.getElementById('pdfCanvas');
+const cropOverlay = document.getElementById('cropOverlay');
+const generateCardBtn = document.getElementById('generateCardBtn');
+const detailsPanel = document.getElementById('detailsPanel');
+const cardPanel = document.getElementById('cardPanel');
+
+/* ========== PDF Load ========== */
+pdfInput.addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  statusEl.textContent = 'PDF load हो रही है...';
+  setProgress(10);
+  try {
+    const buf = await file.arrayBuffer();
+    pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
+    statusEl.textContent = `PDF load हो गई (${pdfDoc.numPages} pages). "Extract & Review" दबाएं।`;
+    setProgress(20);
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = 'PDF load नहीं हो पाई: ' + err.message;
+    setProgress(0);
+  }
+});
+
+/* ========== Extract (OCR) ========== */
+extractBtn.addEventListener('click', async () => {
+  if (!pdfDoc) { alert('पहले PDF अपलोड करें।'); return; }
+  statusEl.textContent = 'OCR चल रहा है... थोड़ा इंतज़ार करें।';
+  setProgress(30);
+
+  const page = await pdfDoc.getPage(1);
+  const viewport = page.getViewport({ scale: 2 });
+  const canvas = document.createElement('canvas');
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  const ctx = canvas.getContext('2d');
+  await page.render({ canvasContext: ctx, viewport }).promise;
+
+  pdfPageCanvas = canvas;
+
+  // Show crop panel
+  cropPanel.style.display = 'block';
+  const displayCanvas = document.getElementById('pdfCanvas');
+  displayCanvas.width = canvas.width;
+  displayCanvas.height = canvas.height;
+  displayCanvas.getContext('2d').drawImage(canvas, 0, 0);
+
+  setProgress(40);
+  statusEl.textContent = 'OCR हो रहा है (टेक्स्ट निकाल रहे हैं)...';
+
+  try {
+    const { data: { text } } = await Tesseract.recognize(canvas, 'eng+hin', {
+      logger: m => {
+        if (m.status === 'recognizing text') {
+          setProgress(40 + Math.round(m.progress * 50));
+        }
+      }
+    });
+    autoFillFromText(text);
+    setProgress(95);
+    statusEl.textContent = 'Details मिल गईं — नीचे Review/Edit करें।';
+    detailsPanel.style.display = 'block';
+  } catch (err) {
+    console.error(err);
+    statusEl.textContent = 'OCR fail — details मैन्युअली भर सकते हैं।';
+    detailsPanel.style.display = 'block';
+    setProgress(0);
+  }
+});
+
+function setProgress(p) { progressBar.style.width = p + '%'; }
+
+/* Regex-based autofill */
+function autoFillFromText(text) {
+  const t = text.replace(/\s+/g, ' ');
+  
+  // Name English match (Clean up after Name:)
+  const nameMatch = t.match(/(?:name|नाम)[:\s]+([A-Za-z ]{2,40})/i);
+  if(nameMatch) document.getElementById('fNameEng').value = nameMatch[1].trim();
+  
+  // Name Hindi match
+  const nameHinMatch = t.match(/(?:name|नाम)[:\s]+([\u0900-\u097F ]{2,40})/i);
+  if(nameHinMatch) document.getElementById('fNameHin').value = nameHinMatch[1].trim();
+
+  const patterns = {
+    fFather:   /(?:father|पिता)[:\s]+([A-Za-z\u0900-\u097F ]{2,40})/i,
+    fDob:      /(?:dob|जन्म)[^\d]*([\d\/\.-]{6,12})/i,
+    fMobile:   /(?:mobile|मोबाइल|phone)[^\d]*(\d{10})/i,
+    fAadhaar:  /(?:aadhaar|आधार)[^\dX]*([\dX]{4}\s?[\dX]{4}\s?[\dX]{4})/i,
+    // Only Farmer ID numbers after "Farmer ID:"
+    fFarmerId: /(?:farmer\s*id|किसान\s*आईडी)[:\s]*([A-Z0-9\_]{6,25})/i,
+    // Address only after "Resident Details:" or "Address:"
+    fAddress:  /(?:resident details|address|पता)[:\s]+([^\n]{5,120})/i,
+  };
+  for (const [id, re] of Object.entries(patterns)) {
+    const m = t.match(re);
+    if (m && m[1]) document.getElementById(id).value = m[1].trim();
+  }
+}
+
+/* ========== Crop Tool ========== */
+(function initCrop() {
+  let dragging = false, startX = 0, startY = 0;
+
+  function getCanvasPos(evt) {
+    const rect = pdfCanvas.getBoundingClientRect();
+    const scaleX = pdfCanvas.width / rect.width;
+    const scaleY = pdfCanvas.height / rect.height;
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY,
+      displayX: clientX - rect.left,
+      displayY: clientY - rect.top
+    };
+  }
+
+  function start(evt) {
+    evt.preventDefault();
+    dragging = true;
+    const p = getCanvasPos(evt);
+    startX = p.displayX; startY = p.displayY;
+    cropOverlay.style.display = 'block';
+    cropOverlay.style.left = startX + 'px';
+    cropOverlay.style.top = startY + 'px';
+    cropOverlay.style.width = '0px';
+    cropOverlay.style.height = '0px';
+  }
+  function move(evt) {
+    if (!dragging) return;
+    evt.preventDefault();
+    const p = getCanvasPos(evt);
+    const x = Math.min(p.displayX, startX);
+    const y = Math.min(p.displayY, startY);
+    const w = Math.abs(p.displayX - startX);
+    const h = Math.abs(p.displayY - startY);
+    cropOverlay.style.left = x + 'px';
+    cropOverlay.style.top = y + 'px';
+    cropOverlay.style.width = w + 'px';
+    cropOverlay.style.height = h + 'px';
+  }
+  function end(evt) {
+    if (!dragging) return;
+    dragging = false;
+    const rect = pdfCanvas.getBoundingClientRect();
+    const scaleX = pdfCanvas.width / rect.width;
+    const scaleY = pdfCanvas.height / rect.height;
+    const left = parseFloat(cropOverlay.style.left);
+    const top = parseFloat(cropOverlay.style.top);
+    const w = parseFloat(cropOverlay.style.width);
+    const h = parseFloat(cropOverlay.style.height);
+    if (w < 10 || h < 10) { cropOverlay.style.display = 'none'; return; }
+    cropRect = {
+      x: left * scaleX,
+      y: top * scaleY,
+      w: w * scaleX,
+      h: h * scaleY
+    };
+  }
+
+  pdfCanvas.addEventListener('mousedown', start);
+  pdfCanvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  pdfCanvas.addEventListener('touchstart', start, { passive: false });
+  pdfCanvas.addEventListener('touchmove', move, { passive: false });
+  pdfCanvas.addEventListener('touchend', end);
+})();
+
+/* ========== Generate Button (Replaces Apply Crop) ========== */
+generateCardBtn.addEventListener('click', () => {
+  if (!cropRect || !pdfPageCanvas) { alert('पहले फोटो का एरिया माउस से ड्रैग करके सेलेक्ट करें।'); return; }
+  
+  // Extract photo - 4K Quality (High Res)
+  const out = document.createElement('canvas');
+  // Increased resolution for 4K quality fit (approx 1200x1440)
+  const targetW = 1200, targetH = 1440; 
+  out.width = targetW; out.height = targetH;
+  const octx = out.getContext('2d');
+  octx.drawImage(pdfPageCanvas, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 0, 0, targetW, targetH);
+  croppedPhotoData = out.toDataURL('image/jpeg', 1.0); // Highest quality
+  
+  detailsPanel.style.display = 'block';
+  detailsPanel.scrollIntoView({ behavior: 'smooth' });
+  statusEl.textContent = 'Photo Crop हो गई। अब नीचे Details भरें और Generate Final Card दबाएं।';
+});
+
+/* ========== Land Table ========== */
+function addLandRow(data = {}) {
+  const tbody = document.querySelector('#landTable tbody');
+  const tr = document.createElement('tr');
+  ['district','subDistrict','village','sNo','area'].forEach(key => {
+    const td = document.createElement('td');
+    const inp = document.createElement('input');
+    inp.dataset.key = key;
+    inp.value = data[key] || '';
+    td.appendChild(inp);
+    tr.appendChild(td);
+  });
+  const tdDel = document.createElement('td');
+  const btn = document.createElement('button');
+  btn.textContent = '✕';
+  btn.className = 'danger';
+  btn.onclick = () => tr.remove();
+  tdDel.appendChild(btn);
+  tr.appendChild(tdDel);
+  tbody.appendChild(tr);
+}
+document.getElementById('addLandRow').addEventListener('click', () => addLandRow());
+
+/* ========== Generate Final Card ========== */
+document.getElementById('finalGenerateBtn').addEventListener('click', () => {
+  // Front Data
+  const engName = val('fNameEng');
+  const hinName = val('fNameHin');
+  
+  // Set Name (English)
+  document.getElementById('cNameEng').textContent = engName || 'Naru Meena';
+  
+  // Set Name (Hindi) if provided
+  const cNameHinEl = document.getElementById('cNameHin');
+  if(hinName) {
+      cNameHinEl.textContent = '(' + hinName + ')';
+      cNameHinEl.style.display = 'block';
+  } else {
+      cNameHinEl.style.display = 'none';
+  }
+
+  // Set other fields
+  document.getElementById('cFather').textContent = val('fFather') || 'Bhera Meena';
+  document.getElementById('cDob').textContent = val('fDob') || '01/01/1970';
+  document.getElementById('cMobile').textContent = val('fMobile') || '7413056583';
+  document.getElementById('cAadhaar').textContent = val('fAadhaar') || '2989 1987 9096';
+  
+  // Farmer ID: Remove "Farmer ID:" text if present and take only numbers
+  let fIdRaw = val('fFarmerId') || '8_629_699_108553_00';
+  let fIdClean = fIdRaw.replace(/[^A-Z0-9\_]/gi, ''); // Clean string to only keep alphanumeric and underscore
+  document.getElementById('cFarmerId').textContent = fIdClean;
+  
+  // Back Data
+  document.getElementById('cAddress').textContent = val('fAddress') || 'ward no- village - samli pathar';
+
+  // Photo
+  const cPhoto = document.getElementById('cPhoto');
+  const placeholder = document.getElementById('photoPlaceholder');
+  if (croppedPhotoData) { 
+    cPhoto.src = croppedPhotoData; 
+    cPhoto.style.display = 'block'; 
+    placeholder.style.display = 'none';
+  } else { 
+    cPhoto.style.display = 'none'; 
+    placeholder.style.display = 'block';
+  }
+
+  // Land table
+  const rows = document.querySelectorAll('#landTable tbody tr');
+  let html = '<table class="land-table"><thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>S No.</th><th>Area</th></tr></thead><tbody>';
+  
+  if(rows.length === 0) {
+      html += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td><td>1</td><td>0.003571</td></tr>`;
+  } else {
+      rows.forEach(tr => {
+        const inputs = tr.querySelectorAll('input');
+        html += '<tr>';
+        inputs.forEach(i => html += `<td>${i.value || '-'}</td>`);
+        html += '</tr>';
+      });
+  }
+  html += '</tbody></table>';
+  document.getElementById('cLandTable').innerHTML = html;
+
+  // Generate QR Code (Positioned properly)
+  const qrContainer = document.getElementById('qrcodeContainer');
+  qrContainer.innerHTML = ''; // clear previous
+  // QR content: Farmer ID and Name
+  const qrData = `Farmer ID: ${fIdClean}\nName: ${engName || 'Naru Meena'}`;
+  new QRCode(qrContainer, {
+      text: qrData,
+      width: 150, // High res
+      height: 150,
+      correctLevel: QRCode.CorrectLevel.M
+  });
+
+  cardPanel.style.display = 'block';
+  cardPanel.scrollIntoView({ behavior: 'smooth' });
+});
+
+function val(id) { return document.getElementById(id).value.trim(); }
+
+/* ========== Download as PDF ========== */
+document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+  const cardArea = document.getElementById('cardArea');
+  
+  // PDF options
+  const opt = {
+    margin:       10, // mm
+    filename:     'farmer-id-card.pdf',
+    image:        { type: 'jpeg', quality: 1.0 }, // Max quality
+    html2canvas:  { scale: 4, useCORS: true }, // High res render
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  // Generate PDF
+  html2pdf().set(opt).from(cardArea).save();
+});
+
+// Add one empty row initially
+addLandRow();
+</script>
+</body>
+</html>
