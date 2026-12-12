@@ -294,14 +294,38 @@
   }
   .admin-search-wrap button { padding: 7px 12px; font-size: 12px; }
 
-  .admin-tabs {
+  /* ---------- ADMIN SECTIONS (collapsible) ---------- */
+  .admin-sections { display: flex; flex-direction: column; gap: 6px; }
+  .admin-section {
+    border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;
+    background: #fafafa;
+  }
+  body.dark-mode .admin-section { border-color: #444; background: #2a2a3a; }
+  .admin-section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 14px; cursor: pointer; user-select: none;
+    background: #f0f7f4; font-weight: 600; font-size: 13px; color: #1a7a4a;
+    transition: background 0.2s;
+  }
+  body.dark-mode .admin-section-header { background: #1a3a2a; color: #8fdfb0; }
+  .admin-section-header:hover { background: #e0f0e8; }
+  body.dark-mode .admin-section-header:hover { background: #1a4a3a; }
+  .admin-section-header .arrow { transition: transform 0.25s; font-size: 12px; }
+  .admin-section.open .admin-section-header .arrow { transform: rotate(90deg); }
+  .admin-section-body {
+    display: none; padding: 0 14px 14px 14px;
+  }
+  .admin-section.open .admin-section-body { display: block; }
+
+  /* Admin inner tabs (sub-sections) */
+  .admin-tabs-inner {
     display: flex; flex-wrap: wrap; gap: 3px;
-    border-bottom: 2px solid #1a7a4a; margin-bottom: 12px;
+    border-bottom: 1px solid #d0e8dc; margin-bottom: 12px; padding-top: 8px;
   }
   .admin-tab-btn {
     background: #f0f0f0; color: #333; border: none;
-    padding: 8px 12px; font-size: 11px; cursor: pointer;
-    border-radius: 6px 6px 0 0; font-weight: 600;
+    padding: 6px 10px; font-size: 10.5px; cursor: pointer;
+    border-radius: 5px 5px 0 0; font-weight: 600;
   }
   .admin-tab-btn.active { background: #1a7a4a; color: #fff; }
   .admin-tab-btn:hover { background: #d0e8dc; }
@@ -338,7 +362,6 @@
   .badge-pending { background: #fff3cd; color: #856404; }
   .badge-printed { background: #d4edda; color: #155724; }
   .badge-error { background: #f8d7da; color: #721c24; }
-  .badge-duplicate { background: #f8d7da; color: #721c24; }
 
   .notification-badge {
     background: #c94b3f; color: #fff; border-radius: 50%;
@@ -351,15 +374,8 @@
   }
   body.dark-mode .help-box { background: #3a3a4a; }
 
-  .progress-bar-admin {
-    height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin: 4px 0;
-  }
-  .progress-bar-admin > div { height: 100%; background: #1a7a4a; }
-
   .pagination { display: flex; gap: 4px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
   .pagination button { padding: 4px 10px; font-size: 12px; }
-
-  .tag { display: inline-block; padding: 2px 6px; background: #e0f0e8; color: #1a7a4a; border-radius: 3px; font-size: 10px; margin-right: 4px; }
 </style>
 </head>
 <body>
@@ -483,385 +499,456 @@
   <div class="admin-content">
     <button class="admin-close" id="closeAdminBtn">&times;</button>
     <h2>Admin Panel <span class="notification-badge" id="notifCount" style="display:none;">0</span></h2>
-    <p style="font-size:11px;color:#888;margin-bottom:10px;">सभी 40 features tabs में organized हैं।</p>
+    <p style="font-size:11px;color:#888;margin-bottom:12px;">40 features को 4 sub-sections में organized किया गया है। Section पर क्लिक करके खोलें।</p>
 
-    <div class="admin-tabs" id="adminTabs">
-      <button class="admin-tab-btn active" data-tab="dashboard">📊 Dash</button>
-      <button class="admin-tab-btn" data-tab="farmerData">👥 Data</button>
-      <button class="admin-tab-btn" data-tab="bulk">📦 Bulk</button>
-      <button class="admin-tab-btn" data-tab="printStatus">🖨️ Status</button>
-      <button class="admin-tab-btn" data-tab="duplicates">⚠️ Dup</button>
-      <button class="admin-tab-btn" data-tab="gallery">📸 Gallery</button>
-      <button class="admin-tab-btn" data-tab="templates">🎨 Template</button>
-      <button class="admin-tab-btn" data-tab="users">👤 Users</button>
-      <button class="admin-tab-btn" data-tab="activity">📝 Log</button>
-      <button class="admin-tab-btn" data-tab="qr">📱 QR</button>
-      <button class="admin-tab-btn" data-tab="analytics">📈 Charts</button>
-      <button class="admin-tab-btn" data-tab="validity">📅 Expiry</button>
-      <button class="admin-tab-btn" data-tab="profile">👤 Profile</button>
-      <button class="admin-tab-btn" data-tab="import">📥 Import</button>
-      <button class="admin-tab-btn" data-tab="whatsapp">💬 WA</button>
-      <button class="admin-tab-btn" data-tab="validation">✅ Valid</button>
-      <button class="admin-tab-btn" data-tab="customFields">➕ Fields</button>
-      <button class="admin-tab-btn" data-tab="notifications">🔔 Notif</button>
-      <button class="admin-tab-btn" data-tab="language">🌐 Lang</button>
-      <button class="admin-tab-btn" data-tab="cloud">☁️ Cloud</button>
-      <button class="admin-tab-btn" data-tab="watermark">💧 Mark</button>
-      <button class="admin-tab-btn" data-tab="recycle">♻️ Bin</button>
-      <button class="admin-tab-btn" data-tab="offline">📴 Offline</button>
-      <button class="admin-tab-btn" data-tab="printSettings">⚙️ Print</button>
-      <button class="admin-tab-btn" data-tab="filters">🔍 Filters</button>
-      <button class="admin-tab-btn" data-tab="livePreview">👁️ Preview</button>
-      <button class="admin-tab-btn" data-tab="help">❓ Help</button>
-      <button class="admin-tab-btn" data-tab="performance">⚡ Perf</button>
-      <button class="admin-tab-btn" data-tab="encryption">🔒 Encrypt</button>
-      <button class="admin-tab-btn" data-tab="verify">✅ Verify</button>
-      <button class="admin-tab-btn" data-tab="statsAdv">📊 Stats</button>
-      <button class="admin-tab-btn" data-tab="theme">🌓 Theme</button>
-      <button class="admin-tab-btn" data-tab="backup">💾 Backup</button>
-      <button class="admin-tab-btn" data-tab="security">🔐 Sec</button>
-    </div>
+    <div class="admin-sections">
 
-    <!-- ========== TAB CONTENT ========== -->
+      <!-- ================= SECTION 1: DASHBOARD & DATA ================= -->
+      <div class="admin-section open" id="sec-dashboard">
+        <div class="admin-section-header" onclick="toggleSection('sec-dashboard')">
+          <span>📊 Dashboard & Data Management</span>
+          <span class="arrow">▶</span>
+        </div>
+        <div class="admin-section-body">
+          <div class="admin-tabs-inner">
+            <button class="admin-tab-btn active" data-tab="dash-tab1">📊 Dashboard</button>
+            <button class="admin-tab-btn" data-tab="dash-tab2">👥 Farmer Data</button>
+            <button class="admin-tab-btn" data-tab="dash-tab3">📦 Bulk</button>
+            <button class="admin-tab-btn" data-tab="dash-tab4">🖨️ Status</button>
+            <button class="admin-tab-btn" data-tab="dash-tab5">⚠️ Duplicates</button>
+            <button class="admin-tab-btn" data-tab="dash-tab6">♻️ Recycle Bin</button>
+            <button class="admin-tab-btn" data-tab="dash-tab7">📝 Activity Log</button>
+            <button class="admin-tab-btn" data-tab="dash-tab8">📈 Analytics</button>
+            <button class="admin-tab-btn" data-tab="dash-tab9">📊 Stats</button>
+          </div>
 
-    <!-- Dashboard -->
-    <div class="admin-tab-content active" id="tab-dashboard">
-      <div class="dash-grid" id="dashGrid"></div>
-      <h3 style="color:#1a7a4a; margin:8px 0; font-size:14px;">🕒 Recent</h3>
-      <table class="admin-table"><thead><tr><th>Date</th><th>Name</th><th>ID</th><th>Status</th></tr></thead><tbody id="dashRecentBody"></tbody></table>
-    </div>
+          <div class="admin-tab-content active" id="tab-dash-tab1">
+            <div class="dash-grid" id="dashGrid"></div>
+            <h3 style="color:#1a7a4a; margin:8px 0; font-size:14px;">🕒 Recent</h3>
+            <table class="admin-table"><thead><tr><th>Date</th><th>Name</th><th>ID</th><th>Status</th></tr></thead><tbody id="dashRecentBody"></tbody></table>
+          </div>
 
-    <!-- Farmer Data -->
-    <div class="admin-tab-content" id="tab-farmerData">
-      <div class="admin-search-wrap">
-        <input type="text" id="adminSearchInput" placeholder="🔍 Search...">
-        <button id="adminSearchBtn" class="secondary">Search</button>
-        <button id="adminClearSearchBtn" style="background:#888;">Clear</button>
+          <div class="admin-tab-content" id="tab-dash-tab2">
+            <div class="admin-search-wrap">
+              <input type="text" id="adminSearchInput" placeholder="🔍 Search...">
+              <button id="adminSearchBtn" class="secondary">Search</button>
+              <button id="adminClearSearchBtn" style="background:#888;">Clear</button>
+            </div>
+            <div class="pagination" id="dataPagination"></div>
+            <table class="admin-table" id="adminDataTable">
+              <thead><tr><th>Date</th><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="admin-tab-content" id="tab-dash-tab3">
+            <div class="admin-search-wrap">
+              <button id="bulkSelectAll" class="secondary">Select All</button>
+              <button id="bulkClearSel" style="background:#888;">Clear</button>
+              <button id="bulkDeleteBtn" class="danger">Delete Selected</button>
+              <button id="bulkPrintBtn" class="secondary">Print Selected</button>
+              <button id="bulkExportBtn" style="background:#388e3c;">Export Selected</button>
+            </div>
+            <table class="admin-table">
+              <thead><tr><th><input type="checkbox" id="bulkCheckAll"></th><th>Name</th><th>ID</th><th>Mobile</th></tr></thead>
+              <tbody id="bulkTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="admin-tab-content" id="tab-dash-tab4">
+            <table class="admin-table">
+              <thead><tr><th>Name</th><th>ID</th><th>Status</th><th>Print Count</th><th>Action</th></tr></thead>
+              <tbody id="statusTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="admin-tab-content" id="tab-dash-tab5">
+            <div id="dupResults"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-dash-tab6">
+            <button id="emptyBinBtn" class="danger" style="margin-bottom:8px;">Empty Bin</button>
+            <table class="admin-table"><thead><tr><th>Deleted</th><th>Name</th><th>ID</th><th>Action</th></tr></thead><tbody id="recycleBody"></tbody></table>
+          </div>
+
+          <div class="admin-tab-content" id="tab-dash-tab7">
+            <button id="clearLogBtn" class="danger" style="margin-bottom:8px;">Clear Log</button>
+            <table class="admin-table"><thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead><tbody id="activityBody"></tbody></table>
+          </div>
+
+          <div class="admin-tab-content" id="tab-dash-tab8">
+            <div id="analyticsCharts"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-dash-tab9">
+            <div id="advStats"></div>
+          </div>
+        </div>
       </div>
-      <div class="pagination" id="dataPagination"></div>
-      <table class="admin-table" id="adminDataTable">
-        <thead><tr><th>Date</th><th>Name</th><th>ID</th><th>Mobile</th><th>Status</th><th>Action</th></tr></thead>
-        <tbody id="adminTableBody"></tbody>
-      </table>
-    </div>
 
-    <!-- Bulk -->
-    <div class="admin-tab-content" id="tab-bulk">
-      <h3 style="color:#1a7a4a;font-size:14px;">📦 Bulk Operations</h3>
-      <div class="admin-search-wrap">
-        <button id="bulkSelectAll" class="secondary">Select All</button>
-        <button id="bulkClearSel" style="background:#888;">Clear</button>
-        <button id="bulkDeleteBtn" class="danger">Delete Selected</button>
-        <button id="bulkPrintBtn" class="secondary">Print Selected</button>
-        <button id="bulkExportBtn" style="background:#388e3c;">Export Selected</button>
+      <!-- ================= SECTION 2: CARD & DESIGN ================= -->
+      <div class="admin-section" id="sec-design">
+        <div class="admin-section-header" onclick="toggleSection('sec-design')">
+          <span>🎨 Card Design & Customization</span>
+          <span class="arrow">▶</span>
+        </div>
+        <div class="admin-section-body">
+          <div class="admin-tabs-inner">
+            <button class="admin-tab-btn active" data-tab="des-tab1">✏️ Labels</button>
+            <button class="admin-tab-btn" data-tab="des-tab2">🎨 Design</button>
+            <button class="admin-tab-btn" data-tab="des-tab3">📱 QR</button>
+            <button class="admin-tab-btn" data-tab="des-tab4">💧 Watermark</button>
+            <button class="admin-tab-btn" data-tab="des-tab5">🎨 Templates</button>
+            <button class="admin-tab-btn" data-tab="des-tab6">👁️ Live Preview</button>
+            <button class="admin-tab-btn" data-tab="des-tab7">➕ Custom Fields</button>
+          </div>
+
+          <div class="admin-tab-content active" id="tab-des-tab1">
+            <div class="admin-form" id="labelEditForm" style="grid-template-columns:1fr 1fr;display:grid;gap:8px;">
+              <div><label>Logo Text</label><input id="lblLogo" value="AgriStack"></div>
+              <div><label>Name Label</label><input id="lblName" value="Name:"></div>
+              <div><label>Father Label</label><input id="lblFather" value="Father:"></div>
+              <div><label>DOB Label</label><input id="lblDob" value="DOB:"></div>
+              <div><label>Mobile Label</label><input id="lblMobile" value="Mobile:"></div>
+              <div><label>Aadhaar Label</label><input id="lblAadhaar" value="Aadhaar No:"></div>
+              <div><label>Farmer ID Strip</label><input id="lblFarmerIdStrip" value="Farmer ID:"></div>
+              <div><label>Footer Title</label><input id="lblFooterTitle" value="FARMER ID CARD"></div>
+              <div><label>Footer Disclaimer</label><input id="lblFooterDisclaimer" value="This card is only for personal use, not a govt. issued card"></div>
+              <div><label>Address Label</label><input id="lblAddress" value="Address:"></div>
+              <div><label>Land Header 1</label><input id="lblLand1" value="District"></div>
+              <div><label>Land Header 2</label><input id="lblLand2" value="Sub District"></div>
+              <div><label>Land Header 3</label><input id="lblLand3" value="Village"></div>
+              <div><label>Land Header 4</label><input id="lblLand4" value="Total Land Area (Hect.)"></div>
+              <div><label>Land Header 5</label><input id="lblLand5" value="No. of Lands"></div>
+            </div>
+            <div style="margin-top:12px; text-align:right;">
+              <button id="applyLabelBtn" class="secondary" style="padding:8px 20px;">Apply Changes</button>
+            </div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-des-tab2">
+            <div class="settings-grid">
+              <div><label>Theme Color</label>
+                <select id="designTheme">
+                  <option value="#1a7a4a">Green (Default)</option>
+                  <option value="#1976d2">Blue</option>
+                  <option value="#6a1b9a">Purple</option>
+                  <option value="#d32f2f">Red</option>
+                  <option value="#f39c12">Orange</option>
+                  <option value="#333">Dark</option>
+                </select>
+              </div>
+              <div><label>Logo Text</label><input id="designLogo" value="AgriStack"></div>
+              <div><label>Font Size (details)</label>
+                <select id="designFontSize">
+                  <option value="8">Small</option>
+                  <option value="8.5" selected>Normal</option>
+                  <option value="9">Medium</option>
+                  <option value="10">Large</option>
+                </select>
+              </div>
+              <div><label>QR Code</label>
+                <select id="designQr">
+                  <option value="on" selected>Show</option>
+                  <option value="off">Hide</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-top:12px; text-align:right;">
+              <button id="applyDesignBtn" class="secondary">Apply Design</button>
+            </div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-des-tab3">
+            <div class="settings-grid">
+              <div><label>QR Size</label><select id="qrSize"><option>100</option><option selected>150</option><option>200</option></select></div>
+              <div><label>Include Name</label><input type="checkbox" id="qrName" checked></div>
+              <div><label>Include Mobile</label><input type="checkbox" id="qrMobile" checked></div>
+              <div><label>Include Address</label><input type="checkbox" id="qrAddress" checked></div>
+            </div>
+            <button id="applyQrBtn" class="secondary" style="margin-top:8px;">Apply</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-des-tab4">
+            <div class="settings-grid">
+              <div><label>Watermark Text</label><input id="wmText" placeholder="SAMPLE / DUPLICATE"></div>
+              <div><label>Watermark Show</label><input type="checkbox" id="wmShow"></div>
+              <div><label>Serial Number</label><input type="checkbox" id="wmSerial"></div>
+            </div>
+            <button id="applyWmBtn" class="secondary" style="margin-top:8px;">Apply</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-des-tab5">
+            <div class="settings-grid">
+              <div><label>Template</label><select id="templateSelect"><option value="modern">Modern</option><option value="classic">Classic</option><option value="govt">Government</option></select></div>
+              <div><label>Save Current as Template</label><input id="templateName" placeholder="Template name"><button id="saveTemplateBtn" class="secondary" style="margin-top:4px;">Save</button></div>
+            </div>
+            <div id="templateList" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-des-tab6">
+            <p style="font-size:11px;color:#888;">Design बदलते ही यह preview update होगा।</p>
+            <div id="livePreviewArea" style="transform:scale(0.8);transform-origin:top left;margin-top:10px;"></div>
+            <button id="refreshPreviewBtn" class="secondary" style="margin-top:8px;">Refresh Preview</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-des-tab7">
+            <div class="admin-search-wrap">
+              <input id="customFieldName" placeholder="Field name">
+              <select id="customFieldShow"><option value="on">Show on card</option><option value="off">Hide</option></select>
+              <button id="addCustomFieldBtn" class="secondary">+ Add</button>
+            </div>
+            <table class="admin-table"><thead><tr><th>Field</th><th>Show</th><th>Action</th></tr></thead><tbody id="customFieldsBody"></tbody></table>
+          </div>
+        </div>
       </div>
-      <table class="admin-table">
-        <thead><tr><th><input type="checkbox" id="bulkCheckAll"></th><th>Name</th><th>ID</th><th>Mobile</th></tr></thead>
-        <tbody id="bulkTableBody"></tbody>
-      </table>
-    </div>
 
-    <!-- Print Status -->
-    <div class="admin-tab-content" id="tab-printStatus">
-      <h3 style="color:#1a7a4a;font-size:14px;">🖨️ Print Status</h3>
-      <table class="admin-table">
-        <thead><tr><th>Name</th><th>ID</th><th>Status</th><th>Print Count</th><th>Action</th></tr></thead>
-        <tbody id="statusTableBody"></tbody>
-      </table>
-    </div>
+      <!-- ================= SECTION 3: FARMER & MASTER DATA ================= -->
+      <div class="admin-section" id="sec-master">
+        <div class="admin-section-header" onclick="toggleSection('sec-master')">
+          <span>🗂️ Farmer & Master Data</span>
+          <span class="arrow">▶</span>
+        </div>
+        <div class="admin-section-body">
+          <div class="admin-tabs-inner">
+            <button class="admin-tab-btn active" data-tab="mast-tab1">🗂️ District/Village</button>
+            <button class="admin-tab-btn" data-tab="mast-tab2">👤 Profile</button>
+            <button class="admin-tab-btn" data-tab="mast-tab3">📸 Gallery</button>
+            <button class="admin-tab-btn" data-tab="mast-tab4">📅 Expiry</button>
+            <button class="admin-tab-btn" data-tab="mast-tab5">📥 Import</button>
+          </div>
 
-    <!-- Duplicates -->
-    <div class="admin-tab-content" id="tab-duplicates">
-      <h3 style="color:#1a7a4a;font-size:14px;">⚠️ Duplicate Detection</h3>
-      <div id="dupResults"></div>
-    </div>
+          <div class="admin-tab-content active" id="tab-mast-tab1">
+            <div class="admin-search-wrap">
+              <input type="text" id="masterDistrict" placeholder="District">
+              <input type="text" id="masterSubDistrict" placeholder="Sub District">
+              <input type="text" id="masterVillage" placeholder="Village">
+              <button id="addMasterBtn" class="secondary">+ Add</button>
+            </div>
+            <table class="admin-table">
+              <thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>Action</th></tr></thead>
+              <tbody id="masterTableBody"></tbody>
+            </table>
+            <button id="clearMasterBtn" class="danger" style="margin-top:10px;padding:6px 12px;">Clear All Master</button>
+          </div>
 
-    <!-- Gallery -->
-    <div class="admin-tab-content" id="tab-gallery">
-      <h3 style="color:#1a7a4a;font-size:14px;">📸 Photo Gallery</h3>
-      <div id="galleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div>
-    </div>
+          <div class="admin-tab-content" id="tab-mast-tab2">
+            <div class="admin-search-wrap">
+              <input id="profileSearch" placeholder="Farmer ID / Name">
+              <button id="profileSearchBtn" class="secondary">Search</button>
+            </div>
+            <div id="profileResult"></div>
+          </div>
 
-    <!-- Templates -->
-    <div class="admin-tab-content" id="tab-templates">
-      <h3 style="color:#1a7a4a;font-size:14px;">🎨 Templates</h3>
-      <div class="settings-grid">
-        <div><label>Template</label><select id="templateSelect"><option value="modern">Modern</option><option value="classic">Classic</option><option value="govt">Government</option></select></div>
-        <div><label>Save Current as Template</label><input id="templateName" placeholder="Template name"><button id="saveTemplateBtn" class="secondary" style="margin-top:4px;">Save</button></div>
+          <div class="admin-tab-content" id="tab-mast-tab3">
+            <div id="galleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-mast-tab4">
+            <div class="settings-grid">
+              <div><label>Validity (Years)</label><input id="validityYears" value="5" type="number"></div>
+            </div>
+            <button id="applyValidityBtn" class="secondary" style="margin-top:8px;">Apply to All</button>
+            <div id="expiryList" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-mast-tab5">
+            <p style="font-size:11px;color:#888;">CSV columns: name,father,dob,mobile,aadhaar,farmerId,address</p>
+            <input type="file" id="csvImportInput" accept=".csv" style="margin:8px 0;">
+            <button id="importCsvBtn" class="secondary">Import</button>
+            <div id="importResult" style="margin-top:10px;font-size:12px;"></div>
+          </div>
+        </div>
       </div>
-      <div id="templateList" style="margin-top:10px;"></div>
-    </div>
 
-    <!-- Users -->
-    <div class="admin-tab-content" id="tab-users">
-      <h3 style="color:#1a7a4a;font-size:14px;">👤 User Roles</h3>
-      <div class="settings-grid">
-        <div><label>Current Role</label><select id="currentRole"><option>Admin</option><option>Operator</option><option>Viewer</option></select></div>
-        <div><label>Operator Name</label><input id="operatorName" placeholder="Name"></div>
+      <!-- ================= SECTION 4: SETTINGS & SYSTEM ================= -->
+      <div class="admin-section" id="sec-settings">
+        <div class="admin-section-header" onclick="toggleSection('sec-settings')">
+          <span>⚙️ Settings, Backup & Security</span>
+          <span class="arrow">▶</span>
+        </div>
+        <div class="admin-section-body">
+          <div class="admin-tabs-inner">
+            <button class="admin-tab-btn active" data-tab="set-tab1">⚙️ Settings</button>
+            <button class="admin-tab-btn" data-tab="set-tab2">🔍 Filters</button>
+            <button class="admin-tab-btn" data-tab="set-tab3">✅ Validation</button>
+            <button class="admin-tab-btn" data-tab="set-tab4">🌐 Language</button>
+            <button class="admin-tab-btn" data-tab="set-tab5">👤 Users</button>
+            <button class="admin-tab-btn" data-tab="set-tab6">🔔 Notifications</button>
+            <button class="admin-tab-btn" data-tab="set-tab7">📴 Offline</button>
+            <button class="admin-tab-btn" data-tab="set-tab8">⚙️ Print Settings</button>
+            <button class="admin-tab-btn" data-tab="set-tab9">💬 WhatsApp</button>
+            <button class="admin-tab-btn" data-tab="set-tab10">☁️ Cloud</button>
+            <button class="admin-tab-btn" data-tab="set-tab11">🔒 Encrypt</button>
+            <button class="admin-tab-btn" data-tab="set-tab12">✅ Verify</button>
+            <button class="admin-tab-btn" data-tab="set-tab13">🌓 Theme</button>
+            <button class="admin-tab-btn" data-tab="set-tab14">⚡ Perf</button>
+            <button class="admin-tab-btn" data-tab="set-tab15">💾 Backup</button>
+            <button class="admin-tab-btn" data-tab="set-tab16">🔐 Security</button>
+            <button class="admin-tab-btn" data-tab="set-tab17">❓ Help</button>
+          </div>
+
+          <div class="admin-tab-content active" id="tab-set-tab1">
+            <div class="settings-grid">
+              <div><label>Default Name</label><input id="setDefaultName" placeholder="Naru Meena"></div>
+              <div><label>Default Father</label><input id="setDefaultFather" placeholder="Bhera Meena"></div>
+              <div><label>Default DOB</label><input id="setDefaultDob" placeholder="01/01/1970"></div>
+              <div><label>Default Mobile</label><input id="setDefaultMobile" placeholder="7413056583"></div>
+              <div><label>Default Aadhaar</label><input id="setDefaultAadhaar" placeholder="2989 1987 9096"></div>
+              <div><label>Default Farmer ID</label><input id="setDefaultFarmerId" placeholder="78691920787"></div>
+              <div><label>Auto-save</label>
+                <select id="setAutoSave"><option value="on" selected>On</option><option value="off">Off</option></select>
+              </div>
+            </div>
+            <div style="margin-top:12px; text-align:right;">
+              <button id="applySettingsBtn" class="secondary">Save Settings</button>
+            </div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab2">
+            <div class="settings-grid">
+              <div><label>From Date</label><input type="date" id="filterFrom"></div>
+              <div><label>To Date</label><input type="date" id="filterTo"></div>
+              <div><label>Status</label><select id="filterStatus"><option value="">All</option><option>Pending</option><option>Printed</option><option>Error</option></select></div>
+              <div><label>Missing Field</label><select id="filterMissing"><option value="">None</option><option value="mobile">Mobile</option><option value="aadhaar">Aadhaar</option><option value="address">Address</option></select></div>
+            </div>
+            <button id="applyFilterBtn" class="secondary" style="margin-top:8px;">Apply Filter</button>
+            <div id="filterResult" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab3">
+            <div class="settings-grid">
+              <div><label>Aadhaar 12 digits</label><input type="checkbox" id="valAadhaar" checked></div>
+              <div><label>Mobile 10 digits</label><input type="checkbox" id="valMobile" checked></div>
+              <div><label>DOB format</label><input type="checkbox" id="valDob" checked></div>
+              <div><label>Unique Farmer ID</label><input type="checkbox" id="valFarmerId" checked></div>
+            </div>
+            <button id="saveValBtn" class="secondary" style="margin-top:8px;">Save Rules</button>
+            <div id="valResult" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab4">
+            <div class="settings-grid">
+              <div><label>Admin Language</label><select id="adminLang"><option value="hi">Hindi</option><option value="en">English</option></select></div>
+              <div><label>Card Language</label><select id="cardLang"><option value="both">Both</option><option value="hi">Hindi only</option><option value="en">English only</option></select></div>
+            </div>
+            <button id="saveLangBtn" class="secondary" style="margin-top:8px;">Save</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab5">
+            <div class="settings-grid">
+              <div><label>Current Role</label><select id="currentRole"><option>Admin</option><option>Operator</option><option>Viewer</option></select></div>
+              <div><label>Operator Name</label><input id="operatorName" placeholder="Name"></div>
+            </div>
+            <button id="saveUserRoleBtn" class="secondary" style="margin-top:8px;">Save</button>
+            <div id="userLog" style="margin-top:10px;font-size:12px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab6">
+            <div id="notifList"></div>
+            <button id="clearNotifBtn" class="danger" style="margin-top:8px;">Clear All</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab7">
+            <p style="font-size:11px;color:#888;">Install this page as app for offline access.</p>
+            <button id="installPwaBtn" class="secondary">Install App</button>
+            <div id="pwaStatus" style="margin-top:8px;font-size:12px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab8">
+            <div class="settings-grid">
+              <div><label>Paper Size</label><select id="printPaper"><option>A4</option><option>A5</option><option>Letter</option></select></div>
+              <div><label>Cards per Page</label><select id="printPerPage"><option>1</option><option selected>2</option><option>4</option></select></div>
+              <div><label>Margin (mm)</label><input id="printMargin" value="10" type="number"></div>
+              <div><label>Cut Marks</label><input type="checkbox" id="printCutMarks"></div>
+            </div>
+            <button id="savePrintBtn" class="secondary" style="margin-top:8px;">Save</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab9">
+            <div class="settings-grid">
+              <div><label>Default Message</label><textarea id="waMessage" rows="3" style="width:100%;">आपका Farmer ID Card तैयार है।</textarea></div>
+            </div>
+            <button id="saveWaBtn" class="secondary" style="margin-top:8px;">Save Message</button>
+            <p style="font-size:11px;color:#888;margin-top:8px;">Note: WhatsApp API integration needs server setup.</p>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab10">
+            <p style="font-size:11px;color:#888;">Google Drive backup requires Google API setup. Currently uses local download.</p>
+            <button id="cloudBackupBtn" class="secondary">Backup to File</button>
+            <div id="cloudStatus" style="margin-top:8px;font-size:12px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab11">
+            <p style="font-size:11px;color:#888;">Basic XOR encryption for backup files.</p>
+            <button id="encryptBackupBtn" class="secondary">Encrypted Backup</button>
+            <div style="margin-top:10px;">
+              <input type="file" id="decryptInput" accept=".enc">
+              <button id="decryptBtn" class="secondary">Decrypt & Restore</button>
+            </div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab12">
+            <div class="admin-search-wrap">
+              <input id="verifyInput" placeholder="Farmer ID डालें">
+              <button id="verifyBtn" class="secondary">Verify</button>
+            </div>
+            <div id="verifyResult" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab13">
+            <div class="settings-grid">
+              <div><label>Mode</label><select id="themeMode"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select></div>
+            </div>
+            <button id="applyThemeBtn" class="secondary" style="margin-top:8px;">Apply</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab14">
+            <div id="perfInfo"></div>
+            <button id="optimizeBtn" class="secondary" style="margin-top:8px;">Optimize Storage</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab15">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button id="exportBackupBtn" style="background:#388e3c;">⬇️ JSON</button>
+              <button id="exportCsvBackupBtn" style="background:#1976d2;">⬇️ CSV</button>
+            </div>
+            <div style="border:2px dashed #ccc;padding:10px;border-radius:6px;">
+              <input type="file" id="importBackupInput" accept=".json">
+              <button id="importBackupBtn" class="secondary" style="margin-top:6px;">Restore</button>
+            </div>
+            <button id="clearAllDataBtn" class="danger" style="margin-top:12px;">🗑️ Clear All</button>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab16">
+            <div class="settings-grid">
+              <div><label>New Password</label><input type="password" id="secNewPassword"></div>
+              <div><label>Confirm</label><input type="password" id="secConfirmPassword"></div>
+            </div>
+            <button id="setPasswordBtn" class="secondary" style="margin-top:8px;">Set Password</button>
+            <button id="removePasswordBtn" class="danger" style="margin-left:6px;">Remove</button>
+            <p id="secStatus" style="font-size:11px;color:#888;margin-top:8px;"></p>
+          </div>
+
+          <div class="admin-tab-content" id="tab-set-tab17">
+            <div class="help-box">
+              <b>📌 Quick Guide:</b><br>
+              1. <b>Step 1:</b> PDF upload करें<br>
+              2. <b>Step 2:</b> Mouse से photo crop करें<br>
+              3. <b>Step 3:</b> Details check/edit करें<br>
+              4. <b>Step 4:</b> Card download/print करें<br><br>
+              <b>🔧 Admin Tips:</b><br>
+              • Backup tab से regularly backup लें<br>
+              • Duplicate tab से duplicate check करें<br>
+              • Label Editor से card का text बदलें<br>
+              • Design tab से theme बदलें
+            </div>
+            <button id="contactSupportBtn" class="secondary" style="margin-top:8px;">📞 Contact Support</button>
+          </div>
+        </div>
       </div>
-      <button id="saveUserRoleBtn" class="secondary" style="margin-top:8px;">Save</button>
-      <div id="userLog" style="margin-top:10px;font-size:12px;"></div>
-    </div>
 
-    <!-- Activity Log -->
-    <div class="admin-tab-content" id="tab-activity">
-      <h3 style="color:#1a7a4a;font-size:14px;">📝 Activity Log</h3>
-      <button id="clearLogBtn" class="danger" style="margin-bottom:8px;">Clear Log</button>
-      <table class="admin-table"><thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead><tbody id="activityBody"></tbody></table>
-    </div>
-
-    <!-- QR -->
-    <div class="admin-tab-content" id="tab-qr">
-      <h3 style="color:#1a7a4a;font-size:14px;">📱 QR Customization</h3>
-      <div class="settings-grid">
-        <div><label>QR Size</label><select id="qrSize"><option>100</option><option selected>150</option><option>200</option></select></div>
-        <div><label>Include Name</label><input type="checkbox" id="qrName" checked></div>
-        <div><label>Include Mobile</label><input type="checkbox" id="qrMobile" checked></div>
-        <div><label>Include Address</label><input type="checkbox" id="qrAddress" checked></div>
-      </div>
-      <button id="applyQrBtn" class="secondary" style="margin-top:8px;">Apply</button>
-    </div>
-
-    <!-- Analytics -->
-    <div class="admin-tab-content" id="tab-analytics">
-      <h3 style="color:#1a7a4a;font-size:14px;">📈 Analytics</h3>
-      <div id="analyticsCharts"></div>
-    </div>
-
-    <!-- Validity -->
-    <div class="admin-tab-content" id="tab-validity">
-      <h3 style="color:#1a7a4a;font-size:14px;">📅 Card Expiry</h3>
-      <div class="settings-grid">
-        <div><label>Validity (Years)</label><input id="validityYears" value="5" type="number"></div>
-      </div>
-      <button id="applyValidityBtn" class="secondary" style="margin-top:8px;">Apply to All</button>
-      <div id="expiryList" style="margin-top:10px;"></div>
-    </div>
-
-    <!-- Profile -->
-    <div class="admin-tab-content" id="tab-profile">
-      <h3 style="color:#1a7a4a;font-size:14px;">👤 Farmer Profile History</h3>
-      <div class="admin-search-wrap">
-        <input id="profileSearch" placeholder="Farmer ID / Name">
-        <button id="profileSearchBtn" class="secondary">Search</button>
-      </div>
-      <div id="profileResult"></div>
-    </div>
-
-    <!-- Import -->
-    <div class="admin-tab-content" id="tab-import">
-      <h3 style="color:#1a7a4a;font-size:14px;">📥 Bulk Import (CSV)</h3>
-      <p style="font-size:11px;color:#888;">CSV columns: name,father,dob,mobile,aadhaar,farmerId,address</p>
-      <input type="file" id="csvImportInput" accept=".csv" style="margin:8px 0;">
-      <button id="importCsvBtn" class="secondary">Import</button>
-      <div id="importResult" style="margin-top:10px;font-size:12px;"></div>
-    </div>
-
-    <!-- WhatsApp -->
-    <div class="admin-tab-content" id="tab-whatsapp">
-      <h3 style="color:#1a7a4a;font-size:14px;">💬 WhatsApp Share</h3>
-      <div class="settings-grid">
-        <div><label>Default Message</label><textarea id="waMessage" rows="3" style="width:100%;">आपका Farmer ID Card तैयार है।</textarea></div>
-      </div>
-      <button id="saveWaBtn" class="secondary" style="margin-top:8px;">Save Message</button>
-      <p style="font-size:11px;color:#888;margin-top:8px;">Note: WhatsApp API integration needs server setup. Currently generates wa.me links.</p>
-    </div>
-
-    <!-- Validation -->
-    <div class="admin-tab-content" id="tab-validation">
-      <h3 style="color:#1a7a4a;font-size:14px;">✅ Data Validation Rules</h3>
-      <div class="settings-grid">
-        <div><label>Aadhaar 12 digits</label><input type="checkbox" id="valAadhaar" checked></div>
-        <div><label>Mobile 10 digits</label><input type="checkbox" id="valMobile" checked></div>
-        <div><label>DOB format</label><input type="checkbox" id="valDob" checked></div>
-        <div><label>Unique Farmer ID</label><input type="checkbox" id="valFarmerId" checked></div>
-      </div>
-      <button id="saveValBtn" class="secondary" style="margin-top:8px;">Save Rules</button>
-      <div id="valResult" style="margin-top:10px;"></div>
-    </div>
-
-    <!-- Custom Fields -->
-    <div class="admin-tab-content" id="tab-customFields">
-      <h3 style="color:#1a7a4a;font-size:14px;">➕ Custom Fields</h3>
-      <div class="admin-search-wrap">
-        <input id="customFieldName" placeholder="Field name">
-        <select id="customFieldShow"><option value="on">Show on card</option><option value="off">Hide</option></select>
-        <button id="addCustomFieldBtn" class="secondary">+ Add</button>
-      </div>
-      <table class="admin-table"><thead><tr><th>Field</th><th>Show</th><th>Action</th></tr></thead><tbody id="customFieldsBody"></tbody></table>
-    </div>
-
-    <!-- Notifications -->
-    <div class="admin-tab-content" id="tab-notifications">
-      <h3 style="color:#1a7a4a;font-size:14px;">🔔 Notifications</h3>
-      <div id="notifList"></div>
-      <button id="clearNotifBtn" class="danger" style="margin-top:8px;">Clear All</button>
-    </div>
-
-    <!-- Language -->
-    <div class="admin-tab-content" id="tab-language">
-      <h3 style="color:#1a7a4a;font-size:14px;">🌐 Multi-Language</h3>
-      <div class="settings-grid">
-        <div><label>Admin Language</label><select id="adminLang"><option value="hi">Hindi</option><option value="en">English</option></select></div>
-        <div><label>Card Language</label><select id="cardLang"><option value="both">Both</option><option value="hi">Hindi only</option><option value="en">English only</option></select></div>
-      </div>
-      <button id="saveLangBtn" class="secondary" style="margin-top:8px;">Save</button>
-    </div>
-
-    <!-- Cloud -->
-    <div class="admin-tab-content" id="tab-cloud">
-      <h3 style="color:#1a7a4a;font-size:14px;">☁️ Cloud Sync (Google Drive)</h3>
-      <p style="font-size:11px;color:#888;">Google Drive backup requires Google API setup. Currently uses local download.</p>
-      <button id="cloudBackupBtn" class="secondary">Backup to File</button>
-      <div id="cloudStatus" style="margin-top:8px;font-size:12px;"></div>
-    </div>
-
-    <!-- Watermark -->
-    <div class="admin-tab-content" id="tab-watermark">
-      <h3 style="color:#1a7a4a;font-size:14px;">💧 Watermark & Security</h3>
-      <div class="settings-grid">
-        <div><label>Watermark Text</label><input id="wmText" placeholder="SAMPLE / DUPLICATE"></div>
-        <div><label>Watermark Show</label><input type="checkbox" id="wmShow"></div>
-        <div><label>Serial Number</label><input type="checkbox" id="wmSerial"></div>
-      </div>
-      <button id="applyWmBtn" class="secondary" style="margin-top:8px;">Apply</button>
-    </div>
-
-    <!-- Recycle Bin -->
-    <div class="admin-tab-content" id="tab-recycle">
-      <h3 style="color:#1a7a4a;font-size:14px;">♻️ Recycle Bin (30 days)</h3>
-      <button id="emptyBinBtn" class="danger" style="margin-bottom:8px;">Empty Bin</button>
-      <table class="admin-table"><thead><tr><th>Deleted</th><th>Name</th><th>ID</th><th>Action</th></tr></thead><tbody id="recycleBody"></tbody></table>
-    </div>
-
-    <!-- Offline -->
-    <div class="admin-tab-content" id="tab-offline">
-      <h3 style="color:#1a7a4a;font-size:14px;">📴 Offline Mode (PWA)</h3>
-      <p style="font-size:11px;color:#888;">Install this page as app for offline access.</p>
-      <button id="installPwaBtn" class="secondary">Install App</button>
-      <div id="pwaStatus" style="margin-top:8px;font-size:12px;"></div>
-    </div>
-
-    <!-- Print Settings -->
-    <div class="admin-tab-content" id="tab-printSettings">
-      <h3 style="color:#1a7a4a;font-size:14px;">⚙️ Print Settings</h3>
-      <div class="settings-grid">
-        <div><label>Paper Size</label><select id="printPaper"><option>A4</option><option>A5</option><option>Letter</option></select></div>
-        <div><label>Cards per Page</label><select id="printPerPage"><option>1</option><option selected>2</option><option>4</option></select></div>
-        <div><label>Margin (mm)</label><input id="printMargin" value="10" type="number"></div>
-        <div><label>Cut Marks</label><input type="checkbox" id="printCutMarks"></div>
-      </div>
-      <button id="savePrintBtn" class="secondary" style="margin-top:8px;">Save</button>
-    </div>
-
-    <!-- Filters -->
-    <div class="admin-tab-content" id="tab-filters">
-      <h3 style="color:#1a7a4a;font-size:14px;">🔍 Advanced Filters</h3>
-      <div class="settings-grid">
-        <div><label>From Date</label><input type="date" id="filterFrom"></div>
-        <div><label>To Date</label><input type="date" id="filterTo"></div>
-        <div><label>Status</label><select id="filterStatus"><option value="">All</option><option>Pending</option><option>Printed</option><option>Error</option></select></div>
-        <div><label>Missing Field</label><select id="filterMissing"><option value="">None</option><option value="mobile">Mobile</option><option value="aadhaar">Aadhaar</option><option value="address">Address</option></select></div>
-      </div>
-      <button id="applyFilterBtn" class="secondary" style="margin-top:8px;">Apply Filter</button>
-      <div id="filterResult" style="margin-top:10px;"></div>
-    </div>
-
-    <!-- Live Preview -->
-    <div class="admin-tab-content" id="tab-livePreview">
-      <h3 style="color:#1a7a4a;font-size:14px;">👁️ Live Card Preview</h3>
-      <p style="font-size:11px;color:#888;">Design बदलते ही यह preview update होगा।</p>
-      <div id="livePreviewArea" style="transform:scale(0.8);transform-origin:top left;margin-top:10px;"></div>
-      <button id="refreshPreviewBtn" class="secondary" style="margin-top:8px;">Refresh Preview</button>
-    </div>
-
-    <!-- Help -->
-    <div class="admin-tab-content" id="tab-help">
-      <h3 style="color:#1a7a4a;font-size:14px;">❓ Help & Documentation</h3>
-      <div class="help-box">
-        <b>📌 Quick Guide:</b><br>
-        1. <b>Step 1:</b> PDF upload करें<br>
-        2. <b>Step 2:</b> Mouse से photo crop करें<br>
-        3. <b>Step 3:</b> Details check/edit करें<br>
-        4. <b>Step 4:</b> Card download/print करें<br><br>
-        <b>🔧 Admin Tips:</b><br>
-        • Backup tab से regularly backup लें<br>
-        • Duplicate tab से duplicate check करें<br>
-        • Label Editor से card का text बदलें<br>
-        • Design tab से theme बदलें
-      </div>
-      <button id="contactSupportBtn" class="secondary" style="margin-top:8px;">📞 Contact Support</button>
-    </div>
-
-    <!-- Performance -->
-    <div class="admin-tab-content" id="tab-performance">
-      <h3 style="color:#1a7a4a;font-size:14px;">⚡ Performance</h3>
-      <div id="perfInfo"></div>
-      <button id="optimizeBtn" class="secondary" style="margin-top:8px;">Optimize Storage</button>
-    </div>
-
-    <!-- Encryption -->
-    <div class="admin-tab-content" id="tab-encryption">
-      <h3 style="color:#1a7a4a;font-size:14px;">🔒 Data Encryption</h3>
-      <p style="font-size:11px;color:#888;">Basic XOR encryption for backup files.</p>
-      <button id="encryptBackupBtn" class="secondary">Encrypted Backup</button>
-      <div style="margin-top:10px;">
-        <input type="file" id="decryptInput" accept=".enc">
-        <button id="decryptBtn" class="secondary">Decrypt & Restore</button>
-      </div>
-    </div>
-
-    <!-- Verify -->
-    <div class="admin-tab-content" id="tab-verify">
-      <h3 style="color:#1a7a4a;font-size:14px;">✅ Card Verification</h3>
-      <div class="admin-search-wrap">
-        <input id="verifyInput" placeholder="Farmer ID डालें">
-        <button id="verifyBtn" class="secondary">Verify</button>
-      </div>
-      <div id="verifyResult" style="margin-top:10px;"></div>
-    </div>
-
-    <!-- Advanced Stats -->
-    <div class="admin-tab-content" id="tab-statsAdv">
-      <h3 style="color:#1a7a4a;font-size:14px;">📊 Advanced Statistics</h3>
-      <div id="advStats"></div>
-    </div>
-
-    <!-- Theme -->
-    <div class="admin-tab-content" id="tab-theme">
-      <h3 style="color:#1a7a4a;font-size:14px;">🌓 Theme</h3>
-      <div class="settings-grid">
-        <div><label>Mode</label><select id="themeMode"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto</option></select></div>
-      </div>
-      <button id="applyThemeBtn" class="secondary" style="margin-top:8px;">Apply</button>
-    </div>
-
-    <!-- Backup -->
-    <div class="admin-tab-content" id="tab-backup">
-      <h3 style="color:#1a7a4a;font-size:14px;">💾 Backup & Restore</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button id="exportBackupBtn" style="background:#388e3c;">⬇️ JSON</button>
-        <button id="exportCsvBackupBtn" style="background:#1976d2;">⬇️ CSV</button>
-      </div>
-      <div style="border:2px dashed #ccc;padding:10px;border-radius:6px;">
-        <input type="file" id="importBackupInput" accept=".json">
-        <button id="importBackupBtn" class="secondary" style="margin-top:6px;">Restore</button>
-      </div>
-      <button id="clearAllDataBtn" class="danger" style="margin-top:12px;">🗑️ Clear All</button>
-    </div>
-
-    <!-- Security -->
-    <div class="admin-tab-content" id="tab-security">
-      <h3 style="color:#1a7a4a;font-size:14px;">🔐 Security</h3>
-      <div class="settings-grid">
-        <div><label>New Password</label><input type="password" id="secNewPassword"></div>
-        <div><label>Confirm</label><input type="password" id="secConfirmPassword"></div>
-      </div>
-      <button id="setPasswordBtn" class="secondary" style="margin-top:8px;">Set Password</button>
-      <button id="removePasswordBtn" class="danger" style="margin-left:6px;">Remove</button>
-      <p id="secStatus" style="font-size:11px;color:#888;margin-top:8px;"></p>
-    </div>
-
+    </div><!-- /admin-sections -->
   </div>
 </div>
 
@@ -907,6 +994,12 @@ function showToast(msg) {
 }
 function getSettings() { return JSON.parse(localStorage.getItem('dreamJoshSettings') || '{}'); }
 
+/* ================= ADMIN SECTION TOGGLE ================= */
+window.toggleSection = function(id) {
+  const sec = document.getElementById(id);
+  sec.classList.toggle('open');
+};
+
 /* ================= ADMIN ================= */
 const adminModal = document.getElementById('adminModal');
 const openAdminBtn = document.getElementById('openAdminBtn');
@@ -921,46 +1014,41 @@ openAdminBtn.addEventListener('click', () => {
 });
 closeAdminBtn.addEventListener('click', () => adminModal.style.display = 'none');
 
+/* Inner tab switching */
 document.querySelectorAll('.admin-tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
-    document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+    const tabId = btn.dataset.tab;
+    // Deactivate siblings in same tabs-inner
+    const parent = btn.closest('.admin-tabs-inner');
+    parent.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+    parent.querySelectorAll('.admin-tab-btn').forEach(b => {
+      const c = document.getElementById('tab-' + b.dataset.tab);
+      if (c) c.classList.remove('active');
+    });
     btn.classList.add('active');
-    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-    const t = btn.dataset.tab;
-    if (t === 'dashboard') loadDash();
-    if (t === 'farmerData') loadData(0, '');
-    if (t === 'bulk') loadBulk();
-    if (t === 'printStatus') loadStatus();
-    if (t === 'duplicates') loadDuplicates();
-    if (t === 'gallery') loadGallery();
-    if (t === 'analytics') loadAnalytics();
-    if (t === 'expiry') loadExpiry();
-    if (t === 'recycle') loadRecycle();
-    if (t === 'activity') loadActivity();
-    if (t === 'notifications') loadNotifications();
-    if (t === 'customFields') loadCustomFields();
-    if (t === 'backup') { /* nothing to load */ }
-    if (t === 'security') loadSecStatus();
-    if (t === 'statsAdv') loadAdvStats();
-    if (t === 'perf') loadPerf();
-    if (t === 'printSettings') loadPrintSettings();
-    if (t === 'validation') loadValSettings();
-    if (t === 'language') loadLangSettings();
-    if (t === 'theme') loadTheme();
-    if (t === 'watermark') loadWm();
-    if (t === 'qr') loadQr();
-    if (t === 'livePreview') loadLivePreview();
-    if (t === 'template') loadTemplates();
-    if (t === 'users') loadUserRole();
-    if (t === 'filter') { /* no auto load */ }
-    if (t === 'profile') { /* user enters */ }
-    if (t === 'import') { /* user uploads */ }
-    if (t === 'whatsapp') loadWaMessage();
-    if (t === 'cloud') loadCloudStatus();
-    if (t === 'offline') loadPwaStatus();
-    if (t === 'verify') { /* user enters */ }
-    if (t === 'help') { /* static */ }
+    const content = document.getElementById('tab-' + tabId);
+    if (content) content.classList.add('active');
+
+    // Load data for specific tabs
+    if (tabId === 'dash-tab1') loadDash();
+    if (tabId === 'dash-tab2') loadData(0, '');
+    if (tabId === 'dash-tab3') loadBulk();
+    if (tabId === 'dash-tab4') loadStatus();
+    if (tabId === 'dash-tab5') loadDuplicates();
+    if (tabId === 'dash-tab6') loadRecycle();
+    if (tabId === 'dash-tab7') loadActivity();
+    if (tabId === 'dash-tab8') loadAnalytics();
+    if (tabId === 'dash-tab9') loadAdvStats();
+    if (tabId === 'mast-tab1') loadMasterData();
+    if (tabId === 'mast-tab3') loadGallery();
+    if (tabId === 'mast-tab4') loadExpiry();
+    if (tabId === 'set-tab6') loadNotifications();
+    if (tabId === 'set-tab13') loadTheme();
+    if (tabId === 'set-tab14') loadPerf();
+    if (tabId === 'set-tab16') loadSecStatus();
+    if (tabId === 'des-tab6') loadLivePreview();
+    if (tabId === 'des-tab5') loadTemplates();
+    if (tabId === 'des-tab7') loadCustomFields();
   });
 });
 
@@ -1029,7 +1117,6 @@ function loadData(page, query) {
       </tr>`;
     }).join('');
   }
-  // pagination
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const pag = document.getElementById('dataPagination');
   if (totalPages <= 1) { pag.innerHTML = ''; return; }
@@ -1205,7 +1292,6 @@ function loadAnalytics() {
   keys.forEach(k => {
     html += `<div class="chart-row"><span class="label">${k}</span><div class="bar-wrap"><div class="chart-bar" style="width:${(byMonth[k]/max)*100}%"></div></div><span class="count">${byMonth[k]}</span></div>`;
   });
-  // District wise
   const byDistrict = {};
   cards.forEach(c => {
     const addr = (c.address||'').toUpperCase();
@@ -1442,7 +1528,6 @@ function loadAdvStats() {
   const dates = cards.map(c => c.date ? new Date(c.date) : null).filter(Boolean);
   const first = dates.length ? new Date(Math.min(...dates)) : null;
   const last = dates.length ? new Date(Math.max(...dates)) : null;
-  const avg = dates.length ? Math.round(dates.reduce((s,d) => s + (d - first), 0) / dates.length / (1000*60*60*24)) : 0;
   const hours = {};
   dates.forEach(d => { const h = d.getHours(); hours[h] = (hours[h]||0)+1; });
   const topHour = Object.entries(hours).sort((a,b) => b[1]-a[1])[0];
@@ -1452,7 +1537,6 @@ function loadAdvStats() {
       Total: ${cards.length}<br>
       First: ${first ? first.toLocaleDateString() : '-'}<br>
       Last: ${last ? last.toLocaleDateString() : '-'}<br>
-      Avg days: ${avg}<br>
       Top hour: ${topHour ? topHour[0] + ':00 (' + topHour[1] + ' cards)' : '-'}<br>
       Pending: ${cards.filter(c => (c.status||'Pending') === 'Pending').length}<br>
       Printed: ${cards.filter(c => c.status === 'Printed').length}
@@ -1469,7 +1553,6 @@ function loadPerf() {
   document.getElementById('perfInfo').innerHTML = `<p style="font-size:12px;">Storage used: ${(total/1024).toFixed(2)} KB<br>Keys: ${Object.keys(localStorage).length}</p>`;
 }
 document.getElementById('optimizeBtn').addEventListener('click', () => {
-  // clean up old trash > 30 days
   const trash = getTrash();
   const cutoff = Date.now() - 30*24*60*60*1000;
   const kept = trash.filter(t => {
@@ -1820,7 +1903,6 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   if (croppedPhotoData) { cPhoto.src = croppedPhotoData; cPhoto.style.display='block'; ph.style.display='none'; }
   else { cPhoto.style.display='none'; ph.style.display='block'; }
 
-  // Land table
   const rows = document.querySelectorAll('#landTable tbody tr');
   let html = '<table class="land-table"><thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>Total Land Area (Hect.)</th><th>No. of Lands</th></tr></thead><tbody>';
   const gA = document.getElementById('fTotalArea').value.trim();
@@ -1841,11 +1923,9 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   html += '</tbody></table>';
   document.getElementById('cLandTable').innerHTML = html;
 
-  // QR
   const qr = document.getElementById('qrcodeContainer'); qr.innerHTML = '';
   new QRCode(qr, { text: `ID: ${fId}\nName: ${engName}`, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
 
-  // Save
   const newCard = {
     date: new Date().toLocaleString(),
     name: engName, farmerId: fId,
@@ -1867,13 +1947,15 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
 });
 
 /* ================= DOWNLOAD/PRINT ================= */
+/* A4 portrait clone: card area placed at TOP of page, with fixed height container */
 function createA4Clone() {
   const w = document.createElement('div');
-  w.style.cssText = 'width:210mm;min-height:297mm;background:#fff;padding:10mm;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15mm;';
+  w.style.cssText = 'width:210mm;min-height:297mm;background:#fff;padding:10mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;';
   const clone = document.getElementById('cardArea').cloneNode(true);
   clone.style.cssText = 'padding:0;margin:0;width:100%;display:flex;flex-direction:row;justify-content:space-between;';
   clone.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-  w.appendChild(clone); return w;
+  w.appendChild(clone);
+  return w;
 }
 document.getElementById('downloadPdfBtn').onclick = () => {
   html2pdf().set({ margin:0, filename:'farmer-card.pdf', image:{type:'jpeg',quality:1}, html2canvas:{scale:4,useCORS:true,backgroundColor:'#fff'}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).from(createA4Clone()).save();
