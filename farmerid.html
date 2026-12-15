@@ -17,12 +17,16 @@
 
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
   body {
     font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
     background: #f5f7fa;
     color: #333;
     padding: 0;
     transition: background 0.3s, color 0.3s;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
   }
   body.dark-mode {
     background: #1e1e2e;
@@ -43,16 +47,18 @@
   body.dark-mode .admin-card-preview { background: #3a3a4a; border-color: #555; }
   body.dark-mode .settings-grid input, body.dark-mode .settings-grid select { background: #3a3a4a; color: #e0e0e0; }
 
-  .container { max-width: 1000px; margin: 0 auto; padding: 16px; }
-
-  /* ===== DREAM JOSH HEADER ===== */
+  /* ===== DREAM JOSH HEADER (SAME ON ALL PAGES, STICKY TOP) ===== */
   .dj-header {
     background: linear-gradient(135deg, #1a5c3a 0%, #2d8a5a 50%, #1a7a4a 100%);
     color: #fff;
-    padding: 28px 20px 24px;
+    padding: 24px 20px 20px;
     text-align: center;
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
     overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    flex-shrink: 0;
   }
   .dj-header::before {
     content: '';
@@ -64,30 +70,30 @@
     pointer-events: none;
   }
   .dj-header h1 {
-    font-size: 32px;
+    font-size: 30px;
     font-weight: 900;
     letter-spacing: 1px;
     position: relative;
     z-index: 1;
   }
   .dj-header .tagline {
-    font-size: 15px;
-    margin-top: 6px;
+    font-size: 14px;
+    margin-top: 5px;
     opacity: 0.92;
     font-weight: 500;
     position: relative;
     z-index: 1;
   }
   .dj-header .subline {
-    font-size: 13px;
-    margin-top: 6px;
+    font-size: 12px;
+    margin-top: 5px;
     opacity: 0.85;
     position: relative;
     z-index: 1;
   }
   .dj-header .sparkle {
-    font-size: 13px;
-    margin-top: 10px;
+    font-size: 12px;
+    margin-top: 8px;
     opacity: 0.9;
     position: relative;
     z-index: 1;
@@ -104,23 +110,24 @@
   }
   .dj-admin-btn:hover { background: rgba(255,255,255,0.35); }
 
-  /* ===== DREAM JOSH FOOTER ===== */
+  /* ===== DREAM JOSH FOOTER (SAME ON ALL PAGES, AT BOTTOM) ===== */
   .dj-footer {
     background: #1a2e24;
     color: #c8e6d0;
-    padding: 30px 20px 24px;
+    padding: 18px 20px 16px;
     text-align: center;
-    margin-top: 30px;
+    flex-shrink: 0;
+    margin-top: auto;
   }
   .dj-footer .footer-brand {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 900;
     color: #fff;
     letter-spacing: 1px;
   }
   .dj-footer .footer-tagline {
-    font-size: 13px;
-    margin-top: 4px;
+    font-size: 12px;
+    margin-top: 3px;
     color: #8fd4a8;
     font-style: italic;
   }
@@ -128,9 +135,9 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 18px;
-    margin: 16px 0;
-    font-size: 13px;
+    gap: 14px;
+    margin: 10px 0;
+    font-size: 12px;
   }
   .dj-footer .footer-links a {
     color: #c8e6d0;
@@ -139,16 +146,25 @@
   }
   .dj-footer .footer-links a:hover { color: #fff; text-decoration: underline; }
   .dj-footer .footer-copy {
-    font-size: 11px;
-    margin-top: 14px;
+    font-size: 10px;
+    margin-top: 10px;
     color: #6b9a7a;
     border-top: 1px solid #2a4a38;
-    padding-top: 14px;
+    padding-top: 10px;
   }
   .dj-footer .footer-disclaimer {
-    font-size: 10px;
-    margin-top: 6px;
+    font-size: 9px;
+    margin-top: 4px;
     color: #5a7a68;
+  }
+
+  /* ===== MAIN CONTENT WRAPPER ===== */
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px;
+    flex: 1;
+    width: 100%;
   }
 
   /* ===== EXISTING PANEL STYLES ===== */
@@ -340,7 +356,7 @@
   .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
   @media print {
-    body { background: #fff; padding: 0; margin: 0; }
+    body { background: #fff; padding: 0; margin: 0; display: block; }
     .dj-header, .dj-footer, .panel h2, .file-row, .status, .progress, .actions, .no-print, .crop-wrap, #detailsPanel, .admin-modal { display: none !important; }
     .panel { box-shadow: none; padding: 0; margin: 0; }
     #cardArea { display: flex; flex-direction: row; justify-content: space-between; margin: 0; padding: 0; width: 100%; }
@@ -467,16 +483,17 @@
 </head>
 <body>
 
-<!-- ========== DREAM JOSH HEADER ========== -->
+<!-- ========== DREAM JOSH HEADER (SAME ON ALL PAGES) ========== -->
 <header class="dj-header no-print">
   <button class="dj-admin-btn" id="openAdminBtn">🔒 Admin Panel</button>
   <h1>🚀 DREAM JOSH</h1>
-  <div class="tagline">"पढ़ेंगे यहाँ, बढ़ेंगे जहाँ"</div>
+  <div class="tagline">"पढ़ेंगे यहाँ, बढ़ेंगे यहाँ"</div>
   <div class="subline">Motivation • Study • Govt. Jobs • Career Guide</div>
   <div class="sparkle">🔥 प्रेरणा • 📚 अध्ययन • 🏛️ सरकारी नौकरी • 🎯 करियर मार्गदर्शन</div>
   <div class="sparkle">✨ सपने बड़े रखें • मेहनत करते रहें • सफलता आपकी होगी</div>
 </header>
 
+<!-- ========== MAIN FARMER ID CARD TOOL ========== -->
 <div class="container">
 
   <!-- STEP 1 -->
@@ -586,10 +603,10 @@
 
 </div>
 
-<!-- ========== DREAM JOSH FOOTER ========== -->
+<!-- ========== DREAM JOSH FOOTER (SAME ON ALL PAGES, AT BOTTOM) ========== -->
 <footer class="dj-footer no-print">
   <div class="footer-brand">🚀 DREAM JOSH</div>
-  <div class="footer-tagline">"पढ़ेंगे यहाँ, बढ़ेंगे जहाँ"</div>
+  <div class="footer-tagline">"पढ़ेंगे यहाँ, बढ़ेंगे यहाँ"</div>
   <div class="footer-links">
     <a href="https://dreamjosh.com/">Home</a>
     <a href="https://dreamjosh.com/">Study Notes</a>
