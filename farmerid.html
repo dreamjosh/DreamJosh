@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dream Josh - Farmer ID Card Print</title>
+
 <!-- PDF.js -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <!-- Tesseract -->
@@ -20,261 +21,110 @@
   html, body { height: 100%; }
   body {
     font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
-    background: #f5f7fa;
-    color: #333;
-    padding: 0;
+    background: #f5f7fa; color: #333;
+    display: flex; flex-direction: column; min-height: 100vh;
     transition: background 0.3s, color 0.3s;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
   }
-  body.dark-mode {
-    background: #1e1e2e;
-    color: #e0e0e0;
-  }
-  body.dark-mode .panel, body.dark-mode .admin-content {
-    background: #2a2a3a;
-    color: #e0e0e0;
-  }
+  body.dark-mode { background: #1e1e2e; color: #e0e0e0; }
+  body.dark-mode .panel, body.dark-mode .admin-content { background: #2a2a3a; color: #e0e0e0; }
   body.dark-mode .admin-table th { background: #1a7a4a; color: #fff; }
   body.dark-mode .admin-table td { border-color: #444; }
-  body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
-    background: #3a3a4a; color: #e0e0e0; border-color: #555;
-  }
+  body.dark-mode input, body.dark-mode textarea, body.dark-mode select { background: #3a3a4a; color: #e0e0e0; border-color: #555; }
   body.dark-mode .dash-card { background: #2a2a3a; border-color: #444; }
   body.dark-mode .admin-tab-btn { background: #3a3a4a; color: #ddd; }
   body.dark-mode .admin-tab-btn.active { background: #1a7a4a; color: #fff; }
   body.dark-mode .admin-card-preview { background: #3a3a4a; border-color: #555; }
   body.dark-mode .settings-grid input, body.dark-mode .settings-grid select { background: #3a3a4a; color: #e0e0e0; }
 
-  /* ===== DREAM JOSH HEADER (SAME ON ALL PAGES, STICKY TOP) ===== */
+  /* ===== HEADER ===== */
   .dj-header {
     background: linear-gradient(135deg, #1a5c3a 0%, #2d8a5a 50%, #1a7a4a 100%);
-    color: #fff;
-    padding: 24px 20px 20px;
-    text-align: center;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    overflow: hidden;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
-    flex-shrink: 0;
+    color: #fff; padding: 24px 20px 20px; text-align: center;
+    position: sticky; top: 0; z-index: 1000; overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15); flex-shrink: 0;
   }
   .dj-header::before {
-    content: '';
-    position: absolute;
-    top: -50%; left: -50%;
+    content: ''; position: absolute; top: -50%; left: -50%;
     width: 200%; height: 200%;
     background: radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px);
-    background-size: 30px 30px;
-    pointer-events: none;
+    background-size: 30px 30px; pointer-events: none;
   }
-  .dj-header h1 {
-    font-size: 30px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    position: relative;
-    z-index: 1;
-  }
-  .dj-header .tagline {
-    font-size: 14px;
-    margin-top: 5px;
-    opacity: 0.92;
-    font-weight: 500;
-    position: relative;
-    z-index: 1;
-  }
-  .dj-header .subline {
-    font-size: 12px;
-    margin-top: 5px;
-    opacity: 0.85;
-    position: relative;
-    z-index: 1;
-  }
-  .dj-header .sparkle {
-    font-size: 12px;
-    margin-top: 8px;
-    opacity: 0.9;
-    position: relative;
-    z-index: 1;
-    letter-spacing: 0.5px;
-  }
+  .dj-header h1 { font-size: 30px; font-weight: 900; letter-spacing: 1px; position: relative; z-index: 1; }
+  .dj-header .tagline { font-size: 14px; margin-top: 5px; opacity: 0.92; font-weight: 500; position: relative; z-index: 1; }
+  .dj-header .subline { font-size: 12px; margin-top: 5px; opacity: 0.85; position: relative; z-index: 1; }
+  .dj-header .sparkle { font-size: 12px; margin-top: 8px; opacity: 0.9; position: relative; z-index: 1; letter-spacing: 0.5px; }
   .dj-admin-btn {
     position: absolute; top: 18px; right: 18px;
     background: rgba(255,255,255,0.2); color: #fff;
-    padding: 8px 15px; border-radius: 6px;
-    font-size: 12px; text-decoration: none;
-    font-weight: bold; cursor: pointer; border: 1px solid rgba(255,255,255,0.35);
-    backdrop-filter: blur(4px);
-    z-index: 2;
+    padding: 8px 15px; border-radius: 6px; font-size: 12px;
+    text-decoration: none; font-weight: bold; cursor: pointer;
+    border: 1px solid rgba(255,255,255,0.35); backdrop-filter: blur(4px); z-index: 2;
   }
   .dj-admin-btn:hover { background: rgba(255,255,255,0.35); }
 
-  /* ===== DREAM JOSH FOOTER (SAME ON ALL PAGES, AT BOTTOM) ===== */
-  .dj-footer {
-    background: #1a2e24;
-    color: #c8e6d0;
-    padding: 18px 20px 16px;
-    text-align: center;
-    flex-shrink: 0;
-    margin-top: auto;
-  }
-  .dj-footer .footer-brand {
-    font-size: 18px;
-    font-weight: 900;
-    color: #fff;
-    letter-spacing: 1px;
-  }
-  .dj-footer .footer-tagline {
-    font-size: 12px;
-    margin-top: 3px;
-    color: #8fd4a8;
-    font-style: italic;
-  }
-  .dj-footer .footer-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
-    margin: 10px 0;
-    font-size: 12px;
-  }
-  .dj-footer .footer-links a {
-    color: #c8e6d0;
-    text-decoration: none;
-    transition: color 0.2s;
-  }
+  /* ===== FOOTER ===== */
+  .dj-footer { background: #1a2e24; color: #c8e6d0; padding: 18px 20px 16px; text-align: center; flex-shrink: 0; margin-top: auto; }
+  .dj-footer .footer-brand { font-size: 18px; font-weight: 900; color: #fff; letter-spacing: 1px; }
+  .dj-footer .footer-tagline { font-size: 12px; margin-top: 3px; color: #8fd4a8; font-style: italic; }
+  .dj-footer .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 10px 0; font-size: 12px; }
+  .dj-footer .footer-links a { color: #c8e6d0; text-decoration: none; transition: color 0.2s; }
   .dj-footer .footer-links a:hover { color: #fff; text-decoration: underline; }
-  .dj-footer .footer-copy {
-    font-size: 10px;
-    margin-top: 10px;
-    color: #6b9a7a;
-    border-top: 1px solid #2a4a38;
-    padding-top: 10px;
-  }
-  .dj-footer .footer-disclaimer {
-    font-size: 9px;
-    margin-top: 4px;
-    color: #5a7a68;
-  }
+  .dj-footer .footer-copy { font-size: 10px; margin-top: 10px; color: #6b9a7a; border-top: 1px solid #2a4a38; padding-top: 10px; }
+  .dj-footer .footer-disclaimer { font-size: 9px; margin-top: 4px; color: #5a7a68; }
 
-  /* ===== MAIN CONTENT WRAPPER ===== */
-  .container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 16px;
-    flex: 1;
-    width: 100%;
-  }
+  /* ===== CONTAINER ===== */
+  .container { max-width: 1000px; margin: 0 auto; padding: 16px; flex: 1; width: 100%; }
 
-  /* ===== STEP 1 + 3 BOXES SIDE BY SIDE ===== */
-  .step1-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 20px;
-    align-items: start;
-  }
-  @media (max-width: 900px) {
-    .step1-row { grid-template-columns: 1fr; }
-  }
-  .step1-row .panel {
-    margin-bottom: 0;
-  }
-  .dj-info-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  /* ===== STEP 1 + INFO BOXES ===== */
+  .step1-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; align-items: start; }
+  @media (max-width: 900px) { .step1-row { grid-template-columns: 1fr; } }
+  .step1-row .panel { margin-bottom: 0; }
+  .dj-info-col { display: flex; flex-direction: column; gap: 12px; }
   .dj-info-box {
-    background: #fff;
-    border: 1px solid #d0e8dc;
-    border-radius: 10px;
-    padding: 12px 14px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    background: #fff; border: 1px solid #d0e8dc; border-radius: 10px;
+    padding: 12px 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
     transition: transform 0.2s, box-shadow 0.2s;
   }
-  body.dark-mode .dj-info-box {
-    background: #2a2a3a;
-    border-color: #444;
-  }
-  .dj-info-box:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  }
+  body.dark-mode .dj-info-box { background: #2a2a3a; border-color: #444; }
+  .dj-info-box:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
   .dj-info-box .box-title {
-    font-size: 13px;
-    font-weight: 700;
-    color: #1a7a4a;
-    margin-bottom: 8px;
-    padding-bottom: 6px;
-    border-bottom: 2px solid #e0f0e8;
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    font-size: 13px; font-weight: 700; color: #1a7a4a;
+    margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #e0f0e8;
+    display: flex; align-items: center; gap: 6px;
   }
-  body.dark-mode .dj-info-box .box-title {
-    color: #8fdfb0;
-    border-bottom-color: #444;
-  }
-  .dj-info-box ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
+  body.dark-mode .dj-info-box .box-title { color: #8fdfb0; border-bottom-color: #444; }
+  .dj-info-box ul { list-style: none; padding: 0; margin: 0; }
   .dj-info-box li {
-    font-size: 11.5px;
-    line-height: 1.5;
-    padding: 4px 0;
-    border-bottom: 1px dashed #eee;
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
+    font-size: 11.5px; line-height: 1.5; padding: 4px 0;
+    border-bottom: 1px dashed #eee; display: flex; align-items: flex-start; gap: 6px;
   }
   body.dark-mode .dj-info-box li { border-bottom-color: #444; }
   .dj-info-box li:last-child { border-bottom: none; }
-  .dj-info-box li a {
-    color: #1a7a4a;
-    text-decoration: none;
-    font-weight: 500;
-  }
+  .dj-info-box li a { color: #1a7a4a; text-decoration: none; font-weight: 500; }
   .dj-info-box li a:hover { text-decoration: underline; }
   body.dark-mode .dj-info-box li a { color: #8fdfb0; }
-  .dj-info-box li .dot {
-    color: #f39c12;
-    font-weight: bold;
-    flex-shrink: 0;
-  }
+  .dj-info-box li .dot { color: #f39c12; font-weight: bold; flex-shrink: 0; }
 
-  /* ===== EXISTING PANEL STYLES ===== */
-  .panel {
-    background: #fff;
-    border-radius: 10px;
-    padding: 20px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-  }
+  /* ===== PANEL ===== */
+  .panel { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
   .panel h2 { font-size: 18px; margin-bottom: 15px; color: #1a7a4a; border-bottom: 2px solid #e0f0e8; padding-bottom: 8px; }
 
   .file-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 15px; }
   input[type=file] { padding: 8px; border: 1px dashed #1a7a4a; border-radius: 5px; background: #f9fffb; }
 
   button {
-    background: #1a7a4a; color: #fff; border: none;
-    padding: 10px 18px; border-radius: 5px;
-    font-size: 15px; cursor: pointer; transition: 0.2s;
+    background: #1a7a4a; color: #fff; border: none; padding: 10px 18px;
+    border-radius: 5px; font-size: 15px; cursor: pointer; transition: 0.2s;
   }
   button:hover { background: #145c37; }
   button.secondary { background: #4a90c2; }
   button.secondary:hover { background: #35739c; }
-  button.danger { background: #c94b3f; padding: 5px 10px; font-size: 12px;}
+  button.danger { background: #c94b3f; padding: 5px 10px; font-size: 12px; }
   button.pvc { background: #6a1b9a; }
   button.pvc:hover { background: #4a148c; }
   button:disabled { background: #ccc; cursor: not-allowed; }
-
   .back-btn { background: #888; padding: 8px 16px; font-size: 13px; margin-right: 10px; }
   .back-btn:hover { background: #666; }
-
   .btn-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px; }
 
   .status { margin-top: 10px; font-size: 14px; color: #555; }
@@ -283,7 +133,6 @@
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-
   .field { margin-bottom: 12px; }
   .field label { display: block; font-size: 13px; color: #555; margin-bottom: 5px; font-weight: bold; }
   .field input, .field textarea {
@@ -291,83 +140,47 @@
     border-radius: 5px; font-size: 14px; background: #fafafa;
   }
 
-  .crop-wrap { position: relative; display: inline-block; max-width: 100%; margin-top: 10px;}
-  #pdfCanvas { max-width: 100%; display: block; border: 1px solid #ccc; cursor: crosshair; }
+  .crop-wrap { position: relative; display: inline-block; max-width: 100%; margin-top: 10px; }
+  #pdfCanvas { max-width: 100%; display: block; border: 1px solid #ccc; cursor: crosshair; touch-action: none; }
   #cropOverlay {
     position: absolute; border: 2px dashed #e0524b; background: rgba(224,82,75,0.15);
     display: none; pointer-events: none;
   }
 
-  table.input-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px;}
+  table.input-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
   table.input-table th, table.input-table td { border: 1px solid #ddd; padding: 5px; }
-  table.input-table th { background: #f0f7f4; color: #1a7a4a; font-size: 11px;}
-  table.input-table input { width: 100%; border: none; background: transparent; padding: 4px;}
-  table.input-table input:focus { outline: 1px solid #1a7a4a; background: #fff;}
+  table.input-table th { background: #f0f7f4; color: #1a7a4a; font-size: 11px; }
+  table.input-table input { width: 100%; border: none; background: transparent; padding: 4px; }
+  table.input-table input:focus { outline: 1px solid #1a7a4a; background: #fff; }
 
-  /* ======== ID CARD DESIGN ======== */
+  /* ======== ID CARD ======== */
   #cardArea {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    gap: 20px;
-    margin-top: 20px;
-    padding: 0 20px;
-    width: 100%;
-    background: #fff;
+    display: flex; flex-direction: row; justify-content: space-between;
+    gap: 20px; margin-top: 20px; padding: 0 20px; width: 100%; background: #fff;
   }
-
   .card {
-    width: 85.6mm;
-    height: 54mm;
-    background: #fff;
-    border: 1px solid #1a7a4a;
-    border-radius: 4px;
-    position: relative; overflow: hidden;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    display: flex; flex-direction: column;
+    width: 85.6mm; height: 54mm; background: #fff; border: 1px solid #1a7a4a;
+    border-radius: 4px; position: relative; overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15); display: flex; flex-direction: column;
     font-family: 'Noto Sans Devanagari', Arial, sans-serif;
     background-image:
       radial-gradient(circle at 100% 0%, #e6f5ec 25%, transparent 25%),
       radial-gradient(circle at 0% 100%, #e6f5ec 25%, transparent 25%);
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
-
-  .card-header {
-    padding: 4px 8px;
-    display: flex; justify-content: space-between; align-items: center;
-    height: 12mm;
-    z-index: 2;
-  }
-  .card-header .logo {
-    font-size: 16px; font-weight: 900; color: #1a7a4a;
-    display: flex; align-items: center; gap: 4px;
-  }
+  .card-header { padding: 4px 8px; display: flex; justify-content: space-between; align-items: center; height: 12mm; z-index: 2; }
+  .card-header .logo { font-size: 16px; font-weight: 900; color: #1a7a4a; display: flex; align-items: center; gap: 4px; }
   .card-header .logo span { color: #f39c12; }
+  .card-header .farmer-id-header { font-size: 10px; font-weight: bold; color: #1a7a4a; }
 
-  .card-header .farmer-id-header {
-    font-size: 10px; font-weight: bold; color: #1a7a4a;
-  }
-
-  .card-body {
-    display: flex; padding: 0 8px; flex: 1;
-    gap: 10px; align-items: flex-start;
-    z-index: 2;
-  }
-
+  .card-body { display: flex; padding: 0 8px; flex: 1; gap: 10px; align-items: flex-start; z-index: 2; }
   .photo-box {
-    width: 22mm; height: 26mm;
-    border: 2px solid #1a7a4a; border-radius: 3px;
-    background: #f9f9f9; overflow: hidden;
-    display: flex; justify-content: center; align-items: center;
-    position: relative; flex-shrink: 0;
+    width: 22mm; height: 26mm; border: 2px solid #1a7a4a; border-radius: 3px;
+    background: #f9f9f9; overflow: hidden; display: flex; justify-content: center;
+    align-items: center; position: relative; flex-shrink: 0;
   }
-  .photo-box img {
-    width: 100%; height: 100%;
-    object-fit: cover; object-position: center top;
-    display: none;
-  }
-  .photo-box .placeholder { font-size: 8px; color: #999; text-align: center; padding: 5px;}
+  .photo-box img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: none; }
+  .photo-box .placeholder { font-size: 8px; color: #999; text-align: center; padding: 5px; }
 
   .details-box {
     flex: 1; font-size: 8.5px; line-height: 1.6; color: #000;
@@ -375,16 +188,14 @@
   }
   .details-box p { display: flex; margin-bottom: 2px; align-items: baseline; }
   .details-box p b { width: 20mm; font-weight: 600; color: #333; flex-shrink: 0; }
-  .details-box p span { flex: 1; font-weight: bold; line-height: 1.2; word-break: break-word; margin-left: 0; }
-
+  .details-box p span { flex: 1; font-weight: bold; line-height: 1.2; word-break: break-word; }
   .name-hindi { font-size: 7.5px; color: #555; font-weight: normal; display: block; margin-left: 2px; }
 
   .qr-box {
     width: 15mm; height: 15mm; border: 1px solid #ddd;
     margin-left: auto; margin-top: auto; margin-bottom: -2px;
     display: flex; justify-content: center; align-items: center;
-    background: #fff; padding: 1px; flex-shrink: 0;
-    z-index: 2;
+    background: #fff; padding: 1px; flex-shrink: 0; z-index: 2;
   }
   .qr-box img { width: 100%; height: 100%; }
 
@@ -392,136 +203,85 @@
     background: #fff; border-top: 1px solid #e0e0e0; border-bottom: 1px solid #e0e0e0;
     padding: 3px 8px; font-size: 11px; font-weight: bold; color: #1a7a4a;
     text-align: center; margin-bottom: 4px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    z-index: 2;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2;
   }
-
-  .card-back-body {
-    padding: 0 8px; flex: 1; display: flex; flex-direction: column;
-    z-index: 2; position: relative;
-  }
-  .address-text { font-size: 8px; margin-bottom: 4px; color: #000; line-height: 1.2;}
+  .card-back-body { padding: 0 8px; flex: 1; display: flex; flex-direction: column; z-index: 2; position: relative; }
+  .address-text { font-size: 8px; margin-bottom: 4px; color: #000; line-height: 1.2; }
   .address-text b { color: #333; }
-
-  .land-table {
-    width: 100%; border-collapse: collapse; font-size: 6.5px; text-align: center;
-    background: rgba(255, 255, 255, 0.7);
-  }
+  .land-table { width: 100%; border-collapse: collapse; font-size: 6.5px; text-align: center; background: rgba(255,255,255,0.7); }
   .land-table th, .land-table td { border: 1px solid #999; padding: 1px 2px; }
-  .land-table th { background: #e6f5ec; color: #000; font-weight: bold;}
+  .land-table th { background: #e6f5ec; color: #000; font-weight: bold; }
 
   .card-footer {
-    background: #1a7a4a; color: #fff;
-    height: 7mm; display: flex; justify-content: space-between; align-items: center;
-    padding: 0 8px; font-size: 7px;
-    z-index: 2;
+    background: #1a7a4a; color: #fff; height: 7mm;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 8px; font-size: 7px; z-index: 2;
   }
-  .card-footer .disclaimer { opacity: 0.8; font-size: 6px;}
-  .card-footer .title { font-weight: bold; font-size: 10px; letter-spacing: 0.5px;}
-
-  #cardBack::before {
-    content: '';
-    position: absolute;
-    top: 5%; left: 5%; width: 90%; height: 90%;
-    background-image: url('data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/AABEIAVUB9AMBIgACEQEDEQH/xAAfAAABBQEBAQEBAQAAAAAAAAAAAQIDBAUGBwgJCgv/xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoLDBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQH/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQMCBAQDBQQEBAYGBW0BAgMRAAQhBTESQVFhInGBkQYyobHB0fAUI0Lh8RUzUmJygpKistLwFiQ0Q3ODk6OywvInRFRTY2Rz0+MmNTZUVWZ0hIWSlKOz0+MmJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD3+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD//2Q==');
-    background-size: contain;
-    background-repeat: no-repeat;
-    background-position: center;
-    opacity: 0.15;
-    z-index: 1;
-    pointer-events: none;
-  }
+  .card-footer .disclaimer { opacity: 0.8; font-size: 6px; }
+  .card-footer .title { font-weight: bold; font-size: 10px; letter-spacing: 0.5px; }
 
   .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 
   @media print {
     body { background: #fff; padding: 0; margin: 0; display: block; }
-    .dj-header, .dj-footer, .step1-row, .panel h2, .file-row, .status, .progress, .actions, .no-print, .crop-wrap, #detailsPanel, .admin-modal { display: none !important; }
+    .dj-header, .dj-footer, .step1-row, .panel h2, .file-row, .status, .progress,
+    .actions, .no-print, .crop-wrap, #detailsPanel, .admin-modal { display: none !important; }
     .panel { box-shadow: none; padding: 0; margin: 0; }
     #cardArea { display: flex; flex-direction: row; justify-content: space-between; margin: 0; padding: 0; width: 100%; }
     .card { box-shadow: none; page-break-inside: avoid; margin: 0; }
-    #cardBack::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
-  /* ========== ADMIN PANEL CSS ========== */
+  /* ========== ADMIN ========== */
   .admin-modal {
-    display: none; position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.7); z-index: 9999;
-    justify-content: center; align-items: center;
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center;
   }
   .admin-content {
-    background: #fff; width: 96%; max-width: 1200px;
-    max-height: 94vh; overflow-y: auto; border-radius: 10px;
-    padding: 20px; position: relative;
+    background: #fff; width: 96%; max-width: 1200px; max-height: 94vh;
+    overflow-y: auto; border-radius: 10px; padding: 20px; position: relative;
   }
   .admin-close {
-    position: absolute; top: 10px; right: 15px;
-    font-size: 24px; cursor: pointer; color: #333; border: none; background: none;
-    z-index: 10;
+    position: absolute; top: 10px; right: 15px; font-size: 24px;
+    cursor: pointer; color: #333; border: none; background: none; z-index: 10;
   }
   body.dark-mode .admin-close { color: #fff; }
-  .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px;}
-  .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 6px 8px; text-align: left;}
-  .admin-table th { background: #f0f7f4; color: #1a7a4a;}
+  .admin-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  .admin-table th, .admin-table td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; }
+  .admin-table th { background: #f0f7f4; color: #1a7a4a; }
   .admin-actions button { margin-right: 4px; padding: 3px 7px; font-size: 10px; }
 
-  .admin-search-wrap {
-    display: flex; gap: 8px; margin: 8px 0 5px;
-    align-items: center; flex-wrap: wrap;
-  }
-  .admin-search-wrap input {
-    flex: 1; min-width: 150px;
-    padding: 7px 10px; border: 1px solid #ccc; border-radius: 5px;
-  }
+  .admin-search-wrap { display: flex; gap: 8px; margin: 8px 0 5px; align-items: center; flex-wrap: wrap; }
+  .admin-search-wrap input { flex: 1; min-width: 150px; padding: 7px 10px; border: 1px solid #ccc; border-radius: 5px; }
   .admin-search-wrap button { padding: 7px 12px; font-size: 12px; }
 
-  /* ---------- ADMIN SECTIONS (collapsible) ---------- */
   .admin-sections { display: flex; flex-direction: column; gap: 6px; }
-  .admin-section {
-    border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;
-    background: #fafafa;
-  }
+  .admin-section { border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background: #fafafa; }
   body.dark-mode .admin-section { border-color: #444; background: #2a2a3a; }
   .admin-section-header {
     display: flex; align-items: center; justify-content: space-between;
     padding: 10px 14px; cursor: pointer; user-select: none;
-    background: #f0f7f4; font-weight: 600; font-size: 13px; color: #1a7a4a;
-    transition: background 0.2s;
+    background: #f0f7f4; font-weight: 600; font-size: 13px; color: #1a7a4a; transition: background 0.2s;
   }
   body.dark-mode .admin-section-header { background: #1a3a2a; color: #8fdfb0; }
   .admin-section-header:hover { background: #e0f0e8; }
   body.dark-mode .admin-section-header:hover { background: #1a4a3a; }
   .admin-section-header .arrow { transition: transform 0.25s; font-size: 12px; }
   .admin-section.open .admin-section-header .arrow { transform: rotate(90deg); }
-  .admin-section-body {
-    display: none; padding: 0 14px 14px 14px;
-  }
+  .admin-section-body { display: none; padding: 0 14px 14px 14px; }
   .admin-section.open .admin-section-body { display: block; }
 
-  /* Admin inner tabs (sub-sections) */
-  .admin-tabs-inner {
-    display: flex; flex-wrap: wrap; gap: 3px;
-    border-bottom: 1px solid #d0e8dc; margin-bottom: 12px; padding-top: 8px;
-  }
+  .admin-tabs-inner { display: flex; flex-wrap: wrap; gap: 3px; border-bottom: 1px solid #d0e8dc; margin-bottom: 12px; padding-top: 8px; }
   .admin-tab-btn {
-    background: #f0f0f0; color: #333; border: none;
-    padding: 6px 10px; font-size: 10.5px; cursor: pointer;
-    border-radius: 5px 5px 0 0; font-weight: 600;
+    background: #f0f0f0; color: #333; border: none; padding: 6px 10px;
+    font-size: 10.5px; cursor: pointer; border-radius: 5px 5px 0 0; font-weight: 600;
   }
   .admin-tab-btn.active { background: #1a7a4a; color: #fff; }
   .admin-tab-btn:hover { background: #d0e8dc; }
   .admin-tab-content { display: none; }
   .admin-tab-content.active { display: block; }
 
-  .dash-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 12px; margin-bottom: 15px;
-  }
-  .dash-card {
-    background: #f8fffb; border: 1px solid #d0e8dc; border-radius: 8px;
-    padding: 12px; text-align: center;
-  }
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 15px; }
+  .dash-card { background: #f8fffb; border: 1px solid #d0e8dc; border-radius: 8px; padding: 12px; text-align: center; }
   .dash-card .num { font-size: 24px; font-weight: 900; color: #1a7a4a; }
   .dash-card .lbl { font-size: 11px; color: #666; margin-top: 3px; }
 
@@ -538,35 +298,22 @@
   .chart-row .bar-wrap { flex: 1; background: #eee; border-radius: 3px; overflow: hidden; }
   .chart-row .count { width: 40px; text-align: right; }
 
-  .badge {
-    display: inline-block; padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: bold;
-  }
+  .badge { display: inline-block; padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: bold; }
   .badge-pending { background: #fff3cd; color: #856404; }
   .badge-printed { background: #d4edda; color: #155724; }
   .badge-error { background: #f8d7da; color: #721c24; }
 
-  .notification-badge {
-    background: #c94b3f; color: #fff; border-radius: 50%;
-    padding: 1px 6px; font-size: 10px; margin-left: 5px;
-  }
-
-  .help-box {
-    background: #f0f7f4; padding: 12px; border-radius: 8px; margin: 8px 0;
-    font-size: 12px; line-height: 1.6;
-  }
+  .notification-badge { background: #c94b3f; color: #fff; border-radius: 50%; padding: 1px 6px; font-size: 10px; margin-left: 5px; }
+  .help-box { background: #f0f7f4; padding: 12px; border-radius: 8px; margin: 8px 0; font-size: 12px; line-height: 1.6; }
   body.dark-mode .help-box { background: #3a3a4a; }
-
   .pagination { display: flex; gap: 4px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
   .pagination button { padding: 4px 10px; font-size: 12px; }
-
-  /* Links Manager table */
   .links-manager-table input { width: 100%; padding: 4px 6px; border: 1px solid #ddd; border-radius: 4px; font-size: 11px; }
   .links-manager-table td { padding: 4px; }
 </style>
 </head>
 <body>
 
-<!-- ========== DREAM JOSH HEADER (SAME ON ALL PAGES) ========== -->
 <header class="dj-header no-print">
   <button class="dj-admin-btn" id="openAdminBtn">🔒 Admin Panel</button>
   <h1>🚀 DREAM JOSH</h1>
@@ -576,12 +323,9 @@
   <div class="sparkle">✨ सपने बड़े रखें • मेहनत करते रहें • सफलता आपकी होगी</div>
 </header>
 
-<!-- ========== MAIN CONTENT ========== -->
 <div class="container">
 
-  <!-- ===== STEP 1 + 3 BOXES SIDE BY SIDE ===== -->
   <div class="step1-row no-print">
-    <!-- LEFT: Step 1 Panel -->
     <div class="panel" id="step1Panel">
       <h2>Step 1: PDF Upload</h2>
       <div class="file-row">
@@ -591,27 +335,23 @@
       <div class="status" id="status">कोई फाइल नहीं चुनी गई।</div>
       <div class="progress"><div id="progressBar"></div></div>
     </div>
-
-    <!-- RIGHT: 3 Info Boxes (dynamically rendered from localStorage) -->
-    <div class="dj-info-col" id="djInfoCol">
-      <!-- Rendered by JS renderLinks() -->
-    </div>
+    <div class="dj-info-col" id="djInfoCol"></div>
   </div>
 
-  <!-- STEP 2 -->
   <div class="panel no-print" id="cropPanel" style="display:none;">
     <h2>Step 2: Photo Crop</h2>
+    <p style="font-size:12px;color:#666;margin-bottom:8px;">PDF पर mouse drag करके photo के चारों ओर box बनाएं।</p>
     <div class="crop-wrap">
       <canvas id="pdfCanvas"></canvas>
       <div id="cropOverlay"></div>
     </div>
     <div class="btn-row">
       <button class="back-btn" id="backToStep1Btn">← Back</button>
-      <button id="generateCardBtn" class="secondary">Generate Farmer ID Card</button>
+      <button id="skipCropBtn" class="secondary">Skip Photo</button>
+      <button id="generateCardBtn" class="secondary">Continue →</button>
     </div>
   </div>
 
-  <!-- STEP 3 -->
   <div class="panel no-print" id="detailsPanel" style="display:none;">
     <h2>Step 3: Details Review & Edit</h2>
     <div class="grid">
@@ -645,7 +385,6 @@
     </div>
   </div>
 
-  <!-- STEP 4 -->
   <div class="panel" id="cardPanel" style="display:none;">
     <div id="cardArea">
       <div class="card" id="cardFront">
@@ -694,7 +433,6 @@
 
 </div>
 
-<!-- ========== DREAM JOSH FOOTER (SAME ON ALL PAGES, AT BOTTOM) ========== -->
 <footer class="dj-footer no-print">
   <div class="footer-brand">🚀 DREAM JOSH</div>
   <div class="footer-tagline">"पढ़ेंगे यहाँ, बढ़ेंगे यहाँ"</div>
@@ -705,28 +443,21 @@
     <a href="https://dreamjosh.com/">Career Guide</a>
     <a href="https://dreamjosh.com/">Contact</a>
   </div>
-  <div class="footer-copy">
-    © 2024 Dream Josh. All rights reserved.
-  </div>
-  <div class="footer-disclaimer">
-    Sahi Jaankari • Sahi Margdarshan • Nirantar Mehnat
-  </div>
+  <div class="footer-copy">© 2024 Dream Josh. All rights reserved.</div>
+  <div class="footer-disclaimer">Sahi Jaankari • Sahi Margdarshan • Nirantar Mehnat</div>
 </footer>
 
-<!-- ========== ADMIN PANEL ========== -->
 <div class="admin-modal" id="adminModal">
   <div class="admin-content">
     <button class="admin-close" id="closeAdminBtn">&times;</button>
     <h2>Admin Panel <span class="notification-badge" id="notifCount" style="display:none;">0</span></h2>
-    <p style="font-size:11px;color:#888;margin-bottom:12px;">40 features को 4 sub-sections में organized किया गया है। Section पर क्लिक करके खोलें।</p>
+    <p style="font-size:11px;color:#888;margin-bottom:12px;">सभी features 4 sections में organized हैं।</p>
 
     <div class="admin-sections">
 
-      <!-- ================= SECTION 1: DASHBOARD & DATA ================= -->
       <div class="admin-section open" id="sec-dashboard">
         <div class="admin-section-header" onclick="toggleSection('sec-dashboard')">
-          <span>📊 Dashboard & Data Management</span>
-          <span class="arrow">▶</span>
+          <span>📊 Dashboard & Data Management</span><span class="arrow">▶</span>
         </div>
         <div class="admin-section-body">
           <div class="admin-tabs-inner">
@@ -740,13 +471,11 @@
             <button class="admin-tab-btn" data-tab="dash-tab8">📈 Analytics</button>
             <button class="admin-tab-btn" data-tab="dash-tab9">📊 Stats</button>
           </div>
-
           <div class="admin-tab-content active" id="tab-dash-tab1">
             <div class="dash-grid" id="dashGrid"></div>
             <h3 style="color:#1a7a4a; margin:8px 0; font-size:14px;">🕒 Recent</h3>
             <table class="admin-table"><thead><tr><th>Date</th><th>Name</th><th>ID</th><th>Status</th></tr></thead><tbody id="dashRecentBody"></tbody></table>
           </div>
-
           <div class="admin-tab-content" id="tab-dash-tab2">
             <div class="admin-search-wrap">
               <input type="text" id="adminSearchInput" placeholder="🔍 Search...">
@@ -759,7 +488,6 @@
               <tbody id="adminTableBody"></tbody>
             </table>
           </div>
-
           <div class="admin-tab-content" id="tab-dash-tab3">
             <div class="admin-search-wrap">
               <button id="bulkSelectAll" class="secondary">Select All</button>
@@ -773,43 +501,29 @@
               <tbody id="bulkTableBody"></tbody>
             </table>
           </div>
-
           <div class="admin-tab-content" id="tab-dash-tab4">
             <table class="admin-table">
               <thead><tr><th>Name</th><th>ID</th><th>Status</th><th>Print Count</th><th>Action</th></tr></thead>
               <tbody id="statusTableBody"></tbody>
             </table>
           </div>
-
-          <div class="admin-tab-content" id="tab-dash-tab5">
-            <div id="dupResults"></div>
-          </div>
-
+          <div class="admin-tab-content" id="tab-dash-tab5"><div id="dupResults"></div></div>
           <div class="admin-tab-content" id="tab-dash-tab6">
             <button id="emptyBinBtn" class="danger" style="margin-bottom:8px;">Empty Bin</button>
             <table class="admin-table"><thead><tr><th>Deleted</th><th>Name</th><th>ID</th><th>Action</th></tr></thead><tbody id="recycleBody"></tbody></table>
           </div>
-
           <div class="admin-tab-content" id="tab-dash-tab7">
             <button id="clearLogBtn" class="danger" style="margin-bottom:8px;">Clear Log</button>
             <table class="admin-table"><thead><tr><th>Time</th><th>Action</th><th>Details</th></tr></thead><tbody id="activityBody"></tbody></table>
           </div>
-
-          <div class="admin-tab-content" id="tab-dash-tab8">
-            <div id="analyticsCharts"></div>
-          </div>
-
-          <div class="admin-tab-content" id="tab-dash-tab9">
-            <div id="advStats"></div>
-          </div>
+          <div class="admin-tab-content" id="tab-dash-tab8"><div id="analyticsCharts"></div></div>
+          <div class="admin-tab-content" id="tab-dash-tab9"><div id="advStats"></div></div>
         </div>
       </div>
 
-      <!-- ================= SECTION 2: CARD & DESIGN ================= -->
       <div class="admin-section" id="sec-design">
         <div class="admin-section-header" onclick="toggleSection('sec-design')">
-          <span>🎨 Card Design & Customization</span>
-          <span class="arrow">▶</span>
+          <span>🎨 Card Design & Customization</span><span class="arrow">▶</span>
         </div>
         <div class="admin-section-body">
           <div class="admin-tabs-inner">
@@ -821,7 +535,6 @@
             <button class="admin-tab-btn" data-tab="des-tab6">👁️ Live Preview</button>
             <button class="admin-tab-btn" data-tab="des-tab7">➕ Custom Fields</button>
           </div>
-
           <div class="admin-tab-content active" id="tab-des-tab1">
             <div class="admin-form" id="labelEditForm" style="grid-template-columns:1fr 1fr;display:grid;gap:8px;">
               <div><label>Logo Text</label><input id="lblLogo" value="AgriStack"></div>
@@ -844,7 +557,6 @@
               <button id="applyLabelBtn" class="secondary" style="padding:8px 20px;">Apply Changes</button>
             </div>
           </div>
-
           <div class="admin-tab-content" id="tab-des-tab2">
             <div class="settings-grid">
               <div><label>Theme Color</label>
@@ -860,24 +572,18 @@
               <div><label>Logo Text</label><input id="designLogo" value="AgriStack"></div>
               <div><label>Font Size (details)</label>
                 <select id="designFontSize">
-                  <option value="8">Small</option>
-                  <option value="8.5" selected>Normal</option>
-                  <option value="9">Medium</option>
-                  <option value="10">Large</option>
+                  <option value="8">Small</option><option value="8.5" selected>Normal</option>
+                  <option value="9">Medium</option><option value="10">Large</option>
                 </select>
               </div>
               <div><label>QR Code</label>
-                <select id="designQr">
-                  <option value="on" selected>Show</option>
-                  <option value="off">Hide</option>
-                </select>
+                <select id="designQr"><option value="on" selected>Show</option><option value="off">Hide</option></select>
               </div>
             </div>
             <div style="margin-top:12px; text-align:right;">
               <button id="applyDesignBtn" class="secondary">Apply Design</button>
             </div>
           </div>
-
           <div class="admin-tab-content" id="tab-des-tab3">
             <div class="settings-grid">
               <div><label>QR Size</label><select id="qrSize"><option>100</option><option selected>150</option><option>200</option></select></div>
@@ -887,7 +593,6 @@
             </div>
             <button id="applyQrBtn" class="secondary" style="margin-top:8px;">Apply</button>
           </div>
-
           <div class="admin-tab-content" id="tab-des-tab4">
             <div class="settings-grid">
               <div><label>Watermark Text</label><input id="wmText" placeholder="SAMPLE / DUPLICATE"></div>
@@ -896,7 +601,6 @@
             </div>
             <button id="applyWmBtn" class="secondary" style="margin-top:8px;">Apply</button>
           </div>
-
           <div class="admin-tab-content" id="tab-des-tab5">
             <div class="settings-grid">
               <div><label>Template</label><select id="templateSelect"><option value="modern">Modern</option><option value="classic">Classic</option><option value="govt">Government</option></select></div>
@@ -904,13 +608,11 @@
             </div>
             <div id="templateList" style="margin-top:10px;"></div>
           </div>
-
           <div class="admin-tab-content" id="tab-des-tab6">
-            <p style="font-size:11px;color:#888;">Design बदलते ही यह preview update होगा।</p>
+            <p style="font-size:11px;color:#888;">Design बदलते ही preview update होगा।</p>
             <div id="livePreviewArea" style="transform:scale(0.8);transform-origin:top left;margin-top:10px;"></div>
             <button id="refreshPreviewBtn" class="secondary" style="margin-top:8px;">Refresh Preview</button>
           </div>
-
           <div class="admin-tab-content" id="tab-des-tab7">
             <div class="admin-search-wrap">
               <input id="customFieldName" placeholder="Field name">
@@ -922,11 +624,9 @@
         </div>
       </div>
 
-      <!-- ================= SECTION 3: FARMER & MASTER DATA ================= -->
       <div class="admin-section" id="sec-master">
         <div class="admin-section-header" onclick="toggleSection('sec-master')">
-          <span>🗂️ Farmer & Master Data</span>
-          <span class="arrow">▶</span>
+          <span>🗂️ Farmer & Master Data</span><span class="arrow">▶</span>
         </div>
         <div class="admin-section-body">
           <div class="admin-tabs-inner">
@@ -936,7 +636,6 @@
             <button class="admin-tab-btn" data-tab="mast-tab4">📅 Expiry</button>
             <button class="admin-tab-btn" data-tab="mast-tab5">📥 Import</button>
           </div>
-
           <div class="admin-tab-content active" id="tab-mast-tab1">
             <div class="admin-search-wrap">
               <input type="text" id="masterDistrict" placeholder="District">
@@ -950,7 +649,6 @@
             </table>
             <button id="clearMasterBtn" class="danger" style="margin-top:10px;padding:6px 12px;">Clear All Master</button>
           </div>
-
           <div class="admin-tab-content" id="tab-mast-tab2">
             <div class="admin-search-wrap">
               <input id="profileSearch" placeholder="Farmer ID / Name">
@@ -958,19 +656,14 @@
             </div>
             <div id="profileResult"></div>
           </div>
-
           <div class="admin-tab-content" id="tab-mast-tab3">
             <div id="galleryGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;"></div>
           </div>
-
           <div class="admin-tab-content" id="tab-mast-tab4">
-            <div class="settings-grid">
-              <div><label>Validity (Years)</label><input id="validityYears" value="5" type="number"></div>
-            </div>
+            <div class="settings-grid"><div><label>Validity (Years)</label><input id="validityYears" value="5" type="number"></div></div>
             <button id="applyValidityBtn" class="secondary" style="margin-top:8px;">Apply to All</button>
             <div id="expiryList" style="margin-top:10px;"></div>
           </div>
-
           <div class="admin-tab-content" id="tab-mast-tab5">
             <p style="font-size:11px;color:#888;">CSV columns: name,father,dob,mobile,aadhaar,farmerId,address</p>
             <input type="file" id="csvImportInput" accept=".csv" style="margin:8px 0;">
@@ -980,11 +673,9 @@
         </div>
       </div>
 
-      <!-- ================= SECTION 4: SETTINGS & SYSTEM ================= -->
       <div class="admin-section" id="sec-settings">
         <div class="admin-section-header" onclick="toggleSection('sec-settings')">
-          <span>⚙️ Settings, Backup & Security</span>
-          <span class="arrow">▶</span>
+          <span>⚙️ Settings, Backup & Security</span><span class="arrow">▶</span>
         </div>
         <div class="admin-section-body">
           <div class="admin-tabs-inner">
@@ -1166,10 +857,9 @@
             <button id="contactSupportBtn" class="secondary" style="margin-top:8px;">📞 Contact Support</button>
           </div>
 
-          <!-- ===== NEW: LINKS MANAGER TAB ===== -->
           <div class="admin-tab-content" id="tab-set-tab18">
             <div class="help-box" style="margin-bottom:10px;">
-              <b>🔗 Links Manager:</b> यहाँ से होम पेज के तीनों बॉक्स (📢 Latest Updates, 📋 Important Forms, 🔗 Other Pages) की लिंक्स का नाम, URL और ऑन/ऑफ स्टेटस बदलें। बदलाव तुरंत होम पेज पर दिखते हैं और localStorage में सेव रहते हैं।
+              <b>🔗 Links Manager:</b> यहाँ से होम पेज के तीनों बॉक्स की लिंक्स का नाम, URL और ऑन/ऑफ स्टेटस बदलें।
             </div>
             <div id="linksManagerArea"></div>
             <div style="margin-top:12px; text-align:right;">
@@ -1177,15 +867,17 @@
               <button id="resetLinksBtn" class="danger" style="margin-left:6px;">↺ Reset to Default</button>
             </div>
           </div>
-
         </div>
       </div>
-
-    </div><!-- /admin-sections -->
+    </div>
   </div>
 </div>
 
 <script>
+/* ================= FIX 1: PDF.js WORKER ================= */
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
 /* ================= GLOBALS ================= */
 let pdfDoc = null, pdfPageCanvas = null, cropRect = null, croppedPhotoData = null;
 const pdfInput = document.getElementById('pdfInput');
@@ -1200,7 +892,7 @@ const generateCardBtn = document.getElementById('generateCardBtn');
 const detailsPanel = document.getElementById('detailsPanel');
 const cardPanel = document.getElementById('cardPanel');
 
-/* ================= DEFAULT LINKS DATA ================= */
+/* ================= LINKS ================= */
 const DEFAULT_LINKS = {
   updates: [
     { text: 'नई सरकारी नौकरी भर्ती 2024', url: '#', on: true },
@@ -1232,38 +924,25 @@ function getLinks() {
   } catch(e) {}
   return JSON.parse(JSON.stringify(DEFAULT_LINKS));
 }
-function setLinks(data) {
-  localStorage.setItem('dreamJoshLinks', JSON.stringify(data));
-}
+function setLinks(data) { localStorage.setItem('dreamJoshLinks', JSON.stringify(data)); }
 
-/* ================= RENDER HOME PAGE LINKS ================= */
 function renderLinks() {
   const links = getLinks();
   const col = document.getElementById('djInfoCol');
   if (!col) return;
-
   function box(title, items) {
     const list = items.filter(i => i.on !== false).map(i =>
       `<li><span class="dot">•</span> <a href="${i.url || '#'}" target="_blank" rel="noopener">${i.text || 'Untitled'}</a></li>`
     ).join('');
-    return `<div class="dj-info-box">
-      <div class="box-title">${title}</div>
-      <ul>${list || '<li style="color:#999;font-size:11px;">कोई लिंक नहीं</li>'}</ul>
-    </div>`;
+    return `<div class="dj-info-box"><div class="box-title">${title}</div><ul>${list || '<li style="color:#999;font-size:11px;">कोई लिंक नहीं</li>'}</ul></div>`;
   }
-
-  col.innerHTML =
-    box('📢 Latest Updates', links.updates) +
-    box('📋 Important Forms', links.forms) +
-    box('🔗 Other Pages', links.pages);
+  col.innerHTML = box('📢 Latest Updates', links.updates) + box('📋 Important Forms', links.forms) + box('🔗 Other Pages', links.pages);
 }
 
-/* ================= RENDER LINKS MANAGER (ADMIN) ================= */
 function renderLinksManager() {
   const area = document.getElementById('linksManagerArea');
   if (!area) return;
   const links = getLinks();
-
   function table(title, key) {
     const rows = links[key].map((item, idx) => `
       <tr>
@@ -1274,63 +953,39 @@ function renderLinksManager() {
         <td><button class="danger" onclick="delLink('${key}',${idx})">Del</button></td>
       </tr>
     `).join('');
-    return `
-      <div style="margin-bottom:14px;">
-        <h4 style="font-size:13px;color:#1a7a4a;margin-bottom:6px;">${title}</h4>
-        <table class="admin-table links-manager-table">
-          <thead><tr><th style="width:30px;">#</th><th>Link Text</th><th>URL</th><th style="width:50px;">Show</th><th style="width:50px;">Del</th></tr></thead>
-          <tbody>${rows || `<tr><td colspan="5" style="text-align:center;">कोई लिंक नहीं</td></tr>`}</tbody>
-        </table>
-        <button class="secondary" style="margin-top:6px;padding:4px 10px;font-size:11px;" onclick="addLink('${key}')">+ Add Link</button>
-      </div>
-    `;
+    return `<div style="margin-bottom:14px;"><h4 style="font-size:13px;color:#1a7a4a;margin-bottom:6px;">${title}</h4>
+      <table class="admin-table links-manager-table"><thead><tr><th style="width:30px;">#</th><th>Link Text</th><th>URL</th><th style="width:50px;">Show</th><th style="width:50px;">Del</th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="5" style="text-align:center;">कोई लिंक नहीं</td></tr>`}</tbody></table>
+      <button class="secondary" style="margin-top:6px;padding:4px 10px;font-size:11px;" onclick="addLink('${key}')">+ Add Link</button></div>`;
   }
-
-  area.innerHTML =
-    table('📢 Latest Updates', 'updates') +
-    table('📋 Important Forms', 'forms') +
-    table('🔗 Other Pages', 'pages');
+  area.innerHTML = table('📢 Latest Updates', 'updates') + table('📋 Important Forms', 'forms') + table('🔗 Other Pages', 'pages');
 }
 
 window.addLink = function(key) {
   const links = getLinks();
   links[key].push({ text: 'New Link', url: '#', on: true });
-  setLinks(links);
-  renderLinksManager();
-  showToast('Link added');
+  setLinks(links); renderLinksManager(); showToast('Link added');
 };
 window.delLink = function(key, idx) {
   if (!confirm('इस link को delete करें?')) return;
-  const links = getLinks();
-  links[key].splice(idx, 1);
-  setLinks(links);
-  renderLinksManager();
-  showToast('Link deleted');
+  const links = getLinks(); links[key].splice(idx, 1);
+  setLinks(links); renderLinksManager(); showToast('Link deleted');
 };
 
 document.getElementById('saveLinksBtn').addEventListener('click', () => {
   const links = getLinks();
-  // collect all inputs
   document.querySelectorAll('#linksManagerArea input').forEach(inp => {
-    const key = inp.dataset.key;
-    const idx = parseInt(inp.dataset.idx);
-    const field = inp.dataset.field;
+    const key = inp.dataset.key, idx = parseInt(inp.dataset.idx), field = inp.dataset.field;
     if (!links[key] || !links[key][idx]) return;
     if (field === 'on') links[key][idx].on = inp.checked;
     else links[key][idx][field] = inp.value.trim();
   });
-  setLinks(links);
-  renderLinks();
-  renderLinksManager();
-  showToast('✅ Links saved! Home page updated.');
-  addLog('Links updated', 'Links Manager');
+  setLinks(links); renderLinks(); renderLinksManager();
+  showToast('✅ Links saved!'); addLog('Links updated', 'Links Manager');
 });
-
 document.getElementById('resetLinksBtn').addEventListener('click', () => {
   if (!confirm('सभी links डिफ़ॉल्ट पर रीसेट करें?')) return;
-  localStorage.removeItem('dreamJoshLinks');
-  renderLinks();
-  renderLinksManager();
+  localStorage.removeItem('dreamJoshLinks'); renderLinks(); renderLinksManager();
   showToast('Links reset to default');
 });
 
@@ -1361,16 +1016,12 @@ function showToast(msg) {
 }
 function getSettings() { return JSON.parse(localStorage.getItem('dreamJoshSettings') || '{}'); }
 
-/* ================= ADMIN SECTION TOGGLE ================= */
-window.toggleSection = function(id) {
-  const sec = document.getElementById(id);
-  sec.classList.toggle('open');
-};
-
 /* ================= ADMIN ================= */
 const adminModal = document.getElementById('adminModal');
 const openAdminBtn = document.getElementById('openAdminBtn');
 const closeAdminBtn = document.getElementById('closeAdminBtn');
+
+window.toggleSection = function(id) { document.getElementById(id).classList.toggle('open'); };
 
 openAdminBtn.addEventListener('click', () => {
   const pw = localStorage.getItem('dreamJoshAdminPassword');
@@ -1381,7 +1032,6 @@ openAdminBtn.addEventListener('click', () => {
 });
 closeAdminBtn.addEventListener('click', () => adminModal.style.display = 'none');
 
-/* Inner tab switching */
 document.querySelectorAll('.admin-tab-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const tabId = btn.dataset.tab;
@@ -1425,11 +1075,10 @@ function initAllTabs() {
   loadPerf(); loadPrintSettings(); loadValSettings(); loadLangSettings();
   loadTheme(); loadWm(); loadQr(); loadLivePreview(); loadTemplates();
   loadUserRole(); loadWaMessage(); loadCloudStatus(); loadPwaStatus();
-  renderLinksManager();
-  updateNotifBadge();
+  renderLinksManager(); updateNotifBadge();
 }
 
-/* ================= TAB: DASHBOARD ================= */
+/* ================= DASHBOARD ================= */
 function loadDash() {
   const cards = getCards();
   const today = new Date().toDateString();
@@ -1438,25 +1087,22 @@ function loadDash() {
   const uniqueAad = new Set(cards.map(c => c.aadhaar).filter(Boolean)).size;
   const pending = cards.filter(c => (c.status || 'Pending') === 'Pending').length;
   const printed = cards.filter(c => c.status === 'Printed').length;
-
   document.getElementById('dashGrid').innerHTML = `
     <div class="dash-card"><div class="num">${cards.length}</div><div class="lbl">Total Cards</div></div>
     <div class="dash-card"><div class="num">${todayCount}</div><div class="lbl">Today</div></div>
     <div class="dash-card"><div class="num">${uniqueMob}</div><div class="lbl">Unique Mobile</div></div>
     <div class="dash-card"><div class="num">${uniqueAad}</div><div class="lbl">Unique Aadhaar</div></div>
     <div class="dash-card"><div class="num">${pending}</div><div class="lbl">Pending</div></div>
-    <div class="dash-card"><div class="num">${printed}</div><div class="lbl">Printed</div></div>
-  `;
+    <div class="dash-card"><div class="num">${printed}</div><div class="lbl">Printed</div></div>`;
   const recent = cards.slice(0, 5);
   document.getElementById('dashRecentBody').innerHTML = recent.length === 0
     ? '<tr><td colspan="4" style="text-align:center;">कोई data नहीं</td></tr>'
     : recent.map(c => `<tr><td>${c.date||'-'}</td><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td><td>${c.status||'Pending'}</td></tr>`).join('');
 }
 
-/* ================= TAB: FARMER DATA ================= */
-let currentPage = 0;
+/* ================= FARMER DATA ================= */
+let currentPage = 0, currentQuery = '';
 const PAGE_SIZE = 20;
-let currentQuery = '';
 
 function loadData(page, query) {
   currentPage = page; currentQuery = query;
@@ -1465,8 +1111,7 @@ function loadData(page, query) {
     const q = query.toLowerCase();
     cards = cards.filter(c => (c.farmerId||'').toLowerCase().includes(q) || (c.name||'').toLowerCase().includes(q) || (c.mobile||'').includes(q));
   }
-  const total = cards.length;
-  const start = page * PAGE_SIZE;
+  const total = cards.length, start = page * PAGE_SIZE;
   const pageCards = cards.slice(start, start + PAGE_SIZE);
   const tbody = document.getElementById('adminTableBody');
   if (pageCards.length === 0) {
@@ -1474,23 +1119,18 @@ function loadData(page, query) {
   } else {
     tbody.innerHTML = pageCards.map((c, i) => {
       const realIdx = start + i;
-      return `<tr>
-        <td>${c.date||'-'}</td><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td><td>${c.mobile||'-'}</td>
+      return `<tr><td>${c.date||'-'}</td><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td><td>${c.mobile||'-'}</td>
         <td><span class="badge badge-${(c.status||'pending').toLowerCase()}">${c.status||'Pending'}</span></td>
-        <td class="admin-actions">
-          <button class="secondary" onclick="editCard(${realIdx})">Edit</button>
-          <button class="danger" onclick="delCard(${realIdx})">Del</button>
-        </td>
-      </tr>`;
+        <td class="admin-actions"><button class="secondary" onclick="editCard(${realIdx})">Edit</button>
+        <button class="danger" onclick="delCard(${realIdx})">Del</button></td></tr>`;
     }).join('');
   }
   const totalPages = Math.ceil(total / PAGE_SIZE);
   const pag = document.getElementById('dataPagination');
   if (totalPages <= 1) { pag.innerHTML = ''; return; }
   let html = '';
-  for (let i = 0; i < totalPages; i++) {
+  for (let i = 0; i < totalPages; i++)
     html += `<button class="${i===page?'secondary':''}" onclick="loadData(${i},'${query.replace(/'/g,"\\'")}')">${i+1}</button>`;
-  }
   pag.innerHTML = html;
 }
 
@@ -1499,21 +1139,15 @@ document.getElementById('adminClearSearchBtn').addEventListener('click', () => {
 
 window.delCard = function(idx) {
   if (!confirm('Delete this record?')) return;
-  const cards = getCards();
-  const card = cards[idx];
-  const trash = getTrash();
+  const cards = getCards(), card = cards[idx], trash = getTrash();
   trash.unshift({ ...card, deletedAt: new Date().toLocaleString() });
-  setTrash(trash);
-  cards.splice(idx, 1);
-  setCards(cards);
+  setTrash(trash); cards.splice(idx, 1); setCards(cards);
   addLog('Card deleted', card.name + ' / ' + card.farmerId);
-  loadData(currentPage, currentQuery);
-  loadDash();
+  loadData(currentPage, currentQuery); loadDash();
 };
 
 window.editCard = function(idx) {
-  const cards = getCards();
-  const c = cards[idx];
+  const cards = getCards(), c = cards[idx];
   if (!c) return;
   document.getElementById('fNameEng').value = c.name || '';
   document.getElementById('fFarmerId').value = c.farmerId || '';
@@ -1528,34 +1162,24 @@ window.editCard = function(idx) {
   showToast('Data loaded into form');
 };
 
-/* ================= TAB: BULK ================= */
+/* ================= BULK ================= */
 function loadBulk() {
   const cards = getCards();
   const tbody = document.getElementById('bulkTableBody');
   if (cards.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">कोई data नहीं</td></tr>'; return; }
-  tbody.innerHTML = cards.map((c, i) => `
-    <tr><td><input type="checkbox" class="bulk-check" data-idx="${i}"></td><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td><td>${c.mobile||'-'}</td></tr>
-  `).join('');
+  tbody.innerHTML = cards.map((c, i) => `<tr><td><input type="checkbox" class="bulk-check" data-idx="${i}"></td><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td><td>${c.mobile||'-'}</td></tr>`).join('');
 }
 document.getElementById('bulkCheckAll').addEventListener('change', (e) => {
   document.querySelectorAll('.bulk-check').forEach(cb => cb.checked = e.target.checked);
 });
-document.getElementById('bulkSelectAll').addEventListener('click', () => {
-  document.querySelectorAll('.bulk-check').forEach(cb => cb.checked = true);
-});
-document.getElementById('bulkClearSel').addEventListener('click', () => {
-  document.querySelectorAll('.bulk-check').forEach(cb => cb.checked = false);
-});
+document.getElementById('bulkSelectAll').addEventListener('click', () => document.querySelectorAll('.bulk-check').forEach(cb => cb.checked = true));
+document.getElementById('bulkClearSel').addEventListener('click', () => document.querySelectorAll('.bulk-check').forEach(cb => cb.checked = false));
 document.getElementById('bulkDeleteBtn').addEventListener('click', () => {
   const checked = [...document.querySelectorAll('.bulk-check:checked')].map(cb => +cb.dataset.idx);
   if (checked.length === 0) { alert('कोई select नहीं'); return; }
   if (!confirm(checked.length + ' records delete करें?')) return;
-  let cards = getCards();
-  const trash = getTrash();
-  checked.sort((a,b) => b-a).forEach(i => {
-    trash.unshift({ ...cards[i], deletedAt: new Date().toLocaleString() });
-    cards.splice(i, 1);
-  });
+  let cards = getCards(); const trash = getTrash();
+  checked.sort((a,b) => b-a).forEach(i => { trash.unshift({ ...cards[i], deletedAt: new Date().toLocaleString() }); cards.splice(i, 1); });
   setTrash(trash); setCards(cards);
   addLog('Bulk delete', checked.length + ' records');
   loadBulk(); loadDash(); showToast(checked.length + ' deleted');
@@ -1578,42 +1202,35 @@ document.getElementById('bulkExportBtn').addEventListener('click', () => {
   downloadFile(header.join(',') + '\n' + rows.join('\n'), 'selected-cards.csv', 'text/csv');
 });
 
-/* ================= TAB: PRINT STATUS ================= */
+/* ================= STATUS ================= */
 function loadStatus() {
   const cards = getCards();
   const tbody = document.getElementById('statusTableBody');
   if (cards.length === 0) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">कोई data नहीं</td></tr>'; return; }
-  tbody.innerHTML = cards.map((c, i) => `
-    <tr>
-      <td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td>
-      <td><span class="badge badge-${(c.status||'pending').toLowerCase()}">${c.status||'Pending'}</span></td>
-      <td>${c.printCount||0}</td>
-      <td class="admin-actions">
-        <button class="secondary" onclick="markStatus(${i},'Printed')">Printed</button>
-        <button class="secondary" onclick="markStatus(${i},'Pending')">Pending</button>
-        <button class="danger" onclick="markStatus(${i},'Error')">Error</button>
-      </td>
-    </tr>
-  `).join('');
+  tbody.innerHTML = cards.map((c, i) => `<tr><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td>
+    <td><span class="badge badge-${(c.status||'pending').toLowerCase()}">${c.status||'Pending'}</span></td>
+    <td>${c.printCount||0}</td>
+    <td class="admin-actions"><button class="secondary" onclick="markStatus(${i},'Printed')">Printed</button>
+    <button class="secondary" onclick="markStatus(${i},'Pending')">Pending</button>
+    <button class="danger" onclick="markStatus(${i},'Error')">Error</button></td></tr>`).join('');
 }
 window.markStatus = function(idx, status) {
   const cards = getCards();
   cards[idx].status = status;
   if (status === 'Printed') cards[idx].printCount = (cards[idx].printCount || 0) + 1;
   cards[idx].lastPrinted = new Date().toLocaleString();
-  setCards(cards);
-  addLog('Status change', cards[idx].name + ' → ' + status);
+  setCards(cards); addLog('Status change', cards[idx].name + ' → ' + status);
   loadStatus(); loadDash();
 };
 
-/* ================= TAB: DUPLICATES ================= */
+/* ================= DUPLICATES ================= */
 function loadDuplicates() {
   const cards = getCards();
   const idMap = {}, aadMap = {}, mobMap = {};
   cards.forEach(c => {
-    if (c.farmerId) { idMap[c.farmerId] = (idMap[c.farmerId]||0)+1; }
-    if (c.aadhaar) { aadMap[c.aadhaar] = (aadMap[c.aadhaar]||0)+1; }
-    if (c.mobile) { mobMap[c.mobile] = (mobMap[c.mobile]||0)+1; }
+    if (c.farmerId) idMap[c.farmerId] = (idMap[c.farmerId]||0)+1;
+    if (c.aadhaar) aadMap[c.aadhaar] = (aadMap[c.aadhaar]||0)+1;
+    if (c.mobile) mobMap[c.mobile] = (mobMap[c.mobile]||0)+1;
   });
   const dupIds = Object.keys(idMap).filter(k => idMap[k] > 1);
   const dupAads = Object.keys(aadMap).filter(k => aadMap[k] > 1);
@@ -1629,21 +1246,16 @@ function loadDuplicates() {
   document.getElementById('dupResults').innerHTML = html;
 }
 
-/* ================= TAB: GALLERY ================= */
+/* ================= GALLERY ================= */
 function loadGallery() {
   const cards = getCards();
   const grid = document.getElementById('galleryGrid');
   const withPhoto = cards.filter(c => c.photo);
   if (withPhoto.length === 0) { grid.innerHTML = '<p style="font-size:12px;color:#888;">कोई photo नहीं</p>'; return; }
-  grid.innerHTML = withPhoto.map(c => `
-    <div style="text-align:center;">
-      <img src="${c.photo}" style="width:80px;height:100px;object-fit:cover;border:1px solid #ccc;border-radius:4px;">
-      <div style="font-size:10px;">${c.name||'-'}</div>
-    </div>
-  `).join('');
+  grid.innerHTML = withPhoto.map(c => `<div style="text-align:center;"><img src="${c.photo}" style="width:80px;height:100px;object-fit:cover;border:1px solid #ccc;border-radius:4px;"><div style="font-size:10px;">${c.name||'-'}</div></div>`).join('');
 }
 
-/* ================= TAB: ANALYTICS ================= */
+/* ================= ANALYTICS ================= */
 function loadAnalytics() {
   const cards = getCards();
   const byMonth = {};
@@ -1672,7 +1284,7 @@ function loadAnalytics() {
   document.getElementById('analyticsCharts').innerHTML = html;
 }
 
-/* ================= TAB: VALIDITY ================= */
+/* ================= EXPIRY ================= */
 function loadExpiry() {
   const cards = getCards();
   const list = document.getElementById('expiryList');
@@ -1693,24 +1305,18 @@ document.getElementById('applyValidityBtn').addEventListener('click', () => {
   loadExpiry(); showToast('Validity set to '+y+' years');
 });
 
-/* ================= TAB: RECYCLE BIN ================= */
+/* ================= RECYCLE ================= */
 function loadRecycle() {
   const trash = getTrash();
   const tbody = document.getElementById('recycleBody');
   if (trash.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">Bin खाली है</td></tr>'; return; }
-  tbody.innerHTML = trash.map((c, i) => `
-    <tr><td>${c.deletedAt||'-'}</td><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td>
-    <td><button class="secondary" onclick="restoreTrash(${i})">Restore</button></td></tr>
-  `).join('');
+  tbody.innerHTML = trash.map((c, i) => `<tr><td>${c.deletedAt||'-'}</td><td>${c.name||'-'}</td><td>${c.farmerId||'-'}</td>
+    <td><button class="secondary" onclick="restoreTrash(${i})">Restore</button></td></tr>`).join('');
 }
 window.restoreTrash = function(i) {
-  const trash = getTrash();
-  const card = trash[i];
-  trash.splice(i, 1);
-  setTrash(trash);
-  const cards = getCards();
-  cards.unshift(card);
-  setCards(cards);
+  const trash = getTrash(), card = trash[i];
+  trash.splice(i, 1); setTrash(trash);
+  const cards = getCards(); cards.unshift(card); setCards(cards);
   addLog('Restored from trash', card.name);
   loadRecycle(); loadDash(); showToast('Restored');
 };
@@ -1719,7 +1325,7 @@ document.getElementById('emptyBinBtn').addEventListener('click', () => {
   setTrash([]); loadRecycle();
 });
 
-/* ================= TAB: ACTIVITY LOG ================= */
+/* ================= ACTIVITY LOG ================= */
 function loadActivity() {
   const log = getLog();
   const tbody = document.getElementById('activityBody');
@@ -1728,11 +1334,10 @@ function loadActivity() {
 }
 document.getElementById('clearLogBtn').addEventListener('click', () => {
   if (!confirm('Log clear करें?')) return;
-  localStorage.removeItem('dreamJoshLog');
-  loadActivity();
+  localStorage.removeItem('dreamJoshLog'); loadActivity();
 });
 
-/* ================= TAB: NOTIFICATIONS ================= */
+/* ================= NOTIFICATIONS ================= */
 function loadNotifications() {
   const notifs = JSON.parse(localStorage.getItem('dreamJoshNotifications') || '[]');
   const list = document.getElementById('notifList');
@@ -1740,8 +1345,7 @@ function loadNotifications() {
   list.innerHTML = notifs.map(n => `<div style="padding:6px;border-bottom:1px solid #eee;font-size:12px;">🔔 ${n.text} <span style="color:#999;font-size:10px;">(${n.time})</span></div>`).join('');
 }
 document.getElementById('clearNotifBtn').addEventListener('click', () => {
-  localStorage.removeItem('dreamJoshNotifications');
-  loadNotifications(); updateNotifBadge();
+  localStorage.removeItem('dreamJoshNotifications'); loadNotifications(); updateNotifBadge();
 });
 function addNotification(text) {
   const notifs = JSON.parse(localStorage.getItem('dreamJoshNotifications') || '[]');
@@ -1757,7 +1361,7 @@ function updateNotifBadge() {
   else { el.style.display = 'none'; }
 }
 
-/* ================= TAB: CUSTOM FIELDS ================= */
+/* ================= CUSTOM FIELDS ================= */
 function loadCustomFields() {
   const fields = JSON.parse(localStorage.getItem('dreamJoshCustomFields') || '[]');
   const tbody = document.getElementById('customFieldsBody');
@@ -1781,7 +1385,7 @@ window.delCustomField = function(i) {
   loadCustomFields();
 };
 
-/* ================= TAB: USER ROLES ================= */
+/* ================= USER ROLE ================= */
 function loadUserRole() {
   const role = localStorage.getItem('dreamJoshUserRole') || 'Admin';
   document.getElementById('currentRole').value = role;
@@ -1795,7 +1399,7 @@ document.getElementById('saveUserRoleBtn').addEventListener('click', () => {
   loadUserRole(); showToast('Role saved');
 });
 
-/* ================= TAB: THEME ================= */
+/* ================= THEME ================= */
 function loadTheme() {
   const mode = localStorage.getItem('dreamJoshTheme') || 'light';
   document.getElementById('themeMode').value = mode;
@@ -1811,12 +1415,10 @@ function applyTheme(mode) {
 }
 document.getElementById('applyThemeBtn').addEventListener('click', () => {
   const m = document.getElementById('themeMode').value;
-  localStorage.setItem('dreamJoshTheme', m);
-  applyTheme(m);
-  showToast('Theme applied: ' + m);
+  localStorage.setItem('dreamJoshTheme', m); applyTheme(m); showToast('Theme applied: ' + m);
 });
 
-/* ================= TAB: SECURITY ================= */
+/* ================= SECURITY ================= */
 function loadSecStatus() {
   const pw = localStorage.getItem('dreamJoshAdminPassword');
   document.getElementById('secStatus').textContent = pw ? '✅ Password set' : '⚠️ No password';
@@ -1833,11 +1435,10 @@ document.getElementById('setPasswordBtn').addEventListener('click', () => {
 });
 document.getElementById('removePasswordBtn').addEventListener('click', () => {
   if (!confirm('Remove password?')) return;
-  localStorage.removeItem('dreamJoshAdminPassword');
-  loadSecStatus();
+  localStorage.removeItem('dreamJoshAdminPassword'); loadSecStatus();
 });
 
-/* ================= TAB: BACKUP ================= */
+/* ================= BACKUP ================= */
 document.getElementById('exportBackupBtn').addEventListener('click', () => {
   const data = {
     cards: getCards(), trash: getTrash(),
@@ -1846,8 +1447,7 @@ document.getElementById('exportBackupBtn').addEventListener('click', () => {
     master: JSON.parse(localStorage.getItem('dreamJoshMaster') || '[]'),
     settings: getSettings(),
     customFields: JSON.parse(localStorage.getItem('dreamJoshCustomFields') || '[]'),
-    links: getLinks(),
-    log: getLog(),
+    links: getLinks(), log: getLog(),
     exportedAt: new Date().toISOString()
   };
   downloadFile(JSON.stringify(data, null, 2), 'farmer-backup-' + Date.now() + '.json', 'application/json');
@@ -1876,8 +1476,7 @@ document.getElementById('importBackupBtn').addEventListener('click', () => {
       if (data.customFields) localStorage.setItem('dreamJoshCustomFields', JSON.stringify(data.customFields));
       if (data.links) setLinks(data.links);
       if (data.log) localStorage.setItem('dreamJoshLog', JSON.stringify(data.log));
-      alert('Restored! Reloading...');
-      location.reload();
+      alert('Restored! Reloading...'); location.reload();
     } catch(err) { alert('Invalid: ' + err.message); }
   };
   reader.readAsText(file);
@@ -1890,7 +1489,7 @@ document.getElementById('clearAllDataBtn').addEventListener('click', () => {
   alert('All data cleared'); location.reload();
 });
 
-/* ================= TAB: ADVANCED STATS ================= */
+/* ================= ADV STATS ================= */
 function loadAdvStats() {
   const cards = getCards();
   if (cards.length === 0) { document.getElementById('advStats').innerHTML = '<p style="font-size:12px;">कोई data नहीं</p>'; return; }
@@ -1900,40 +1499,29 @@ function loadAdvStats() {
   const hours = {};
   dates.forEach(d => { const h = d.getHours(); hours[h] = (hours[h]||0)+1; });
   const topHour = Object.entries(hours).sort((a,b) => b[1]-a[1])[0];
-  document.getElementById('advStats').innerHTML = `
-    <div class="help-box">
-      <b>📈 Stats:</b><br>
-      Total: ${cards.length}<br>
-      First: ${first ? first.toLocaleDateString() : '-'}<br>
-      Last: ${last ? last.toLocaleDateString() : '-'}<br>
-      Top hour: ${topHour ? topHour[0] + ':00 (' + topHour[1] + ' cards)' : '-'}<br>
-      Pending: ${cards.filter(c => (c.status||'Pending') === 'Pending').length}<br>
-      Printed: ${cards.filter(c => c.status === 'Printed').length}
-    </div>
-  `;
+  document.getElementById('advStats').innerHTML = `<div class="help-box">
+    <b>📈 Stats:</b><br>Total: ${cards.length}<br>
+    First: ${first ? first.toLocaleDateString() : '-'}<br>
+    Last: ${last ? last.toLocaleDateString() : '-'}<br>
+    Top hour: ${topHour ? topHour[0] + ':00 (' + topHour[1] + ' cards)' : '-'}<br>
+    Pending: ${cards.filter(c => (c.status||'Pending') === 'Pending').length}<br>
+    Printed: ${cards.filter(c => c.status === 'Printed').length}</div>`;
 }
 
-/* ================= TAB: PERFORMANCE ================= */
+/* ================= PERF ================= */
 function loadPerf() {
   let total = 0;
-  for (let k in localStorage) {
-    if (localStorage.hasOwnProperty(k)) total += localStorage[k].length;
-  }
+  for (let k in localStorage) if (localStorage.hasOwnProperty(k)) total += localStorage[k].length;
   document.getElementById('perfInfo').innerHTML = `<p style="font-size:12px;">Storage used: ${(total/1024).toFixed(2)} KB<br>Keys: ${Object.keys(localStorage).length}</p>`;
 }
 document.getElementById('optimizeBtn').addEventListener('click', () => {
   const trash = getTrash();
   const cutoff = Date.now() - 30*24*60*60*1000;
-  const kept = trash.filter(t => {
-    if (!t.deletedAt) return true;
-    return new Date(t.deletedAt).getTime() > cutoff;
-  });
-  setTrash(kept);
-  showToast('Storage optimized');
-  loadPerf();
+  const kept = trash.filter(t => !t.deletedAt || new Date(t.deletedAt).getTime() > cutoff);
+  setTrash(kept); showToast('Storage optimized'); loadPerf();
 });
 
-/* ================= TAB: PRINT SETTINGS ================= */
+/* ================= PRINT SETTINGS ================= */
 function loadPrintSettings() {
   const s = JSON.parse(localStorage.getItem('dreamJoshPrintSettings') || '{}');
   document.getElementById('printPaper').value = s.paper || 'A4';
@@ -1952,7 +1540,7 @@ document.getElementById('savePrintBtn').addEventListener('click', () => {
   showToast('Print settings saved');
 });
 
-/* ================= TAB: VALIDATION ================= */
+/* ================= VALIDATION ================= */
 function loadValSettings() {
   const s = JSON.parse(localStorage.getItem('dreamJoshValRules') || '{}');
   document.getElementById('valAadhaar').checked = s.aadhaar !== false;
@@ -1971,7 +1559,7 @@ document.getElementById('saveValBtn').addEventListener('click', () => {
   showToast('Validation rules saved');
 });
 
-/* ================= TAB: LANGUAGE ================= */
+/* ================= LANGUAGE ================= */
 function loadLangSettings() {
   const s = JSON.parse(localStorage.getItem('dreamJoshLang') || '{}');
   document.getElementById('adminLang').value = s.admin || 'hi';
@@ -1986,7 +1574,7 @@ document.getElementById('saveLangBtn').addEventListener('click', () => {
   showToast('Language saved');
 });
 
-/* ================= TAB: WATERMARK ================= */
+/* ================= WATERMARK ================= */
 function loadWm() {
   const s = JSON.parse(localStorage.getItem('dreamJoshWatermark') || '{}');
   document.getElementById('wmText').value = s.text || '';
@@ -2003,7 +1591,7 @@ document.getElementById('applyWmBtn').addEventListener('click', () => {
   showToast('Watermark applied');
 });
 
-/* ================= TAB: QR ================= */
+/* ================= QR ================= */
 function loadQr() {
   const s = JSON.parse(localStorage.getItem('dreamJoshQr') || '{}');
   document.getElementById('qrSize').value = s.size || '150';
@@ -2022,34 +1610,31 @@ document.getElementById('applyQrBtn').addEventListener('click', () => {
   showToast('QR settings saved');
 });
 
-/* ================= TAB: LIVE PREVIEW ================= */
+/* ================= LIVE PREVIEW ================= */
 function loadLivePreview() {
   const area = document.getElementById('livePreviewArea');
   const cards = getCards();
   const c = cards[0] || { name: 'Sample', farmerId: '12345', mobile: '9999999999', address: 'Sample Address' };
-  area.innerHTML = `
-    <div style="display:flex;gap:15px;flex-wrap:wrap;">
-      <div class="card" style="position:relative;">
-        <div class="card-header"><div class="logo">🍃 Agri<span>Stack</span></div></div>
-        <div class="card-body" style="flex-direction:column;justify-content:center;">
-          <div style="display:flex;gap:10px;">
-            <div class="photo-box"><span class="placeholder">Photo</span></div>
-            <div class="details-box">
-              <p><b>Name:</b> <span>${c.name||'-'}</span></p>
-              <p><b>Mobile:</b> <span>${c.mobile||'-'}</span></p>
-              <p><b>Farmer ID:</b> <span>${c.farmerId||'-'}</span></p>
-            </div>
+  area.innerHTML = `<div style="display:flex;gap:15px;flex-wrap:wrap;">
+    <div class="card" style="position:relative;">
+      <div class="card-header"><div class="logo">🍃 Agri<span>Stack</span></div></div>
+      <div class="card-body" style="flex-direction:column;justify-content:center;">
+        <div style="display:flex;gap:10px;">
+          <div class="photo-box"><span class="placeholder">Photo</span></div>
+          <div class="details-box">
+            <p><b>Name:</b> <span>${c.name||'-'}</span></p>
+            <p><b>Mobile:</b> <span>${c.mobile||'-'}</span></p>
+            <p><b>Farmer ID:</b> <span>${c.farmerId||'-'}</span></p>
           </div>
         </div>
-        <div class="farmer-id-strip">Farmer ID: ${c.farmerId||'-'}</div>
-        <div class="card-footer"><div class="disclaimer">Preview</div><div class="title">FARMER ID CARD</div></div>
       </div>
-    </div>
-  `;
+      <div class="farmer-id-strip">Farmer ID: ${c.farmerId||'-'}</div>
+      <div class="card-footer"><div class="disclaimer">Preview</div><div class="title">FARMER ID CARD</div></div>
+    </div></div>`;
 }
 document.getElementById('refreshPreviewBtn').addEventListener('click', loadLivePreview);
 
-/* ================= TAB: TEMPLATES ================= */
+/* ================= TEMPLATES ================= */
 function loadTemplates() {
   const templates = JSON.parse(localStorage.getItem('dreamJoshTemplates') || '[]');
   const list = document.getElementById('templateList');
@@ -2072,7 +1657,7 @@ window.delTemplate = function(i) {
   loadTemplates();
 };
 
-/* ================= TAB: WHATSAPP ================= */
+/* ================= WHATSAPP ================= */
 function loadWaMessage() {
   document.getElementById('waMessage').value = localStorage.getItem('dreamJoshWaMsg') || 'आपका Farmer ID Card तैयार है।';
 }
@@ -2081,7 +1666,7 @@ document.getElementById('saveWaBtn').addEventListener('click', () => {
   showToast('Message saved');
 });
 
-/* ================= TAB: CLOUD ================= */
+/* ================= CLOUD ================= */
 function loadCloudStatus() {
   document.getElementById('cloudStatus').textContent = 'Last backup: ' + (localStorage.getItem('dreamJoshLastCloudBackup') || 'Never');
 }
@@ -2092,7 +1677,7 @@ document.getElementById('cloudBackupBtn').addEventListener('click', () => {
   loadCloudStatus();
 });
 
-/* ================= TAB: OFFLINE ================= */
+/* ================= OFFLINE ================= */
 function loadPwaStatus() {
   document.getElementById('pwaStatus').textContent = 'Service worker not registered. Add manifest.json for full PWA.';
 }
@@ -2100,19 +1685,16 @@ document.getElementById('installPwaBtn').addEventListener('click', () => {
   showToast('PWA install requires HTTPS + manifest.json');
 });
 
-/* ================= TAB: HELP ================= */
+/* ================= SUPPORT ================= */
 document.getElementById('contactSupportBtn').addEventListener('click', () => {
   alert('Support: support@dreamjosh.example\n(यह placeholder है)');
 });
 
-/* ================= TAB: ENCRYPTION ================= */
+/* ================= ENCRYPTION ================= */
 document.getElementById('encryptBackupBtn').addEventListener('click', () => {
   const data = JSON.stringify({ cards: getCards(), exportedAt: new Date().toISOString() });
-  const key = 'dreamjosh';
-  let enc = '';
-  for (let i = 0; i < data.length; i++) {
-    enc += String.fromCharCode(data.charCodeAt(i) ^ key.charCodeAt(i % key.length));
-  }
+  const key = 'dreamjosh'; let enc = '';
+  for (let i = 0; i < data.length; i++) enc += String.fromCharCode(data.charCodeAt(i) ^ key.charCodeAt(i % key.length));
   downloadFile(btoa(enc), 'encrypted-backup.enc', 'application/octet-stream');
   showToast('Encrypted backup downloaded');
 });
@@ -2122,36 +1704,171 @@ document.getElementById('decryptBtn').addEventListener('click', () => {
   const reader = new FileReader();
   reader.onload = (e) => {
     try {
-      const raw = atob(e.target.result);
-      const key = 'dreamjosh';
-      let dec = '';
-      for (let i = 0; i < raw.length; i++) {
-        dec += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
-      }
+      const raw = atob(e.target.result); const key = 'dreamjosh'; let dec = '';
+      for (let i = 0; i < raw.length; i++) dec += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
       const data = JSON.parse(dec);
       if (data.cards) setCards(data.cards);
-      alert('Restored! Reloading...');
-      location.reload();
+      alert('Restored! Reloading...'); location.reload();
     } catch(err) { alert('Invalid encrypted file: ' + err.message); }
   };
   reader.readAsText(file);
 });
 
-/* ================= TAB: VERIFY ================= */
+/* ================= VERIFY ================= */
 document.getElementById('verifyBtn').addEventListener('click', () => {
   const q = document.getElementById('verifyInput').value.trim();
   if (!q) { alert('Farmer ID डालें'); return; }
   const cards = getCards();
   const found = cards.filter(c => (c.farmerId||'').includes(q) || (c.name||'').toLowerCase().includes(q.toLowerCase()));
   const res = document.getElementById('verifyResult');
-  if (found.length === 0) {
-    res.innerHTML = '<p style="color:#c94b3f;font-size:13px;">❌ कोई card नहीं मिला</p>';
-  } else {
-    res.innerHTML = found.map(c => `<div class="admin-card-preview"><b>✅ Found:</b> ${c.name} (${c.farmerId})<br><span style="font-size:11px;">${c.mobile} | ${c.address}</span></div>`).join('');
-  }
+  if (found.length === 0) res.innerHTML = '<p style="color:#c94b3f;font-size:13px;">❌ कोई card नहीं मिला</p>';
+  else res.innerHTML = found.map(c => `<div class="admin-card-preview"><b>✅ Found:</b> ${c.name} (${c.farmerId})<br><span style="font-size:11px;">${c.mobile} | ${c.address}</span></div>`).join('');
 });
 
-/* ================= MAIN FLOW (PDF/Crop/Generate) ================= */
+/* ================= MASTER DATA ================= */
+function getMaster() { return JSON.parse(localStorage.getItem('dreamJoshMaster') || '[]'); }
+function setMaster(m) { localStorage.setItem('dreamJoshMaster', JSON.stringify(m)); }
+function loadMasterData() {
+  const master = getMaster();
+  const tbody = document.getElementById('masterTableBody');
+  if (master.length === 0) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;">कोई master data नहीं</td></tr>'; return; }
+  tbody.innerHTML = master.map((m, i) => `<tr><td>${m.district||'-'}</td><td>${m.subDistrict||'-'}</td><td>${m.village||'-'}</td>
+    <td><button class="danger" onclick="delMaster(${i})">Del</button></td></tr>`).join('');
+}
+document.getElementById('addMasterBtn').addEventListener('click', () => {
+  const d = document.getElementById('masterDistrict').value.trim();
+  const sd = document.getElementById('masterSubDistrict').value.trim();
+  const v = document.getElementById('masterVillage').value.trim();
+  if (!d || !v) { alert('District और Village भरें'); return; }
+  const master = getMaster();
+  master.push({ district: d, subDistrict: sd, village: v });
+  setMaster(master);
+  document.getElementById('masterDistrict').value = '';
+  document.getElementById('masterSubDistrict').value = '';
+  document.getElementById('masterVillage').value = '';
+  loadMasterData(); showToast('Master entry added');
+});
+window.delMaster = function(i) {
+  const master = getMaster(); master.splice(i, 1); setMaster(master); loadMasterData();
+};
+document.getElementById('clearMasterBtn').addEventListener('click', () => {
+  if (!confirm('सारा master data clear करें?')) return;
+  setMaster([]); loadMasterData();
+});
+
+/* ================= PROFILE SEARCH ================= */
+document.getElementById('profileSearchBtn').addEventListener('click', () => {
+  const q = document.getElementById('profileSearch').value.trim().toLowerCase();
+  const cards = getCards();
+  const found = cards.filter(c => (c.farmerId||'').toLowerCase().includes(q) || (c.name||'').toLowerCase().includes(q));
+  const res = document.getElementById('profileResult');
+  if (found.length === 0) res.innerHTML = '<p style="font-size:12px;color:#888;">कोई profile नहीं मिला</p>';
+  else res.innerHTML = found.map(c => `<div class="admin-card-preview">
+    <div class="preview-title">${c.name||'-'} (${c.farmerId||'-'})</div>
+    <div style="font-size:11px;">Mobile: ${c.mobile||'-'} | Father: ${c.father||'-'}<br>Address: ${c.address||'-'}</div></div>`).join('');
+});
+
+/* ================= CSV IMPORT ================= */
+document.getElementById('importCsvBtn').addEventListener('click', () => {
+  const file = document.getElementById('csvImportInput').files[0];
+  if (!file) { alert('CSV file चुनें'); return; }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { alert('CSV में header + data होना चाहिए'); return; }
+      const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+      const cards = getCards();
+      let added = 0;
+      for (let i = 1; i < lines.length; i++) {
+        const vals = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g,''));
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = vals[idx] || '');
+        cards.unshift({
+          date: new Date().toLocaleString(),
+          name: obj.name || '', father: obj.father || '',
+          dob: obj.dob || '', mobile: obj.mobile || '',
+          aadhaar: obj.aadhaar || '', farmerId: obj.farmerid || obj.farmerId || '',
+          address: obj.address || '', status: 'Pending', printCount: 0, photo: null
+        });
+        added++;
+      }
+      setCards(cards);
+      document.getElementById('importResult').innerHTML = `<p style="color:#1a7a4a;">✅ ${added} records imported</p>`;
+      addLog('CSV import', added + ' records');
+      showToast(added + ' records imported');
+    } catch(err) { document.getElementById('importResult').innerHTML = `<p style="color:#c94b3f;">❌ ${err.message}</p>`; }
+  };
+  reader.readAsText(file);
+});
+
+/* ================= LABEL APPLY ================= */
+document.getElementById('applyLabelBtn').addEventListener('click', () => {
+  const labels = {
+    logo: document.getElementById('lblLogo').value,
+    name: document.getElementById('lblName').value,
+    father: document.getElementById('lblFather').value,
+    dob: document.getElementById('lblDob').value,
+    mobile: document.getElementById('lblMobile').value,
+    aadhaar: document.getElementById('lblAadhaar').value,
+    farmerIdStrip: document.getElementById('lblFarmerIdStrip').value,
+    footerTitle: document.getElementById('lblFooterTitle').value,
+    footerDisclaimer: document.getElementById('lblFooterDisclaimer').value,
+    address: document.getElementById('lblAddress').value,
+    land1: document.getElementById('lblLand1').value,
+    land2: document.getElementById('lblLand2').value,
+    land3: document.getElementById('lblLand3').value,
+    land4: document.getElementById('lblLand4').value,
+    land5: document.getElementById('lblLand5').value
+  };
+  localStorage.setItem('dreamJoshLabels', JSON.stringify(labels));
+  showToast('Labels applied');
+});
+
+/* ================= DESIGN APPLY ================= */
+document.getElementById('applyDesignBtn').addEventListener('click', () => {
+  const d = {
+    theme: document.getElementById('designTheme').value,
+    logo: document.getElementById('designLogo').value,
+    fontSize: document.getElementById('designFontSize').value,
+    qr: document.getElementById('designQr').value
+  };
+  localStorage.setItem('dreamJoshDesign', JSON.stringify(d));
+  showToast('Design applied');
+});
+
+/* ================= DEFAULT SETTINGS ================= */
+document.getElementById('applySettingsBtn').addEventListener('click', () => {
+  const s = {
+    defaultName: document.getElementById('setDefaultName').value,
+    defaultFather: document.getElementById('setDefaultFather').value,
+    defaultDob: document.getElementById('setDefaultDob').value,
+    defaultMobile: document.getElementById('setDefaultMobile').value,
+    defaultAadhaar: document.getElementById('setDefaultAadhaar').value,
+    defaultFarmerId: document.getElementById('setDefaultFarmerId').value,
+    autoSave: document.getElementById('setAutoSave').value
+  };
+  localStorage.setItem('dreamJoshSettings', JSON.stringify(s));
+  showToast('Settings saved');
+});
+
+/* ================= FILTERS ================= */
+document.getElementById('applyFilterBtn').addEventListener('click', () => {
+  const from = document.getElementById('filterFrom').value;
+  const to = document.getElementById('filterTo').value;
+  const status = document.getElementById('filterStatus').value;
+  const missing = document.getElementById('filterMissing').value;
+  let cards = getCards();
+  if (from) cards = cards.filter(c => c.date && new Date(c.date) >= new Date(from));
+  if (to) cards = cards.filter(c => c.date && new Date(c.date) <= new Date(to + 'T23:59:59'));
+  if (status) cards = cards.filter(c => (c.status||'Pending') === status);
+  if (missing) cards = cards.filter(c => !c[missing]);
+  document.getElementById('filterResult').innerHTML = `<p style="font-size:12px;">Found ${cards.length} records</p>` +
+    cards.slice(0, 10).map(c => `<div style="font-size:11px;">${c.name} — ${c.farmerId}</div>`).join('');
+});
+
+/* ================= MAIN FLOW — FIXES ================= */
 const backToStep1Btn = document.getElementById('backToStep1Btn');
 const backToStep2Btn = document.getElementById('backToStep2Btn');
 const backToStep3Btn = document.getElementById('backToStep3Btn');
@@ -2159,40 +1876,65 @@ backToStep1Btn.onclick = () => { cropPanel.style.display='none'; step1Panel.styl
 backToStep2Btn.onclick = () => { detailsPanel.style.display='none'; cropPanel.style.display='block'; };
 backToStep3Btn.onclick = () => { cardPanel.style.display='none'; detailsPanel.style.display='block'; };
 
+/* PDF load */
 pdfInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
-  statusEl.textContent = 'PDF load...'; progressBar.style.width = '10%';
+  statusEl.textContent = 'PDF load हो रहा है...'; progressBar.style.width = '10%';
   try {
     const buf = await file.arrayBuffer();
     pdfDoc = await pdfjsLib.getDocument({ data: buf }).promise;
-    statusEl.textContent = `PDF load (${pdfDoc.numPages} pages)`;
+    statusEl.textContent = `✅ PDF load (${pdfDoc.numPages} pages)`;
     progressBar.style.width = '20%';
-  } catch(err) { statusEl.textContent = 'Error: ' + err.message; progressBar.style.width = '0%'; }
+  } catch(err) {
+    statusEl.textContent = '❌ Error: ' + err.message;
+    progressBar.style.width = '0%';
+    console.error('PDF load error:', err);
+  }
 });
 
+/* FIX 2: Extract — OCR fail हो तो भी आगे बढ़े */
 extractBtn.addEventListener('click', async () => {
-  if (!pdfDoc) { alert('PDF upload करें'); return; }
-  step1Panel.style.display = 'none'; cropPanel.style.display = 'block';
-  statusEl.textContent = 'OCR...'; progressBar.style.width = '30%';
-  const page = await pdfDoc.getPage(1);
-  const viewport = page.getViewport({ scale: 2 });
-  const canvas = document.createElement('canvas');
-  canvas.width = viewport.width; canvas.height = viewport.height;
-  const ctx = canvas.getContext('2d');
-  await page.render({ canvasContext: ctx, viewport }).promise;
-  pdfPageCanvas = canvas;
-  const dc = document.getElementById('pdfCanvas');
-  dc.width = canvas.width; dc.height = canvas.height;
-  dc.getContext('2d').drawImage(canvas, 0, 0);
-  progressBar.style.width = '40%';
+  if (!pdfDoc) { alert('पहले PDF upload करें'); return; }
+  step1Panel.style.display = 'none';
+  cropPanel.style.display = 'block';
+  statusEl.textContent = 'Page render हो रहा है...';
+  progressBar.style.width = '30%';
+
   try {
-    const { data: { text } } = await Tesseract.recognize(canvas, 'eng+hin');
-    autoFill(text);
+    const page = await pdfDoc.getPage(1);
+    const viewport = page.getViewport({ scale: 2 });
+    const canvas = document.createElement('canvas');
+    canvas.width = viewport.width;
+    canvas.height = viewport.height;
+    await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    pdfPageCanvas = canvas;
+
+    const dc = document.getElementById('pdfCanvas');
+    dc.width = canvas.width;
+    dc.height = canvas.height;
+    dc.getContext('2d').drawImage(canvas, 0, 0);
+    progressBar.style.width = '60%';
+
+    // OCR optional
+    try {
+      statusEl.textContent = 'OCR चल रहा है (थोड़ा समय लगेगा)...';
+      const { data: { text } } = await Tesseract.recognize(canvas, 'eng+hin');
+      autoFill(text);
+      statusEl.textContent = '✅ OCR पूरा। अब photo crop करें।';
+    } catch(ocrErr) {
+      console.warn('OCR skipped:', ocrErr);
+      statusEl.textContent = '⚠️ OCR skip — आप manually details भर सकते हैं।';
+    }
     progressBar.style.width = '100%';
-  } catch(e) { progressBar.style.width = '0%'; }
+  } catch(renderErr) {
+    console.error('Render error:', renderErr);
+    alert('PDF render fail: ' + renderErr.message);
+    progressBar.style.width = '0%';
+  }
 });
 
+/* Auto fill */
 function autoFill(text) {
   const t = text.replace(/\s+/g, ' ').trim();
   const nm = t.match(/(?:name|नाम)\s*[:\-]\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)/i);
@@ -2211,32 +1953,91 @@ function autoFill(text) {
   if (ad) document.getElementById('fAddress').value = ad[1].trim();
 }
 
+/* Crop logic */
 (function initCrop() {
   let drag = false, sx = 0, sy = 0;
   function pos(e) {
     const r = pdfCanvas.getBoundingClientRect();
     const cx = e.touches ? e.touches[0].clientX : e.clientX;
     const cy = e.touches ? e.touches[0].clientY : e.clientY;
-    return { x: (cx-r.left)*(pdfCanvas.width/r.width), y: (cy-r.top)*(pdfCanvas.height/r.height), dx: cx-r.left, dy: cy-r.top };
+    return {
+      x: (cx - r.left) * (pdfCanvas.width / r.width),
+      y: (cy - r.top) * (pdfCanvas.height / r.height),
+      dx: cx - r.left, dy: cy - r.top
+    };
   }
-  function start(e) { e.preventDefault(); drag = true; const p = pos(e); sx = p.dx; sy = p.dy; cropOverlay.style.display='block'; cropOverlay.style.left=sx+'px'; cropOverlay.style.top=sy+'px'; cropOverlay.style.width='0'; cropOverlay.style.height='0'; }
-  function move(e) { if (!drag) return; e.preventDefault(); const p = pos(e); const x = Math.min(p.dx,sx), y = Math.min(p.dy,sy), w = Math.abs(p.dx-sx), h = Math.abs(p.dy-sy); cropOverlay.style.left=x+'px'; cropOverlay.style.top=y+'px'; cropOverlay.style.width=w+'px'; cropOverlay.style.height=h+'px'; }
-  function end() { if (!drag) return; drag = false; const r = pdfCanvas.getBoundingClientRect(); const sxk = pdfCanvas.width/r.width, syk = pdfCanvas.height/r.height; const l = parseFloat(cropOverlay.style.left), t = parseFloat(cropOverlay.style.top), w = parseFloat(cropOverlay.style.width), h = parseFloat(cropOverlay.style.height); if (w<10||h<10) { cropOverlay.style.display='none'; return; } cropRect = { x:l*sxk, y:t*syk, w:w*sxk, h:h*syk }; }
-  pdfCanvas.addEventListener('mousedown', start); pdfCanvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
-  pdfCanvas.addEventListener('touchstart', start, {passive:false}); pdfCanvas.addEventListener('touchmove', move, {passive:false}); pdfCanvas.addEventListener('touchend', end);
+  function start(e) {
+    e.preventDefault();
+    drag = true;
+    const p = pos(e);
+    sx = p.dx; sy = p.dy;
+    cropOverlay.style.display = 'block';
+    cropOverlay.style.left = sx + 'px';
+    cropOverlay.style.top = sy + 'px';
+    cropOverlay.style.width = '0';
+    cropOverlay.style.height = '0';
+  }
+  function move(e) {
+    if (!drag) return;
+    e.preventDefault();
+    const p = pos(e);
+    const x = Math.min(p.dx, sx), y = Math.min(p.dy, sy);
+    const w = Math.abs(p.dx - sx), h = Math.abs(p.dy - sy);
+    cropOverlay.style.left = x + 'px';
+    cropOverlay.style.top = y + 'px';
+    cropOverlay.style.width = w + 'px';
+    cropOverlay.style.height = h + 'px';
+  }
+  function end() {
+    if (!drag) return;
+    drag = false;
+    const r = pdfCanvas.getBoundingClientRect();
+    const sxk = pdfCanvas.width / r.width, syk = pdfCanvas.height / r.height;
+    const l = parseFloat(cropOverlay.style.left);
+    const t = parseFloat(cropOverlay.style.top);
+    const w = parseFloat(cropOverlay.style.width);
+    const h = parseFloat(cropOverlay.style.height);
+    if (w < 10 || h < 10) { cropOverlay.style.display = 'none'; cropRect = null; return; }
+    cropRect = { x: l * sxk, y: t * syk, w: w * sxk, h: h * syk };
+  }
+  pdfCanvas.addEventListener('mousedown', start);
+  pdfCanvas.addEventListener('mousemove', move);
+  window.addEventListener('mouseup', end);
+  pdfCanvas.addEventListener('touchstart', start, { passive: false });
+  pdfCanvas.addEventListener('touchmove', move, { passive: false });
+  pdfCanvas.addEventListener('touchend', end);
 })();
 
+/* FIX 3: Generate card — crop optional */
 generateCardBtn.addEventListener('click', () => {
-  if (!cropRect || !pdfPageCanvas) { alert('Photo select करें'); return; }
-  const out = document.createElement('canvas'); out.width = 1200; out.height = 1440;
-  out.getContext('2d').drawImage(pdfPageCanvas, cropRect.x, cropRect.y, cropRect.w, cropRect.h, 0, 0, 1200, 1440);
-  croppedPhotoData = out.toDataURL('image/jpeg', 1.0);
-  cropPanel.style.display = 'none'; detailsPanel.style.display = 'block';
+  if (!pdfPageCanvas) { alert('पहले PDF render होने दें'); return; }
+  if (!cropRect) {
+    if (!confirm('Photo select नहीं किया। बिना photo के आगे बढ़ें?')) return;
+    croppedPhotoData = null;
+  } else {
+    const out = document.createElement('canvas');
+    out.width = 1200; out.height = 1440;
+    out.getContext('2d').drawImage(
+      pdfPageCanvas,
+      cropRect.x, cropRect.y, cropRect.w, cropRect.h,
+      0, 0, 1200, 1440
+    );
+    croppedPhotoData = out.toDataURL('image/jpeg', 1.0);
+  }
+  cropPanel.style.display = 'none';
+  detailsPanel.style.display = 'block';
 });
 
+/* Skip crop */
+document.getElementById('skipCropBtn').addEventListener('click', () => {
+  croppedPhotoData = null;
+  cropPanel.style.display = 'none';
+  detailsPanel.style.display = 'block';
+});
+
+/* Land rows */
 function addLandRow(data = {}) {
   const tb = document.querySelector('#landTable tbody');
-  if (tb.children.length === 1 && tb.children[0].querySelector('input').value === '') tb.innerHTML = '';
   const tr = document.createElement('tr');
   ['district','subDistrict','village','area','count'].forEach(k => {
     const td = document.createElement('td');
@@ -2246,36 +2047,50 @@ function addLandRow(data = {}) {
     td.appendChild(inp); tr.appendChild(td);
   });
   const tdD = document.createElement('td');
-  const btn = document.createElement('button'); btn.textContent = '✕'; btn.className = 'danger';
-  btn.onclick = () => tr.remove(); tdD.appendChild(btn); tr.appendChild(tdD);
+  const btn = document.createElement('button');
+  btn.textContent = '✕'; btn.className = 'danger';
+  btn.onclick = () => tr.remove();
+  tdD.appendChild(btn); tr.appendChild(tdD);
   tb.appendChild(tr);
 }
 document.getElementById('addLandRow').addEventListener('click', () => addLandRow());
 
+/* FIX 4: Final generate — QR single-line + land filter */
 document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   const s = getSettings();
   const engName = document.getElementById('fNameEng').value.trim() || s.defaultName || 'Naru Meena';
   const hinName = document.getElementById('fNameHin').value.trim();
   document.getElementById('cNameEng').textContent = engName;
   const el = document.getElementById('cNameHin');
-  if (hinName) { el.textContent = '(' + hinName + ')'; el.style.display = 'block'; } else el.style.display = 'none';
-  document.getElementById('cFather').textContent = document.getElementById('fFather').value.trim() || 'Bhera Meena';
-  document.getElementById('cDob').textContent = document.getElementById('fDob').value.trim() || '01/01/1970';
-  document.getElementById('cMobile').textContent = document.getElementById('fMobile').value.trim() || '7413056583';
-  document.getElementById('cAadhaar').textContent = document.getElementById('fAadhaar').value.trim() || '2989 1987 9096';
-  let fId = document.getElementById('fFarmerId').value.trim().replace(/[^A-Z0-9_]/gi,'') || '78691920787';
+  if (hinName) { el.textContent = '(' + hinName + ')'; el.style.display = 'block'; }
+  else el.style.display = 'none';
+  document.getElementById('cFather').textContent = document.getElementById('fFather').value.trim() || s.defaultFather || 'Bhera Meena';
+  document.getElementById('cDob').textContent = document.getElementById('fDob').value.trim() || s.defaultDob || '01/01/1970';
+  const mobile = document.getElementById('fMobile').value.trim() || s.defaultMobile || '7413056583';
+  document.getElementById('cMobile').textContent = mobile;
+  document.getElementById('cAadhaar').textContent = document.getElementById('fAadhaar').value.trim() || s.defaultAadhaar || '2989 1987 9096';
+  let fId = document.getElementById('fFarmerId').value.trim().replace(/[^A-Z0-9_]/gi,'') || s.defaultFarmerId || '78691920787';
   document.getElementById('cFarmerId').textContent = fId;
   document.getElementById('cFarmerIdBack').textContent = fId;
-  document.getElementById('cAddress').textContent = document.getElementById('fAddress').value.trim() || 'ward no- village - samli pathar';
+  const address = document.getElementById('fAddress').value.trim() || 'ward no- village - samli pathar';
+  document.getElementById('cAddress').textContent = address;
 
   const cPhoto = document.getElementById('cPhoto'), ph = document.getElementById('photoPlaceholder');
-  if (croppedPhotoData) { cPhoto.src = croppedPhotoData; cPhoto.style.display='block'; ph.style.display='none'; }
-  else { cPhoto.style.display='none'; ph.style.display='block'; }
+  if (croppedPhotoData) {
+    cPhoto.src = croppedPhotoData;
+    cPhoto.style.display = 'block';
+    ph.style.display = 'none';
+  } else {
+    cPhoto.style.display = 'none';
+    ph.style.display = 'block';
+  }
 
-  const rows = document.querySelectorAll('#landTable tbody tr');
-  let html = '<table class="land-table"><thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>Total Land Area (Hect.)</th><th>No. of Lands</th></tr></thead><tbody>';
+  // Land rows filter (empty rows skip)
+  const rows = [...document.querySelectorAll('#landTable tbody tr')]
+    .filter(tr => [...tr.querySelectorAll('input')].some(i => i.value.trim() !== ''));
   const gA = document.getElementById('fTotalArea').value.trim();
   const gC = document.getElementById('fTotalCount').value.trim();
+  let html = '<table class="land-table"><thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>Total Land Area (Hect.)</th><th>No. of Lands</th></tr></thead><tbody>';
   if (rows.length === 0) {
     html += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td><td>${gA||'0.003571'}</td><td>${gC||'1'}</td></tr>`;
   } else {
@@ -2283,8 +2098,8 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
       const inps = tr.querySelectorAll('input');
       html += '<tr>';
       inps.forEach((i, ci) => {
-        if ((ci===3||ci===4) && gA && gC) html += `<td>${ci===3?gA:gC}</td>`;
-        else html += `<td>${i.value||'-'}</td>`;
+        if ((ci === 3 || ci === 4) && gA && gC) html += `<td>${ci===3?gA:gC}</td>`;
+        else html += `<td>${i.value || '-'}</td>`;
       });
       html += '</tr>';
     });
@@ -2292,18 +2107,25 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   html += '</tbody></table>';
   document.getElementById('cLandTable').innerHTML = html;
 
-  const qr = document.getElementById('qrcodeContainer'); qr.innerHTML = '';
-  new QRCode(qr, { text: `ID: ${fId}\nName: ${engName}`, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+  // QR single line
+  const qr = document.getElementById('qrcodeContainer');
+  qr.innerHTML = '';
+  try {
+    new QRCode(qr, {
+      text: `ID:${fId}|Name:${engName}|Mob:${mobile}`,
+      width: 150, height: 150,
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  } catch(qrErr) { console.warn('QR error:', qrErr); }
 
+  // Save record
   const newCard = {
     date: new Date().toLocaleString(),
-    name: engName, farmerId: fId,
-    mobile: document.getElementById('cMobile').textContent,
+    name: engName, farmerId: fId, mobile,
     father: document.getElementById('cFather').textContent,
     dob: document.getElementById('cDob').textContent,
     aadhaar: document.getElementById('cAadhaar').textContent,
-    address: document.getElementById('cAddress').textContent,
-    status: 'Pending', printCount: 0,
+    address, status: 'Pending', printCount: 0,
     photo: croppedPhotoData
   };
   const cards = getCards();
@@ -2312,10 +2134,12 @@ document.getElementById('finalGenerateBtn').addEventListener('click', () => {
   addLog('Card generated', engName + ' / ' + fId);
   addNotification('New card: ' + engName);
 
-  detailsPanel.style.display = 'none'; cardPanel.style.display = 'block';
+  detailsPanel.style.display = 'none';
+  cardPanel.style.display = 'block';
+  showToast('✅ Card तैयार!');
 });
 
-/* ================= DOWNLOAD/PRINT ================= */
+/* FIX 5: Download — clone attached to body */
 function createA4Clone() {
   const w = document.createElement('div');
   w.style.cssText = 'width:210mm;min-height:297mm;background:#fff;padding:10mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;';
@@ -2326,20 +2150,26 @@ function createA4Clone() {
   return w;
 }
 document.getElementById('downloadPdfBtn').onclick = () => {
-  html2pdf().set({ margin:0, filename:'farmer-card.pdf', image:{type:'jpeg',quality:1}, html2canvas:{scale:4,useCORS:true,backgroundColor:'#fff'}, jsPDF:{unit:'mm',format:'a4',orientation:'portrait'} }).from(createA4Clone()).save();
+  const clone = createA4Clone();
+  clone.style.position = 'fixed';
+  clone.style.left = '-9999px';
+  document.body.appendChild(clone);
+  html2pdf().set({
+    margin: 0,
+    filename: 'farmer-card.pdf',
+    image: { type: 'jpeg', quality: 1 },
+    html2canvas: { scale: 4, useCORS: true, backgroundColor: '#fff' },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  }).from(clone).save().then(() => clone.remove());
 };
 document.getElementById('printBtn').onclick = () => window.print();
 document.getElementById('downloadPvcBtn').onclick = () => {
-  html2canvas(createA4Clone(), { scale:6, useCORS:true, backgroundColor:'#fff' }).then(c => {
-    const a = document.createElement('a'); a.download='farmer-card-pvc.png'; a.href = c.toDataURL('image/png'); a.click();
-  });
+  showToast('PVC print के लिए "Print ID Card" दबाएं और PVC card printer चुनें');
 };
 
 /* ================= INIT ================= */
-addLandRow();
-applyTheme(localStorage.getItem('dreamJoshTheme') || 'light');
-updateNotifBadge();
-renderLinks();  // render home page link boxes from localStorage
+renderLinks();
+loadTheme();
 </script>
 </body>
 </html>
