@@ -5,15 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dream Josh - Farmer ID Card Print</title>
 
-<!-- PDF.js -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<!-- Tesseract -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
-<!-- html2pdf -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-<!-- html2canvas -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<!-- qrcode -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 <style>
@@ -36,7 +31,6 @@
   body.dark-mode .admin-card-preview { background: #3a3a4a; border-color: #555; }
   body.dark-mode .settings-grid input, body.dark-mode .settings-grid select { background: #3a3a4a; color: #e0e0e0; }
 
-  /* ===== HEADER ===== */
   .dj-header {
     background: linear-gradient(135deg, #1a5c3a 0%, #2d8a5a 50%, #1a7a4a 100%);
     color: #fff; padding: 24px 20px 20px; text-align: center;
@@ -62,7 +56,6 @@
   }
   .dj-admin-btn:hover { background: rgba(255,255,255,0.35); }
 
-  /* ===== FOOTER ===== */
   .dj-footer { background: #1a2e24; color: #c8e6d0; padding: 18px 20px 16px; text-align: center; flex-shrink: 0; margin-top: auto; }
   .dj-footer .footer-brand { font-size: 18px; font-weight: 900; color: #fff; letter-spacing: 1px; }
   .dj-footer .footer-tagline { font-size: 12px; margin-top: 3px; color: #8fd4a8; font-style: italic; }
@@ -72,10 +65,8 @@
   .dj-footer .footer-copy { font-size: 10px; margin-top: 10px; color: #6b9a7a; border-top: 1px solid #2a4a38; padding-top: 10px; }
   .dj-footer .footer-disclaimer { font-size: 9px; margin-top: 4px; color: #5a7a68; }
 
-  /* ===== CONTAINER ===== */
   .container { max-width: 1000px; margin: 0 auto; padding: 16px; flex: 1; width: 100%; }
 
-  /* ===== STEP 1 + INFO BOXES ===== */
   .step1-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; align-items: start; }
   @media (max-width: 900px) { .step1-row { grid-template-columns: 1fr; } }
   .step1-row .panel { margin-bottom: 0; }
@@ -105,7 +96,6 @@
   body.dark-mode .dj-info-box li a { color: #8fdfb0; }
   .dj-info-box li .dot { color: #f39c12; font-weight: bold; flex-shrink: 0; }
 
-  /* ===== PANEL ===== */
   .panel { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
   .panel h2 { font-size: 18px; margin-bottom: 15px; color: #1a7a4a; border-bottom: 2px solid #e0f0e8; padding-bottom: 8px; }
 
@@ -153,7 +143,6 @@
   table.input-table input { width: 100%; border: none; background: transparent; padding: 4px; }
   table.input-table input:focus { outline: 1px solid #1a7a4a; background: #fff; }
 
-  /* ======== ID CARD ======== */
   #cardArea {
     display: flex; flex-direction: row; justify-content: space-between;
     gap: 20px; margin-top: 20px; padding: 0 20px; width: 100%; background: #fff;
@@ -231,7 +220,6 @@
     .card { box-shadow: none; page-break-inside: avoid; margin: 0; }
   }
 
-  /* ========== ADMIN ========== */
   .admin-modal {
     display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center;
@@ -874,9 +862,11 @@
 </div>
 
 <script>
-/* ================= FIX 1: PDF.js WORKER ================= */
-pdfjsLib.GlobalWorkerOptions.workerSrc =
-  'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+/* ================= PDF.js WORKER ================= */
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc =
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
 
 /* ================= GLOBALS ================= */
 let pdfDoc = null, pdfPageCanvas = null, cropRect = null, croppedPhotoData = null;
@@ -991,7 +981,22 @@ document.getElementById('resetLinksBtn').addEventListener('click', () => {
 
 /* ================= UTILITIES ================= */
 function getCards() { return JSON.parse(localStorage.getItem('dreamJoshFarmerCards') || '[]'); }
-function setCards(c) { localStorage.setItem('dreamJoshFarmerCards', JSON.stringify(c)); }
+function setCards(c) {
+  try {
+    localStorage.setItem('dreamJoshFarmerCards', JSON.stringify(c));
+    return true;
+  } catch (e) {
+    console.warn('localStorage quota exceeded — photo हटाकर retry:', e);
+    const slim = c.map(x => ({ ...x, photo: null }));
+    try {
+      localStorage.setItem('dreamJoshFarmerCards', JSON.stringify(slim));
+      return true;
+    } catch (e2) {
+      console.error('localStorage save fail:', e2);
+      return false;
+    }
+  }
+}
 function getTrash() { return JSON.parse(localStorage.getItem('dreamJoshTrash') || '[]'); }
 function setTrash(t) { localStorage.setItem('dreamJoshTrash', JSON.stringify(t)); }
 function getLog() { return JSON.parse(localStorage.getItem('dreamJoshLog') || '[]'); }
@@ -1014,7 +1019,10 @@ function showToast(msg) {
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2500);
 }
-function getSettings() { return JSON.parse(localStorage.getItem('dreamJoshSettings') || '{}'); }
+function getSettings() {
+  try { return JSON.parse(localStorage.getItem('dreamJoshSettings') || '{}'); }
+  catch(e) { return {}; }
+}
 
 /* ================= ADMIN ================= */
 const adminModal = document.getElementById('adminModal');
@@ -1045,37 +1053,41 @@ document.querySelectorAll('.admin-tab-btn').forEach(btn => {
     const content = document.getElementById('tab-' + tabId);
     if (content) content.classList.add('active');
 
-    if (tabId === 'dash-tab1') loadDash();
-    if (tabId === 'dash-tab2') loadData(0, '');
-    if (tabId === 'dash-tab3') loadBulk();
-    if (tabId === 'dash-tab4') loadStatus();
-    if (tabId === 'dash-tab5') loadDuplicates();
-    if (tabId === 'dash-tab6') loadRecycle();
-    if (tabId === 'dash-tab7') loadActivity();
-    if (tabId === 'dash-tab8') loadAnalytics();
-    if (tabId === 'dash-tab9') loadAdvStats();
-    if (tabId === 'mast-tab1') loadMasterData();
-    if (tabId === 'mast-tab3') loadGallery();
-    if (tabId === 'mast-tab4') loadExpiry();
-    if (tabId === 'set-tab6') loadNotifications();
-    if (tabId === 'set-tab13') loadTheme();
-    if (tabId === 'set-tab14') loadPerf();
-    if (tabId === 'set-tab16') loadSecStatus();
-    if (tabId === 'set-tab18') renderLinksManager();
-    if (tabId === 'des-tab6') loadLivePreview();
-    if (tabId === 'des-tab5') loadTemplates();
-    if (tabId === 'des-tab7') loadCustomFields();
+    try {
+      if (tabId === 'dash-tab1') loadDash();
+      if (tabId === 'dash-tab2') loadData(0, '');
+      if (tabId === 'dash-tab3') loadBulk();
+      if (tabId === 'dash-tab4') loadStatus();
+      if (tabId === 'dash-tab5') loadDuplicates();
+      if (tabId === 'dash-tab6') loadRecycle();
+      if (tabId === 'dash-tab7') loadActivity();
+      if (tabId === 'dash-tab8') loadAnalytics();
+      if (tabId === 'dash-tab9') loadAdvStats();
+      if (tabId === 'mast-tab1') loadMasterData();
+      if (tabId === 'mast-tab3') loadGallery();
+      if (tabId === 'mast-tab4') loadExpiry();
+      if (tabId === 'set-tab6') loadNotifications();
+      if (tabId === 'set-tab13') loadTheme();
+      if (tabId === 'set-tab14') loadPerf();
+      if (tabId === 'set-tab16') loadSecStatus();
+      if (tabId === 'set-tab18') renderLinksManager();
+      if (tabId === 'des-tab6') loadLivePreview();
+      if (tabId === 'des-tab5') loadTemplates();
+      if (tabId === 'des-tab7') loadCustomFields();
+    } catch(e) { console.warn('Tab load error:', e); }
   });
 });
 
 function initAllTabs() {
-  loadDash(); loadData(0, ''); loadBulk(); loadStatus(); loadDuplicates();
-  loadGallery(); loadAnalytics(); loadExpiry(); loadRecycle(); loadActivity();
-  loadNotifications(); loadCustomFields(); loadSecStatus(); loadAdvStats();
-  loadPerf(); loadPrintSettings(); loadValSettings(); loadLangSettings();
-  loadTheme(); loadWm(); loadQr(); loadLivePreview(); loadTemplates();
-  loadUserRole(); loadWaMessage(); loadCloudStatus(); loadPwaStatus();
-  renderLinksManager(); updateNotifBadge();
+  try {
+    loadDash(); loadData(0, ''); loadBulk(); loadStatus(); loadDuplicates();
+    loadGallery(); loadAnalytics(); loadExpiry(); loadRecycle(); loadActivity();
+    loadNotifications(); loadCustomFields(); loadSecStatus(); loadAdvStats();
+    loadPerf(); loadPrintSettings(); loadValSettings(); loadLangSettings();
+    loadTheme(); loadWm(); loadQr(); loadLivePreview(); loadTemplates();
+    loadUserRole(); loadWaMessage(); loadCloudStatus(); loadPwaStatus();
+    renderLinksManager(); updateNotifBadge();
+  } catch(e) { console.warn('initAllTabs error:', e); }
 }
 
 /* ================= DASHBOARD ================= */
@@ -1868,7 +1880,7 @@ document.getElementById('applyFilterBtn').addEventListener('click', () => {
     cards.slice(0, 10).map(c => `<div style="font-size:11px;">${c.name} — ${c.farmerId}</div>`).join('');
 });
 
-/* ================= MAIN FLOW — FIXES ================= */
+/* ================= MAIN FLOW ================= */
 const backToStep1Btn = document.getElementById('backToStep1Btn');
 const backToStep2Btn = document.getElementById('backToStep2Btn');
 const backToStep3Btn = document.getElementById('backToStep3Btn');
@@ -1876,7 +1888,6 @@ backToStep1Btn.onclick = () => { cropPanel.style.display='none'; step1Panel.styl
 backToStep2Btn.onclick = () => { detailsPanel.style.display='none'; cropPanel.style.display='block'; };
 backToStep3Btn.onclick = () => { cardPanel.style.display='none'; detailsPanel.style.display='block'; };
 
-/* PDF load */
 pdfInput.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -1893,7 +1904,6 @@ pdfInput.addEventListener('change', async (e) => {
   }
 });
 
-/* FIX 2: Extract — OCR fail हो तो भी आगे बढ़े */
 extractBtn.addEventListener('click', async () => {
   if (!pdfDoc) { alert('पहले PDF upload करें'); return; }
   step1Panel.style.display = 'none';
@@ -1916,7 +1926,6 @@ extractBtn.addEventListener('click', async () => {
     dc.getContext('2d').drawImage(canvas, 0, 0);
     progressBar.style.width = '60%';
 
-    // OCR optional
     try {
       statusEl.textContent = 'OCR चल रहा है (थोड़ा समय लगेगा)...';
       const { data: { text } } = await Tesseract.recognize(canvas, 'eng+hin');
@@ -1934,7 +1943,6 @@ extractBtn.addEventListener('click', async () => {
   }
 });
 
-/* Auto fill */
 function autoFill(text) {
   const t = text.replace(/\s+/g, ' ').trim();
   const nm = t.match(/(?:name|नाम)\s*[:\-]\s*([A-Za-z]+(?:\s+[A-Za-z]+)*)/i);
@@ -1953,7 +1961,6 @@ function autoFill(text) {
   if (ad) document.getElementById('fAddress').value = ad[1].trim();
 }
 
-/* Crop logic */
 (function initCrop() {
   let drag = false, sx = 0, sy = 0;
   function pos(e) {
@@ -1967,8 +1974,7 @@ function autoFill(text) {
     };
   }
   function start(e) {
-    e.preventDefault();
-    drag = true;
+    e.preventDefault(); drag = true;
     const p = pos(e);
     sx = p.dx; sy = p.dy;
     cropOverlay.style.display = 'block';
@@ -1978,8 +1984,7 @@ function autoFill(text) {
     cropOverlay.style.height = '0';
   }
   function move(e) {
-    if (!drag) return;
-    e.preventDefault();
+    if (!drag) return; e.preventDefault();
     const p = pos(e);
     const x = Math.min(p.dx, sx), y = Math.min(p.dy, sy);
     const w = Math.abs(p.dx - sx), h = Math.abs(p.dy - sy);
@@ -1989,8 +1994,7 @@ function autoFill(text) {
     cropOverlay.style.height = h + 'px';
   }
   function end() {
-    if (!drag) return;
-    drag = false;
+    if (!drag) return; drag = false;
     const r = pdfCanvas.getBoundingClientRect();
     const sxk = pdfCanvas.width / r.width, syk = pdfCanvas.height / r.height;
     const l = parseFloat(cropOverlay.style.left);
@@ -2008,7 +2012,6 @@ function autoFill(text) {
   pdfCanvas.addEventListener('touchend', end);
 })();
 
-/* FIX 3: Generate card — crop optional */
 generateCardBtn.addEventListener('click', () => {
   if (!pdfPageCanvas) { alert('पहले PDF render होने दें'); return; }
   if (!cropRect) {
@@ -2016,26 +2019,24 @@ generateCardBtn.addEventListener('click', () => {
     croppedPhotoData = null;
   } else {
     const out = document.createElement('canvas');
-    out.width = 1200; out.height = 1440;
+    out.width = 600; out.height = 720;
     out.getContext('2d').drawImage(
       pdfPageCanvas,
       cropRect.x, cropRect.y, cropRect.w, cropRect.h,
-      0, 0, 1200, 1440
+      0, 0, 600, 720
     );
-    croppedPhotoData = out.toDataURL('image/jpeg', 1.0);
+    croppedPhotoData = out.toDataURL('image/jpeg', 0.85);
   }
   cropPanel.style.display = 'none';
   detailsPanel.style.display = 'block';
 });
 
-/* Skip crop */
 document.getElementById('skipCropBtn').addEventListener('click', () => {
   croppedPhotoData = null;
   cropPanel.style.display = 'none';
   detailsPanel.style.display = 'block';
 });
 
-/* Land rows */
 function addLandRow(data = {}) {
   const tb = document.querySelector('#landTable tbody');
   const tr = document.createElement('tr');
@@ -2055,91 +2056,124 @@ function addLandRow(data = {}) {
 }
 document.getElementById('addLandRow').addEventListener('click', () => addLandRow());
 
-/* FIX 4: Final generate — QR single-line + land filter */
+/* ================= FINAL GENERATE — ROBUST ================= */
 document.getElementById('finalGenerateBtn').addEventListener('click', () => {
-  const s = getSettings();
-  const engName = document.getElementById('fNameEng').value.trim() || s.defaultName || 'Naru Meena';
-  const hinName = document.getElementById('fNameHin').value.trim();
-  document.getElementById('cNameEng').textContent = engName;
-  const el = document.getElementById('cNameHin');
-  if (hinName) { el.textContent = '(' + hinName + ')'; el.style.display = 'block'; }
-  else el.style.display = 'none';
-  document.getElementById('cFather').textContent = document.getElementById('fFather').value.trim() || s.defaultFather || 'Bhera Meena';
-  document.getElementById('cDob').textContent = document.getElementById('fDob').value.trim() || s.defaultDob || '01/01/1970';
-  const mobile = document.getElementById('fMobile').value.trim() || s.defaultMobile || '7413056583';
-  document.getElementById('cMobile').textContent = mobile;
-  document.getElementById('cAadhaar').textContent = document.getElementById('fAadhaar').value.trim() || s.defaultAadhaar || '2989 1987 9096';
-  let fId = document.getElementById('fFarmerId').value.trim().replace(/[^A-Z0-9_]/gi,'') || s.defaultFarmerId || '78691920787';
-  document.getElementById('cFarmerId').textContent = fId;
-  document.getElementById('cFarmerIdBack').textContent = fId;
-  const address = document.getElementById('fAddress').value.trim() || 'ward no- village - samli pathar';
-  document.getElementById('cAddress').textContent = address;
-
-  const cPhoto = document.getElementById('cPhoto'), ph = document.getElementById('photoPlaceholder');
-  if (croppedPhotoData) {
-    cPhoto.src = croppedPhotoData;
-    cPhoto.style.display = 'block';
-    ph.style.display = 'none';
-  } else {
-    cPhoto.style.display = 'none';
-    ph.style.display = 'block';
-  }
-
-  // Land rows filter (empty rows skip)
-  const rows = [...document.querySelectorAll('#landTable tbody tr')]
-    .filter(tr => [...tr.querySelectorAll('input')].some(i => i.value.trim() !== ''));
-  const gA = document.getElementById('fTotalArea').value.trim();
-  const gC = document.getElementById('fTotalCount').value.trim();
-  let html = '<table class="land-table"><thead><tr><th>District</th><th>Sub District</th><th>Village</th><th>Total Land Area (Hect.)</th><th>No. of Lands</th></tr></thead><tbody>';
-  if (rows.length === 0) {
-    html += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td><td>${gA||'0.003571'}</td><td>${gC||'1'}</td></tr>`;
-  } else {
-    rows.forEach(tr => {
-      const inps = tr.querySelectorAll('input');
-      html += '<tr>';
-      inps.forEach((i, ci) => {
-        if ((ci === 3 || ci === 4) && gA && gC) html += `<td>${ci===3?gA:gC}</td>`;
-        else html += `<td>${i.value || '-'}</td>`;
-      });
-      html += '</tr>';
-    });
-  }
-  html += '</tbody></table>';
-  document.getElementById('cLandTable').innerHTML = html;
-
-  // QR single line
-  const qr = document.getElementById('qrcodeContainer');
-  qr.innerHTML = '';
   try {
-    new QRCode(qr, {
-      text: `ID:${fId}|Name:${engName}|Mob:${mobile}`,
-      width: 150, height: 150,
-      correctLevel: QRCode.CorrectLevel.M
-    });
-  } catch(qrErr) { console.warn('QR error:', qrErr); }
+    const s = getSettings();
 
-  // Save record
-  const newCard = {
-    date: new Date().toLocaleString(),
-    name: engName, farmerId: fId, mobile,
-    father: document.getElementById('cFather').textContent,
-    dob: document.getElementById('cDob').textContent,
-    aadhaar: document.getElementById('cAadhaar').textContent,
-    address, status: 'Pending', printCount: 0,
-    photo: croppedPhotoData
-  };
-  const cards = getCards();
-  cards.unshift(newCard);
-  setCards(cards);
-  addLog('Card generated', engName + ' / ' + fId);
-  addNotification('New card: ' + engName);
+    const engName = (document.getElementById('fNameEng').value || '').trim() || s.defaultName || 'Naru Meena';
+    const hinName = (document.getElementById('fNameHin').value || '').trim();
+    const father  = (document.getElementById('fFather').value || '').trim() || s.defaultFather || 'Bhera Meena';
+    const dob     = (document.getElementById('fDob').value || '').trim() || s.defaultDob || '01/01/1970';
+    const mobile  = (document.getElementById('fMobile').value || '').trim() || s.defaultMobile || '7413056583';
+    const aadhaar = (document.getElementById('fAadhaar').value || '').trim() || s.defaultAadhaar || '2989 1987 9096';
+    const fId     = ((document.getElementById('fFarmerId').value || '').trim().replace(/[^A-Z0-9_]/gi,'')) || s.defaultFarmerId || '78691920787';
+    const address = (document.getElementById('fAddress').value || '').trim() || 'ward no- village - samli pathar';
 
-  detailsPanel.style.display = 'none';
-  cardPanel.style.display = 'block';
-  showToast('✅ Card तैयार!');
+    document.getElementById('cNameEng').textContent = engName;
+    const elHin = document.getElementById('cNameHin');
+    if (hinName) { elHin.textContent = '(' + hinName + ')'; elHin.style.display = 'block'; }
+    else elHin.style.display = 'none';
+
+    document.getElementById('cFather').textContent  = father;
+    document.getElementById('cDob').textContent     = dob;
+    document.getElementById('cMobile').textContent  = mobile;
+    document.getElementById('cAadhaar').textContent = aadhaar;
+    document.getElementById('cFarmerId').textContent     = fId;
+    document.getElementById('cFarmerIdBack').textContent = fId;
+    document.getElementById('cAddress').textContent      = address;
+
+    const cPhoto = document.getElementById('cPhoto');
+    const ph     = document.getElementById('photoPlaceholder');
+    if (croppedPhotoData) {
+      cPhoto.src = croppedPhotoData;
+      cPhoto.style.display = 'block';
+      ph.style.display = 'none';
+    } else {
+      cPhoto.removeAttribute('src');
+      cPhoto.style.display = 'none';
+      ph.style.display = 'block';
+    }
+
+    const rows = [...document.querySelectorAll('#landTable tbody tr')]
+      .filter(tr => [...tr.querySelectorAll('input')].some(i => (i.value || '').trim() !== ''));
+    const gA = (document.getElementById('fTotalArea').value || '').trim();
+    const gC = (document.getElementById('fTotalCount').value || '').trim();
+
+    let landHtml = '<table class="land-table"><thead><tr>' +
+      '<th>District</th><th>Sub District</th><th>Village</th>' +
+      '<th>Total Land Area (Hect.)</th><th>No. of Lands</th>' +
+      '</tr></thead><tbody>';
+    if (rows.length === 0) {
+      landHtml += `<tr><td>PRATAPGARH</td><td>PRATAPGARH</td><td>Pratapgarh</td>` +
+                  `<td>${gA || '0.003571'}</td><td>${gC || '1'}</td></tr>`;
+    } else {
+      rows.forEach(tr => {
+        const inps = tr.querySelectorAll('input');
+        landHtml += '<tr>';
+        inps.forEach((i, ci) => {
+          if ((ci === 3 || ci === 4) && gA && gC) {
+            landHtml += `<td>${ci === 3 ? gA : gC}</td>`;
+          } else {
+            landHtml += `<td>${(i.value || '-')}</td>`;
+          }
+        });
+        landHtml += '</tr>';
+      });
+    }
+    landHtml += '</tbody></table>';
+    document.getElementById('cLandTable').innerHTML = landHtml;
+
+    const qrBox = document.getElementById('qrcodeContainer');
+    qrBox.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      try {
+        new QRCode(qrBox, {
+          text: `ID:${fId}|Name:${engName}|Mob:${mobile}`,
+          width: 150, height: 150,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (qrErr) {
+        console.warn('QR generate fail:', qrErr);
+        qrBox.innerHTML = '<span style="font-size:7px;color:#999;">QR</span>';
+      }
+    } else {
+      console.warn('QRCode library missing');
+      qrBox.innerHTML = '<span style="font-size:7px;color:#999;">QR</span>';
+    }
+
+    try {
+      const newCard = {
+        date: new Date().toLocaleString(),
+        name: engName, farmerId: fId, mobile, father, dob, aadhaar, address,
+        status: 'Pending', printCount: 0,
+        photo: croppedPhotoData || null
+      };
+      const cards = getCards();
+      cards.unshift(newCard);
+      const ok = setCards(cards);
+      if (ok) {
+        addLog('Card generated', engName + ' / ' + fId);
+        addNotification('New card: ' + engName);
+      } else {
+        showToast('⚠️ Record save नहीं हुआ (storage full), लेकिन card बन गया');
+      }
+    } catch (quotaErr) {
+      console.warn('Save error:', quotaErr);
+    }
+
+    detailsPanel.style.display = 'none';
+    cardPanel.style.display = 'block';
+    cardPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('✅ Card तैयार!');
+
+  } catch (err) {
+    console.error('FINAL GENERATE ERROR:', err);
+    alert('Card generate करने में error:\n' + err.message + '\n\nConsole (F12) देखें।');
+  }
 });
 
-/* FIX 5: Download — clone attached to body */
+/* ================= DOWNLOAD / PRINT ================= */
 function createA4Clone() {
   const w = document.createElement('div');
   w.style.cssText = 'width:210mm;min-height:297mm;background:#fff;padding:10mm;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;';
