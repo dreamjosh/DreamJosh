@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>दैनिक प्रेरणा - Motivational Quotes</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .container {
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+    max-width: 500px;
+    width: 100%;
+    padding: 30px;
+    text-align: center;
+  }
+  h1 { color:#764ba2; font-size: 24px; margin-bottom: 10px; }
+  .subtitle { color:#666; font-size: 14px; margin-bottom: 25px; }
+  .login-box input {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-radius: 12px;
+    font-size: 16px;
+    margin-bottom: 15px;
+    outline: none;
+    transition: 0.3s;
+  }
+  .login-box input:focus { border-color:#764ba2; }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color:#fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(118,75,162,0.4); }
+  .hidden { display: none; }
+  .quote-card {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color:#fff;
+    padding: 30px 20px;
+    border-radius: 16px;
+    margin: 20px 0;
+    box-shadow: 0 10px 25px rgba(245,87,108,0.3);
+  }
+  .quote-text {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-bottom: 15px;
+  }
+  .quote-author { font-size: 14px; opacity: 0.9; }
+  .date-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.3);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    margin-bottom: 15px;
+  }
+  .refresh-btn {
+    background: #fff;
+    color: #764ba2;
+    border: 2px solid #764ba2;
+    margin-top: 15px;
+    padding: 12px;
+    width: 100%;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .refresh-btn:hover { background: #764ba2; color:#fff; }
+  .welcome { color:#28a745; font-weight: bold; margin-bottom: 10px; }
+  .loading { color:#764ba2; font-size: 14px; }
+  .logout { background:#eee; color:#333; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🌟 दैनिक प्रेरणा 🌟</h1>
+  <p class="subtitle">हर दिन एक नई सोच, एक नई ऊर्जा</p>
+
+  <!-- Login Box -->
+  <div id="loginBox" class="login-box">
+    <input type="tel" id="phone" placeholder="📱 अपना मोबाइल नंबर डालें" maxlength="10">
+    <button class="btn" onclick="login()">लॉगिन करें</button>
+  </div>
+
+  <!-- Quote Box -->
+  <div id="quoteBox" class="hidden">
+    <p class="welcome" id="welcomeMsg"></p>
+    <div class="quote-card">
+      <div class="date-badge" id="dateBadge"></div>
+      <div class="quote-text" id="quoteText">लोड हो रहा है...</div>
+      <div class="quote-author" id="quoteAuthor"></div>
+    </div>
+    <button class="refresh-btn" onclick="getNewQuote()">🔄 नया Quote लाएं</button>
+    <button class="refresh-btn logout" onclick="logout()">लॉगआउट</button>
+  </div>
+</div>
+
+<script>
+// ====== Local Quotes Database (AI-style auto selection) ======
+const quotes = [
+  { text: "सपने वो नहीं जो हम सोते हुए देखते हैं, सपने वो हैं जो हमें सोने नहीं देते।", author: "डॉ. ए.पी.जे. अब्दुल कलाम" },
+  { text: "सफलता का कोई शॉर्टकट नहीं होता, मेहनत ही एकमात्र रास्ता है।", author: "अज्ञात" },
+  { text: "जो आप सोचते हैं, वही बन जाते हैं।", author: "बुद्ध" },
+  { text: "अपने डर का सामना करो, वहीं तुम्हारी जीत छिपी है।", author: "अज्ञात" },
+  { text: "छोटी-छोटी कोशिशें ही बड़ी सफलता बनती हैं।", author: "अज्ञात" },
+  { text: "हार मान लेना ही असली हार है, हार कर भी उठना ही असली जीत है।", author: "अज्ञात" },
+  { text: "आज का काम कल पर मत छोड़ो, वक्त किसी का इंतजार नहीं करता।", author: "अज्ञात" },
+  { text: "मंजिल मिले न मिले, ये मेरे हौसले तो कम नहीं होंगे।", author: "अज्ञात" },
+  { text: "बड़ा सोचो, बड़ा करो, और कभी पीछे मत देखो।", author: "अज्ञात" },
+  { text: "मेहनत इतनी खामोशी से करो कि सफलता शोर मचा दे।", author: "अज्ञात" },
+  { text: "जीवन में जो मिला है उसका आभार मानो, जो चाहिए उसके लिए मेहनत करो।", author: "अज्ञात" },
+  { text: "गिरना भी जरूरी है, तभी उठने की ताकत आती है।", author: "अज्ञात" },
+  { text: "अपने आप पर विश्वास रखो, तुम सब कुछ कर सकते हो।", author: "अज्ञात" },
+  { text: "समय की कदर करो, क्योंकि बीता हुआ समय वापस नहीं आता।", author: "अज्ञात" },
+  { text: "हर सुबह एक नया अवसर है, उसे बर्बाद मत करो।", author: "अज्ञात" },
+  { text: "कोशिश करने वालों की कभी हार नहीं होती।", author: "हरिवंश राय बच्चन" },
+  { text: "जहाँ चाह वहाँ राह।", author: "अज्ञात" },
+  { text: "मन के हारे हार है, मन के जीते जीत।", author: "अज्ञात" },
+  { text: "सफल लोग असफलता से सीखते हैं, हारते नहीं।", author: "अज्ञात" },
+  { text: "आज का दिन तुम्हारे जीवन का सबसे अच्छा दिन बनाओ।", author: "अज्ञात" }
+];
+
+// ====== Login Logic ======
+function login() {
+  const phone = document.getElementById('phone').value.trim();
+  if (phone.length !== 10 || !/^\d+$/.test(phone)) {
+    alert('कृपया 10 अंकों का सही मोबाइल नंबर डालें।');
+    return;
+  }
+  localStorage.setItem('userPhone', phone);
+  showQuoteScreen(phone);
+}
+
+function logout() {
+  localStorage.removeItem('userPhone');
+  document.getElementById('quoteBox').classList.add('hidden');
+  document.getElementById('loginBox').classList.remove('hidden');
+}
+
+function showQuoteScreen(phone) {
+  document.getElementById('loginBox').classList.add('hidden');
+  document.getElementById('quoteBox').classList.remove('hidden');
+  document.getElementById('welcomeMsg').textContent = '🙏 स्वागत है, ' + phone.slice(0,2) + 'XXXXXX' + phone.slice(-2);
+  getDailyQuote();
+}
+
+// ====== AI-style Daily Quote (Date-based auto selection) ======
+function getDailyQuote() {
+  const today = new Date();
+  const dateStr = today.toLocaleDateString('hi-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('dateBadge').textContent = '📅 ' + dateStr;
+
+  // AI-style: date se unique index banao (same din same quote)
+  const seed = today.getFullYear()*10000 + (today.getMonth()+1)*100 + today.getDate();
+  const index = seed % quotes.length;
+  const q = quotes[index];
+  document.getElementById('quoteText').textContent = '"' + q.text + '"';
+  document.getElementById('quoteAuthor').textContent = '— ' + q.author;
+}
+
+function getNewQuote() {
+  // Random new quote (AI-style variety)
+  const index = Math.floor(Math.random() * quotes.length);
+  const q = quotes[index];
+  document.getElementById('quoteText').textContent = '"' + q.text + '"';
+  document.getElementById('quoteAuthor').textContent = '— ' + q.author;
+}
+
+// ====== Auto Login on page load ======
+window.onload = function() {
+  const savedPhone = localStorage.getItem('userPhone');
+  if (savedPhone) {
+    showQuoteScreen(savedPhone);
+  }
+};
+</script>
+</body>
+</html>
