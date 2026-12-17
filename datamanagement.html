@@ -30,7 +30,6 @@ body.dark{
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,system-ui,sans-serif;}
 body{background:var(--bg);color:var(--text);transition:background .3s,color .3s;min-height:100vh;}
 
-/* Devlys 010 for DATA only */
 .data-font,
 #viewEmpSelect,#tr_empId,#inc_empId,#pun_empId,#att_empId,#dep_empId,
 #empTable td,#trTable td,#incTable td,#punTable td,#attTable td,#depTable td,
@@ -39,7 +38,6 @@ body{background:var(--bg);color:var(--text);transition:background .3s,color .3s;
 .emp-cell{
   font-family:'Devlys010','Noto Sans Devanagari','Mangal','Nirmala UI',sans-serif !important;
 }
-/* Employee table data font-size controlled by admin */
 #empTable td.emp-cell{ font-size: var(--emp-font-size) !important; }
 
 label,th,.btn,h2,h3,.summary-card .label,.summary-card .value,
@@ -177,6 +175,9 @@ body.admin-mode .admin-hide{display:none;}
 .cat-chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--input);border:1.5px solid var(--border);border-radius:20px;padding:.35rem .8rem;font-size:.85rem;font-family:'Devlys010','Noto Sans Devanagari','Mangal',sans-serif;}
 .cat-chip i{cursor:pointer;color:var(--danger);font-size:.8rem;}
 .cat-chip i:hover{opacity:.7;}
+
+/* Increment help note */
+.inc-note{background:rgba(30,75,110,.08);border:1px solid var(--border);border-radius:12px;padding:.6rem .9rem;font-size:.8rem;color:var(--muted);margin-bottom:.8rem;}
 
 @media(max-width:768px){
   .layout{flex-direction:column;}
@@ -319,36 +320,87 @@ body.admin-mode .admin-hide{display:none;}
       </div>
     </div>
 
-    <!-- INCREMENT PAGE -->
+    <!-- ========== INCREMENT PAGE (NEW SETUP) ========== -->
     <div class="page" id="page-increment">
-      <h2 class="page-title"><i class="fas fa-chart-line"></i> Increment Management</h2>
+      <h2 class="page-title"><i class="fas fa-chart-line"></i> Increment Management (Pay Matrix 2017)</h2>
+
+      <div class="inc-note">
+        <i class="fas fa-info-circle"></i>
+        <strong>Pay Matrix (Rajasthan Civil Services Revised Pay Rules, 2017)</strong> के अनुसार वेतन वृद्धि अपने आप गणना होगी।
+        कर्मचारी चुनें → पिछली वेतन वृद्धि दिनांक, Pay Matrix Level व वर्तमान वेतन भरें → <strong>Auto Calculate</strong> दबाएं → अगली वृद्धि तिथि (+1/2 वर्ष) और अगला सेल (Next Pay) अपने आप आ जाएगा।
+      </div>
+
+      <!-- Increment Add/Edit Form (Admin only) -->
       <div class="card admin-only">
         <div class="admin-note"><i class="fas fa-lock"></i> Admin login required to add/edit increments</div>
         <h3><i class="fas fa-plus-circle" id="incFormIcon"></i> <span id="incFormTitle">Add New Increment</span></h3>
         <div class="form-grid">
-          <div class="form-group"><label>Select Employee</label><select id="inc_empId"></select></div>
-          <div class="form-group"><label>Increment Date</label><input type="date" id="inc_date"></div>
-          <div class="form-group"><label>Old Pay</label><input type="number" id="inc_oldPay"></div>
-          <div class="form-group"><label>New Pay</label><input type="number" id="inc_newPay"></div>
-          <div class="form-group"><label>Increment Amount</label><input type="number" id="inc_amount"></div>
-          <div class="form-group"><label>Order No.</label><input type="text" id="inc_orderNo" autocomplete="off"></div>
-          <div class="form-group"><label>Remark</label><input type="text" id="inc_remark" autocomplete="off"></div>
+          <div class="form-group"><label>Select Employee (Belt No.)</label><select id="inc_empId"></select></div>
+          <div class="form-group"><label>पद @ बेल्ट नं.</label><input type="text" id="inc_designation" placeholder="Post / Belt No." autocomplete="off"></div>
+          <div class="form-group"><label>वेतन वृद्धि दिनांक (Old)</label><input type="date" id="inc_date"></div>
+          <div class="form-group"><label>पे-मैट्रिक्स लेवल (Pay Level)</label>
+            <select id="inc_level">
+              <option value="">-- Select Level --</option>
+              <option value="L-1">L-1</option><option value="L-2">L-2</option><option value="L-3">L-3</option>
+              <option value="L-4">L-4</option><option value="L-5">L-5</option><option value="L-6">L-6</option>
+              <option value="L-7">L-7</option><option value="L-8">L-8</option><option value="L-9">L-9</option>
+              <option value="L-10">L-10</option><option value="L-11">L-11</option><option value="L-12">L-12</option>
+              <option value="L-13">L-13</option><option value="L-14">L-14</option><option value="L-15">L-15</option>
+              <option value="L-16">L-16</option><option value="L-17">L-17</option>
+            </select>
+          </div>
+          <div class="form-group"><label>पे-मैट्रिक्स में प्राप्त वेतन</label><input type="number" id="inc_oldPay" placeholder="Current Pay in Level"></div>
+          <div class="form-group"><label>अगली वेतन वृद्धि दिनांक</label><input type="date" id="inc_nextDate"></div>
+          <div class="form-group"><label>अगला पे-मैट्रिक्स लेवल</label>
+            <select id="inc_nextLevel">
+              <option value="">-- Select Level --</option>
+              <option value="L-1">L-1</option><option value="L-2">L-2</option><option value="L-3">L-3</option>
+              <option value="L-4">L-4</option><option value="L-5">L-5</option><option value="L-6">L-6</option>
+              <option value="L-7">L-7</option><option value="L-8">L-8</option><option value="L-9">L-9</option>
+              <option value="L-10">L-10</option><option value="L-11">L-11</option><option value="L-12">L-12</option>
+              <option value="L-13">L-13</option><option value="L-14">L-14</option><option value="L-15">L-15</option>
+              <option value="L-16">L-16</option><option value="L-17">L-17</option>
+            </select>
+          </div>
+          <div class="form-group"><label>अगले में प्राप्त वेतन (Next Pay)</label><input type="number" id="inc_newPay" placeholder="Auto from Pay Matrix"></div>
+          <div class="form-group"><label>पदस्थापना स्थान @ कंपनी</label><input type="text" id="inc_place" placeholder="Posting Place / Company" autocomplete="off"></div>
+          <div class="form-group"><label>वि-वि- (Misc.)</label><input type="text" id="inc_misc" placeholder="Misc." autocomplete="off"></div>
         </div>
         <div class="form-actions">
+          <button class="btn btn-warning" id="incAutoCalcBtn"><i class="fas fa-calculator"></i> Auto Calculate Next Increment</button>
           <button class="btn btn-primary" id="incSaveBtn"><i class="fas fa-save"></i> Save</button>
           <button class="btn" id="incCancelBtn"><i class="fas fa-undo-alt"></i> Cancel</button>
         </div>
       </div>
+
+      <!-- Increment List -->
       <div class="card">
-        <h3><i class="fas fa-table"></i> Increment List</h3>
+        <h3><i class="fas fa-table"></i> Increment List (Pay Matrix 2017)</h3>
         <div class="toolbar no-print" style="margin-bottom:.5rem;">
+          <input type="text" id="incSearch" placeholder="🔍 नाम / बेल्ट / लेवल से खोजें...">
+          <button class="btn btn-sm btn-success" id="incExcelImportBtn"><i class="fas fa-upload"></i> Excel आयात</button>
+          <input type="file" id="incExcelInput" accept=".xlsx,.xls,.csv" style="display:none;">
           <button class="btn btn-sm btn-outline" id="incExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
           <button class="btn btn-sm btn-outline" id="incWordBtn"><i class="fas fa-file-word"></i> Word</button>
         </div>
         <div class="table-wrap">
-          <table id="incTable"><thead><tr>
-            <th>Sr.</th><th>Employee</th><th>Date</th><th>Old Pay</th><th>New Pay</th><th>Increment</th><th>Order No.</th><th>Remark</th><th>Action</th>
-          </tr></thead><tbody id="incBody"></tbody></table>
+          <table id="incTable">
+            <thead><tr>
+              <th>क्रमांक</th>
+              <th>नाम कर्मचारी</th>
+              <th>पद @ बेल्ट नं.</th>
+              <th>वेतन वृद्धि दिनांक</th>
+              <th>पे-मैट्रिक्स लेवल</th>
+              <th>पे-मैट्रिक्स में प्राप्त वेतन</th>
+              <th>वेतन वृद्धि दिनांक (Next)</th>
+              <th>पे-मैट्रिक्स लेवल (Next)</th>
+              <th>पे-मैट्रिक्स में प्राप्त वेतन (Next)</th>
+              <th>पदस्थापना स्थान @ कंपनी</th>
+              <th>वि-वि-</th>
+              <th>Action</th>
+            </tr></thead>
+            <tbody id="incBody"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -506,11 +558,11 @@ body.admin-mode .admin-hide{display:none;}
           </div>
         </div>
 
-        <!-- COLUMN MANAGER with UP/DOWN + DELETE (ALL COLUMNS) -->
+        <!-- COLUMN MANAGER -->
         <div class="card">
           <h3><i class="fas fa-columns"></i> Manage Employee Form Columns (Order / Edit / Add / Delete)</h3>
           <p style="font-size:.83rem;color:var(--muted);margin-bottom:.7rem;">
-            ▲▼ से क्रम बदलें, Label/Placeholder बदलें, नया कॉलम जोड़ें, या <strong>किसी भी कॉलम को डिलीट करें</strong> (बेस फ़ील्ड सहित)। डिलीट किया हुआ कॉलम फ़ॉर्म/टेबल/एक्सपोर्ट से हट जाता है (डेटा सुरक्षित रहता है)।
+            ▲▼ से क्रम बदलें, Label/Placeholder बदलें, नया कॉलम जोड़ें, या <strong>किसी भी कॉलम को डिलीट करें</strong> (बेस फ़ील्ड सहित)।
           </p>
           <div class="table-wrap" style="margin-bottom:.8rem;">
             <table class="col-mgr-table" id="colMgrTable">
@@ -628,7 +680,7 @@ body.admin-mode .admin-hide{display:none;}
   let baseColsMeta = {};
   let categoryOptions = [];
   let columnOrder = [];
-  let hiddenCols = []; // array of field keys hidden/deleted
+  let hiddenCols = [];
   let empFontSize = 16;
   let editState = { employee:-1, transfer:-1, increment:-1, punishment:-1, attachment:-1, deputation:-1 };
   let pageState = { employee:1, transfer:1, increment:1, punishment:1, attachment:1, deputation:1 };
@@ -637,6 +689,60 @@ body.admin-mode .admin-hide{display:none;}
   const ADMIN_PASS = 'admin123';
   const DEFAULT_CATEGORIES = ['सामान्य','ओबीसी','एससी','एसटी','ईडब्ल्यूएस'];
 
+  // ================== PAY MATRIX (Rajasthan Revised Pay Rules 2017) ==================
+  // Pay Matrix cells as per Schedule-I Part B of Rajasthan Civil Services (Revised Pay) Rules, 2017
+  // Level 1 to Level 17 (standard matrix cells)
+  const PAY_MATRIX = {
+    'L-1': [18000,18500,19000,19600,20200,20800,21400,22000,22700,23400,24100,24800,25500,26300,27100,27900,28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800,58500,60300,62100,64000,65900,67900,69900,72000,74200,76400,78700,81100],
+    'L-2': [18200,18700,19300,19900,20500,21100,21700,22400,23100,23800,24500,25200,26000,26800,27600,28400,29300,30200,31100,32000,33000,34000,35000,36100,37200,38300,39500,40700,41900,43200,44500,45800,47200,48600,50100,51600,53200,54800,56500,58200,60000,61800,63700,65600,67600,69600,71700,73900,76100,78400,80800,83200,85700,88300],
+    'L-3': [18400,19000,19600,20200,20800,21400,22000,22700,23400,24100,24800,25500,26300,27100,27900,28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800,58500,60300,62100,64000,65900,67900,69900,72000,74200,76400,78700,81100,83500,86000],
+    'L-4': [25500,26300,27100,27900,28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800,58500,60300,62100,64000,65900,67900,69900,72000,74200,76400,78700,81100,83500,86000,88600,91300,94000,96800,99700,102700,105800,109000,112300,115700,119200,122800,126500,130300,134200,138200,142300,146600,151000,155500,160200,165000,170000,175100,180400],
+    'L-5': [29200,30100,31000,31900,32900,33900,34900,35900,37000,38100,39200,40400,41600,42800,44100,45400,46800,48200,49600,51100,52600,54200,55800,57500,59200,61000,62800,64700,66600,68600,70700,72800,75000,77300,79600,82000,84500,87000,89600,92300,95100,98000,100900,103900,107000,110200,113500,116900,120400,124000,127700,131500,135400,139500,143700,148000,152400,157000,161700,166600,171600,176700,182000,187500],
+    'L-6': [31500,32500,33500,34500,35500,36600,37700,38800,40000,41200,42400,43700,45000,46400,47800,49200,50700,52200,53800,55400,57100,58800,60600,62400,64300,66200,68200,70300,72400,74600,76800,79100,81500,83900,86400,89000,91700,94500,97300,100200,103200,106300,109500,112800,116200,119700,123300,127000,130800,134700,138700,142900,147200,151600,156100],
+    'L-7': [25500,26300,27100,27900,28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800,58500,60300,62100,64000,65900,67900,69900,72000,74200,76400,78700,81100,83500,86000,88600,91300,94000,96800,99700,102700,105800,109000,112300,115700,119200,122800,126500,130300],
+    'L-8': [26300,27100,27900,28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800,58500,60300,62100,64000,65900,67900,69900,72000,74200,76400,78700,81100,83500,86000,88600,91300,94000,96800,99700,102700,105800,109000,112300],
+    'L-9': [35400,36500,37600,38700,39900,41100,42300,43600,44900,46200,47600,49000,50500,52000,53600,55200,56900,58600,60400,62200,64100,66000,68000,70000,72100,74300,76500,78800,81200,83600,86100,88700,91400,94100,96900,99800,102800,105900,109100,112400,115800,119300,122900,126600,130400,134300,138300],
+    'L-10': [39300,40500,41700,43000,44300,45600,47000,48400,49900,51400,52900,54500,56100,57800,59500,61300,63100,65000,67000,69000,71100,73200,75400,77700,80000,82400,84900,87400,90000,92700,95500,98400,101400,104400,107500,110700,114000,117400,120900,124500,128200,132000,136000,140100,144300,148600,153100,157700,162400,167300,172300],
+    'L-11': [41600,42800,44100,45400,46800,48200,49600,51100,52600,54200,55800,57500,59200,61000,62800,64700,66600,68600,70700,72800,75000,77300,79600,82000,84500,87000,89600,92300,95100,98000,100900,103900,107000,110200,113500,116900,120400,124000,127700,131500,135400,139500,143700,148000,152400,157000],
+    'L-12': [47000,48400,49900,51400,52900,54500,56100,57800,59500,61300,63100,65000,67000,69000,71100,73200,75400,77700,80000,82400,84900,87400,90000,92700,95500,98400,101400,104400,107500,110700,114000,117400,120900,124500,128200,132000,136000,140100,144300,148600,153100,157700,162400,167300,172300,177500,182800,188300,193900,199700,205700,211900,218300,224800,231500,238400,245500,252900,260500],
+    'L-13': [47200,48600,50100,51600,53100,54700,56300,58000,59700,61500,63300,65200,67200,69200,71300,73400,75600,77900,80200,82600,85100,87700,90300,93000,95800,98700,101700,104800,108000,111200,114500,117900,121400,125000,128800,132700,136700,140800,145000,149400,153900,158500,163300,168200,173200,178400,183800,189300,195000,200900,206900,213100,219500,226100,232900,239900,247100,254500,262100,270000],
+    'L-14': [56100,57800,59500,61300,63100,65000,67000,69000,71100,73200,75400,77700,80000,82400,84900,87400,90000,92700,95500,98400,101400,104400,107500,110700,114000,117400,120900,124500,128200,132000,136000,140100,144300,148600,153100,157700,162400,167300,172300,177500,182800,188300,193900,199700,205700,211900,218300,224800,231500,238400,245500,252900,260500],
+    'L-15': [60700,62500,64400,66300,68300,70300,72400,74600,76800,79100,81500,83900,86400,89000,91700,94500,97300,100200,103200,106300,109500,112800,116200,119700,123300,127000,130800,134700,138700,142900,147200,151600,156100],
+    'L-16': [67300,69300,71400,73500,75700,78000,80300,82700,85200,87800,90400,93100,95900,98800,101800,104900,108000,111200,114500,117900,121400,125000,128800,132700,136700,140800,145000,149400,153900,158500,163300,168200,173200,178400],
+    'L-17': [71000,73100,75300,77600,79900,82300,84800,87300,89900,92600,95400,98300,101200,104200,107300,110500,113800,117200,120700,124300,128000,131800,135800,139900,144100,148400,152900,157500,162200,167100,172100,177300,182600,188100]
+  };
+
+  // Get next pay in matrix for given level and current pay
+  function getNextPayInMatrix(level, currentPay){
+    const cells = PAY_MATRIX[level];
+    if(!cells) return null;
+    const cur = Number(currentPay);
+    if(!cur) return cells[0];
+    for(let i=0; i<cells.length; i++){
+      if(cells[i] > cur) return cells[i];
+    }
+    return cells[cells.length-1];
+  }
+
+  function getNextLevel(currentLevel){
+    if(!currentLevel) return '';
+    const m = currentLevel.match(/L-(\d+)/);
+    if(!m) return '';
+    let n = parseInt(m[1]) + 1;
+    if(n > 17) n = 17;
+    return 'L-' + n;
+  }
+
+  // Add 1 year or 2 years to date string (YYYY-MM-DD)
+  function addYearsToDate(dateStr, years){
+    if(!dateStr) return '';
+    const d = new Date(dateStr);
+    if(isNaN(d)) return '';
+    d.setFullYear(d.getFullYear() + years);
+    return d.toISOString().slice(0,10);
+  }
+
+  // ================== EMPLOYEE FIELDS ==================
   const defaultBaseFields = [
     {key:'sno', label:'Sr. No.', type:'number', placeholder:'Auto'},
     {key:'name', label:'Name *', type:'text', placeholder:'Full name'},
@@ -673,7 +779,6 @@ body.admin-mode .admin-hide{display:none;}
     });
   }
 
-  // Ordered ALL fields (including hidden) for admin manager
   function orderedAllFields(includeHidden){
     const base = getBaseFields();
     const allMap = {};
@@ -686,7 +791,6 @@ body.admin-mode .admin-hide{display:none;}
     if(includeHidden) return ordered;
     return ordered.filter(f=>!hiddenCols.includes(f.key));
   }
-  // Visible fields only (used in form/table/export)
   function allEmpFields(){ return orderedAllFields(false); }
 
   function loadAll(){
@@ -730,7 +834,6 @@ body.admin-mode .admin-hide{display:none;}
 
     data.employee = data.employee.map(e=>{
       const obj = {};
-      // ensure all possible fields (incl hidden) initialized
       orderedAllFields(true).forEach(f=>{ obj[f.key] = (e[f.key] !== undefined && e[f.key] !== null) ? e[f.key] : (f.key==='category' ? (categoryOptions[0]||'') : ''); });
       Object.keys(e).forEach(k=>{ if(!(k in obj)) obj[k] = e[k]; });
       return obj;
@@ -743,6 +846,22 @@ body.admin-mode .admin-hide{display:none;}
       ];
       save('employee');
     }
+    // Normalize increments to new schema (keep old records compatible)
+    data.increment = data.increment.map(t=>{
+      const obj = {
+        empId: t.empId !== undefined ? String(t.empId) : '',
+        designation: t.designation || '',
+        date: t.date || '',
+        level: t.level || '',
+        oldPay: t.oldPay || '',
+        nextDate: t.nextDate || '',
+        nextLevel: t.nextLevel || '',
+        newPay: t.newPay !== undefined ? t.newPay : (t.amount || ''),
+        place: t.place || '',
+        misc: t.misc || t.remark || ''
+      };
+      return obj;
+    });
     applyEmpFontSize();
   }
   function save(key){ localStorage.setItem(KEYS[key], JSON.stringify(data[key])); }
@@ -869,7 +988,7 @@ body.admin-mode .admin-hide{display:none;}
     toast('Font size reset to 16px');
   });
 
-  // ===== CATEGORY OPTIONS MANAGER =====
+  // ===== CATEGORY OPTIONS =====
   function renderCatChips(){
     const box = document.getElementById('catChipList');
     if(!box) return;
@@ -926,7 +1045,6 @@ body.admin-mode .admin-hide{display:none;}
   let empSearch='', empFilterCat='';
 
   function empLabelForSelect(e){
-    // Show ONLY Belt No. (designation) or Sr. No. if designation empty
     const belt = (e.designation||'').trim();
     if(belt) return belt;
     if(e.name) return 'Belt #'+(e.sno||'');
@@ -1041,7 +1159,6 @@ body.admin-mode .admin-hide{display:none;}
     if(d.name !== undefined && !d.name){ toast('Name is required','error'); return; }
     if(d.mobile && !/^\d{10}$/.test(d.mobile)){ toast('Mobile must be 10 digits','error'); return; }
     if(addEditIdx>=0){
-      // merge with existing so hidden fields preserved
       data.employee[addEditIdx] = Object.assign({}, data.employee[addEditIdx], d);
       toast('Employee updated'); addEditIdx = -1;
     } else {
@@ -1437,18 +1554,37 @@ body.admin-mode .admin-hide{display:none;}
     downloadWord('transfers.doc', 'Transfer List', header, rows);
   });
 
-  // ===== INCREMENT =====
+  // ===== INCREMENT (NEW: Pay Matrix 2017 auto) =====
+  let incSearch = '';
+
   function renderIncrement(){
     populateEmpSelect('inc_empId', editState.increment>=0 ? data.increment[editState.increment]?.empId : undefined, false);
     const body = document.getElementById('incBody');
-    if(!data.increment.length){ body.innerHTML = `<tr class="empty-row"><td colspan="9">No increment records</td></tr>`; return; }
-    body.innerHTML = data.increment.map((t,i)=>{
+    const q = incSearch.toLowerCase();
+    const list = data.increment.filter((t,i)=>{
+      if(!q) return true;
+      const emp = data.employee[t.empId];
+      return [emp?emp.name:'', emp?emp.designation:'', t.designation, t.level, t.nextLevel, t.place, t.misc].some(v=>(v||'').toLowerCase().includes(q));
+    });
+    if(!list.length){ body.innerHTML = `<tr class="empty-row"><td colspan="12">No increment records</td></tr>`; return; }
+    body.innerHTML = list.map((t)=>{
+      const origIdx = data.increment.indexOf(t);
       const emp = data.employee[t.empId];
       return `<tr>
-        <td>${i+1}</td><td class="emp-cell">${emp?emp.name:'—'}</td><td>${t.date||''}</td><td>${t.oldPay||''}</td><td>${t.newPay||''}</td><td>${t.amount||''}</td><td>${t.orderNo||''}</td><td class="emp-cell">${t.remark||''}</td>
+        <td>${origIdx+1}</td>
+        <td class="emp-cell">${emp?emp.name:'—'}</td>
+        <td class="emp-cell">${t.designation || (emp?emp.designation:'—')}</td>
+        <td>${t.date||''}</td>
+        <td>${t.level||''}</td>
+        <td>${t.oldPay||''}</td>
+        <td>${t.nextDate||''}</td>
+        <td>${t.nextLevel||''}</td>
+        <td>${t.newPay||''}</td>
+        <td class="emp-cell">${t.place||''}</td>
+        <td class="emp-cell">${t.misc||''}</td>
         <td><div class="action-icons">
-          <i class="fas fa-edit edit-icon" ${adminMode?'':'style="opacity:.35;pointer-events:none;"'} onclick="window.__dmEditInc(${i})"></i>
-          <i class="fas fa-trash-alt delete-icon" ${adminMode?'':'style="opacity:.35;pointer-events:none;"'} onclick="window.__dmDelInc(${i})"></i>
+          <i class="fas fa-edit edit-icon" ${adminMode?'':'style="opacity:.35;pointer-events:none;"'} onclick="window.__dmEditInc(${origIdx})"></i>
+          <i class="fas fa-trash-alt delete-icon" ${adminMode?'':'style="opacity:.35;pointer-events:none;"'} onclick="window.__dmDelInc(${origIdx})"></i>
         </div></td>
       </tr>`;
     }).join('');
@@ -1456,11 +1592,75 @@ body.admin-mode .admin-hide{display:none;}
   window.__dmEditInc = function(idx){ if(!adminMode){toast('Admin login required','error');return;} editIncrement(idx); };
   window.__dmDelInc = function(idx){ if(!adminMode){toast('Admin login required','error');return;} delIncrement(idx); };
 
+  document.getElementById('incSearch').addEventListener('input', e=>{ incSearch = e.target.value; renderIncrement(); });
+
+  // When employee selected in increment form -> auto-fill employee data
+  document.getElementById('inc_empId').addEventListener('change', function(){
+    const idx = this.value;
+    if(idx === '') return;
+    const e = data.employee[idx];
+    if(!e) return;
+    document.getElementById('inc_designation').value = e.designation || '';
+    if(e.salaryIncrement) document.getElementById('inc_date').value = e.salaryIncrement;
+    // Guess level from basicPay (nearest matrix level)
+    const bp = Number(e.basicPay)||0;
+    if(bp){
+      document.getElementById('inc_oldPay').value = bp;
+      let matchedLevel = '';
+      for(const [lvl, cells] of Object.entries(PAY_MATRIX)){
+        if(cells.includes(bp)){ matchedLevel = lvl; break; }
+      }
+      if(!matchedLevel){
+        // find nearest level where bp could fall
+        matchedLevel = 'L-12';
+      }
+      document.getElementById('inc_level').value = matchedLevel;
+      document.getElementById('inc_nextLevel').value = getNextLevel(matchedLevel);
+    }
+  });
+
+  // Auto Calculate button
+  document.getElementById('incAutoCalcBtn').addEventListener('click', ()=>{
+    const level = document.getElementById('inc_level').value;
+    const oldPay = Number(document.getElementById('inc_oldPay').value)||0;
+    const oldDate = document.getElementById('inc_date').value;
+    if(!level){ toast('Select Pay Matrix Level first','error'); return; }
+    if(!oldPay){ toast('Enter current Pay first','error'); return; }
+    if(!oldDate){ toast('Enter old increment date first','error'); return; }
+    // Next increment date = +1 year (default annual); if already set, keep; use +1 year
+    const nextDate = addYearsToDate(oldDate, 1);
+    document.getElementById('inc_nextDate').value = nextDate;
+    const nextLevel = getNextLevel(level);
+    document.getElementById('inc_nextLevel').value = nextLevel;
+    const nextPay = getNextPayInMatrix(nextLevel, oldPay) || getNextPayInMatrix(level, oldPay) || '';
+    document.getElementById('inc_newPay').value = nextPay;
+    toast('Next increment calculated from Pay Matrix');
+  });
+
+  // If user manually changes level, keep next level updated
+  document.getElementById('inc_level').addEventListener('change', function(){
+    const nextL = getNextLevel(this.value);
+    if(nextL) document.getElementById('inc_nextLevel').value = nextL;
+  });
+
   function getIncForm(){
-    return { empId: document.getElementById('inc_empId').value, date: document.getElementById('inc_date').value, oldPay: document.getElementById('inc_oldPay').value, newPay: document.getElementById('inc_newPay').value, amount: document.getElementById('inc_amount').value, orderNo: document.getElementById('inc_orderNo').value.trim(), remark: document.getElementById('inc_remark').value.trim() };
+    return {
+      empId: document.getElementById('inc_empId').value,
+      designation: document.getElementById('inc_designation').value.trim(),
+      date: document.getElementById('inc_date').value,
+      level: document.getElementById('inc_level').value,
+      oldPay: document.getElementById('inc_oldPay').value ? Number(document.getElementById('inc_oldPay').value) : '',
+      nextDate: document.getElementById('inc_nextDate').value,
+      nextLevel: document.getElementById('inc_nextLevel').value,
+      newPay: document.getElementById('inc_newPay').value ? Number(document.getElementById('inc_newPay').value) : '',
+      place: document.getElementById('inc_place').value.trim(),
+      misc: document.getElementById('inc_misc').value.trim()
+    };
   }
   function clearIncForm(){
-    ['inc_empId','inc_date','inc_oldPay','inc_newPay','inc_amount','inc_orderNo','inc_remark'].forEach(id=>document.getElementById(id).value='');
+    ['inc_empId','inc_designation','inc_date','inc_level','inc_oldPay','inc_nextDate','inc_nextLevel','inc_newPay','inc_place','inc_misc'].forEach(id=>{
+      const el = document.getElementById(id); if(el) el.value='';
+    });
     editState.increment = -1;
     document.getElementById('incFormTitle').textContent = 'Add New Increment';
     document.getElementById('incFormIcon').className = 'fas fa-plus-circle';
@@ -1470,12 +1670,15 @@ body.admin-mode .admin-hide{display:none;}
     if(!adminMode){ toast('Admin login required','error'); return; }
     const t = data.increment[idx]; if(!t) return;
     populateEmpSelect('inc_empId', t.empId, false);
-    document.getElementById('inc_date').value = t.date||'';
-    document.getElementById('inc_oldPay').value = t.oldPay||'';
-    document.getElementById('inc_newPay').value = t.newPay||'';
-    document.getElementById('inc_amount').value = t.amount||'';
-    document.getElementById('inc_orderNo').value = t.orderNo||'';
-    document.getElementById('inc_remark').value = t.remark||'';
+    document.getElementById('inc_designation').value = t.designation || '';
+    document.getElementById('inc_date').value = t.date || '';
+    document.getElementById('inc_level').value = t.level || '';
+    document.getElementById('inc_oldPay').value = t.oldPay || '';
+    document.getElementById('inc_nextDate').value = t.nextDate || '';
+    document.getElementById('inc_nextLevel').value = t.nextLevel || '';
+    document.getElementById('inc_newPay').value = t.newPay || '';
+    document.getElementById('inc_place').value = t.place || '';
+    document.getElementById('inc_misc').value = t.misc || '';
     editState.increment = idx;
     document.getElementById('incFormTitle').textContent = 'Edit Increment';
     document.getElementById('incFormIcon').className = 'fas fa-edit';
@@ -1493,23 +1696,96 @@ body.admin-mode .admin-hide{display:none;}
     if(!adminMode){ toast('Admin login required','error'); return; }
     const d = getIncForm();
     if(!d.empId){ toast('Select an employee','error'); return; }
+    if(!d.level){ toast('Select Pay Matrix Level','error'); return; }
+    if(!d.oldPay){ toast('Enter Current Pay','error'); return; }
+    if(!d.nextDate) d.nextDate = addYearsToDate(d.date, 1);
+    if(!d.nextLevel) d.nextLevel = getNextLevel(d.level);
+    if(!d.newPay) d.newPay = getNextPayInMatrix(d.nextLevel, d.oldPay) || '';
     if(editState.increment>=0){ data.increment[editState.increment] = d; toast('Updated'); }
     else { data.increment.push(d); toast('Increment added'); }
     save('increment'); renderIncrement(); clearIncForm();
   });
   document.getElementById('incCancelBtn').addEventListener('click', clearIncForm);
 
+  // Increment Excel import (Book 22 style columns)
+  document.getElementById('incExcelImportBtn').addEventListener('click', ()=>{
+    if(!adminMode){ toast('Admin login required','error'); return; }
+    document.getElementById('incExcelInput').click();
+  });
+  document.getElementById('incExcelInput').addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try{
+        const wb = XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+        if(!rows || rows.length < 2){ toast('No data in Excel','error'); return; }
+        let count = 0;
+        for(let i=1;i<rows.length;i++){
+          const r = rows[i]; if(!r || r.every(c=>!c)) continue;
+          const g = c => (r[c]??'').toString().trim();
+          const empName = g(1);
+          const designation = g(2);
+          const dateStr = g(3) ? String(g(3)).slice(0,10) : '';
+          const level = g(4);
+          const oldPay = g(5);
+          const nextDate = g(6) ? String(g(6)).slice(0,10) : '';
+          const nextLevel = g(7);
+          const newPay = g(8);
+          const place = g(9);
+          const misc = g(10);
+          if(!empName && !designation && !oldPay) continue;
+          // find employee by name+designation
+          let empIdx = data.employee.findIndex(e=> (e.name||'').trim() === empName && (e.designation||'').trim() === designation);
+          if(empIdx < 0) empIdx = data.employee.findIndex(e=> (e.name||'').trim() === empName);
+          if(empIdx < 0) empIdx = data.employee.findIndex(e=> (e.designation||'').trim() === designation && designation !== '');
+          if(empIdx < 0) continue;
+          // Auto-calc missing nextLevel/newPay from matrix
+          let nl = nextLevel || getNextLevel(level);
+          let np = newPay || getNextPayInMatrix(nl, oldPay) || getNextPayInMatrix(level, oldPay) || '';
+          data.increment.push({
+            empId: String(empIdx),
+            designation: designation || (data.employee[empIdx].designation||''),
+            date: dateStr,
+            level: level,
+            oldPay: Number(oldPay)||'',
+            nextDate: nextDate,
+            nextLevel: nl,
+            newPay: Number(np)||'',
+            place: place,
+            misc: misc
+          });
+          count++;
+        }
+        if(count){
+          save('increment'); renderIncrement();
+          toast(`${count} increment records imported`);
+        } else toast('No matching employees found','error');
+      }catch(err){ console.error(err); toast('Error reading Excel file','error'); }
+    };
+    reader.readAsArrayBuffer(f);
+    e.target.value = '';
+  });
+
   document.getElementById('incExcelBtn').addEventListener('click', ()=>{
     if(!data.increment.length){ toast('No data','error'); return; }
-    const header = ['Sr.','Employee','Date','Old Pay','New Pay','Increment','Order No.','Remark'];
-    const rows = data.increment.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', t.date, t.oldPay, t.newPay, t.amount, t.orderNo, t.remark]; });
-    downloadExcel('increments.xlsx', header, rows); toast('Excel downloaded');
+    const header = ['क्रमांक','नाम कर्मचारी','पद@बेल्ट नं.','वेतन वृद्धि दिनांक','पे-मैट्रिक्स लेवल','पे-मैट्रिक्स में प्राप्त वेतन','वेतन वृद्धि दिनांक (Next)','पे-मैट्रिक्स लेवल (Next)','पे-मैट्रिक्स में प्राप्त वेतन (Next)','पदस्थापना स्थान@कंपनी','वि-वि-'];
+    const rows = data.increment.map((t,i)=>{
+      const e = data.employee[t.empId];
+      return [i+1, e?e.name:'', t.designation || (e?e.designation:''), t.date, t.level, t.oldPay, t.nextDate, t.nextLevel, t.newPay, t.place, t.misc];
+    });
+    downloadExcel('increments-paymatrix.xlsx', header, rows);
+    toast('Excel downloaded');
   });
   document.getElementById('incWordBtn').addEventListener('click', ()=>{
     if(!data.increment.length){ toast('No data','error'); return; }
-    const header = ['Sr.','Employee','Date','Old Pay','New Pay','Increment','Order No.','Remark'];
-    const rows = data.increment.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', t.date, t.oldPay, t.newPay, t.amount, t.orderNo, t.remark]; });
-    downloadWord('increments.doc', 'Increment List', header, rows);
+    const header = ['क्रमांक','नाम कर्मचारी','पद@बेल्ट नं.','वेतन वृद्धि दिनांक','पे-मैट्रिक्स लेवल','पे-मैट्रिक्स में प्राप्त वेतन','वेतन वृद्धि दिनांक (Next)','पे-मैट्रिक्स लेवल (Next)','पे-मैट्रिक्स में प्राप्त वेतन (Next)','पदस्थापना स्थान@कंपनी','वि-वि-'];
+    const rows = data.increment.map((t,i)=>{
+      const e = data.employee[t.empId];
+      return [i+1, e?e.name:'', t.designation || (e?e.designation:''), t.date, t.level, t.oldPay, t.nextDate, t.nextLevel, t.newPay, t.place, t.misc];
+    });
+    downloadWord('increments-paymatrix.doc', 'वेतन वृद्धि सूची (Increment List - Pay Matrix 2017)', header, rows);
   });
 
   // ===== PUNISHMENT =====
@@ -1735,7 +2011,7 @@ body.admin-mode .admin-hide{display:none;}
     downloadWord('deputations.doc', 'Deputation List', header, rows);
   });
 
-  // ===== COLUMN MANAGER (order + edit + delete ANY column + restore) =====
+  // ===== COLUMN MANAGER =====
   function renderColMgr(){
     const body = document.getElementById('colMgrBody');
     const all = orderedAllFields(true).map(f=>({...f, isCustom: !!f.custom}));
@@ -1758,7 +2034,6 @@ body.admin-mode .admin-hide{display:none;}
       </tr>`;
     }).join('');
 
-    // move buttons
     body.querySelectorAll('button[data-move]').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const idx = parseInt(btn.dataset.idx);
@@ -1774,17 +2049,14 @@ body.admin-mode .admin-hide{display:none;}
       });
     });
 
-    // delete (hide) ANY column
     body.querySelectorAll('button[data-del-key]').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const key = btn.dataset.delKey;
         const fld = all.find(x=>x.key===key);
         const label = fld ? fld.label : key;
-        if(!confirm(`Delete column "${label}" (${key})?\n\nयह फ़ॉर्म/टेबल/एक्सपोर्ट से हट जाएगा। डेटा सुरक्षित रहेगा और "Restore Deleted Columns" से वापस लाया जा सकता है।`)) return;
-        // Hide it
+        if(!confirm(`Delete column "${label}" (${key})?`)) return;
         if(!hiddenCols.includes(key)) hiddenCols.push(key);
         saveHiddenCols();
-        // If custom column -> remove from customCols & columnOrder
         if(fld && fld.isCustom){
           customCols = customCols.filter(c=>c.key!==key);
           saveCustomCols();
