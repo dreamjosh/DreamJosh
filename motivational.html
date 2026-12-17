@@ -67,6 +67,7 @@
     display:flex; flex-direction:column; justify-content:center; align-items:center;
     text-align:center; padding:20px;
     background-size:cover; background-position:center;
+    position:relative;
   }
   .slide:nth-child(1) { background: linear-gradient(135deg,#667eea,#764ba2); }
   .slide:nth-child(2) { background: linear-gradient(135deg,#f093fb,#f5576c); }
@@ -74,9 +75,24 @@
   .slide:nth-child(4) { background: linear-gradient(135deg,#fa709a,#fee140); color:#003; }
   .slide h2 { font-size:38px; margin-bottom:12px; text-shadow:0 4px 15px rgba(0,0,0,0.3); }
   .slide p { font-size:18px; max-width:600px; opacity:0.95; }
+
+  /* ===== Corner Photo ===== */
+  .slide .corner-photo {
+    position:absolute;
+    bottom:18px;
+    width:110px; height:110px;
+    border-radius:14px;
+    object-fit:cover;
+    border:3px solid rgba(255,255,255,0.85);
+    box-shadow:0 8px 20px rgba(0,0,0,0.35);
+    z-index:5;
+  }
+  .slide .corner-photo.right { right:18px; }
+  .slide .corner-photo.left { left:18px; }
+
   .dots {
     position:absolute; bottom:15px; left:50%; transform:translateX(-50%);
-    display:flex; gap:10px;
+    display:flex; gap:10px; z-index:10;
   }
   .dot {
     width:12px; height:12px; border-radius:50%;
@@ -186,14 +202,15 @@
   .admin-section.active { display:block; }
   .form-group { margin-bottom:15px; }
   .form-group label { display:block; color:#aaa; font-size:13px; margin-bottom:6px; }
-  .form-group input, .form-group textarea {
+  .form-group input, .form-group textarea, .form-group select {
     width:100%; padding:12px; border-radius:10px;
     border:1px solid rgba(255,255,255,0.15);
     background: rgba(255,255,255,0.08); color:#fff;
     font-size:14px; outline:none;
   }
-  .form-group input:focus, .form-group textarea:focus { border-color:#f5576c; }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color:#f5576c; }
   .form-group textarea { min-height:80px; resize:vertical; }
+  .form-group select option { background:#1a1a2e; color:#fff; }
   .admin-btn {
     padding:12px 25px; border:none; border-radius:10px;
     background: linear-gradient(135deg,#f093fb,#f5576c);
@@ -218,6 +235,10 @@
     cursor:pointer; font-size:12px; color:#fff;
   }
   .small-note { color:#888; font-size:12px; margin-top:5px; }
+  .thumb-preview {
+    width:40px; height:40px; border-radius:6px; object-fit:cover;
+    border:1px solid rgba(255,255,255,0.3); margin-right:8px;
+  }
 </style>
 </head>
 <body>
@@ -234,7 +255,7 @@
   </nav>
 </header>
 
-<!-- ===== 5 Moving Motivation Lines (3 ticker rows, 5 unique lines total) ===== -->
+<!-- ===== Moving Motivation Lines (same as original) ===== -->
 <div id="tickerContainer">
   <div class="ticker-wrap">
     <div class="ticker">
@@ -391,6 +412,17 @@
         <label>Background Gradient (CSS) या Image URL</label>
         <input type="text" id="newSlideBg" placeholder="linear-gradient(135deg,#667eea,#764ba2) या image URL">
       </div>
+      <div class="form-group">
+        <label>📷 Corner Photo Image URL (नीचे कोने में दिखेगी)</label>
+        <input type="text" id="newSlidePhoto" placeholder="https://example.com/photo.jpg (खाली छोड़ें तो फोटो नहीं दिखेगी)">
+      </div>
+      <div class="form-group">
+        <label>Photo Corner Position</label>
+        <select id="newSlidePhotoPos">
+          <option value="right">नीचे-दाएँ (Bottom Right)</option>
+          <option value="left">नीचे-बाएँ (Bottom Left)</option>
+        </select>
+      </div>
       <button class="admin-btn" onclick="addSlide()">➕ Slide जोड़ें</button>
       <div class="admin-list" id="slidesList"></div>
     </div>
@@ -445,10 +477,10 @@ const DEFAULT_DATA = {
     "🏆 जहाँ चाह वहाँ राह।"
   ],
   slides: [
-    { title: "🌟 Dream Josh में आपका स्वागत है", desc: "हर दिन एक नई सोच, एक नई ऊर्जा — बिना किसी लॉगिन के, सीधे प्रेरणा पाएं।", bg: "linear-gradient(135deg,#667eea,#764ba2)" },
-    { title: "🔥 जोश ही जीवन है", desc: "अपने सपनों को हकीकत बनाने का साहस रखो, रास्ते खुद बन जाएंगे।", bg: "linear-gradient(135deg,#f093fb,#f5576c)" },
-    { title: "🚀 मेहनत का फल मीठा होता है", desc: "छोटी-छोटी कोशिशें ही बड़ी सफलता बनती हैं।", bg: "linear-gradient(135deg,#43e97b,#38f9d7)" },
-    { title: "💪 कभी हार मत मानो", desc: "हार कर भी उठना ही असली जीत है।", bg: "linear-gradient(135deg,#fa709a,#fee140)" }
+    { title: "🌟 Dream Josh में आपका स्वागत है", desc: "हर दिन एक नई सोच, एक नई ऊर्जा — बिना किसी लॉगिन के, सीधे प्रेरणा पाएं।", bg: "linear-gradient(135deg,#667eea,#764ba2)", photo: "", photoPos: "right" },
+    { title: "🔥 जोश ही जीवन है", desc: "अपने सपनों को हकीकत बनाने का साहस रखो, रास्ते खुद बन जाएंगे।", bg: "linear-gradient(135deg,#f093fb,#f5576c)", photo: "", photoPos: "right" },
+    { title: "🚀 मेहनत का फल मीठा होता है", desc: "छोटी-छोटी कोशिशें ही बड़ी सफलता बनती हैं।", bg: "linear-gradient(135deg,#43e97b,#38f9d7)", photo: "", photoPos: "right" },
+    { title: "💪 कभी हार मत मानो", desc: "हार कर भी उठना ही असली जीत है।", bg: "linear-gradient(135deg,#fa709a,#fee140)", photo: "", photoPos: "right" }
   ],
   cards: [
     { emoji: "🌱", title: "नई शुरुआत", desc: "हर दिन एक नया मौका है, खुद को बेहतर बनाने का।" },
@@ -497,13 +529,12 @@ try {
 } catch(e) {
   DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
 }
-// NOTE: localStorage में तभी सेव करेंगे जब Admin से बदलाव हो (नीचे saveData में)
 
 function saveData() {
   localStorage.setItem('dreamJoshData', JSON.stringify(DATA));
 }
 
-// ====== Render Tickers (HTML को नहीं मिटाते, सिर्फ Admin बदलाव पर) ======
+// ====== Render Tickers ======
 function renderTickers() {
   const container = document.getElementById('tickerContainer');
   container.innerHTML = '';
@@ -522,7 +553,7 @@ function renderTickers() {
   }
 }
 
-// ====== Render Slides (HTML को नहीं मिटाते, सिर्फ Admin बदलाव पर) ======
+// ====== Render Slides ======
 let currentSlide = 0;
 function renderSlides() {
   const slidesEl = document.getElementById('slides');
@@ -534,6 +565,14 @@ function renderSlides() {
     div.className = 'slide';
     div.style.background = s.bg.startsWith('http') ? `url(${s.bg}) center/cover` : s.bg;
     div.innerHTML = `<h2>${s.title}</h2><p>${s.desc}</p>`;
+    if (s.photo && s.photo.trim()) {
+      const img = document.createElement('img');
+      img.className = 'corner-photo ' + (s.photoPos === 'left' ? 'left' : 'right');
+      img.src = s.photo.trim();
+      img.alt = 'corner photo';
+      img.onerror = () => { img.style.display = 'none'; };
+      div.appendChild(img);
+    }
     slidesEl.appendChild(div);
 
     const d = document.createElement('div');
@@ -551,7 +590,7 @@ function goToSlide(i) {
   document.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
 }
 
-// Auto-slide: HTML में पहले से मौजूद 4 स्लाइड्स पर काम करे
+// Auto-slide (HTML के slides पर काम करे)
 function initSliderDots() {
   const slidesEl = document.getElementById('slides');
   const dotsEl = document.getElementById('dots');
@@ -653,7 +692,11 @@ function renderAdminLists() {
   const sList = document.getElementById('slidesList');
   sList.innerHTML = DATA.slides.map((s, i) => `
     <div class="admin-item">
-      <div class="admin-item-text"><strong>${s.title}</strong><small>${s.desc}</small></div>
+      <div class="admin-item-text">
+        <strong>${s.title}</strong>
+        <small>${s.desc}</small>
+        ${s.photo ? `<small>📷 Corner photo: ${s.photoPos === 'left' ? 'नीचे-बाएँ' : 'नीचे-दाएँ'}</small>` : ''}
+      </div>
       <div class="admin-item-actions">
         <button class="edit" onclick="editSlide(${i})">✏️</button>
         <button class="delete" onclick="deleteSlide(${i})">🗑️</button>
@@ -708,12 +751,15 @@ function addSlide() {
   const title = document.getElementById('newSlideTitle').value.trim();
   const desc = document.getElementById('newSlideDesc').value.trim();
   const bg = document.getElementById('newSlideBg').value.trim() || 'linear-gradient(135deg,#667eea,#764ba2)';
+  const photo = document.getElementById('newSlidePhoto').value.trim();
+  const photoPos = document.getElementById('newSlidePhotoPos').value;
   if (!title) return alert('Title लिखें।');
-  DATA.slides.push({ title, desc, bg });
+  DATA.slides.push({ title, desc, bg, photo, photoPos });
   saveData(); renderSlides(); renderAdminLists();
   document.getElementById('newSlideTitle').value = '';
   document.getElementById('newSlideDesc').value = '';
   document.getElementById('newSlideBg').value = '';
+  document.getElementById('newSlidePhoto').value = '';
 }
 function editSlide(i) {
   const s = DATA.slides[i];
@@ -723,7 +769,17 @@ function editSlide(i) {
   if (desc === null) return;
   const bg = prompt('Background (gradient या URL):', s.bg);
   if (bg === null) return;
-  DATA.slides[i] = { title: title.trim() || s.title, desc: desc.trim() || s.desc, bg: bg.trim() || s.bg };
+  const photo = prompt('📷 Corner Photo Image URL (खाली छोड़ें तो फोटो हट जाएगी):', s.photo || '');
+  if (photo === null) return;
+  const photoPos = prompt('Photo Corner Position (right / left):', s.photoPos || 'right');
+  if (photoPos === null) return;
+  DATA.slides[i] = {
+    title: title.trim() || s.title,
+    desc: desc.trim() || s.desc,
+    bg: bg.trim() || s.bg,
+    photo: photo.trim(),
+    photoPos: (photoPos.trim() === 'left') ? 'left' : 'right'
+  };
   saveData(); renderSlides(); renderAdminLists();
 }
 function deleteSlide(i) {
@@ -791,11 +847,8 @@ function deleteQuote(i) {
 
 // ====== Init ======
 window.onload = function() {
-  // सिर्फ initial state में HTML के slides पर dots + auto-slide शुरू करो
   initSliderDots();
   getDailyQuote();
-  // नोट: टिकर और स्लाइड्स HTML में पहले से हैं, उन्हें मिटाया नहीं गया।
-  // Admin से जोड़ने/हटाने पर ही renderTickers()/renderSlides() चलेगा।
 };
 </script>
 </body>
