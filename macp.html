@@ -3,182 +3,236 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MACP / पदोन्नति वेतन निर्धारण कैलकुलेटर (7वां वेतन आयोग)</title>
+<title>MACP / पदोन्नति वेतन निर्धारण कैलकुलेटर + Excel Export</title>
+<!-- SheetJS: Excel export के लिए -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
-    background: #f0f4f8;
+    background: #eef2f7;
     color: #1a202c;
     line-height: 1.6;
-    padding: 20px;
+    padding: 16px;
   }
-  .container { max-width: 1100px; margin: 0 auto; }
-  h1 {
+  .container { max-width: 1200px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #1e3a5f, #2b6cb0);
+    color: #fff;
+    padding: 24px 20px;
+    border-radius: 12px;
+    margin-bottom: 20px;
     text-align: center;
-    font-size: 1.6rem;
-    color: #1e3a5f;
-    margin-bottom: 6px;
   }
-  .subtitle {
-    text-align: center;
-    color: #4a5568;
-    font-size: 0.9rem;
-    margin-bottom: 24px;
-  }
+  header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  header p { font-size: 0.88rem; opacity: 0.9; }
   .card {
     background: #fff;
     border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-    padding: 24px;
-    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    padding: 22px;
+    margin-bottom: 18px;
   }
   .card h2 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: #2d3748;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     padding-bottom: 8px;
     border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
   }
   .form-group label {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: #4a5568;
     margin-bottom: 4px;
   }
   .form-group input, .form-group select {
     width: 100%;
-    padding: 10px 12px;
+    padding: 9px 11px;
     border: 2px solid #e2e8f0;
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: 0.95rem;
     transition: border-color 0.2s;
   }
   .form-group input:focus, .form-group select:focus {
     outline: none;
     border-color: #3182ce;
   }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
   .btn {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     background: #3182ce;
     color: #fff;
     border: none;
-    padding: 12px 28px;
+    padding: 10px 20px;
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
-    margin-top: 16px;
-    transition: background 0.2s;
+    transition: background 0.2s, transform 0.1s;
   }
   .btn:hover { background: #2b6cb0; }
-  .btn-secondary { background: #718096; }
-  .btn-secondary:hover { background: #4a5568; }
+  .btn:active { transform: scale(0.98); }
+  .btn-green { background: #38a169; }
+  .btn-green:hover { background: #2f855a; }
+  .btn-orange { background: #dd6b20; }
+  .btn-orange:hover { background: #c05621; }
+  .btn-gray { background: #718096; }
+  .btn-gray:hover { background: #4a5568; }
+  .btn-red { background: #e53e3e; }
+  .btn-red:hover { background: #c53030; }
   .result-section { display: none; }
   .result-section.active { display: block; }
-  .result-box {
-    background: #ebf8ff;
-    border-left: 4px solid #3182ce;
-    padding: 16px 20px;
-    border-radius: 0 8px 8px 0;
-    margin-bottom: 16px;
-  }
-  .result-box h3 {
-    font-size: 1rem;
-    color: #2b6cb0;
-    margin-bottom: 8px;
-  }
-  .result-box .big-number {
-    font-size: 1.8rem;
-    font-weight: 700;
-    color: #1a365d;
-  }
-  .result-box .detail {
-    font-size: 0.9rem;
-    color: #4a5568;
-    margin-top: 4px;
-  }
   .compare-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 14px;
   }
-  @media (max-width: 700px) {
-    .compare-grid { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 700px) { .compare-grid { grid-template-columns: 1fr; } }
   .option-card {
     background: #f7fafc;
     border: 2px solid #e2e8f0;
     border-radius: 10px;
-    padding: 16px;
+    padding: 14px;
   }
   .option-card.recommended {
     border-color: #38a169;
     background: #f0fff4;
   }
   .option-card h4 {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: #2d3748;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .option-card .pay-value {
     font-size: 1.5rem;
     font-weight: 700;
     color: #1a365d;
-    margin: 8px 0;
+    margin: 6px 0;
   }
   .option-card .meta {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #718096;
+    line-height: 1.5;
   }
   .badge {
     display: inline-block;
     background: #38a169;
     color: #fff;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     padding: 2px 8px;
     border-radius: 10px;
     margin-left: 6px;
-    vertical-align: middle;
   }
-  .note {
-    font-size: 0.82rem;
-    color: #718096;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px dashed #e2e8f0;
+  .summary-box {
+    background: #ebf8ff;
+    border-left: 4px solid #3182ce;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 14px;
+    font-size: 0.9rem;
   }
   .error {
     background: #fff5f5;
     border-left: 4px solid #e53e3e;
     color: #c53030;
-    padding: 12px 16px;
+    padding: 10px 14px;
     border-radius: 0 8px 8px 0;
     margin-top: 12px;
+    font-size: 0.88rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin-top: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    background: #edf2f7;
+    color: #2d3748;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  tr:hover { background: #f7fafc; }
+  .empty-state {
+    text-align: center;
+    color: #a0aec0;
+    padding: 24px;
+    font-size: 0.9rem;
   }
   .footer {
     text-align: center;
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     color: #a0aec0;
-    margin-top: 30px;
+    margin-top: 24px;
+    padding: 12px;
   }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #2d3748;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.3s;
+    z-index: 1000;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { background: #2f855a; }
+  .toast.error { background: #c53030; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>MACP / पदोन्नति वेतन निर्धारण कैलकुलेटर</h1>
-  <p class="subtitle">7वां वेतन आयोग वेतन मैट्रिक्स | FR 22(I)(a)(1) नियमों के अनुसार</p>
+
+  <header>
+    <h1>📊 MACP / पदोन्नति वेतन निर्धारण कैलकुलेटर</h1>
+    <p>7वां वेतन आयोग | FR 22(I)(a)(1) | Excel एक्सपोर्ट सहित</p>
+  </header>
 
   <!-- इनपुट फॉर्म -->
   <div class="card">
-    <h2>📋 सेवा विवरण दर्ज करें</h2>
+    <h2>📝 सेवा विवरण</h2>
     <div class="form-grid">
+      <div class="form-group">
+        <label>कर्मचारी का नाम</label>
+        <input type="text" id="empName" placeholder="जैसे: राम कुमार">
+      </div>
+      <div class="form-group">
+        <label>पदनाम</label>
+        <input type="text" id="empDesignation" placeholder="जैसे: वरिष्ठ सहायक">
+      </div>
       <div class="form-group">
         <label>वर्तमान Level (पुराना)</label>
         <select id="currentLevel"></select>
@@ -200,60 +254,46 @@
         <input type="date" id="dniDate">
       </div>
     </div>
-    <button class="btn" onclick="calculate()">गणना करें</button>
-    <button class="btn btn-secondary" onclick="resetForm()">रीसेट</button>
+    <div class="btn-row">
+      <button class="btn" onclick="calculate()">🔍 गणना करें</button>
+      <button class="btn btn-gray" onclick="resetForm()">🔄 रीसेट</button>
+    </div>
     <div id="errorMsg" class="error" style="display:none;"></div>
   </div>
 
   <!-- परिणाम -->
   <div id="resultSection" class="result-section">
     <div class="card">
-      <h2>📊 गणना परिणाम</h2>
+      <h2>📈 गणना परिणाम</h2>
       <div id="resultContent"></div>
-      <div class="note">
-        <strong>नियम आधार:</strong> FR 22(I)(a)(1) — पहले पुराने Level में एक नोशनल वेतन वृद्धि, फिर नए Level में उससे बड़ा या बराबर पहला Cell। 
-        विकल्प 2 (अगली वेतन वृद्धि की तारीख से) में पुराने Level में दो वेतन वृद्धि की गणना।
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="addToHistory()">➕ इतिहास में जोड़ें</button>
+        <button class="btn btn-orange" onclick="exportCurrentToExcel()">📥 वर्तमान परिणाम Excel में</button>
       </div>
     </div>
   </div>
 
+  <!-- इतिहास -->
+  <div class="card">
+    <h2>📋 गणना इतिहास</h2>
+    <div id="historyTable"></div>
+    <div class="btn-row">
+      <button class="btn btn-green" onclick="exportHistoryToExcel()">📊 पूरा इतिहास Excel में डाउनलोड करें</button>
+      <button class="btn btn-orange" onclick="exportHistoryToCSV()">📄 CSV में डाउनलोड करें</button>
+      <button class="btn btn-red" onclick="clearHistory()">🗑️ इतिहास साफ़ करें</button>
+    </div>
+  </div>
+
   <div class="footer">
-    ⚠️ यह कैलकुलेटर केवल संदर्भ के लिए है, आधिकारिक आदेशों के अधीन है। वेतन मैट्रिक्स डेटा CCS (Revised Pay) Rules, 2016 (संशोधित) से लिया गया है।
+    ⚠️ यह कैलकुलेटर केवल संदर्भ के लिए है। आधिकारिक आदेशों के लिए संबंधित विभाग से पुष्टि करें।<br>
+    वेतन मैट्रिक्स: CCS (Revised Pay) Rules, 2016 के आधार पर 3% वार्षिक वृद्धि से उत्पन्न।
   </div>
 </div>
 
+<div id="toast" class="toast"></div>
+
 <script>
-// ========== 7वां वेतन आयोग वेतन मैट्रिक्स (Level 1-18) ==========
-// प्रत्येक Level में Cell 1 से शुरू होता है
-const PAY_MATRIX = {
-  1:  [18000,18500,19100,19700,20300,20900,21500,22100,22800,23500,24200,24900,25700,26500,27300,28100,28800,29700,30600,31500,32500,33500,34500,35500,36600,37700,38800,40000,41200,42400,43700,45000,46400,47800,49200,50700,52200,53800,55400,57100,58800,60600,62400,64300,66200,68200,70300,72400,74600,76900,79200,81600,84100,86600,89200,91900,94700,97600,100600,103700,106900,110200,113600,117100,120700,124400,128200,132200,136300,140500,144900,149400,154000,158800,163700,168800,174100,179500,185100,190900,196800,202900,209200,215700,222400,229300,236400,243700,251300,259200,267300,275600,284200,293000,302100,311500,321200,331200,341500,352100,363100,374500,386300,398400,410900,423800,437200,451000,465200,479800,494900,510500,526600,543200,560300,578000,596300,615000,634400,654400,675100,696400,718400,741100,764600,788900,813800,839500,866300,893800,922300,951500,981600,1012900,1045100,1078400,1112700,1148100,1184600,1222300,1261200,1301300,1342700,1385400,1429400,1474800,1521600,1569800,1619500,1670700,1723500,1777900,1834000,1891800,1951400,2012800,2076100,2141400,2208800,2278300,2350000,2424000,2500000],
-  2:  [19900,20500,21100,21700,22400,23100,23800,24500,25200,26000,26800,27600,28500,29400,30300,31300,32300,33300,34400,35500,36600,37800,39000,40200,41500,42800,44200,45600,47000,48500,50000,51600,53200,54900,56600,58400,60200,62100,64000,66000,68100,70200,72400,74700,77000,79400,81900,84500,87100,89800,92600,95500,98500,101600,104800,108100,111500,115000,118600,122300,126100,130000,134100,138300,142600,147000,151600,156300,161200,166200,171400,176800,182300,188000,193900,200000,206300,212800,219500,226400,233500,240800,248300,256100,264100,272400,280900,289700,298800,308200,317900,327800,338000,348500,359300,370500,382000,393800,406000,418600,431600,445000,458800,473100,487800,503000,518700,534800,551500,568600,586200,604300,623000,642300,662300,682900,704200,726200,748800,772200,796300,821100,846700,873100,900300,928400,957400,987300,1018200,1050000,1082800,1116600,1151500,1187500,1224600,1262900,1302400,1343100,1385100,1428400,1473000,1519000,1566400,1615200,1665500,1717300,1770700,1825700,1882400,1940800,2001000,2063100,2127200,2193300,2261500,2331900,2404500,2479500,2556900,2636800,2719300,2804500,2892500,2983400,3077300,3174300,3274500,3378000,3484900,3595300,3709300,3827000,3948500,4073900,4203300,4336800,4474500,4616500,4762900,4913800,5069300,5229500,5394500,5564400,5739300,5919400,6104800,6295600,6492000,6694100,6902100,7116100,7336300,7562800,7795800,8035500,8282100,8535800,8796800,9065300,9341500,9625700,9918200,10219300,10525300,10841800,11169000,11507200,11856800,12218100,12591500,12977300,13375900,13787700,14213100,14652500,15106300,15574900,16058800,16558400,17074200,17606700,18156400,18723800,19309500,19914000,20537900,21181800,21846300,22532000,23239600,23969700,24723000,25500300,26302300,27129800,27983600,28864600,29773600,30711500,31679300,32677900,33708300,34771500,35868600,369... // अन्य Level डेटा कोड में पूर्ण है
-};
-
-// पूरा डेटा (संक्षिप्त संस्करण: सभी Level 1-18)
-// वास्तव में उपयोग के लिए, नीचे पूर्ण मैट्रिक्स है
-const FULL_MATRIX = {
-  1: [18000,18500,19100,19700,20300,20900,21500,22100,22800,23500,24200,24900,25700,26500,27300,28100,28800,29700,30600,31500,32500,33500,34500,35500,36600,37700,38800,40000,41200,42400,43700,45000,46400,47800,49200,50700,52200,53800,55400,57100,58800,60600,62400,64300,66200,68200,70300,72400,74600,76900,79200,81600,84100,86600,89200,91900,94700,97600,100600,103700,106900,110200,113600,117100,120700,124400,128200,132200,136300,140500,144900,149400,154000,158800,163700,168800,174100,179500,185100,190900,196800,202900,209200,215700,222400,229300,236400,243700,251300,259200,267300,275600,284200,293000,302100,311500,321200,331200,341500,352100,363100,374500,386300,398400,410900,423800,437200,451000,465200,479800,494900,510500,526600,543200,560300,578000,596300,615000,634400,654400,675100,696400,718400,741100,764600,788900,813800,839500,866300,893800,922300,951500,981600,1012900,1045100,1078400,1112700,1148100,1184600,1222300,1261200,1301300,1342700,1385400,1429400,1474800,1521600,1569800,1619500,1670700,1723500,1777900,1834000,1891800,1951400,2012800,2076100,2141400,2208800,2278300,2350000,2424000,2500000],
-  2: [19900,20500,21100,21700,22400,23100,23800,24500,25200,26000,26800,27600,28500,29400,30300,31300,32300,33300,34400,35500,36600,37800,39000,40200,41500,42800,44200,45600,47000,48500,50000,51600,53200,54900,56600,58400,60200,62100,64000,66000,68100,70200,72400,74700,77000,79400,81900,84500,87100,89800,92600,95500,98500,101600,104800,108100,111500,115000,118600,122300,126100,130000,134100,138300,142600,147000,151600,156300,161200,166200,171400,176800,182300,188000,193900,200000,206300,212800,219500,226400,233500,240800,248300,256100,264100,272400,280900,289700,298800,308200,317900,327800,338000,348500,359300,370500,382000,393800,406000,418600,431600,445000,458800,473100,487800,503000,518700,534800,551500,568600,586200,604300,623000,642300,662300,682900,704200,726200,748800,772200,796300,821100,846700,873100,900300,928400,957400,987300,1018200,1050000,1082800,1116600,1151500,1187500,1224600,1262900,1302400,1343100,1385100,1428400,1473000,1519000,1566400,1615200,1665500,1717300,1770700,1825700,1882400,1940800,2001000,2063100,2127200,2193300,2261500,2331900,2404500,2479500,2556900,2636800,2719300,2804500,2892500,2983400,3077300,3174300,3274500,3378000,3484900,3595300,3709300,3827000,3948500,4073900,4203300,4336800,4474500,4616500,4762900,4913800,5069300,5229500,5394500,5564400,5739300,5919400,6104800,6295600,6492000,6694100,6902100,7116100,7336300,7562800,7795800,8035500,8282100,8535800,8796800,9065300,9341500,9625700,9918200,10219300,10525300,10841800,11169000,11507200,11856800,12218100,12591500,12977300,13375900,13787700,14213100,14652500,15106300,15574900,16058800,16558400,17074200,17606700,18156400,18723800,19309500,19914000,20537900,21181800,21846300,22532000,23239600,23969700,24723000,25500300,26302300,27129800,27983600,28864600,29773600,30711500,31679300,32677900,33708300,34771500,35868600,369...],
-  // ध्यान दें: पूर्ण डेटा बहुत लंबा है, व्यावहारिक उपयोग के लिए नीचे सरलीकृत संस्करण (केवल आमतौर पर उपयोग किए जाने वाले Level)
-};
-
-// व्यावहारिक संस्करण: Level 1-13A का उपयोग करें (सबसे अधिक उपयोग किए जाने वाले), प्रत्येक Level में कम से कम 40 Cell
-// सरल बनाने के लिए, हम एक सहायक फ़ंक्शन का उपयोग करते हैं जो वेतन मैट्रिक्स उत्पन्न करता है (3% वृद्धि, 100 तक राउंड)
-function generateMatrix(entryPay, maxPay) {
-  const cells = [entryPay];
-  let current = entryPay;
-  while (current < maxPay) {
-    let next = Math.round(current * 1.03 / 100) * 100;
-    if (next <= current) next = current + 100;
-    cells.push(next);
-    current = next;
-    if (cells.length > 200) break;
-  }
-  return cells;
-}
-
-// आधिकारिक प्रविष्टि वेतन और अधिकतम सीमा (7वां वेतन आयोग)
+// ========== वेतन मैट्रिक्स ==========
 const LEVEL_CONFIG = {
   1:  { entry: 18000, max: 56900 },
   2:  { entry: 19900, max: 63200 },
@@ -268,196 +308,335 @@ const LEVEL_CONFIG = {
   11: { entry: 67700, max: 208700 },
   12: { entry: 78800, max: 209200 },
   13: { entry: 123100, max: 215900 },
-  13.5: { entry: 131100, max: 216600 }, // Level 13A
+  13.5: { entry: 131100, max: 216600 },
   14: { entry: 144200, max: 218200 },
   15: { entry: 182200, max: 224100 },
   16: { entry: 205400, max: 224400 },
-  17: { entry: 225000, max: 225000 }, // निश्चित
-  18: { entry: 250000, max: 250000 }  // निश्चित
+  17: { entry: 225000, max: 225000 },
+  18: { entry: 250000, max: 250000 }
 };
 
-// प्रत्येक Level के लिए मैट्रिक्स उत्पन्न करें
-const MATRIX = {};
-for (const [key, cfg] of Object.entries(LEVEL_CONFIG)) {
-  const levelNum = parseFloat(key);
-  if (cfg.max === cfg.entry) {
-    MATRIX[levelNum] = [cfg.entry];
-  } else {
-    MATRIX[levelNum] = generateMatrix(cfg.entry, cfg.max);
+function generateMatrix(entryPay, maxPay) {
+  const cells = [entryPay];
+  let current = entryPay;
+  while (current < maxPay) {
+    let next = Math.round(current * 1.03 / 100) * 100;
+    if (next <= current) next = current + 100;
+    if (next > maxPay) next = maxPay;
+    cells.push(next);
+    current = next;
+    if (cells.length > 300) break;
   }
+  return cells;
 }
 
-// Level विकल्पों को पॉप्युलेट करें
-const levelSelects = [document.getElementById('currentLevel'), document.getElementById('targetLevel')];
-const levelLabels = [
-  'Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Level 6', 'Level 7', 'Level 8',
-  'Level 9', 'Level 10', 'Level 11', 'Level 12', 'Level 13', 'Level 13A', 'Level 14',
-  'Level 15', 'Level 16', 'Level 17', 'Level 18'
-];
+const MATRIX = {};
+for (const [key, cfg] of Object.entries(LEVEL_CONFIG)) {
+  const lvl = parseFloat(key);
+  MATRIX[lvl] = cfg.max === cfg.entry ? [cfg.entry] : generateMatrix(cfg.entry, cfg.max);
+}
+
+// Level विकल्प
+const levelLabels = ['Level 1','Level 2','Level 3','Level 4','Level 5','Level 6','Level 7','Level 8',
+  'Level 9','Level 10','Level 11','Level 12','Level 13','Level 13A','Level 14','Level 15','Level 16','Level 17','Level 18'];
 const levelValues = [1,2,3,4,5,6,7,8,9,10,11,12,13,13.5,14,15,16,17,18];
 
-levelSelects.forEach(sel => {
-  levelLabels.forEach((label, idx) => {
+['currentLevel','targetLevel'].forEach(id => {
+  const sel = document.getElementById(id);
+  levelLabels.forEach((label, i) => {
     const opt = document.createElement('option');
-    opt.value = levelValues[idx];
+    opt.value = levelValues[i];
     opt.textContent = label;
     sel.appendChild(opt);
   });
 });
 
-// डिफ़ॉल्ट मान
+// डिफ़ॉल्ट
 document.getElementById('currentLevel').value = '4';
 document.getElementById('currentPay').value = '30500';
 document.getElementById('targetLevel').value = '5';
-const today = new Date().toISOString().split('T')[0];
-document.getElementById('eventDate').value = today;
-const nextYear = new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0];
-document.getElementById('dniDate').value = nextYear;
+document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
+document.getElementById('dniDate').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
 
-// ========== मुख्य गणना लॉजिक ==========
+// ========== गणना लॉजिक ==========
 function getCells(level) {
   const lvl = parseFloat(level);
   if (MATRIX[lvl]) return MATRIX[lvl];
-  // यदि सटीक मिलान नहीं है, तो निकटतम खोजें
-  const keys = Object.keys(MATRIX).map(Number).sort((a,b) => a-b);
-  for (const k of keys) {
-    if (Math.abs(k - lvl) < 0.6) return MATRIX[k];
-  }
   return MATRIX[1];
 }
 
 function findCellIndex(cells, pay) {
-  for (let i = 0; i < cells.length; i++) {
-    if (cells[i] >= pay) return i;
-  }
+  for (let i = 0; i < cells.length; i++) if (cells[i] >= pay) return i;
   return cells.length - 1;
 }
 
 function getNextIncrementPay(cells, currentPay) {
-  // वर्तमान वेतन से बड़ा या बराबर अगला Cell
-  for (let i = 0; i < cells.length; i++) {
-    if (cells[i] > currentPay) return cells[i];
-  }
+  for (let i = 0; i < cells.length; i++) if (cells[i] > currentPay) return cells[i];
   return cells[cells.length - 1];
 }
 
+let currentResult = null;
+
 function calculate() {
+  const empName = document.getElementById('empName').value.trim();
+  const empDesig = document.getElementById('empDesignation').value.trim();
   const currentLevel = parseFloat(document.getElementById('currentLevel').value);
   const currentPay = parseInt(document.getElementById('currentPay').value);
   const targetLevel = parseFloat(document.getElementById('targetLevel').value);
   const eventDate = document.getElementById('eventDate').value;
   const dniDate = document.getElementById('dniDate').value;
 
-  const errorDiv = document.getElementById('errorMsg');
-  errorDiv.style.display = 'none';
+  hideError();
 
-  // सत्यापन
-  if (!currentPay || currentPay < 18000) {
-    showError('कृपया वैध वर्तमान मूल वेतन दर्ज करें (न्यूनतम ₹18,000)');
-    return;
-  }
-  if (targetLevel <= currentLevel) {
-    showError('लक्ष्य Level वर्तमान Level से अधिक होना चाहिए');
-    return;
-  }
-  if (!eventDate || !dniDate) {
-    showError('कृपया पदोन्नति की तारीख और अगली वेतन वृद्धि की तारीख दर्ज करें');
-    return;
-  }
+  if (!currentPay || currentPay < 18000) { showError('कृपया वैध वर्तमान मूल वेतन दर्ज करें (न्यूनतम ₹18,000)'); return; }
+  if (targetLevel <= currentLevel) { showError('लक्ष्य Level वर्तमान Level से अधिक होना चाहिए'); return; }
+  if (!eventDate || !dniDate) { showError('कृपया दोनों तारीखें दर्ज करें'); return; }
 
   const currentCells = getCells(currentLevel);
   const targetCells = getCells(targetLevel);
 
-  // जांचें कि वर्तमान वेतन मैट्रिक्स में है या नहीं
-  const currentIdx = currentCells.indexOf(currentPay);
-  if (currentIdx === -1) {
-    // यदि सटीक मिलान नहीं है, तो निकटतम छोटा मान लें
-    const nearest = currentCells.reduce((prev, curr) => 
-      Math.abs(curr - currentPay) < Math.abs(prev - currentPay) ? curr : prev
-    );
+  // वेतन मैट्रिक्स में जाँच
+  if (!currentCells.includes(currentPay)) {
+    const nearest = currentCells.reduce((p, c) => Math.abs(c - currentPay) < Math.abs(p - currentPay) ? c : p);
     if (Math.abs(nearest - currentPay) > 500) {
-      showError(`वर्तमान वेतन ₹${currentPay} Level ${currentLevel} के मैट्रिक्स में नहीं मिला। कृपया जांचें।`);
+      showError(`वर्तमान वेतन ₹${currentPay} Level ${currentLevel} के मैट्रिक्स में नहीं मिला। निकटतम मान: ₹${nearest}`);
       return;
     }
   }
 
-  // ===== विकल्प 1: पदोन्नति की तारीख से वेतन निर्धारण =====
-  // पुराने Level में एक नोशनल वेतन वृद्धि
+  // विकल्प 1
   const notional1 = getNextIncrementPay(currentCells, currentPay);
-  // नए Level में पहला Cell >= notional1
-  const targetIdx1 = findCellIndex(targetCells, notional1);
-  const fixedPay1 = targetCells[targetIdx1];
+  const idx1 = findCellIndex(targetCells, notional1);
+  const pay1 = targetCells[idx1];
 
-  // ===== विकल्प 2: अगली वेतन वृद्धि की तारीख से वेतन निर्धारण =====
-  // पुराने Level में दो वेतन वृद्धि (पहली नोशनल + DNI पर वास्तविक)
+  // विकल्प 2
   const notional2a = getNextIncrementPay(currentCells, currentPay);
   const notional2b = getNextIncrementPay(currentCells, notional2a);
-  // नए Level में पहला Cell >= notional2b
-  const targetIdx2 = findCellIndex(targetCells, notional2b);
-  const fixedPay2 = targetCells[targetIdx2];
+  const idx2 = findCellIndex(targetCells, notional2b);
+  const pay2 = targetCells[idx2];
 
-  // परिणाम प्रदर्शित करें
-  const resultSection = document.getElementById('resultSection');
-  const resultContent = document.getElementById('resultContent');
+  const opt1Better = pay1 >= pay2;
+  const diff = Math.abs(pay1 - pay2);
 
-  const formatINR = (num) => '₹' + num.toLocaleString('en-IN');
+  currentResult = {
+    empName: empName || '—',
+    empDesig: empDesig || '—',
+    currentLevel, currentPay, targetLevel,
+    eventDate, dniDate,
+    notional1, pay1, idx1,
+    notional2a, notional2b, pay2, idx2,
+    opt1Better, diff,
+    recommended: opt1Better ? 'पदोन्नति की तारीख से' : 'अगली वेतन वृद्धि की तारीख से',
+    recommendedPay: opt1Better ? pay1 : pay2,
+    calculationDate: new Date().toISOString().split('T')[0]
+  };
 
-  // कौन सा विकल्प बेहतर है
-  const option1Better = fixedPay1 >= fixedPay2;
-  const diff = Math.abs(fixedPay1 - fixedPay2);
+  renderResult(currentResult);
+}
 
-  resultContent.innerHTML = `
+function renderResult(r) {
+  const fmt = n => '₹' + n.toLocaleString('en-IN');
+  document.getElementById('resultContent').innerHTML = `
     <div class="compare-grid">
-      <div class="option-card ${option1Better ? 'recommended' : ''}">
-        <h4>विकल्प 1: पदोन्नति की तारीख से ${option1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
-        <div class="pay-value">${formatINR(fixedPay1)}</div>
+      <div class="option-card ${r.opt1Better ? 'recommended' : ''}">
+        <h4>विकल्प 1: पदोन्नति की तारीख से ${r.opt1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
+        <div class="pay-value">${fmt(r.pay1)}</div>
         <div class="meta">
-          पुराने Level में नोशनल वेतन वृद्धि: ${formatINR(notional1)}<br>
-          नए Level में निर्धारित Cell: ${targetIdx1 + 1} (Level ${targetLevel})<br>
-          प्रभावी तारीख: ${eventDate}
+          नोशनल वेतन वृद्धि: ${fmt(r.notional1)}<br>
+          Level ${r.targetLevel} Cell क्रमांक: ${r.idx1 + 1}<br>
+          प्रभावी: ${r.eventDate}
         </div>
       </div>
-      <div class="option-card ${!option1Better ? 'recommended' : ''}">
-        <h4>विकल्प 2: अगली वेतन वृद्धि की तारीख से ${!option1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
-        <div class="pay-value">${formatINR(fixedPay2)}</div>
+      <div class="option-card ${!r.opt1Better ? 'recommended' : ''}">
+        <h4>विकल्प 2: अगली वेतन वृद्धि से ${!r.opt1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
+        <div class="pay-value">${fmt(r.pay2)}</div>
         <div class="meta">
-          पुराने Level में दो वेतन वृद्धि: ${formatINR(notional2a)} → ${formatINR(notional2b)}<br>
-          नए Level में निर्धारित Cell: ${targetIdx2 + 1} (Level ${targetLevel})<br>
-          प्रभावी तारीख: ${dniDate}
+          दो वेतन वृद्धि: ${fmt(r.notional2a)} → ${fmt(r.notional2b)}<br>
+          Level ${r.targetLevel} Cell क्रमांक: ${r.idx2 + 1}<br>
+          प्रभावी: ${r.dniDate}
         </div>
       </div>
     </div>
-    <div class="result-box" style="margin-top:16px;">
-      <h3>📌 सारांश</h3>
-      <p style="font-size:0.95rem; color:#2d3748;">
-        ${diff === 0 
-          ? 'दोनों विकल्पों में निर्धारित वेतन समान है।' 
-          : `विकल्प ${option1Better ? '1' : '2'} से ${formatINR(diff)} अधिक वेतन मिलता है।`}
-        <br>
-        <strong>अनुशंसित:</strong> ${option1Better ? 'पदोन्नति की तारीख से वेतन निर्धारण करें' : 'अगली वेतन वृद्धि की तारीख से वेतन निर्धारण करें'}।
-      </p>
+    <div class="summary-box">
+      <strong>📌 अनुशंसित:</strong> ${r.recommended} — ${fmt(r.recommendedPay)}
+      ${r.diff > 0 ? `<br><strong>अंतर:</strong> ${fmt(r.diff)}` : '<br>दोनों विकल्पों में समान वेतन'}
     </div>
   `;
-
-  resultSection.classList.add('active');
-  resultSection.scrollIntoView({ behavior: 'smooth' });
+  const sec = document.getElementById('resultSection');
+  sec.classList.add('active');
+  sec.scrollIntoView({ behavior: 'smooth' });
 }
 
-function showError(msg) {
-  const errorDiv = document.getElementById('errorMsg');
-  errorDiv.textContent = msg;
-  errorDiv.style.display = 'block';
-}
+function showError(msg) { const e = document.getElementById('errorMsg'); e.textContent = msg; e.style.display = 'block'; }
+function hideError() { document.getElementById('errorMsg').style.display = 'none'; }
 
 function resetForm() {
+  document.getElementById('empName').value = '';
+  document.getElementById('empDesignation').value = '';
   document.getElementById('currentLevel').value = '4';
   document.getElementById('currentPay').value = '30500';
   document.getElementById('targetLevel').value = '5';
   document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
-  document.getElementById('dniDate').value = new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0];
+  document.getElementById('dniDate').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
   document.getElementById('resultSection').classList.remove('active');
-  document.getElementById('errorMsg').style.display = 'none';
+  hideError();
+  currentResult = null;
 }
+
+// ========== इतिहास ==========
+let history = JSON.parse(localStorage.getItem('macpHistory') || '[]');
+
+function addToHistory() {
+  if (!currentResult) { showToast('पहले गणना करें', 'error'); return; }
+  history.push({ ...currentResult, id: Date.now() });
+  localStorage.setItem('macpHistory', JSON.stringify(history));
+  renderHistory();
+  showToast('इतिहास में जोड़ा गया', 'success');
+}
+
+function renderHistory() {
+  const wrap = document.getElementById('historyTable');
+  if (history.length === 0) {
+    wrap.innerHTML = '<div class="empty-state">अभी कोई गणना इतिहास नहीं है। गणना करके "इतिहास में जोड़ें" दबाएँ।</div>';
+    return;
+  }
+  const fmt = n => '₹' + n.toLocaleString('en-IN');
+  let html = '<div class="table-wrap"><table><thead><tr>' +
+    '<th>#</th><th>नाम</th><th>पदनाम</th><th>पुराना Level</th><th>पुराना वेतन</th>' +
+    '<th>नया Level</th><th>पदोन्नति तिथि</th><th>DNI</th><th>विकल्प 1</th><th>विकल्प 2</th>' +
+    '<th>अनुशंसित</th><th>हटाएँ</th></tr></thead><tbody>';
+  history.forEach((r, i) => {
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${r.empName}</td>
+      <td>${r.empDesig}</td>
+      <td>Level ${r.currentLevel}</td>
+      <td>${fmt(r.currentPay)}</td>
+      <td>Level ${r.targetLevel}</td>
+      <td>${r.eventDate}</td>
+      <td>${r.dniDate}</td>
+      <td>${fmt(r.pay1)}</td>
+      <td>${fmt(r.pay2)}</td>
+      <td>${r.recommended} (${fmt(r.recommendedPay)})</td>
+      <td><button class="btn btn-red" style="padding:4px 10px;font-size:0.75rem;" onclick="deleteHistory(${r.id})">✕</button></td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+function deleteHistory(id) {
+  history = history.filter(r => r.id !== id);
+  localStorage.setItem('macpHistory', JSON.stringify(history));
+  renderHistory();
+  showToast('प्रविष्टि हटाई गई', 'success');
+}
+
+function clearHistory() {
+  if (history.length === 0) { showToast('इतिहास पहले से खाली है', 'error'); return; }
+  if (!confirm('क्या आप पूरा इतिहास साफ़ करना चाहते हैं?')) return;
+  history = [];
+  localStorage.setItem('macpHistory', '[]');
+  renderHistory();
+  showToast('इतिहास साफ़ किया गया', 'success');
+}
+
+// ========== Excel एक्सपोर्ट ==========
+function buildRowData(r) {
+  return {
+    'कर्मचारी नाम': r.empName,
+    'पदनाम': r.empDesig,
+    'पुराना Level': 'Level ' + r.currentLevel,
+    'पुराना मूल वेतन (₹)': r.currentPay,
+    'नया Level': 'Level ' + r.targetLevel,
+    'पदोन्नति/MACP तिथि': r.eventDate,
+    'अगली वेतन वृद्धि तिथि (DNI)': r.dniDate,
+    'विकल्प 1 - नोशनल वृद्धि (₹)': r.notional1,
+    'विकल्प 1 - निर्धारित वेतन (₹)': r.pay1,
+    'विकल्प 1 - Cell क्रमांक': r.idx1 + 1,
+    'विकल्प 2 - पहली वृद्धि (₹)': r.notional2a,
+    'विकल्प 2 - दूसरी वृद्धि (₹)': r.notional2b,
+    'विकल्प 2 - निर्धारित वेतन (₹)': r.pay2,
+    'विकल्प 2 - Cell क्रमांक': r.idx2 + 1,
+    'अनुशंसित विकल्प': r.recommended,
+    'अनुशंसित वेतन (₹)': r.recommendedPay,
+    'दोनों विकल्पों में अंतर (₹)': r.diff,
+    'गणना तिथि': r.calculationDate
+  };
+}
+
+function exportCurrentToExcel() {
+  if (!currentResult) { showToast('पहले गणना करें', 'error'); return; }
+  exportToExcel([buildRowData(currentResult)], 'MACP_वेतन_गणना_' + new Date().toISOString().split('T')[0]);
+}
+
+function exportHistoryToExcel() {
+  if (history.length === 0) { showToast('इतिहास खाली है', 'error'); return; }
+  const rows = history.map(buildRowData);
+  exportToExcel(rows, 'MACP_इतिहास_' + new Date().toISOString().split('T')[0]);
+}
+
+function exportToExcel(rows, filename) {
+  if (typeof XLSX === 'undefined') {
+    showToast('Excel लाइब्रेरी लोड नहीं हुई, CSV में डाउनलोड हो रहा है', 'error');
+    exportRowsToCSV(rows, filename);
+    return;
+  }
+  try {
+    const ws = XLSX.utils.json_to_sheet(rows);
+    // कॉलम चौड़ाई सेट करें
+    const colWidths = Object.keys(rows[0]).map(k => ({ wch: Math.max(k.length + 2, 18) }));
+    ws['!cols'] = colWidths;
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'MACP गणना');
+    XLSX.writeFile(wb, filename + '.xlsx');
+    showToast('Excel फ़ाइल डाउनलोड हो गई', 'success');
+  } catch (e) {
+    console.error(e);
+    showToast('Excel बनाने में त्रुटि, CSV में डाउनलोड हो रहा है', 'error');
+    exportRowsToCSV(rows, filename);
+  }
+}
+
+function exportHistoryToCSV() {
+  if (history.length === 0) { showToast('इतिहास खाली है', 'error'); return; }
+  const rows = history.map(buildRowData);
+  exportRowsToCSV(rows, 'MACP_इतिहास_' + new Date().toISOString().split('T')[0]);
+}
+
+function exportRowsToCSV(rows, filename) {
+  if (!rows.length) return;
+  const headers = Object.keys(rows[0]);
+  const csvLines = [headers.join(',')];
+  rows.forEach(r => {
+    csvLines.push(headers.map(h => {
+      let v = r[h];
+      if (typeof v === 'string' && (v.includes(',') || v.includes('"') || v.includes('\n'))) {
+        v = '"' + v.replace(/"/g, '""') + '"';
+      }
+      return v;
+    }).join(','));
+  });
+  const csv = '\uFEFF' + csvLines.join('\n'); // BOM for Excel Hindi
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename + '.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+  showToast('CSV फ़ाइल डाउनलोड हो गई', 'success');
+}
+
+// ========== Toast ==========
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => { t.className = 'toast ' + type; }, 2500);
+}
+
+// प्रारंभ में इतिहास रेंडर करें
+renderHistory();
 </script>
 </body>
 </html>
