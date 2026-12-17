@@ -83,7 +83,6 @@
     border-radius:0 0 12px 12px; box-shadow:0 12px 30px rgba(0,0,0,.15);
     border:1px solid #c5d0dd; border-top:none;
   }
-  /* View mode: fields look clean but are still editable */
   .a4-sheet.view-mode input,
   .a4-sheet.view-mode textarea,
   .a4-sheet.view-mode select {
@@ -97,7 +96,6 @@
     outline:none; border-bottom:1px dashed #1a3e6f;
   }
 
-  /* Edit mode: highlighted fields */
   .a4-sheet.edit-mode input,
   .a4-sheet.edit-mode textarea,
   .a4-sheet.edit-mode select {
@@ -244,7 +242,7 @@
     <div class="emp-list" id="empList"></div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-save" onclick="addBlankEmployee()">➕ नया कर्मचारी (खाली फॉर्म)</button>
-      <button class="btn btn-excel" onclick="openExcelImport()">📊 Excel / CSV इम्पोर्ट (सभी कर्मचारी)</button>
+      <button class="btn btn-excel" onclick="openExcelImport()">📊 Excel / CSV इम्पोर्ट (नाम + नियुक्ति + पुष्टि दिनांक)</button>
       <button class="btn btn-word" onclick="openBulkImport()">📥 टेक्स्ट (CSV) इम्पोर्ट</button>
     </div>
   </div>
@@ -312,7 +310,7 @@
     <div class="salary-section">
       <h2>वेतन चार्ट (7th CPC + ACP/MACP स्वतः गणना)</h2>
       <button class="btn-add-row" onclick="addSalaryRow()" id="btnAddRow" style="display:none;">➕ नई पंक्ति जोड़ें</button>
-      <button class="btn-add-row" onclick="autoGenerateChart()" id="btnAutoChart" style="display:none;background:#e0f0e0;border-color:#1f8a4c;color:#0a4b2b;">⚙️ ऑटो चार्ट (नियुक्ति दिनांक + ACP/MACP)</button>
+      <button class="btn-add-row" onclick="autoGenerateChart()" id="btnAutoChart" style="display:none;background:#e0f0e0;border-color:#1f8a4c;color:#0a4b2b;">⚙️ ऑटो चार्ट (नियुक्ति + पुष्टि दिनांक)</button>
       <table class="salary-table" id="salaryTable">
         <thead>
           <tr>
@@ -367,11 +365,13 @@
   <div class="modal-box">
     <h3>📊 Excel / CSV इम्पोर्ट — सभी कर्मचारी</h3>
     <div class="hint">
-      <b>कॉलम प्रारूप (पहली पंक्ति हेडर):</b><br>
-      <code>नाम | पदनाम | नियुक्ति दिनांक | वेतनमान | सेवा | ACP दिनांक | ACP वेतनमान | MACP दिनांक | MACP वेतनमान</code><br>
-      • नियुक्ति दिनांक: <code>YYYY-MM-DD</code> (जैसे 2018-10-01)<br>
-      • खाली कॉलम छोड़ सकते हैं • हेडर हिंदी या English दोनों चलेंगे<br>
-      • ACP/MACP कॉलम खाली हों तो <b>स्वतः</b> नियुक्ति दिनांक से गणना होगी
+      <b>आवश्यक कॉलम (पहली पंक्ति हेडर):</b><br>
+      <code>नाम | नियुक्ति दिनांक | पुष्टि दिनांक</code><br>
+      <b>वैकल्पिक कॉलम:</b> <code>पदनाम | वेतनमान | सेवा | ACP दिनांक | ACP वेतनमान | MACP दिनांक | MACP वेतनमान</code><br>
+      • दिनांक प्रारूप: <code>YYYY-MM-DD</code> (जैसे 2018-10-01) — Excel में date cell हो तो स्वतः पढ़ा जाएगा<br>
+      • <b>पुष्टि दिनांक</b> = परिवीक्षा/स्थायीकरण पूर्ण होने की दिनांक (क्रम 6 में भरेगा)<br>
+      • <b>वेतनमान</b> खाली हो तो 20800 मान लिया जाएगा<br>
+      • हर कर्मचारी का <b>वेतन चार्ट</b> (वार्षिक वृद्धि + ACP/MACP) स्वतः बनेगा
     </div>
     <div class="file-drop" onclick="document.getElementById('excelFile').click()">
       <div class="icon">📂</div>
@@ -390,8 +390,8 @@
 <div class="modal" id="bulkModal">
   <div class="modal-box">
     <h3>📥 टेक्स्ट (CSV) इम्पोर्ट</h3>
-    <div class="hint">प्रत्येक पंक्ति: <code>नाम, पदनाम, नियुक्ति दिनांक (YYYY-MM-DD), वेतनमान, सेवा</code></div>
-    <textarea id="bulkCsv" placeholder="श्री कालूराम मीणा,कानि. 210,2018-10-01,20800,कानिस्टेबल&#10;श्री रामलाल,कानि. 215,2019-05-15,20800,कानिस्टेबल"></textarea>
+    <div class="hint">प्रत्येक पंक्ति: <code>नाम, नियुक्ति दिनांक (YYYY-MM-DD), पुष्टि दिनांक (YYYY-MM-DD), वेतनमान, सेवा</code></div>
+    <textarea id="bulkCsv" placeholder="श्री कालूराम मीणा,2018-10-01,2020-10-01,20800,कानिस्टेबल&#10;श्री रामलाल,2019-05-15,2021-05-15,20800,कानिस्टेबल"></textarea>
     <div class="modal-actions">
       <button class="btn btn-save" onclick="processBulkImport()">✅ इम्पोर्ट करें</button>
       <button class="btn btn-reset" onclick="closeBulkImport()">रद्द करें</button>
@@ -456,15 +456,6 @@ function disableAdminUI() {
   document.getElementById('btnAutoChart').style.display = 'none';
   document.getElementById('sheet').classList.remove('edit-mode');
   document.getElementById('sheet').classList.add('view-mode');
-  // Make fields editable even in view mode for non-admin
-  setFieldsEditable(true);
-}
-
-/* Non-admin can still fill the form, just without highlight/borders */
-function setFieldsEditable(editable) {
-  document.querySelectorAll('#sheet input, #sheet textarea, #sheet select').forEach(el => {
-    el.disabled = !editable;
-  });
 }
 
 /* ============================================================
@@ -473,7 +464,6 @@ function setFieldsEditable(editable) {
 let employees = [];
 let currentEmpId = null;
 let isEditMode = false;
-let formDirty = false;
 
 function loadAllEmployees() {
   try {
@@ -481,14 +471,14 @@ function loadAllEmployees() {
     if (raw) employees = JSON.parse(raw);
   } catch (e) { employees = []; }
   if (!Array.isArray(employees) || employees.length === 0) {
-    employees = [createEmployee('श्री कालूराम मीणा', 'कानि. 210', '2018-10-01', '20800', 'कानिस्टेबल/राजस्थान पुलिस अधीनस्थ सेवा')];
+    employees = [createEmployee('श्री कालूराम मीणा', 'कानि. 210', '2018-10-01', '20800', 'कानिस्टेबल/राजस्थान पुलिस अधीनस्थ सेवा', '2020-10-01')];
     saveAllEmployees();
   }
 }
 function saveAllEmployees() {
   localStorage.setItem('salaryChecklistEmployees', JSON.stringify(employees));
 }
-function createEmployee(name, desig, joinDate, scale, service) {
+function createEmployee(name, desig, joinDate, scale, service, confirmDate) {
   const id = 'emp_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
   return {
     id,
@@ -500,7 +490,7 @@ function createEmployee(name, desig, joinDate, scale, service) {
       f3_type: 'नियमित',
       f4_date: '',
       f5_service: service || '',
-      f6_probation: '',
+      f6_probation: confirmDate || '',
       f7_leave: '',
       f8_ext: '',
       f9_prev: '',
@@ -658,6 +648,7 @@ function collectFormData() {
 function autoGenerateChart() {
   if (!isAdmin) { openAdminLogin(); return; }
   const joinDate = document.getElementById('f2_date').value;
+  const confirmDate = document.getElementById('f6_probation').value;
   if (!joinDate) { alert('कृपया पहले प्रथम नियुक्ति दिनांक भरें (क्रम 2)।'); return; }
   const startScale = parseFloat(document.getElementById('f10_scale').value.replace(/[^0-9.]/g, '')) || 20800;
   const acpDate = document.getElementById('f12_a_date').value;
@@ -665,7 +656,7 @@ function autoGenerateChart() {
   const macpDate = document.getElementById('f12_b_date').value;
   const macpScale = parseFloat(document.getElementById('f12_b_scale').value.replace(/[^0-9.]/g, '')) || 0;
 
-  const rows = buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, macpScale);
+  const rows = buildSalaryChart(joinDate, startScale, confirmDate, acpDate, acpScale, macpDate, macpScale);
   const tbody = document.getElementById('salaryBody');
   tbody.innerHTML = '';
   rows.forEach((r, i) => {
@@ -683,18 +674,25 @@ function autoGenerateChart() {
   setStatus('⚙️ 7th CPC + ACP/MACP चार्ट तैयार — "सेव करें" दबाएँ');
 }
 
-function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, macpScale) {
+/* Core chart builder: joinDate + confirmDate + ACP/MACP */
+function buildSalaryChart(joinDate, startScale, confirmDate, acpDate, acpScale, macpDate, macpScale) {
   const join = new Date(joinDate);
   if (isNaN(join)) return [];
   let currentBasic = startScale;
   const rows = [];
 
+  // Row 1: initial appointment
   rows.push({ desc: 'प्रथम नियुक्ति', date: joinDate, amount: currentBasic, note: '—' });
 
-  const confirmDate = new Date(join);
-  confirmDate.setFullYear(confirmDate.getFullYear() + 2);
-  rows.push({ desc: 'स्थायीकरण', date: toDateInput(confirmDate), amount: currentBasic, note: '—' });
+  // Confirmation / probation completion — use provided date, else join + 2 years
+  let confirm = confirmDate ? new Date(confirmDate) : null;
+  if (!confirm || isNaN(confirm)) {
+    confirm = new Date(join);
+    confirm.setFullYear(confirm.getFullYear() + 2);
+  }
+  rows.push({ desc: 'स्थायीकरण / परिवीक्षा पूर्ण', date: toDateInput(confirm), amount: currentBasic, note: '—' });
 
+  // ACP 1st — provided or auto join + 10 years
   let acp1Date = acpDate ? new Date(acpDate) : null;
   if (!acp1Date || isNaN(acp1Date)) {
     acp1Date = new Date(join);
@@ -703,6 +701,7 @@ function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, mac
   let acp1Scale = acpScale || Math.round(currentBasic * 1.03 / 100) * 100 + 300;
   if (acp1Scale < currentBasic) acp1Scale = currentBasic + 300;
 
+  // MACP 2nd — provided or auto join + 20 years
   let macpDate2 = macpDate ? new Date(macpDate) : null;
   if (!macpDate2 || isNaN(macpDate2)) {
     macpDate2 = new Date(join);
@@ -711,27 +710,32 @@ function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, mac
   let macpScale2 = macpScale || Math.round(acp1Scale * 1.03 / 100) * 100 + 300;
   if (macpScale2 < acp1Scale) macpScale2 = acp1Scale + 300;
 
-  const startYear = confirmDate.getFullYear() + 1;
+  // Annual increments: start from year after confirmation, July 1 each year
+  const startYear = confirm.getFullYear() + 1;
   const endYear = new Date().getFullYear() + 2;
 
   for (let y = startYear; y <= endYear; y++) {
-    const incDate = new Date(y, 6, 1);
-    if (incDate < confirmDate) continue;
+    const incDate = new Date(y, 6, 1); // July 1
+    if (incDate < confirm) continue;
 
+    // ACP falls before/at this increment
     if (acp1Date && incDate >= acp1Date && currentBasic < acp1Scale) {
       currentBasic = acp1Scale;
       rows.push({ desc: 'ACP (प्रथम)', date: toDateInput(acp1Date), amount: currentBasic, note: 'ACP स्वीकृत' });
     }
+    // MACP falls before/at this increment
     if (macpDate2 && incDate >= macpDate2 && currentBasic < macpScale2) {
       currentBasic = macpScale2;
       rows.push({ desc: 'MACP (द्वितीय)', date: toDateInput(macpDate2), amount: currentBasic, note: 'MACP स्वीकृत' });
     }
 
+    // Annual increment 3% (min 300), round to nearest 100
     const inc = Math.max(300, Math.round(currentBasic * 0.03 / 100) * 100);
     currentBasic += inc;
     rows.push({ desc: 'वार्षिक वेतन वृद्धि', date: toDateInput(incDate), amount: currentBasic, note: `+${inc}` });
   }
 
+  // If ACP/MACP date falls after last increment, still add
   if (acp1Date && !rows.some(r => r.desc === 'ACP (प्रथम)')) {
     rows.push({ desc: 'ACP (प्रथम)', date: toDateInput(acp1Date), amount: acp1Scale, note: 'ACP स्वीकृत' });
   }
@@ -788,7 +792,7 @@ function renumberSalaryRows() {
    ============================================================ */
 function addBlankEmployee() {
   if (!isAdmin) { openAdminLogin(); return; }
-  const emp = createEmployee('नया कर्मचारी', '', '', '', '');
+  const emp = createEmployee('नया कर्मचारी', '', '', '', '', '');
   employees.push(emp);
   currentEmpId = emp.id;
   saveAllEmployees();
@@ -802,7 +806,7 @@ function resetForm() {
   if (!confirm('क्या आप वर्तमान कर्मचारी का डेटा रीसेट करना चाहते हैं?')) return;
   const emp = employees.find(e => e.id === currentEmpId);
   if (!emp) return;
-  emp.data = createEmployee('', '', '', '', '').data;
+  emp.data = createEmployee('', '', '', '', '', '').data;
   saveAllEmployees();
   loadCurrentEmployee();
   setStatus('🔄 फॉर्म रीसेट हो गया');
@@ -814,6 +818,7 @@ function setStatus(msg) {
 
 /* ============================================================
    EXCEL / CSV IMPORT (Admin only)
+   Required columns: नाम, नियुक्ति दिनांक, पुष्टि दिनांक
    ============================================================ */
 let excelRowsCache = [];
 
@@ -860,13 +865,40 @@ function findCol(headers, keys) {
   return -1;
 }
 
+/* Normalize any date cell to YYYY-MM-DD */
+function normalizeDate(val) {
+  if (val === undefined || val === null || String(val).trim() === '') return '';
+  let s = String(val).trim();
+  // Excel serial number
+  if (/^\d+(\.\d+)?$/.test(s)) {
+    const d = XLSX.SSF.parse_date_code(parseFloat(s));
+    if (d) return `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
+  }
+  // DD/MM/YYYY or DD-MM-YYYY
+  let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) {
+    const dd = m[1].padStart(2,'0');
+    const mm = m[2].padStart(2,'0');
+    return `${m[3]}-${mm}-${dd}`;
+  }
+  // YYYY/MM/DD
+  m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  // Already YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s);
+  if (!isNaN(d)) return toDateInput(d);
+  return s;
+}
+
 function processExcelImport() {
   if (!isAdmin) { openAdminLogin(); return; }
   if (!excelRowsCache.length) { alert('कृपया पहले Excel/CSV फ़ाइल चुनें।'); return; }
   const headers = window.__excelHeaders || [];
   const nameCol = findCol(headers, ['नाम', 'name', 'employee']);
+  const joinCol = findCol(headers, ['नियुक्ति', 'joining', 'join', 'appoint']);
+  const confirmCol = findCol(headers, ['पुष्टि', 'स्थायी', 'confirm', 'probation']);
   const desigCol = findCol(headers, ['पदनाम', 'designation', 'post']);
-  const joinCol = findCol(headers, ['नियुक्ति', 'joining', 'join', 'date']);
   const scaleCol = findCol(headers, ['वेतनमान', 'scale', 'pay', 'basic']);
   const serviceCol = findCol(headers, ['सेवा', 'service']);
   const acpDateCol = findCol(headers, ['acp दिनांक', 'acp date', 'acp_date']);
@@ -874,32 +906,30 @@ function processExcelImport() {
   const macpDateCol = findCol(headers, ['macp दिनांक', 'macp date', 'macp_date']);
   const macpScaleCol = findCol(headers, ['macp वेतनमान', 'macp scale', 'macp_scale']);
 
-  let added = 0;
+  let added = 0, skipped = 0;
   excelRowsCache.forEach(row => {
     const get = (i) => (i >= 0 && row[i] !== undefined) ? String(row[i]).trim() : '';
     const name = get(nameCol) || get(0);
-    if (!name) return;
+    if (!name) { skipped++; return; }
     const desig = get(desigCol);
-    let joinDate = get(joinCol);
-    if (/^\d+(\.\d+)?$/.test(joinDate)) {
-      const d = XLSX.SSF.parse_date_code(parseFloat(joinDate));
-      if (d) joinDate = `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
-    }
+    const joinDate = normalizeDate(get(joinCol));
+    const confirmDate = normalizeDate(get(confirmCol));
     const scale = get(scaleCol);
     const service = get(serviceCol);
 
-    const emp = createEmployee(name, desig, joinDate, scale, service);
-    emp.data.f12_a_date = get(acpDateCol);
+    const emp = createEmployee(name, desig, joinDate, scale, service, confirmDate);
+    emp.data.f12_a_date = normalizeDate(get(acpDateCol));
     emp.data.f12_a_scale = get(acpScaleCol);
-    emp.data.f12_b_date = get(macpDateCol);
+    emp.data.f12_b_date = normalizeDate(get(macpDateCol));
     emp.data.f12_b_scale = get(macpScaleCol);
 
+    // Auto-build salary chart from joinDate + confirmDate
     if (joinDate) {
-      const startScale = parseFloat(scale.replace(/[^0-9.]/g, '')) || 20800;
+      const startScale = parseFloat(String(scale).replace(/[^0-9.]/g, '')) || 20800;
       const acpScale = parseFloat(emp.data.f12_a_scale.replace(/[^0-9.]/g, '')) || 0;
       const macpScale = parseFloat(emp.data.f12_b_scale.replace(/[^0-9.]/g, '')) || 0;
       emp.data.salaryRows = buildSalaryChart(
-        joinDate, startScale,
+        joinDate, startScale, confirmDate,
         emp.data.f12_a_date, acpScale,
         emp.data.f12_b_date, macpScale
       );
@@ -913,18 +943,18 @@ function processExcelImport() {
     renderEmpList();
     loadCurrentEmployee();
     closeExcelImport();
-    setStatus(`✅ ${added} कर्मचारी Excel से इम्पोर्ट — स्वतः वेतन चार्ट + ACP/MACP सहित`);
+    setStatus(`✅ ${added} कर्मचारी Excel से इम्पोर्ट • ${skipped} छोड़े गए • स्वतः चार्ट तैयार`);
   } else {
-    alert('कोई वैध पंक्ति नहीं मिली।');
+    alert('कोई वैध पंक्ति नहीं मिली। कृपया नाम + नियुक्ति दिनांक + पुष्टि दिनांक जाँचें।');
   }
 }
 
 function downloadExcelTemplate() {
   const wb = XLSX.utils.book_new();
   const data = [
-    ['नाम', 'पदनाम', 'नियुक्ति दिनांक', 'वेतनमान', 'सेवा', 'ACP दिनांक', 'ACP वेतनमान', 'MACP दिनांक', 'MACP वेतनमान'],
-    ['श्री कालूराम मीणा', 'कानि. 210', '2018-10-01', '20800', 'कानिस्टेबल', '', '', '', ''],
-    ['श्री रामलाल', 'कानि. 215', '2019-05-15', '20800', 'कानिस्टेबल', '', '', '', '']
+    ['नाम', 'नियुक्ति दिनांक', 'पुष्टि दिनांक', 'पदनाम', 'वेतनमान', 'सेवा', 'ACP दिनांक', 'ACP वेतनमान', 'MACP दिनांक', 'MACP वेतनमान'],
+    ['श्री कालूराम मीणा', '2018-10-01', '2020-10-01', 'कानि. 210', '20800', 'कानिस्टेबल', '', '', '', ''],
+    ['श्री रामलाल', '2019-05-15', '2021-05-15', 'कानि. 215', '20800', 'कानिस्टेबल', '', '', '', '']
   ];
   const ws = XLSX.utils.aoa_to_sheet(data);
   XLSX.utils.book_append_sheet(wb, ws, 'कर्मचारी');
@@ -933,6 +963,7 @@ function downloadExcelTemplate() {
 
 /* ============================================================
    TEXT CSV IMPORT (Admin only)
+   Columns: नाम, नियुक्ति दिनांक, पुष्टि दिनांक, वेतनमान, सेवा
    ============================================================ */
 function openBulkImport() {
   if (!isAdmin) { openAdminLogin(); return; }
@@ -949,16 +980,16 @@ function processBulkImport() {
   let added = 0;
   lines.forEach(line => {
     const parts = line.split(',').map(s => s.trim());
-    if (parts.length >= 4) {
+    if (parts.length >= 3) {
       const name = parts[0];
-      const desig = parts[1] || '';
-      const joinDate = parts[2] || '';
+      const joinDate = normalizeDate(parts[1] || '');
+      const confirmDate = normalizeDate(parts[2] || '');
       const scale = parts[3] || '';
       const service = parts[4] || '';
-      const emp = createEmployee(name, desig, joinDate, scale, service);
+      const emp = createEmployee(name, '', joinDate, scale, service, confirmDate);
       if (joinDate) {
-        const startScale = parseFloat(scale.replace(/[^0-9.]/g, '')) || 20800;
-        emp.data.salaryRows = buildSalaryChart(joinDate, startScale, '', 0, '', 0);
+        const startScale = parseFloat(String(scale).replace(/[^0-9.]/g, '')) || 20800;
+        emp.data.salaryRows = buildSalaryChart(joinDate, startScale, confirmDate, '', 0, '', 0);
       }
       employees.push(emp);
       added++;
@@ -977,11 +1008,9 @@ function processBulkImport() {
 }
 
 /* ============================================================
-   MS WORD DOWNLOAD — works with currently filled form
-   (even if not saved / non-admin)
+   MS WORD DOWNLOAD — works with current visible form data
    ============================================================ */
 function downloadWord() {
-  // Read directly from the visible form (works without admin/save)
   const data = collectFormData();
   const empName = data.f1_name || 'कर्मचारी';
   let html = `
@@ -1096,8 +1125,7 @@ window.addEventListener('DOMContentLoaded', () => {
   loadAllEmployees();
   currentEmpId = employees[0]?.id || null;
   loadCurrentEmployee();
-  disableAdminUI();          // hides admin controls, keeps form editable
-  setFieldsEditable(true);   // non-admin can fill the form
+  disableAdminUI();
   setStatus('📄 फॉर्म भरें • प्रिंट/डाउनलोड के लिए तैयार • एडिट/सेव हेतु "Admin" बटन दबाएँ');
 });
 </script>
