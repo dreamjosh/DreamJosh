@@ -183,8 +183,8 @@
       <h2><span class="section-tag blue">खंड 0</span> Excel / CSV से कर्मचारी डेटा इम्पोर्ट</h2>
       <div class="info-box">
         <strong>स्वीकृत कॉलम (Excel/CSV):</strong><br>
-        <code>Name, Designation, Level, BasicPay, JoinDate, ACPDate, DNIDate, TargetLevel, Cycle</code><br>
-        (हिंदी नाम भी स्वीकार्य: <code>नाम, पदनाम, Level, मूल वेतन, नियुक्ति तिथि, ACP तिथि, DNI तिथि, लक्ष्य Level, चक्र</code>)<br>
+        <code>Name, Designation, Level, BasicPay, JoinDate, ACPDate, DNIDate, IncrementDate, TargetLevel, Cycle</code><br>
+        (हिंदी नाम भी स्वीकार्य: <code>नाम, पदनाम, Level, मूल वेतन, नियुक्ति तिथि, ACP तिथि, DNI तिथि, वेतन वृद्धि तिथि, लक्ष्य Level, चक्र</code>)<br>
         <strong>तिथि फॉर्मेट:</strong> <code>YYYY-MM-DD</code> या Excel Date।<br>
         <strong>ACP चक्र:</strong> अब केवल <strong>9, 18, 27 वर्ष</strong> मान्य हैं (लक्ष्य Level क्रमशः 10, 11, 12)।
       </div>
@@ -235,6 +235,10 @@
         <div class="form-group">
           <label>DNI (अगली वृद्धि)</label>
           <input type="date" id="newEmpDni">
+        </div>
+        <div class="form-group">
+          <label>वेतन वृद्धि तिथि</label>
+          <input type="date" id="newEmpIncrementDate">
         </div>
         <div class="form-group">
           <label>ACP चक्र</label>
@@ -353,7 +357,8 @@
     <div class="card">
       <h2><span class="section-tag purple">खंड C</span> ACP (Assured Career Progression) सेटअप</h2>
       <div class="info-box">
-        <strong>ACP नियम (Dream Josh):</strong> ACP के अंतर्गत <strong>9, 18 और 27 वर्ष</strong> की सेवा पर क्रमशः <strong>Level 10, Level 11 और Level 12</strong> का लाभ दिया जाएगा (यदि पदोन्नति नहीं मिली हो)। सेवा अवधि की जाँच अनिवार्य है।
+        <strong>ACP नियम (Dream Josh):</strong> ACP के अंतर्गत <strong>9, 18 और 27 वर्ष</strong> की सेवा पर क्रमशः <strong>Level 10, Level 11 और Level 12</strong> का लाभ दिया जाएगा (यदि पदोन्नति नहीं मिली हो)। सेवा अवधि की जाँच अनिवार्य है।<br>
+        <strong>नया:</strong> <em>ACP लाभ की तारीख</em> अब <strong>नियुक्ति तिथि + ACP चक्र</strong> से स्वतः गणना होती है (आप चाहें तो इसे custom भी बदल सकते हैं)।
       </div>
       <div class="form-grid">
         <div class="form-group">
@@ -385,11 +390,11 @@
           </select>
         </div>
         <div class="form-group">
-          <label>ACP लाभ की तारीख</label>
+          <label>ACP लाभ की तारीख <small>(नियुक्ति + चक्र से स्वतः)</small></label>
           <input type="date" id="acpDate">
         </div>
         <div class="form-group">
-          <label>अगली वेतन वृद्धि (DNI)</label>
+          <label>वेतन वृद्धि तिथि (DNI)</label>
           <input type="date" id="acpDniDate">
         </div>
       </div>
@@ -525,6 +530,12 @@ function getNextIncrementPay(cells, currentPay) {
   for (let i = 0; i < cells.length; i++) if (cells[i] > currentPay) return cells[i];
   return cells[cells.length - 1];
 }
+function addYears(dateStr, years) {
+  const d = new Date(dateStr);
+  if (isNaN(d)) return '';
+  d.setFullYear(d.getFullYear() + years);
+  return d.toISOString().split('T')[0];
+}
 
 // ========== Level विकल्प पॉप्युलेट ==========
 const levelLabels = [];
@@ -576,6 +587,7 @@ document.getElementById('acpDniDate').value = new Date(new Date().setFullYear(ne
 document.getElementById('newEmpJoin').value = '2010-01-01';
 document.getElementById('newEmpAcpDate').value = new Date().toISOString().split('T')[0];
 document.getElementById('newEmpDni').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+document.getElementById('newEmpIncrementDate').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
 
 // ========== टैब स्विच ==========
 function showTab(tabId, btn) {
@@ -603,6 +615,8 @@ function normalizeHeader(h) {
     'joindate': 'joinDate', 'join date': 'joinDate', 'नियुक्ति तिथि': 'joinDate', 'doj': 'joinDate',
     'acpdate': 'acpDate', 'acp date': 'acpDate', 'acp तिथि': 'acpDate',
     'dnidate': 'dniDate', 'dni date': 'dniDate', 'dni तिथि': 'dniDate', 'dni': 'dniDate',
+    'incrementdate': 'incrementDate', 'increment date': 'incrementDate',
+    'वेतन वृद्धि तिथि': 'incrementDate', 'वेतन वृद्धि': 'incrementDate', 'increment': 'incrementDate',
     'targetlevel': 'targetLevel', 'target level': 'targetLevel', 'लक्ष्य level': 'targetLevel',
     'cycle': 'cycle', 'चक्र': 'cycle', 'acp cycle': 'cycle'
   };
@@ -633,7 +647,6 @@ function parseLevelValue(v) {
 function parseCycle(v) {
   const n = parseInt(String(v || '').replace(/[^\d]/g, ''));
   if (!n) return 9;
-  // केवल 9/18/27 मान्य — निकटतम मान्य चक्र पर मैप करें
   if (n <= 9) return 9;
   if (n <= 18) return 18;
   return 27;
@@ -678,6 +691,7 @@ function readExcelFile(file) {
           joinDate: parseDateValue(mapped.joinDate || ''),
           acpDate: parseDateValue(mapped.acpDate || ''),
           dniDate: parseDateValue(mapped.dniDate || ''),
+          incrementDate: parseDateValue(mapped.incrementDate || ''),
           targetLevel: mapped.targetLevel ? parseLevelValue(mapped.targetLevel) : '',
           cycle: parseCycle(mapped.cycle),
           source: 'import'
@@ -706,13 +720,14 @@ function addManualEmployee() {
   const joinDate = document.getElementById('newEmpJoin').value;
   const acpDate = document.getElementById('newEmpAcpDate').value;
   const dniDate = document.getElementById('newEmpDni').value;
+  const incrementDate = document.getElementById('newEmpIncrementDate').value;
   const cycle = parseInt(document.getElementById('newEmpCycle').value);
   if (!name) { showManualError('कृपया नाम दर्ज करें'); return; }
   if (!basicPay || basicPay < 10000) { showManualError('कृपया वैध मूल वेतन दर्ज करें'); return; }
   if (!ACP_VALID_CYCLES.includes(cycle)) { showManualError('ACP चक्र केवल 9, 18 या 27 वर्ष होना चाहिए'); return; }
   employees.push({
     id: Date.now(), name, designation: designation || '—',
-    level, basicPay, joinDate, acpDate, dniDate, targetLevel: '', cycle,
+    level, basicPay, joinDate, acpDate, dniDate, incrementDate, targetLevel: '', cycle,
     source: 'manual'
   });
   saveEmployees();
@@ -731,6 +746,7 @@ function resetManualEmployee() {
   document.getElementById('newEmpJoin').value = '2010-01-01';
   document.getElementById('newEmpAcpDate').value = new Date().toISOString().split('T')[0];
   document.getElementById('newEmpDni').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+  document.getElementById('newEmpIncrementDate').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
   document.getElementById('newEmpCycle').value = '9';
   document.getElementById('manualError').classList.remove('show');
 }
@@ -744,7 +760,7 @@ function renderEmployeeTable() {
   }
   const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN');
   let html = '<div class="table-wrap"><table><thead><tr>' +
-    '<th>#</th><th>नाम</th><th>पदनाम</th><th>Level</th><th>मूल वेतन</th><th>नियुक्ति</th><th>ACP तिथि</th><th>DNI</th><th>चक्र</th><th>स्रोत</th><th>कार्रवाई</th>' +
+    '<th>#</th><th>नाम</th><th>पदनाम</th><th>Level</th><th>मूल वेतन</th><th>नियुक्ति</th><th>ACP तिथि</th><th>DNI</th><th>वेतन वृद्धि तिथि</th><th>चक्र</th><th>स्रोत</th><th>कार्रवाई</th>' +
     '</tr></thead><tbody>';
   employees.forEach((e, i) => {
     html += `<tr>
@@ -756,6 +772,7 @@ function renderEmployeeTable() {
       <td>${e.joinDate || '—'}</td>
       <td>${e.acpDate || '—'}</td>
       <td>${e.dniDate || '—'}</td>
+      <td>${e.incrementDate || '—'}</td>
       <td>${e.cycle} वर्ष</td>
       <td>${e.source === 'import' ? '📥 Import' : '✍️ Manual'}</td>
       <td><div class="emp-row-actions">
@@ -803,7 +820,7 @@ function empMACP(id) {
   document.getElementById('currentPay').value = e.basicPay;
   document.getElementById('targetLevel').value = e.targetLevel || Math.min(e.level + 1, 24);
   document.getElementById('eventDate').value = e.acpDate || new Date().toISOString().split('T')[0];
-  document.getElementById('dniDate').value = e.dniDate || new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+  document.getElementById('dniDate').value = e.incrementDate || e.dniDate || new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
   document.getElementById('promoResultSection').classList.remove('active');
   showToast(`${e.name} का डेटा MACP में भरा गया`, 'success');
   document.querySelector('.tab-btn:nth-child(3)').click();
@@ -818,8 +835,11 @@ function empACP(id) {
   document.getElementById('acpCurrentPay').value = e.basicPay;
   document.getElementById('acpJoinDate').value = e.joinDate || '2010-01-01';
   document.getElementById('acpCycle').value = e.cycle || 9;
-  document.getElementById('acpDate').value = e.acpDate || new Date().toISOString().split('T')[0];
-  document.getElementById('acpDniDate').value = e.dniDate || new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+  autoCalcACPDate();
+  if (!document.getElementById('acpDate').value) {
+    document.getElementById('acpDate').value = e.acpDate || new Date().toISOString().split('T')[0];
+  }
+  document.getElementById('acpDniDate').value = e.incrementDate || e.dniDate || new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
   document.getElementById('acpResultSection').classList.remove('active');
   showToast(`${e.name} का डेटा ACP में भरा गया`, 'success');
   document.querySelector('.tab-btn:nth-child(4)').click();
@@ -827,15 +847,15 @@ function empACP(id) {
 
 function downloadSampleTemplate() {
   const sample = [
-    { Name: 'राम कुमार', Designation: 'वरिष्ठ सहायक', Level: 5, BasicPay: 20800, JoinDate: '2010-01-01', ACPDate: '2019-01-01', DNIDate: '2024-07-01', TargetLevel: 10, Cycle: 9 },
-    { Name: 'सुरेश कुमार', Designation: 'कनिष्ठ सहायक', Level: 3, BasicPay: 18200, JoinDate: '2005-05-01', ACPDate: '2023-05-01', DNIDate: '2024-07-01', TargetLevel: 11, Cycle: 18 },
-    { Name: 'महेश शर्मा', Designation: 'सहायक', Level: 8, BasicPay: 26300, JoinDate: '1996-03-15', ACPDate: '2023-03-15', DNIDate: '2024-07-01', TargetLevel: 12, Cycle: 27 }
+    { Name: 'राम कुमार', Designation: 'वरिष्ठ सहायक', Level: 5, BasicPay: 20800, JoinDate: '2010-01-01', ACPDate: '2019-01-01', DNIDate: '2024-07-01', IncrementDate: '2024-07-01', TargetLevel: 10, Cycle: 9 },
+    { Name: 'सुरेश कुमार', Designation: 'कनिष्ठ सहायक', Level: 3, BasicPay: 18200, JoinDate: '2005-05-01', ACPDate: '2023-05-01', DNIDate: '2024-07-01', IncrementDate: '2024-07-01', TargetLevel: 11, Cycle: 18 },
+    { Name: 'महेश शर्मा', Designation: 'सहायक', Level: 8, BasicPay: 26300, JoinDate: '1996-03-15', ACPDate: '2023-03-15', DNIDate: '2024-07-01', IncrementDate: '2024-07-01', TargetLevel: 12, Cycle: 27 }
   ];
   exportToExcel(sample, 'DreamJosh_कर्मचारी_नमूना_टेम्पलेट');
 }
 function downloadSampleTemplateCSV() {
   const sample = [
-    { Name: 'राम कुमार', Designation: 'वरिष्ठ सहायक', Level: 5, BasicPay: 20800, JoinDate: '2010-01-01', ACPDate: '2019-01-01', DNIDate: '2024-07-01', TargetLevel: 10, Cycle: 9 }
+    { Name: 'राम कुमार', Designation: 'वरिष्ठ सहायक', Level: 5, BasicPay: 20800, JoinDate: '2010-01-01', ACPDate: '2019-01-01', DNIDate: '2024-07-01', IncrementDate: '2024-07-01', TargetLevel: 10, Cycle: 9 }
   ];
   exportRowsToCSV(sample, 'DreamJosh_कर्मचारी_नमूना_CSV');
 }
@@ -844,6 +864,7 @@ function exportEmployeesToExcel() {
   const rows = employees.map(e => ({
     'नाम': e.name, 'पदनाम': e.designation, 'Level': e.level, 'मूल वेतन (₹)': e.basicPay,
     'नियुक्ति तिथि': e.joinDate, 'ACP तिथि': e.acpDate, 'DNI तिथि': e.dniDate,
+    'वेतन वृद्धि तिथि': e.incrementDate,
     'लक्ष्य Level': e.targetLevel, 'चक्र': e.cycle, 'स्रोत': e.source === 'import' ? 'Import' : 'Manual'
   }));
   exportToExcel(rows, 'DreamJosh_कर्मचारी_सूची_' + new Date().toISOString().split('T')[0]);
@@ -1003,6 +1024,17 @@ function sendToIncrement() {
 
 // ========== खंड C: ACP (9/18/27 वर्ष) ==========
 let acpResult = null;
+
+function autoCalcACPDate() {
+  const join = document.getElementById('acpJoinDate').value;
+  const cycle = parseInt(document.getElementById('acpCycle').value);
+  if (join && cycle) {
+    document.getElementById('acpDate').value = addYears(join, cycle);
+  }
+}
+document.getElementById('acpJoinDate').addEventListener('change', autoCalcACPDate);
+document.getElementById('acpCycle').addEventListener('change', autoCalcACPDate);
+
 function calculateACP() {
   const name = document.getElementById('acpName').value.trim() || '—';
   const desig = document.getElementById('acpDesig').value.trim() || '—';
@@ -1087,7 +1119,7 @@ function resetACP() {
   document.getElementById('acpCurrentPay').value = '20800';
   document.getElementById('acpJoinDate').value = '2010-01-01';
   document.getElementById('acpCycle').value = '9';
-  document.getElementById('acpDate').value = new Date().toISOString().split('T')[0];
+  autoCalcACPDate();
   document.getElementById('acpDniDate').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
   document.getElementById('acpResultSection').classList.remove('active');
   document.getElementById('acpError').classList.remove('show');
@@ -1184,7 +1216,7 @@ function buildACPRow(r) {
   return { 'प्रकार': 'ACP', 'कर्मचारी नाम': r.name, 'पदनाम': r.desig,
     'पुराना Level': 'Level ' + r.currentLevel, 'पुराना मूल वेतन (₹)': r.currentPay,
     'नया Level': 'Level ' + r.targetLevel, 'ACP चक्र (वर्ष)': r.cycle,
-    'नियुक्ति तिथि': r.joinDate, 'ACP तिथि': r.acpDate, 'DNI': r.dniDate,
+    'नियुक्ति तिथि': r.joinDate, 'ACP तिथि': r.acpDate, 'वेतन वृद्धि तिथि': r.dniDate,
     'सेवा अवधि (वर्ष)': r.serviceYears, 'विकल्प 1 वेतन (₹)': r.pay1, 'विकल्प 2 वेतन (₹)': r.pay2,
     'अनुशंसित': r.recommended, 'अनुशंसित वेतन (₹)': r.recommendedPay, 'गणना तिथि': r.calculationDate };
 }
@@ -1272,6 +1304,7 @@ function showToast(msg, type = '') {
 renderMatrixPreview(1, -1);
 renderHistory();
 renderEmployeeTable();
+autoCalcACPDate();
 </script>
 </body>
 </html>
