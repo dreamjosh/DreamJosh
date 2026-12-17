@@ -35,7 +35,7 @@
   }
   nav a:hover { color:#f5576c; }
 
-  /* ===== Moving Motivation Lines (5) ===== */
+  /* ===== Moving Motivation Lines ===== */
   .ticker-wrap {
     background: linear-gradient(90deg,#f5576c,#764ba2);
     overflow:hidden; padding:10px 0; white-space:nowrap;
@@ -367,7 +367,6 @@
       <button class="admin-tab" onclick="showAdminTab('quotes', this)">💬 Quotes</button>
     </div>
 
-    <!-- Ticker Tab -->
     <div class="admin-section active" id="admin-ticker">
       <h3 style="margin-bottom:15px; color:#f093fb;">📢 चलती हुई मोटिवेशनल लाइनें</h3>
       <div class="form-group">
@@ -378,7 +377,6 @@
       <div class="admin-list" id="tickerList"></div>
     </div>
 
-    <!-- Slides Tab -->
     <div class="admin-section" id="admin-slides">
       <h3 style="margin-bottom:15px; color:#f093fb;">🖼️ Hero Slides</h3>
       <div class="form-group">
@@ -397,7 +395,6 @@
       <div class="admin-list" id="slidesList"></div>
     </div>
 
-    <!-- Cards Tab -->
     <div class="admin-section" id="admin-cards">
       <h3 style="margin-bottom:15px; color:#f093fb;">🧩 प्रेरणा कार्ड्स</h3>
       <div class="form-group">
@@ -416,7 +413,6 @@
       <div class="admin-list" id="cardsList"></div>
     </div>
 
-    <!-- Quotes Tab -->
     <div class="admin-section" id="admin-quotes">
       <h3 style="margin-bottom:15px; color:#f093fb;">💬 Quotes Database</h3>
       <div class="form-group">
@@ -434,7 +430,7 @@
 </div>
 
 <script>
-// ====== Default Data (same as original home page) ======
+// ====== Default Data ======
 const DEFAULT_DATA = {
   tickerLines: [
     "🔥 सपने वो नहीं जो सोते हुए देखते हैं, सपने वो हैं जो सोने नहीं देते।",
@@ -487,13 +483,27 @@ const DEFAULT_DATA = {
 };
 
 // ====== Load Data ======
-let DATA = JSON.parse(localStorage.getItem('dreamJoshData')) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+let DATA;
+try {
+  const saved = JSON.parse(localStorage.getItem('dreamJoshData'));
+  if (saved && Array.isArray(saved.tickerLines) && saved.tickerLines.length > 0 &&
+      Array.isArray(saved.slides) && saved.slides.length > 0 &&
+      Array.isArray(saved.cards) && saved.cards.length > 0 &&
+      Array.isArray(saved.quotes) && saved.quotes.length > 0) {
+    DATA = saved;
+  } else {
+    DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  }
+} catch(e) {
+  DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+}
+// NOTE: localStorage में तभी सेव करेंगे जब Admin से बदलाव हो (नीचे saveData में)
 
 function saveData() {
   localStorage.setItem('dreamJoshData', JSON.stringify(DATA));
 }
 
-// ====== Render Tickers (3 rows, same style) ======
+// ====== Render Tickers (HTML को नहीं मिटाते, सिर्फ Admin बदलाव पर) ======
 function renderTickers() {
   const container = document.getElementById('tickerContainer');
   container.innerHTML = '';
@@ -512,7 +522,7 @@ function renderTickers() {
   }
 }
 
-// ====== Render Slides ======
+// ====== Render Slides (HTML को नहीं मिटाते, सिर्फ Admin बदलाव पर) ======
 let currentSlide = 0;
 function renderSlides() {
   const slidesEl = document.getElementById('slides');
@@ -541,11 +551,27 @@ function goToSlide(i) {
   document.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
 }
 
-setInterval(() => {
-  if (DATA.slides.length === 0) return;
-  currentSlide = (currentSlide + 1) % DATA.slides.length;
-  goToSlide(currentSlide);
-}, 4000);
+// Auto-slide: HTML में पहले से मौजूद 4 स्लाइड्स पर काम करे
+function initSliderDots() {
+  const slidesEl = document.getElementById('slides');
+  const dotsEl = document.getElementById('dots');
+  const total = slidesEl.children.length;
+  dotsEl.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goToSlide(i);
+    dotsEl.appendChild(d);
+  }
+  currentSlide = 0;
+  goToSlide(0);
+  setInterval(() => {
+    const totalNow = document.getElementById('slides').children.length;
+    if (totalNow === 0) return;
+    currentSlide = (currentSlide + 1) % totalNow;
+    goToSlide(currentSlide);
+  }, 4000);
+}
 
 // ====== Render Cards ======
 function renderCards() {
@@ -573,7 +599,7 @@ function renderCards() {
   });
 }
 
-// ====== Daily Quote (date-based) ======
+// ====== Daily Quote ======
 function getDailyQuote() {
   const today = new Date();
   const dateStr = today.toLocaleDateString('hi-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
@@ -765,10 +791,11 @@ function deleteQuote(i) {
 
 // ====== Init ======
 window.onload = function() {
-  renderTickers();
-  renderSlides();
-  renderCards();
+  // सिर्फ initial state में HTML के slides पर dots + auto-slide शुरू करो
+  initSliderDots();
   getDailyQuote();
+  // नोट: टिकर और स्लाइड्स HTML में पहले से हैं, उन्हें मिटाया नहीं गया।
+  // Admin से जोड़ने/हटाने पर ही renderTickers()/renderSlides() चलेगा।
 };
 </script>
 </body>
