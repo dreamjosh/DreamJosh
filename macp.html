@@ -3,134 +3,81 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>राजस्थान वेतन मैट्रिक्स | वेतन वृद्धि + MACP/ACP कैलकुलेटर</title>
+<title>Dream Josh | राजस्थान वेतन मैट्रिक्स कैलकुलेटर</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
-    background: #eef2f7;
-    color: #1a202c;
-    line-height: 1.6;
-    padding: 16px;
+    background: #eef2f7; color: #1a202c; line-height: 1.6; padding: 16px;
   }
-  .container { max-width: 1250px; margin: 0 auto; }
+  .container { max-width: 1300px; margin: 0 auto; }
   header {
-    background: linear-gradient(135deg, #7b2d26, #b7472a);
-    color: #fff;
-    padding: 22px 20px;
-    border-radius: 12px;
-    margin-bottom: 20px;
-    text-align: center;
+    background: linear-gradient(135deg, #1a365d, #2b6cb0, #805ad5);
+    color: #fff; padding: 26px 20px; border-radius: 14px;
+    margin-bottom: 20px; text-align: center;
+    box-shadow: 0 6px 24px rgba(26,54,93,0.25);
   }
-  header h1 { font-size: 1.35rem; margin-bottom: 4px; }
-  header p { font-size: 0.85rem; opacity: 0.92; }
+  header h1 { font-size: 1.6rem; margin-bottom: 4px; letter-spacing: 0.5px; }
+  header .brand-sub { font-size: 0.95rem; opacity: 0.95; font-weight: 600; }
+  header p { font-size: 0.82rem; opacity: 0.9; margin-top: 4px; }
   .card {
-    background: #fff;
-    border-radius: 12px;
+    background: #fff; border-radius: 12px;
     box-shadow: 0 2px 12px rgba(0,0,0,0.07);
-    padding: 22px;
-    margin-bottom: 18px;
+    padding: 22px; margin-bottom: 18px;
   }
   .card h2 {
-    font-size: 1.05rem;
-    color: #2d3748;
-    margin-bottom: 14px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid #e2e8f0;
+    font-size: 1.05rem; color: #2d3748; margin-bottom: 14px;
+    padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;
   }
   .section-tag {
-    display: inline-block;
-    background: #b7472a;
-    color: #fff;
-    font-size: 0.72rem;
-    padding: 2px 10px;
-    border-radius: 10px;
-    margin-right: 8px;
-    vertical-align: middle;
+    display: inline-block; background: #b7472a; color: #fff;
+    font-size: 0.72rem; padding: 2px 10px; border-radius: 10px;
+    margin-right: 8px; vertical-align: middle;
   }
   .section-tag.green { background: #38a169; }
   .section-tag.blue { background: #3182ce; }
   .section-tag.purple { background: #805ad5; }
   .form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 14px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px;
   }
   .form-group label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: #4a5568;
-    margin-bottom: 4px;
+    display: block; font-size: 0.82rem; font-weight: 600;
+    color: #4a5568; margin-bottom: 4px;
   }
   .form-group input, .form-group select {
-    width: 100%;
-    padding: 9px 11px;
-    border: 2px solid #e2e8f0;
-    border-radius: 8px;
-    font-size: 0.95rem;
+    width: 100%; padding: 9px 11px; border: 2px solid #e2e8f0;
+    border-radius: 8px; font-size: 0.95rem;
   }
   .form-group input:focus, .form-group select:focus {
-    outline: none;
-    border-color: #b7472a;
+    outline: none; border-color: #3182ce;
   }
-  .btn-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 16px;
-  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: #b7472a;
-    color: #fff;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 8px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #b7472a; color: #fff; border: none;
+    padding: 10px 20px; border-radius: 8px; font-size: 0.92rem;
+    font-weight: 600; cursor: pointer; transition: background 0.2s;
   }
   .btn:hover { background: #9c3a22; }
-  .btn-green { background: #38a169; }
-  .btn-green:hover { background: #2f855a; }
-  .btn-orange { background: #dd6b20; }
-  .btn-orange:hover { background: #c05621; }
-  .btn-blue { background: #3182ce; }
-  .btn-blue:hover { background: #2b6cb0; }
-  .btn-purple { background: #805ad5; }
-  .btn-purple:hover { background: #6b46c1; }
-  .btn-gray { background: #718096; }
-  .btn-gray:hover { background: #4a5568; }
-  .btn-red { background: #e53e3e; }
-  .btn-red:hover { background: #c53030; }
+  .btn-green { background: #38a169; } .btn-green:hover { background: #2f855a; }
+  .btn-orange { background: #dd6b20; } .btn-orange:hover { background: #c05621; }
+  .btn-blue { background: #3182ce; } .btn-blue:hover { background: #2b6cb0; }
+  .btn-purple { background: #805ad5; } .btn-purple:hover { background: #6b46c1; }
+  .btn-gray { background: #718096; } .btn-gray:hover { background: #4a5568; }
+  .btn-red { background: #e53e3e; } .btn-red:hover { background: #c53030; }
   .btn-sm { padding: 6px 14px; font-size: 0.82rem; }
   .result-section { display: none; }
   .result-section.active { display: block; }
-  .compare-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   @media (max-width: 700px) { .compare-grid { grid-template-columns: 1fr; } }
   .option-card {
-    background: #f7fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 14px;
+    background: #f7fafc; border: 2px solid #e2e8f0;
+    border-radius: 10px; padding: 14px;
   }
-  .option-card.recommended {
-    border-color: #38a169;
-    background: #f0fff4;
-  }
+  .option-card.recommended { border-color: #38a169; background: #f0fff4; }
   .option-card h4 { font-size: 0.9rem; color: #2d3748; margin-bottom: 6px; }
-  .option-card .pay-value {
-    font-size: 1.5rem; font-weight: 700; color: #1a365d; margin: 6px 0;
-  }
+  .option-card .pay-value { font-size: 1.5rem; font-weight: 700; color: #1a365d; margin: 6px 0; }
   .option-card .meta { font-size: 0.8rem; color: #718096; line-height: 1.5; }
   .badge {
     display: inline-block; background: #38a169; color: #fff;
@@ -156,27 +103,20 @@
   .error.show { display: block; }
   .table-wrap { overflow-x: auto; margin-top: 10px; }
   table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-  th, td {
-    padding: 8px 10px; border-bottom: 1px solid #e2e8f0;
-    text-align: left; white-space: nowrap;
-  }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; white-space: nowrap; }
   th { background: #edf2f7; color: #2d3748; font-weight: 600; position: sticky; top: 0; }
   tr:hover { background: #f7fafc; }
   .empty-state { text-align: center; color: #a0aec0; padding: 24px; font-size: 0.9rem; }
   .toast {
-    position: fixed; bottom: 20px; right: 20px;
-    background: #2d3748; color: #fff; padding: 12px 20px; border-radius: 8px;
-    font-size: 0.88rem; box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-    opacity: 0; transform: translateY(10px); transition: all 0.3s; z-index: 1000;
+    position: fixed; bottom: 20px; right: 20px; background: #2d3748;
+    color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 0.88rem;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2); opacity: 0; transform: translateY(10px);
+    transition: all 0.3s; z-index: 1000;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .toast.success { background: #2f855a; }
   .toast.error { background: #c53030; }
   .footer { text-align: center; font-size: 0.75rem; color: #a0aec0; margin-top: 24px; padding: 12px; }
-  .divider {
-    height: 1px; background: linear-gradient(to right, transparent, #cbd5e0, transparent);
-    margin: 24px 0;
-  }
   .matrix-preview {
     max-height: 380px; overflow: auto; margin-top: 12px;
     border: 1px solid #e2e8f0; border-radius: 8px;
@@ -193,38 +133,133 @@
     padding: 10px 14px; border-radius: 0 8px 8px 0;
     font-size: 0.85rem; margin-top: 12px; color: #2a4365;
   }
-  .tabs {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
-  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   .tab-btn {
     background: #edf2f7; color: #2d3748; border: none;
     padding: 10px 18px; border-radius: 8px; font-size: 0.9rem;
     font-weight: 600; cursor: pointer;
   }
-  .tab-btn.active { background: #b7472a; color: #fff; }
+  .tab-btn.active { background: #3182ce; color: #fff; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
+  .file-drop {
+    border: 2px dashed #cbd5e0; border-radius: 10px; padding: 24px;
+    text-align: center; background: #f7fafc; cursor: pointer;
+    transition: all 0.2s; margin-top: 8px;
+  }
+  .file-drop:hover, .file-drop.dragover { border-color: #3182ce; background: #ebf8ff; }
+  .file-drop .icon { font-size: 2rem; }
+  .file-drop p { font-size: 0.88rem; color: #4a5568; margin-top: 6px; }
+  .file-drop small { color: #a0aec0; }
+  .imported-badge {
+    display: inline-block; background: #ebf8ff; color: #2b6cb0;
+    border: 1px solid #90cdf4; border-radius: 6px;
+    padding: 4px 10px; font-size: 0.78rem; margin-left: 8px;
+  }
+  .emp-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
 <div class="container">
 
   <header>
-    <h1>🏛️ राजस्थान सरकार वेतन मैट्रिक्स कैलकुलेटर</h1>
-    <p>Schedule-I Part B | Level 1–24 | वेतन वृद्धि + MACP + ACP + Excel निर्यात</p>
+    <h1>🚀 Dream Josh</h1>
+    <div class="brand-sub">राजस्थान सरकार वेतन मैट्रिक्स कैलकुलेटर</div>
+    <p>Schedule-I Part B | Level 1–24 | वेतन वृद्धि + MACP + ACP (9/18/27 वर्ष) + Excel Import/Export</p>
   </header>
 
-  <!-- टैब नेविगेशन -->
   <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('tab-increment', this)">📈 वेतन वृद्धि</button>
+    <button class="tab-btn active" onclick="showTab('tab-employees', this)">👥 कर्मचारी विवरण / Import</button>
+    <button class="tab-btn" onclick="showTab('tab-increment', this)">📈 वेतन वृद्धि</button>
     <button class="tab-btn" onclick="showTab('tab-macp', this)">🔍 MACP / पदोन्नति</button>
     <button class="tab-btn" onclick="showTab('tab-acp', this)">🔄 ACP सेटअप</button>
     <button class="tab-btn" onclick="showTab('tab-matrix', this)">📋 वेतन मैट्रिक्स</button>
     <button class="tab-btn" onclick="showTab('tab-history', this)">🗂️ इतिहास</button>
   </div>
 
+  <!-- ================= टैब 0: कर्मचारी विवरण / Excel Import ================= -->
+  <div id="tab-employees" class="tab-panel active">
+    <div class="card">
+      <h2><span class="section-tag blue">खंड 0</span> Excel / CSV से कर्मचारी डेटा इम्पोर्ट</h2>
+      <div class="info-box">
+        <strong>स्वीकृत कॉलम (Excel/CSV):</strong><br>
+        <code>Name, Designation, Level, BasicPay, JoinDate, ACPDate, DNIDate, TargetLevel, Cycle</code><br>
+        (हिंदी नाम भी स्वीकार्य: <code>नाम, पदनाम, Level, मूल वेतन, नियुक्ति तिथि, ACP तिथि, DNI तिथि, लक्ष्य Level, चक्र</code>)<br>
+        <strong>तिथि फॉर्मेट:</strong> <code>YYYY-MM-DD</code> या Excel Date।<br>
+        <strong>ACP चक्र:</strong> अब केवल <strong>9, 18, 27 वर्ष</strong> मान्य हैं (लक्ष्य Level क्रमशः 10, 11, 12)।
+      </div>
+
+      <div class="file-drop" id="fileDrop" onclick="document.getElementById('excelFileInput').click()">
+        <div class="icon">📥</div>
+        <p><strong>Excel (.xlsx / .xls) या CSV फ़ाइल यहाँ क्लिक करें या ड्रैग करें</strong></p>
+        <small>फ़ाइल चुनने पर डेटा तुरंत टेबल में जुड़ जाएगा</small>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileInput(event)">
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-green" onclick="downloadSampleTemplate()">📄 नमूना टेम्पलेट डाउनलोड (Excel)</button>
+        <button class="btn btn-orange" onclick="downloadSampleTemplateCSV()">📄 नमूना CSV</button>
+        <button class="btn btn-blue" onclick="exportEmployeesToExcel()">📊 वर्तमान सूची Excel में</button>
+        <button class="btn btn-gray" onclick="clearEmployees()">🗑️ सूची साफ़ करें</button>
+      </div>
+      <div id="importStatus" style="margin-top:12px; font-size:0.88rem;"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="section-tag blue">खंड 0B</span> मैन्युअल कर्मचारी जोड़ें</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>कर्मचारी का नाम</label>
+          <input type="text" id="newEmpName" placeholder="जैसे: राम कुमार">
+        </div>
+        <div class="form-group">
+          <label>पदनाम</label>
+          <input type="text" id="newEmpDesig" placeholder="जैसे: वरिष्ठ सहायक">
+        </div>
+        <div class="form-group">
+          <label>Level</label>
+          <select id="newEmpLevel"></select>
+        </div>
+        <div class="form-group">
+          <label>मूल वेतन (₹)</label>
+          <input type="number" id="newEmpPay" placeholder="जैसे: 20800" min="10000">
+        </div>
+        <div class="form-group">
+          <label>नियुक्ति तिथि</label>
+          <input type="date" id="newEmpJoin">
+        </div>
+        <div class="form-group">
+          <label>ACP तिथि</label>
+          <input type="date" id="newEmpAcpDate">
+        </div>
+        <div class="form-group">
+          <label>DNI (अगली वृद्धि)</label>
+          <input type="date" id="newEmpDni">
+        </div>
+        <div class="form-group">
+          <label>ACP चक्र</label>
+          <select id="newEmpCycle">
+            <option value="9">9 वर्ष</option>
+            <option value="18">18 वर्ष</option>
+            <option value="27">27 वर्ष</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="addManualEmployee()">➕ कर्मचारी जोड़ें</button>
+        <button class="btn btn-gray" onclick="resetManualEmployee()">🔄 रीसेट</button>
+      </div>
+      <div id="manualError" class="error"></div>
+    </div>
+
+    <div class="card">
+      <h2>👥 कर्मचारी सूची <span class="imported-badge" id="empCountBadge">0 कर्मचारी</span></h2>
+      <div id="employeeTable"></div>
+    </div>
+  </div>
+
   <!-- ================= टैब 1: वेतन वृद्धि ================= -->
-  <div id="tab-increment" class="tab-panel active">
+  <div id="tab-increment" class="tab-panel">
     <div class="card">
       <h2><span class="section-tag green">खंड A</span> वेतन वृद्धि लगाना (Increment)</h2>
       <div class="form-grid">
@@ -318,7 +353,7 @@
     <div class="card">
       <h2><span class="section-tag purple">खंड C</span> ACP (Assured Career Progression) सेटअप</h2>
       <div class="info-box">
-        <strong>ACP नियम:</strong> राजस्थान में ACP के अंतर्गत 10, 20 और 30 वर्ष की सेवा पर क्रमशः Level 10, Level 11 और Level 12 (या पदोन्नति नहीं मिलने पर) का लाभ दिया जाता है। नीचे सेवा विवरण भरकर ACP लाभ की गणना करें।
+        <strong>ACP नियम (Dream Josh):</strong> ACP के अंतर्गत <strong>9, 18 और 27 वर्ष</strong> की सेवा पर क्रमशः <strong>Level 10, Level 11 और Level 12</strong> का लाभ दिया जाएगा (यदि पदोन्नति नहीं मिली हो)। सेवा अवधि की जाँच अनिवार्य है।
       </div>
       <div class="form-grid">
         <div class="form-group">
@@ -344,9 +379,9 @@
         <div class="form-group">
           <label>ACP चक्र चुनें</label>
           <select id="acpCycle">
-            <option value="10">10 वर्ष सेवा (प्रथम ACP)</option>
-            <option value="20">20 वर्ष सेवा (द्वितीय ACP)</option>
-            <option value="30">30 वर्ष सेवा (तृतीय ACP)</option>
+            <option value="9">9 वर्ष सेवा (प्रथम ACP → Level 10)</option>
+            <option value="18">18 वर्ष सेवा (द्वितीय ACP → Level 11)</option>
+            <option value="27">27 वर्ष सेवा (तृतीय ACP → Level 12)</option>
           </select>
         </div>
         <div class="form-group">
@@ -380,9 +415,7 @@
       <div class="form-grid">
         <div class="form-group">
           <label>पुराना Grade Pay चुनें (वैकल्पिक)</label>
-          <select id="gpSelect">
-            <option value="">-- चुनें --</option>
-          </select>
+          <select id="gpSelect"><option value="">-- चुनें --</option></select>
         </div>
         <div class="form-group">
           <label>संबंधित Level</label>
@@ -428,14 +461,14 @@
   </div>
 
   <div class="footer">
-    ⚠️ डेटा स्रोत: राजस्थान सरकार Schedule-I Part B वेतन मैट्रिक्स (24 Levels) व Rajasthan Civil Services (Revised Pay) Rules, 2017। केवल संदर्भ के लिए, आधिकारिक आदेश मान्य हैं।
+    ⚠️ <strong>Dream Josh</strong> | डेटा स्रोत: राजस्थान सरकार Schedule-I Part B वेतन मैट्रिक्स (24 Levels) व Rajasthan Civil Services (Revised Pay) Rules, 2017। ACP चक्र 9/18/27 वर्ष। केवल संदर्भ के लिए, आधिकारिक आदेश मान्य हैं।
   </div>
 </div>
 
 <div id="toast" class="toast"></div>
 
 <script>
-// ========== राजस्थान वेतन मैट्रिक्स (PDF से पूर्ण डेटा) ==========
+// ========== राजस्थान वेतन मैट्रिक्स ==========
 const RAJ_MATRIX = {
   1:  [17700,18200,18700,19300,19900,20500,21100,21700,22400,23100,23800,24500,25200,26000,26800,27600,28400,29300,30200,31100,32000,33000,34000,35000,36100,37200,38300,39400,40600,41800,43100,44400,45700,47100,48500,50000,51500,53000,54600,56200],
   2:  [17900,18400,19000,19600,20200,20800,21400,22000,22700,23400,24100,24800,25500,26300,27100,27900,28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800],
@@ -463,47 +496,31 @@ const RAJ_MATRIX = {
   24: [148800,153300,157900,162600,167500,172500,177700,183000,188500,194200,200000,206000,212200,218600]
 };
 
-// Grade Pay → Level मैपिंग (PDF से)
 const GP_MAPPING = [
-  { gp: '1700 (GP No. 2)',   level: 1 },
-  { gp: '1750 (GP No. 3)',   level: 2 },
-  { gp: '1900 (GP No. 4)',   level: 3 },
-  { gp: '2000 (GP No. 5)',   level: 4 },
-  { gp: '2400 (GP No. 9)',   level: 5 },
-  { gp: '2400 (GP No. 9A)',  level: 6 },
-  { gp: '2400 (GP No. 9B)',  level: 7 },
-  { gp: '2800 (GP No. 10)',  level: 8 },
-  { gp: '2800 (GP No. 10A)', level: 9 },
-  { gp: '3600 (GP No. 11)',  level: 10 },
-  { gp: '4200 (GP No. 12)',  level: 11 },
-  { gp: '4800 (GP No. 14)',  level: 12 },
-  { gp: '5400 (GP No. 15) PB-3', level: 13 },
-  { gp: '5400 (GP No. 15) PB-2', level: 13 },
-  { gp: '6000 (GP No. 16)',  level: 15 },
-  { gp: '6600 (GP No. 17)',  level: 16 },
-  { gp: '6800 (GP No. 18)',  level: 17 },
-  { gp: '7200 (GP No. 19)',  level: 18 },
-  { gp: '7600 (GP No. 20)',  level: 19 },
-  { gp: '8200 (GP No. 21)',  level: 20 },
-  { gp: '8700 (GP No. 22)',  level: 21 },
-  { gp: '8900 (GP No. 23)',  level: 22 },
-  { gp: '9500 (GP No. 23A)', level: 23 },
-  { gp: '10000 (GP No. 24)', level: 24 }
+  { gp: '1700 (GP No. 2)', level: 1 }, { gp: '1750 (GP No. 3)', level: 2 },
+  { gp: '1900 (GP No. 4)', level: 3 }, { gp: '2000 (GP No. 5)', level: 4 },
+  { gp: '2400 (GP No. 9)', level: 5 }, { gp: '2400 (GP No. 9A)', level: 6 },
+  { gp: '2400 (GP No. 9B)', level: 7 }, { gp: '2800 (GP No. 10)', level: 8 },
+  { gp: '2800 (GP No. 10A)', level: 9 }, { gp: '3600 (GP No. 11)', level: 10 },
+  { gp: '4200 (GP No. 12)', level: 11 }, { gp: '4800 (GP No. 14)', level: 12 },
+  { gp: '5400 (GP No. 15) PB-3', level: 13 }, { gp: '5400 (GP No. 15) PB-2', level: 13 },
+  { gp: '6000 (GP No. 16)', level: 15 }, { gp: '6600 (GP No. 17)', level: 16 },
+  { gp: '6800 (GP No. 18)', level: 17 }, { gp: '7200 (GP No. 19)', level: 18 },
+  { gp: '7600 (GP No. 20)', level: 19 }, { gp: '8200 (GP No. 21)', level: 20 },
+  { gp: '8700 (GP No. 22)', level: 21 }, { gp: '8900 (GP No. 23)', level: 22 },
+  { gp: '9500 (GP No. 23A)', level: 23 }, { gp: '10000 (GP No. 24)', level: 24 }
 ];
 
-// ACP चक्र → लक्ष्य Level
-const ACP_TARGET = { 10: 10, 20: 11, 30: 12 };
+// ACP चक्र 9/18/27 → लक्ष्य Level
+const ACP_TARGET = { 9: 10, 18: 11, 27: 12 };
+const ACP_VALID_CYCLES = [9, 18, 27];
 
 // ========== सहायक फ़ंक्शन ==========
-function getCells(level) {
-  return RAJ_MATRIX[parseInt(level)] || RAJ_MATRIX[1];
-}
-
+function getCells(level) { return RAJ_MATRIX[parseInt(level)] || RAJ_MATRIX[1]; }
 function findCellIndex(cells, pay) {
   for (let i = 0; i < cells.length; i++) if (cells[i] >= pay) return i;
   return cells.length - 1;
 }
-
 function getNextIncrementPay(cells, currentPay) {
   for (let i = 0; i < cells.length; i++) if (cells[i] > currentPay) return cells[i];
   return cells[cells.length - 1];
@@ -519,8 +536,7 @@ function populateLevelSelect(id, defaultVal) {
   sel.innerHTML = '';
   levelLabels.forEach((label, i) => {
     const opt = document.createElement('option');
-    opt.value = i + 1;
-    opt.textContent = label;
+    opt.value = i + 1; opt.textContent = label;
     sel.appendChild(opt);
   });
   if (defaultVal) sel.value = defaultVal;
@@ -531,13 +547,12 @@ populateLevelSelect('currentLevel', 5);
 populateLevelSelect('targetLevel', 6);
 populateLevelSelect('previewLevel', 1);
 populateLevelSelect('acpCurrentLevel', 5);
+populateLevelSelect('newEmpLevel', 5);
 
-// GP मैपिंग सेलेक्ट
 const gpSel = document.getElementById('gpSelect');
 GP_MAPPING.forEach((item) => {
   const opt = document.createElement('option');
-  opt.value = item.level;
-  opt.textContent = '₹' + item.gp;
+  opt.value = item.level; opt.textContent = '₹' + item.gp;
   gpSel.appendChild(opt);
 });
 gpSel.addEventListener('change', () => {
@@ -549,7 +564,7 @@ gpSel.addEventListener('change', () => {
   }
 });
 
-// डिफ़ॉल्ट मान
+// डिफ़ॉल्ट
 document.getElementById('incCurrentPay').value = '20800';
 document.getElementById('currentPay').value = '28700';
 document.getElementById('eventDate').value = new Date().toISOString().split('T')[0];
@@ -558,6 +573,9 @@ document.getElementById('acpCurrentPay').value = '20800';
 document.getElementById('acpJoinDate').value = '2010-01-01';
 document.getElementById('acpDate').value = new Date().toISOString().split('T')[0];
 document.getElementById('acpDniDate').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+document.getElementById('newEmpJoin').value = '2010-01-01';
+document.getElementById('newEmpAcpDate').value = new Date().toISOString().split('T')[0];
+document.getElementById('newEmpDni').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
 
 // ========== टैब स्विच ==========
 function showTab(tabId, btn) {
@@ -567,71 +585,303 @@ function showTab(tabId, btn) {
   btn.classList.add('active');
 }
 
+// ========== कर्मचारी डेटा ==========
+let employees = JSON.parse(localStorage.getItem('dreamJoshEmployees') || '[]');
+
+function saveEmployees() {
+  localStorage.setItem('dreamJoshEmployees', JSON.stringify(employees));
+  renderEmployeeTable();
+}
+
+function normalizeHeader(h) {
+  const s = String(h || '').trim().toLowerCase();
+  const map = {
+    'name': 'name', 'नाम': 'name', 'employee name': 'name', 'कर्मचारी नाम': 'name',
+    'designation': 'designation', 'पदनाम': 'designation', 'post': 'designation', 'पद': 'designation',
+    'level': 'level', 'स्तर': 'level', 'लेवल': 'level',
+    'basicpay': 'basicPay', 'basic pay': 'basicPay', 'मूल वेतन': 'basicPay', 'pay': 'basicPay', 'वेतन': 'basicPay',
+    'joindate': 'joinDate', 'join date': 'joinDate', 'नियुक्ति तिथि': 'joinDate', 'doj': 'joinDate',
+    'acpdate': 'acpDate', 'acp date': 'acpDate', 'acp तिथि': 'acpDate',
+    'dnidate': 'dniDate', 'dni date': 'dniDate', 'dni तिथि': 'dniDate', 'dni': 'dniDate',
+    'targetlevel': 'targetLevel', 'target level': 'targetLevel', 'लक्ष्य level': 'targetLevel',
+    'cycle': 'cycle', 'चक्र': 'cycle', 'acp cycle': 'cycle'
+  };
+  return map[s] || s;
+}
+
+function parseDateValue(v) {
+  if (v instanceof Date) return v.toISOString().split('T')[0];
+  if (typeof v === 'number') {
+    const d = new Date(Math.round((v - 25569) * 86400 * 1000));
+    if (!isNaN(d)) return d.toISOString().split('T')[0];
+  }
+  const s = String(v || '').trim();
+  if (!s) return '';
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+  const d = new Date(s);
+  if (!isNaN(d)) return d.toISOString().split('T')[0];
+  return s;
+}
+
+function parseLevelValue(v) {
+  if (typeof v === 'number') return v;
+  const m = String(v || '').trim().match(/(\d+)/);
+  return m ? parseInt(m[1]) : 1;
+}
+
+function parseCycle(v) {
+  const n = parseInt(String(v || '').replace(/[^\d]/g, ''));
+  if (!n) return 9;
+  // केवल 9/18/27 मान्य — निकटतम मान्य चक्र पर मैप करें
+  if (n <= 9) return 9;
+  if (n <= 18) return 18;
+  return 27;
+}
+
+function handleFileInput(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  readExcelFile(file);
+  ev.target.value = '';
+}
+
+const fileDrop = document.getElementById('fileDrop');
+fileDrop.addEventListener('dragover', (e) => { e.preventDefault(); fileDrop.classList.add('dragover'); });
+fileDrop.addEventListener('dragleave', () => fileDrop.classList.remove('dragover'));
+fileDrop.addEventListener('drop', (e) => {
+  e.preventDefault(); fileDrop.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) readExcelFile(file);
+});
+
+function readExcelFile(file) {
+  const status = document.getElementById('importStatus');
+  status.innerHTML = '⏳ फ़ाइल पढ़ी जा रही है...';
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array', cellDates: true });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const json = XLSX.utils.sheet_to_json(ws, { defval: '' });
+      if (!json.length) { status.innerHTML = '⚠️ फ़ाइल खाली है'; return; }
+      const imported = json.map(row => {
+        const mapped = {};
+        for (const k in row) mapped[normalizeHeader(k)] = row[k];
+        return {
+          id: Date.now() + Math.random(),
+          name: String(mapped.name || '').trim() || '—',
+          designation: String(mapped.designation || '').trim() || '—',
+          level: parseLevelValue(mapped.level || 1),
+          basicPay: parseInt(String(mapped.basicPay || '').replace(/[^\d]/g, '')) || 0,
+          joinDate: parseDateValue(mapped.joinDate || ''),
+          acpDate: parseDateValue(mapped.acpDate || ''),
+          dniDate: parseDateValue(mapped.dniDate || ''),
+          targetLevel: mapped.targetLevel ? parseLevelValue(mapped.targetLevel) : '',
+          cycle: parseCycle(mapped.cycle),
+          source: 'import'
+        };
+      }).filter(r => r.name !== '—' || r.basicPay > 0);
+      employees = employees.concat(imported);
+      saveEmployees();
+      status.innerHTML = `✅ ${imported.length} कर्मचारी सफलतापूर्वक इम्पोर्ट हुए। कुल सूची: ${employees.length}`;
+      showToast(`${imported.length} कर्मचारी इम्पोर्ट हुए`, 'success');
+    } catch (err) {
+      console.error(err);
+      status.innerHTML = '❌ फ़ाइल पढ़ने में त्रुटि: ' + err.message;
+      showToast('फ़ाइल पढ़ने में त्रुटि', 'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function addManualEmployee() {
+  const errDiv = document.getElementById('manualError');
+  errDiv.classList.remove('show');
+  const name = document.getElementById('newEmpName').value.trim();
+  const designation = document.getElementById('newEmpDesig').value.trim();
+  const level = parseInt(document.getElementById('newEmpLevel').value);
+  const basicPay = parseInt(document.getElementById('newEmpPay').value);
+  const joinDate = document.getElementById('newEmpJoin').value;
+  const acpDate = document.getElementById('newEmpAcpDate').value;
+  const dniDate = document.getElementById('newEmpDni').value;
+  const cycle = parseInt(document.getElementById('newEmpCycle').value);
+  if (!name) { showManualError('कृपया नाम दर्ज करें'); return; }
+  if (!basicPay || basicPay < 10000) { showManualError('कृपया वैध मूल वेतन दर्ज करें'); return; }
+  if (!ACP_VALID_CYCLES.includes(cycle)) { showManualError('ACP चक्र केवल 9, 18 या 27 वर्ष होना चाहिए'); return; }
+  employees.push({
+    id: Date.now(), name, designation: designation || '—',
+    level, basicPay, joinDate, acpDate, dniDate, targetLevel: '', cycle,
+    source: 'manual'
+  });
+  saveEmployees();
+  resetManualEmployee();
+  showToast('कर्मचारी जोड़ा गया', 'success');
+}
+
+function showManualError(msg) {
+  const e = document.getElementById('manualError'); e.textContent = msg; e.classList.add('show');
+}
+function resetManualEmployee() {
+  document.getElementById('newEmpName').value = '';
+  document.getElementById('newEmpDesig').value = '';
+  document.getElementById('newEmpLevel').value = '5';
+  document.getElementById('newEmpPay').value = '';
+  document.getElementById('newEmpJoin').value = '2010-01-01';
+  document.getElementById('newEmpAcpDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('newEmpDni').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+  document.getElementById('newEmpCycle').value = '9';
+  document.getElementById('manualError').classList.remove('show');
+}
+
+function renderEmployeeTable() {
+  const wrap = document.getElementById('employeeTable');
+  document.getElementById('empCountBadge').textContent = employees.length + ' कर्मचारी';
+  if (!employees.length) {
+    wrap.innerHTML = '<div class="empty-state">अभी कोई कर्मचारी नहीं है। Excel/CSV इम्पोर्ट करें या मैन्युअल जोड़ें।</div>';
+    return;
+  }
+  const fmt = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+  let html = '<div class="table-wrap"><table><thead><tr>' +
+    '<th>#</th><th>नाम</th><th>पदनाम</th><th>Level</th><th>मूल वेतन</th><th>नियुक्ति</th><th>ACP तिथि</th><th>DNI</th><th>चक्र</th><th>स्रोत</th><th>कार्रवाई</th>' +
+    '</tr></thead><tbody>';
+  employees.forEach((e, i) => {
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${e.name}</td>
+      <td>${e.designation}</td>
+      <td>Level ${e.level}</td>
+      <td>${fmt(e.basicPay)}</td>
+      <td>${e.joinDate || '—'}</td>
+      <td>${e.acpDate || '—'}</td>
+      <td>${e.dniDate || '—'}</td>
+      <td>${e.cycle} वर्ष</td>
+      <td>${e.source === 'import' ? '📥 Import' : '✍️ Manual'}</td>
+      <td><div class="emp-row-actions">
+        <button class="btn btn-green btn-sm" onclick="empIncrement(${e.id})">📈 वृद्धि</button>
+        <button class="btn btn-blue btn-sm" onclick="empMACP(${e.id})">🔍 MACP</button>
+        <button class="btn btn-purple btn-sm" onclick="empACP(${e.id})">🔄 ACP</button>
+        <button class="btn btn-red btn-sm" onclick="deleteEmployee(${e.id})">✕</button>
+      </div></td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  wrap.innerHTML = html;
+}
+
+function deleteEmployee(id) {
+  employees = employees.filter(e => e.id !== id);
+  saveEmployees();
+  showToast('कर्मचारी हटाया गया', 'success');
+}
+function clearEmployees() {
+  if (!employees.length) { showToast('सूची पहले से खाली है', 'error'); return; }
+  if (!confirm('पूरी कर्मचारी सूची साफ़ करें?')) return;
+  employees = [];
+  saveEmployees();
+  showToast('सूची साफ़ की गई', 'success');
+}
+
+function empIncrement(id) {
+  const e = employees.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('incLevel').value = e.level;
+  document.getElementById('incCurrentPay').value = e.basicPay;
+  document.getElementById('incCount').value = '1';
+  document.getElementById('incResultBox').classList.remove('show');
+  showToast(`${e.name} का डेटा वेतन वृद्धि में भरा गया`, 'success');
+  document.querySelector('.tab-btn:nth-child(2)').click();
+}
+
+function empMACP(id) {
+  const e = employees.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('empName').value = e.name;
+  document.getElementById('empDesignation').value = e.designation;
+  document.getElementById('currentLevel').value = e.level;
+  document.getElementById('currentPay').value = e.basicPay;
+  document.getElementById('targetLevel').value = e.targetLevel || Math.min(e.level + 1, 24);
+  document.getElementById('eventDate').value = e.acpDate || new Date().toISOString().split('T')[0];
+  document.getElementById('dniDate').value = e.dniDate || new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+  document.getElementById('promoResultSection').classList.remove('active');
+  showToast(`${e.name} का डेटा MACP में भरा गया`, 'success');
+  document.querySelector('.tab-btn:nth-child(3)').click();
+}
+
+function empACP(id) {
+  const e = employees.find(x => x.id === id);
+  if (!e) return;
+  document.getElementById('acpName').value = e.name;
+  document.getElementById('acpDesig').value = e.designation;
+  document.getElementById('acpCurrentLevel').value = e.level;
+  document.getElementById('acpCurrentPay').value = e.basicPay;
+  document.getElementById('acpJoinDate').value = e.joinDate || '2010-01-01';
+  document.getElementById('acpCycle').value = e.cycle || 9;
+  document.getElementById('acpDate').value = e.acpDate || new Date().toISOString().split('T')[0];
+  document.getElementById('acpDniDate').value = e.dniDate || new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
+  document.getElementById('acpResultSection').classList.remove('active');
+  showToast(`${e.name} का डेटा ACP में भरा गया`, 'success');
+  document.querySelector('.tab-btn:nth-child(4)').click();
+}
+
+function downloadSampleTemplate() {
+  const sample = [
+    { Name: 'राम कुमार', Designation: 'वरिष्ठ सहायक', Level: 5, BasicPay: 20800, JoinDate: '2010-01-01', ACPDate: '2019-01-01', DNIDate: '2024-07-01', TargetLevel: 10, Cycle: 9 },
+    { Name: 'सुरेश कुमार', Designation: 'कनिष्ठ सहायक', Level: 3, BasicPay: 18200, JoinDate: '2005-05-01', ACPDate: '2023-05-01', DNIDate: '2024-07-01', TargetLevel: 11, Cycle: 18 },
+    { Name: 'महेश शर्मा', Designation: 'सहायक', Level: 8, BasicPay: 26300, JoinDate: '1996-03-15', ACPDate: '2023-03-15', DNIDate: '2024-07-01', TargetLevel: 12, Cycle: 27 }
+  ];
+  exportToExcel(sample, 'DreamJosh_कर्मचारी_नमूना_टेम्पलेट');
+}
+function downloadSampleTemplateCSV() {
+  const sample = [
+    { Name: 'राम कुमार', Designation: 'वरिष्ठ सहायक', Level: 5, BasicPay: 20800, JoinDate: '2010-01-01', ACPDate: '2019-01-01', DNIDate: '2024-07-01', TargetLevel: 10, Cycle: 9 }
+  ];
+  exportRowsToCSV(sample, 'DreamJosh_कर्मचारी_नमूना_CSV');
+}
+function exportEmployeesToExcel() {
+  if (!employees.length) { showToast('सूची खाली है', 'error'); return; }
+  const rows = employees.map(e => ({
+    'नाम': e.name, 'पदनाम': e.designation, 'Level': e.level, 'मूल वेतन (₹)': e.basicPay,
+    'नियुक्ति तिथि': e.joinDate, 'ACP तिथि': e.acpDate, 'DNI तिथि': e.dniDate,
+    'लक्ष्य Level': e.targetLevel, 'चक्र': e.cycle, 'स्रोत': e.source === 'import' ? 'Import' : 'Manual'
+  }));
+  exportToExcel(rows, 'DreamJosh_कर्मचारी_सूची_' + new Date().toISOString().split('T')[0]);
+}
+
 // ========== खंड A: वेतन वृद्धि ==========
 let incResult = null;
-
 function calculateIncrement() {
   const level = parseInt(document.getElementById('incLevel').value);
   const pay = parseInt(document.getElementById('incCurrentPay').value);
   const count = parseInt(document.getElementById('incCount').value);
-
   const errDiv = document.getElementById('incError');
   errDiv.classList.remove('show');
-
-  if (!pay || pay < 10000) {
-    showIncError('कृपया वैध मूल वेतन दर्ज करें');
-    return;
-  }
-
+  if (!pay || pay < 10000) { showIncError('कृपया वैध मूल वेतन दर्ज करें'); return; }
   const cells = getCells(level);
   let idx = cells.indexOf(pay);
-
   if (idx === -1) {
     let nearestIdx = 0, minDiff = Infinity;
-    cells.forEach((c, i) => {
-      const d = Math.abs(c - pay);
-      if (d < minDiff) { minDiff = d; nearestIdx = i; }
-    });
-    if (minDiff > 500) {
-      showIncError(`₹${pay.toLocaleString('en-IN')} Level ${level} के मैट्रिक्स में नहीं मिला। निकटतम: ₹${cells[nearestIdx].toLocaleString('en-IN')}`);
-      return;
-    }
+    cells.forEach((c, i) => { const d = Math.abs(c - pay); if (d < minDiff) { minDiff = d; nearestIdx = i; } });
+    if (minDiff > 500) { showIncError(`₹${pay.toLocaleString('en-IN')} Level ${level} में नहीं मिला। निकटतम: ₹${cells[nearestIdx].toLocaleString('en-IN')}`); return; }
     idx = nearestIdx;
   }
-
-  const currentCell = idx + 1;
-  const currentPay = cells[idx];
-
-  let newIdx = idx + count;
-  let isLast = false;
-  if (newIdx >= cells.length) {
-    newIdx = cells.length - 1;
-    isLast = true;
-  }
+  const currentCell = idx + 1, currentPay = cells[idx];
+  let newIdx = idx + count, isLast = false;
+  if (newIdx >= cells.length) { newIdx = cells.length - 1; isLast = true; }
   const newPay = cells[newIdx];
-
   incResult = {
-    type: 'increment',
-    level,
-    currentPay: currentPay,
-    currentCell: currentCell,
-    newPay: newPay,
-    newCell: newIdx + 1,
-    incrementCount: count,
-    isLastCell: isLast,
-    incrementAmount: newPay - currentPay,
-    totalCells: cells.length,
+    type: 'increment', level, currentPay, currentCell, newPay,
+    newCell: newIdx + 1, incrementCount: count, isLastCell: isLast,
+    incrementAmount: newPay - currentPay, totalCells: cells.length,
     calculationDate: new Date().toISOString().split('T')[0]
   };
-
   renderIncResult(incResult);
   renderMatrixPreview(level, idx);
 }
-
 function renderIncResult(r) {
   const fmt = n => '₹' + n.toLocaleString('en-IN');
   document.getElementById('incNewPay').textContent = fmt(r.newPay);
-
   let detail = '';
   if (r.isLastCell && r.incrementAmount === 0) {
     detail = `Level ${r.level} के अंतिम Cell (Cell ${r.currentCell}) पर हैं। आगे वेतन वृद्धि संभव नहीं।`;
@@ -643,13 +893,7 @@ function renderIncResult(r) {
   document.getElementById('incDetail').innerHTML = detail;
   document.getElementById('incResultBox').classList.add('show');
 }
-
-function showIncError(msg) {
-  const e = document.getElementById('incError');
-  e.textContent = msg;
-  e.classList.add('show');
-}
-
+function showIncError(msg) { const e = document.getElementById('incError'); e.textContent = msg; e.classList.add('show'); }
 function resetIncrement() {
   document.getElementById('incLevel').value = '1';
   document.getElementById('incCurrentPay').value = '20800';
@@ -658,19 +902,17 @@ function resetIncrement() {
   document.getElementById('incError').classList.remove('show');
   incResult = null;
 }
-
 function sendIncToPromo() {
   if (!incResult) { showToast('पहले गणना करें', 'error'); return; }
   document.getElementById('currentLevel').value = incResult.level;
   document.getElementById('currentPay').value = incResult.newPay;
   document.getElementById('targetLevel').value = Math.min(incResult.level + 1, 24);
   showToast('MACP सेक्शन में भर दिया गया', 'success');
-  document.querySelector('.tab-btn:nth-child(2)').click();
+  document.querySelector('.tab-btn:nth-child(3)').click();
 }
 
-// ========== खंड B: MACP/पदोन्नति ==========
+// ========== खंड B: MACP ==========
 let promoResult = null;
-
 function calculatePromotion() {
   const empName = document.getElementById('empName').value.trim();
   const empDesig = document.getElementById('empDesignation').value.trim();
@@ -679,26 +921,13 @@ function calculatePromotion() {
   const targetLevel = parseInt(document.getElementById('targetLevel').value);
   const eventDate = document.getElementById('eventDate').value;
   const dniDate = document.getElementById('dniDate').value;
-
   const errDiv = document.getElementById('promoError');
   errDiv.classList.remove('show');
-
-  if (!currentPay || currentPay < 10000) {
-    showPromoError('कृपया वैध वर्तमान मूल वेतन दर्ज करें');
-    return;
-  }
-  if (targetLevel <= currentLevel) {
-    showPromoError('लक्ष्य Level वर्तमान Level से अधिक होना चाहिए');
-    return;
-  }
-  if (!eventDate || !dniDate) {
-    showPromoError('कृपया दोनों तारीखें दर्ज करें');
-    return;
-  }
-
+  if (!currentPay || currentPay < 10000) { showPromoError('कृपया वैध वर्तमान मूल वेतन दर्ज करें'); return; }
+  if (targetLevel <= currentLevel) { showPromoError('लक्ष्य Level वर्तमान Level से अधिक होना चाहिए'); return; }
+  if (!eventDate || !dniDate) { showPromoError('कृपया दोनों तारीखें दर्ज करें'); return; }
   const currentCells = getCells(currentLevel);
   const targetCells = getCells(targetLevel);
-
   if (!currentCells.includes(currentPay)) {
     const nearest = currentCells.reduce((p, c) => Math.abs(c - currentPay) < Math.abs(p - currentPay) ? c : p);
     if (Math.abs(nearest - currentPay) > 500) {
@@ -706,37 +935,26 @@ function calculatePromotion() {
       return;
     }
   }
-
   const notional1 = getNextIncrementPay(currentCells, currentPay);
   const idx1 = findCellIndex(targetCells, notional1);
   const pay1 = targetCells[idx1];
-
   const notional2a = getNextIncrementPay(currentCells, currentPay);
   const notional2b = getNextIncrementPay(currentCells, notional2a);
   const idx2 = findCellIndex(targetCells, notional2b);
   const pay2 = targetCells[idx2];
-
   const opt1Better = pay1 >= pay2;
   const diff = Math.abs(pay1 - pay2);
-
   promoResult = {
-    type: 'promotion',
-    empName: empName || '—',
-    empDesig: empDesig || '—',
-    currentLevel, currentPay, targetLevel,
-    eventDate, dniDate,
-    notional1, pay1, idx1,
-    notional2a, notional2b, pay2, idx2,
+    type: 'promotion', empName: empName || '—', empDesig: empDesig || '—',
+    currentLevel, currentPay, targetLevel, eventDate, dniDate,
+    notional1, pay1, idx1, notional2a, notional2b, pay2, idx2,
     opt1Better, diff,
     recommended: opt1Better ? 'पदोन्नति की तारीख से' : 'अगली वेतन वृद्धि की तारीख से',
-    recommendedPay: opt1Better ? pay1 : pay2,
-    recommendedLevel: targetLevel,
+    recommendedPay: opt1Better ? pay1 : pay2, recommendedLevel: targetLevel,
     calculationDate: new Date().toISOString().split('T')[0]
   };
-
   renderPromoResult(promoResult);
 }
-
 function renderPromoResult(r) {
   const fmt = n => '₹' + n.toLocaleString('en-IN');
   document.getElementById('promoResultContent').innerHTML = `
@@ -744,38 +962,23 @@ function renderPromoResult(r) {
       <div class="option-card ${r.opt1Better ? 'recommended' : ''}">
         <h4>विकल्प 1: पदोन्नति की तारीख से ${r.opt1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
         <div class="pay-value">${fmt(r.pay1)}</div>
-        <div class="meta">
-          नोशनल वेतन वृद्धि: ${fmt(r.notional1)}<br>
-          Level ${r.targetLevel} Cell क्रमांक: ${r.idx1 + 1}<br>
-          प्रभावी: ${r.eventDate}
-        </div>
+        <div class="meta">नोशनल वेतन वृद्धि: ${fmt(r.notional1)}<br>Level ${r.targetLevel} Cell क्रमांक: ${r.idx1 + 1}<br>प्रभावी: ${r.eventDate}</div>
       </div>
       <div class="option-card ${!r.opt1Better ? 'recommended' : ''}">
         <h4>विकल्प 2: अगली वेतन वृद्धि से ${!r.opt1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
         <div class="pay-value">${fmt(r.pay2)}</div>
-        <div class="meta">
-          दो वेतन वृद्धि: ${fmt(r.notional2a)} → ${fmt(r.notional2b)}<br>
-          Level ${r.targetLevel} Cell क्रमांक: ${r.idx2 + 1}<br>
-          प्रभावी: ${r.dniDate}
-        </div>
+        <div class="meta">दो वेतन वृद्धि: ${fmt(r.notional2a)} → ${fmt(r.notional2b)}<br>Level ${r.targetLevel} Cell क्रमांक: ${r.idx2 + 1}<br>प्रभावी: ${r.dniDate}</div>
       </div>
     </div>
     <div class="summary-box">
       <strong>📌 अनुशंसित:</strong> ${r.recommended} — ${fmt(r.recommendedPay)}
       ${r.diff > 0 ? `<br><strong>अंतर:</strong> ${fmt(r.diff)}` : '<br>दोनों विकल्पों में समान वेतन'}
-    </div>
-  `;
+    </div>`;
   const sec = document.getElementById('promoResultSection');
   sec.classList.add('active');
   sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-
-function showPromoError(msg) {
-  const e = document.getElementById('promoError');
-  e.textContent = msg;
-  e.classList.add('show');
-}
-
+function showPromoError(msg) { const e = document.getElementById('promoError'); e.textContent = msg; e.classList.add('show'); }
 function resetPromotion() {
   document.getElementById('empName').value = '';
   document.getElementById('empDesignation').value = '';
@@ -788,7 +991,6 @@ function resetPromotion() {
   document.getElementById('promoError').classList.remove('show');
   promoResult = null;
 }
-
 function sendToIncrement() {
   if (!promoResult) { showToast('पहले गणना करें', 'error'); return; }
   document.getElementById('incLevel').value = promoResult.recommendedLevel;
@@ -796,12 +998,11 @@ function sendToIncrement() {
   document.getElementById('incCount').value = '1';
   document.getElementById('incResultBox').classList.remove('show');
   showToast('वेतन वृद्धि खंड में भर दिया गया', 'success');
-  document.querySelector('.tab-btn:nth-child(1)').click();
+  document.querySelector('.tab-btn:nth-child(2)').click();
 }
 
-// ========== खंड C: ACP ==========
+// ========== खंड C: ACP (9/18/27 वर्ष) ==========
 let acpResult = null;
-
 function calculateACP() {
   const name = document.getElementById('acpName').value.trim() || '—';
   const desig = document.getElementById('acpDesig').value.trim() || '—';
@@ -811,81 +1012,50 @@ function calculateACP() {
   const cycle = parseInt(document.getElementById('acpCycle').value);
   const acpDate = document.getElementById('acpDate').value;
   const dniDate = document.getElementById('acpDniDate').value;
-
   const errDiv = document.getElementById('acpError');
   errDiv.classList.remove('show');
-
-  if (!currentPay || currentPay < 10000) {
-    showACPError('कृपया वैध वर्तमान मूल वेतन दर्ज करें');
-    return;
-  }
-  if (!joinDate || !acpDate || !dniDate) {
-    showACPError('कृपया तीनों तारीखें दर्ज करें');
-    return;
-  }
-
-  // सेवा अवधि जाँच
-  const join = new Date(joinDate);
-  const acp = new Date(acpDate);
+  if (!ACP_VALID_CYCLES.includes(cycle)) { showACPError('ACP चक्र केवल 9, 18 या 27 वर्ष होना चाहिए'); return; }
+  if (!currentPay || currentPay < 10000) { showACPError('कृपया वैध वर्तमान मूल वेतन दर्ज करें'); return; }
+  if (!joinDate || !acpDate || !dniDate) { showACPError('कृपया तीनों तारीखें दर्ज करें'); return; }
+  const join = new Date(joinDate), acp = new Date(acpDate);
   const diffYears = (acp - join) / (1000 * 60 * 60 * 24 * 365.25);
   if (diffYears < cycle - 0.5) {
-    showACPError(`नियुक्ति से ACP तिथि तक सेवा अवधि ${diffYears.toFixed(1)} वर्ष है, जो ${cycle} वर्ष से कम है।`);
+    showACPError(`नियुक्ति से ACP तिथि तक सेवा अवधि ${diffYears.toFixed(1)} वर्ष है, जो ${cycle} वर्ष से कम है। ACP लाभ नहीं मिलेगा।`);
     return;
   }
-
   const currentCells = getCells(currentLevel);
-  const targetLevel = ACP_TARGET[cycle] || 10;
-
+  const targetLevel = ACP_TARGET[cycle];
   if (targetLevel <= currentLevel) {
-    showACPError(`ACP चक्र ${cycle} के लिए लक्ष्य Level ${targetLevel} है, जो वर्तमान Level ${currentLevel} से अधिक नहीं है। कृपया वर्तमान Level जाँचें।`);
+    showACPError(`ACP चक्र ${cycle} के लिए लक्ष्य Level ${targetLevel} है, जो वर्तमान Level ${currentLevel} से अधिक नहीं है।`);
     return;
   }
-
   let idx = currentCells.indexOf(currentPay);
   if (idx === -1) {
     let nearestIdx = 0, minDiff = Infinity;
-    currentCells.forEach((c, i) => {
-      const d = Math.abs(c - currentPay);
-      if (d < minDiff) { minDiff = d; nearestIdx = i; }
-    });
-    if (minDiff > 500) {
-      showACPError(`₹${currentPay.toLocaleString('en-IN')} Level ${currentLevel} में नहीं मिला। निकटतम: ₹${currentCells[nearestIdx].toLocaleString('en-IN')}`);
-      return;
-    }
+    currentCells.forEach((c, i) => { const d = Math.abs(c - currentPay); if (d < minDiff) { minDiff = d; nearestIdx = i; } });
+    if (minDiff > 500) { showACPError(`₹${currentPay.toLocaleString('en-IN')} Level ${currentLevel} में नहीं मिला।`); return; }
     idx = nearestIdx;
   }
-
   const notional1 = getNextIncrementPay(currentCells, currentPay);
   const targetCells = getCells(targetLevel);
   const idx1 = findCellIndex(targetCells, notional1);
   const pay1 = targetCells[idx1];
-
   const notional2a = getNextIncrementPay(currentCells, currentPay);
   const notional2b = getNextIncrementPay(currentCells, notional2a);
   const idx2 = findCellIndex(targetCells, notional2b);
   const pay2 = targetCells[idx2];
-
   const opt1Better = pay1 >= pay2;
-
   acpResult = {
-    type: 'acp',
-    name, desig,
-    currentLevel, currentPay,
-    targetLevel, cycle,
-    joinDate, acpDate, dniDate,
-    serviceYears: diffYears.toFixed(1),
-    notional1, pay1, idx1,
-    notional2a, notional2b, pay2, idx2,
+    type: 'acp', name, desig, currentLevel, currentPay, targetLevel, cycle,
+    joinDate, acpDate, dniDate, serviceYears: diffYears.toFixed(1),
+    notional1, pay1, idx1, notional2a, notional2b, pay2, idx2,
     opt1Better,
     recommended: opt1Better ? 'ACP तिथि से' : 'अगली वेतन वृद्धि से',
-    recommendedPay: opt1Better ? pay1 : pay2,
-    recommendedLevel: targetLevel,
+    recommendedPay: opt1Better ? pay1 : pay2, recommendedLevel: targetLevel,
     calculationDate: new Date().toISOString().split('T')[0]
   };
-
   renderACPResult(acpResult);
 }
-
 function renderACPResult(r) {
   const fmt = n => '₹' + n.toLocaleString('en-IN');
   document.getElementById('acpResultContent').innerHTML = `
@@ -893,45 +1063,30 @@ function renderACPResult(r) {
       <div class="option-card ${r.opt1Better ? 'recommended' : ''}">
         <h4>विकल्प 1: ACP तिथि से ${r.opt1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
         <div class="pay-value">${fmt(r.pay1)}</div>
-        <div class="meta">
-          नोशनल वेतन वृद्धि: ${fmt(r.notional1)}<br>
-          Level ${r.targetLevel} Cell क्रमांक: ${r.idx1 + 1}<br>
-          प्रभावी: ${r.acpDate}
-        </div>
+        <div class="meta">नोशनल वेतन वृद्धि: ${fmt(r.notional1)}<br>Level ${r.targetLevel} Cell क्रमांक: ${r.idx1 + 1}<br>प्रभावी: ${r.acpDate}</div>
       </div>
       <div class="option-card ${!r.opt1Better ? 'recommended' : ''}">
         <h4>विकल्प 2: अगली वेतन वृद्धि से ${!r.opt1Better ? '<span class="badge">अनुशंसित</span>' : ''}</h4>
         <div class="pay-value">${fmt(r.pay2)}</div>
-        <div class="meta">
-          दो वेतन वृद्धि: ${fmt(r.notional2a)} → ${fmt(r.notional2b)}<br>
-          Level ${r.targetLevel} Cell क्रमांक: ${r.idx2 + 1}<br>
-          प्रभावी: ${r.dniDate}
-        </div>
+        <div class="meta">दो वेतन वृद्धि: ${fmt(r.notional2a)} → ${fmt(r.notional2b)}<br>Level ${r.targetLevel} Cell क्रमांक: ${r.idx2 + 1}<br>प्रभावी: ${r.dniDate}</div>
       </div>
     </div>
     <div class="summary-box">
       <strong>📌 अनुशंसित:</strong> ${r.recommended} — ${fmt(r.recommendedPay)}<br>
-      <strong>सेवा अवधि:</strong> ${r.serviceYears} वर्ष | <strong>ACP चक्र:</strong> ${r.cycle} वर्ष
-    </div>
-  `;
+      <strong>सेवा अवधि:</strong> ${r.serviceYears} वर्ष | <strong>ACP चक्र:</strong> ${r.cycle} वर्ष → Level ${r.targetLevel}
+    </div>`;
   const sec = document.getElementById('acpResultSection');
   sec.classList.add('active');
   sec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-
-function showACPError(msg) {
-  const e = document.getElementById('acpError');
-  e.textContent = msg;
-  e.classList.add('show');
-}
-
+function showACPError(msg) { const e = document.getElementById('acpError'); e.textContent = msg; e.classList.add('show'); }
 function resetACP() {
   document.getElementById('acpName').value = '';
   document.getElementById('acpDesig').value = '';
   document.getElementById('acpCurrentLevel').value = '5';
   document.getElementById('acpCurrentPay').value = '20800';
   document.getElementById('acpJoinDate').value = '2010-01-01';
-  document.getElementById('acpCycle').value = '10';
+  document.getElementById('acpCycle').value = '9';
   document.getElementById('acpDate').value = new Date().toISOString().split('T')[0];
   document.getElementById('acpDniDate').value = new Date(new Date().setFullYear(new Date().getFullYear()+1)).toISOString().split('T')[0];
   document.getElementById('acpResultSection').classList.remove('active');
@@ -947,15 +1102,10 @@ function renderMatrixPreview(level, highlightIdx) {
   cells.forEach((c, i) => {
     const diff = i > 0 ? c - cells[i - 1] : 0;
     const cls = i === highlightIdx ? 'highlight' : '';
-    html += `<tr class="${cls}">
-      <td>${i + 1}</td>
-      <td>₹${c.toLocaleString('en-IN')}</td>
-      <td>${i > 0 ? '+₹' + diff.toLocaleString('en-IN') : '—'}</td>
-    </tr>`;
+    html += `<tr class="${cls}"><td>${i + 1}</td><td>₹${c.toLocaleString('en-IN')}</td><td>${i > 0 ? '+₹' + diff.toLocaleString('en-IN') : '—'}</td></tr>`;
   });
   html += '</tbody></table>';
   wrap.innerHTML = html;
-
   if (highlightIdx >= 0) {
     setTimeout(() => {
       const rows = wrap.querySelectorAll('tbody tr');
@@ -963,40 +1113,28 @@ function renderMatrixPreview(level, highlightIdx) {
     }, 100);
   }
 }
-
 document.getElementById('previewLevel').addEventListener('change', (e) => {
   renderMatrixPreview(parseInt(e.target.value), -1);
 });
 
 // ========== इतिहास ==========
-let history = JSON.parse(localStorage.getItem('rajHistoryNew') || '[]');
-
+let history = JSON.parse(localStorage.getItem('dreamJoshHistory') || '[]');
 function addPromoToHistory() {
   if (!promoResult) { showToast('पहले गणना करें', 'error'); return; }
-  history.push({ id: Date.now(), ...promoResult });
-  saveHistory();
-  showToast('इतिहास में जोड़ा गया', 'success');
+  history.push({ id: Date.now(), ...promoResult }); saveHistory(); showToast('इतिहास में जोड़ा गया', 'success');
 }
-
 function addIncToHistory() {
   if (!incResult) { showToast('पहले वेतन वृद्धि की गणना करें', 'error'); return; }
-  history.push({ id: Date.now(), ...incResult });
-  saveHistory();
-  showToast('इतिहास में जोड़ा गया', 'success');
+  history.push({ id: Date.now(), ...incResult }); saveHistory(); showToast('इतिहास में जोड़ा गया', 'success');
 }
-
 function addACPToHistory() {
   if (!acpResult) { showToast('पहले ACP गणना करें', 'error'); return; }
-  history.push({ id: Date.now(), ...acpResult });
-  saveHistory();
-  showToast('इतिहास में जोड़ा गया', 'success');
+  history.push({ id: Date.now(), ...acpResult }); saveHistory(); showToast('इतिहास में जोड़ा गया', 'success');
 }
-
 function saveHistory() {
-  localStorage.setItem('rajHistoryNew', JSON.stringify(history));
+  localStorage.setItem('dreamJoshHistory', JSON.stringify(history));
   renderHistory();
 }
-
 function renderHistory() {
   const wrap = document.getElementById('historyTable');
   if (history.length === 0) {
@@ -1009,186 +1147,97 @@ function renderHistory() {
     '</tr></thead><tbody>';
   history.forEach((r, i) => {
     if (r.type === 'promotion') {
-      html += `<tr>
-        <td>${i+1}</td><td>📌 पदोन्नति</td><td>${r.empName}</td>
-        <td>${fmt(r.currentPay)} (L${r.currentLevel})</td>
-        <td>${fmt(r.recommendedPay)} (L${r.targetLevel})</td>
-        <td>${r.recommended}</td><td>${r.calculationDate}</td>
-        <td><button class="btn btn-red btn-sm" onclick="deleteHistory(${r.id})">✕</button></td>
-      </tr>`;
+      html += `<tr><td>${i+1}</td><td>📌 पदोन्नति</td><td>${r.empName}</td><td>${fmt(r.currentPay)} (L${r.currentLevel})</td><td>${fmt(r.recommendedPay)} (L${r.targetLevel})</td><td>${r.recommended}</td><td>${r.calculationDate}</td><td><button class="btn btn-red btn-sm" onclick="deleteHistory(${r.id})">✕</button></td></tr>`;
     } else if (r.type === 'increment') {
-      html += `<tr>
-        <td>${i+1}</td><td>📈 वृद्धि</td><td>Level ${r.level}</td>
-        <td>${fmt(r.currentPay)} (Cell ${r.currentCell})</td>
-        <td>${fmt(r.newPay)} (Cell ${r.newCell})</td>
-        <td>${r.incrementCount} वृद्धि, +${fmt(r.incrementAmount)}</td>
-        <td>${r.calculationDate}</td>
-        <td><button class="btn btn-red btn-sm" onclick="deleteHistory(${r.id})">✕</button></td>
-      </tr>`;
+      html += `<tr><td>${i+1}</td><td>📈 वृद्धि</td><td>Level ${r.level}</td><td>${fmt(r.currentPay)} (Cell ${r.currentCell})</td><td>${fmt(r.newPay)} (Cell ${r.newCell})</td><td>${r.incrementCount} वृद्धि, +${fmt(r.incrementAmount)}</td><td>${r.calculationDate}</td><td><button class="btn btn-red btn-sm" onclick="deleteHistory(${r.id})">✕</button></td></tr>`;
     } else if (r.type === 'acp') {
-      html += `<tr>
-        <td>${i+1}</td><td>🔄 ACP</td><td>${r.name}</td>
-        <td>${fmt(r.currentPay)} (L${r.currentLevel})</td>
-        <td>${fmt(r.recommendedPay)} (L${r.targetLevel})</td>
-        <td>${r.cycle} वर्ष चक्र, ${r.recommended}</td>
-        <td>${r.calculationDate}</td>
-        <td><button class="btn btn-red btn-sm" onclick="deleteHistory(${r.id})">✕</button></td>
-      </tr>`;
+      html += `<tr><td>${i+1}</td><td>🔄 ACP</td><td>${r.name}</td><td>${fmt(r.currentPay)} (L${r.currentLevel})</td><td>${fmt(r.recommendedPay)} (L${r.targetLevel})</td><td>${r.cycle} वर्ष चक्र, ${r.recommended}</td><td>${r.calculationDate}</td><td><button class="btn btn-red btn-sm" onclick="deleteHistory(${r.id})">✕</button></td></tr>`;
     }
   });
   html += '</tbody></table></div>';
   wrap.innerHTML = html;
 }
-
 function deleteHistory(id) {
-  history = history.filter(r => r.id !== id);
-  saveHistory();
-  showToast('प्रविष्टि हटाई गई', 'success');
+  history = history.filter(r => r.id !== id); saveHistory(); showToast('प्रविष्टि हटाई गई', 'success');
 }
-
 function clearHistory() {
   if (history.length === 0) { showToast('इतिहास पहले से खाली है', 'error'); return; }
   if (!confirm('पूरा इतिहास साफ़ करें?')) return;
-  history = [];
-  saveHistory();
-  showToast('इतिहास साफ़ किया गया', 'success');
+  history = []; saveHistory(); showToast('इतिहास साफ़ किया गया', 'success');
 }
 
 // ========== Excel निर्यात ==========
 function buildPromoRow(r) {
-  return {
-    'प्रकार': 'पदोन्नति/MACP',
-    'कर्मचारी नाम': r.empName,
-    'पदनाम': r.empDesig,
-    'पुराना Level': 'Level ' + r.currentLevel,
-    'पुराना मूल वेतन (₹)': r.currentPay,
-    'नया Level': 'Level ' + r.targetLevel,
-    'पदोन्नति तिथि': r.eventDate,
-    'DNI': r.dniDate,
-    'विकल्प 1 वेतन (₹)': r.pay1,
-    'विकल्प 2 वेतन (₹)': r.pay2,
-    'अनुशंसित': r.recommended,
-    'अनुशंसित वेतन (₹)': r.recommendedPay,
-    'अंतर (₹)': r.diff,
-    'गणना तिथि': r.calculationDate
-  };
+  return { 'प्रकार': 'पदोन्नति/MACP', 'कर्मचारी नाम': r.empName, 'पदनाम': r.empDesig,
+    'पुराना Level': 'Level ' + r.currentLevel, 'पुराना मूल वेतन (₹)': r.currentPay,
+    'नया Level': 'Level ' + r.targetLevel, 'पदोन्नति तिथि': r.eventDate, 'DNI': r.dniDate,
+    'विकल्प 1 वेतन (₹)': r.pay1, 'विकल्प 2 वेतन (₹)': r.pay2, 'अनुशंसित': r.recommended,
+    'अनुशंसित वेतन (₹)': r.recommendedPay, 'अंतर (₹)': r.diff, 'गणना तिथि': r.calculationDate };
 }
-
 function buildIncRow(r) {
-  return {
-    'प्रकार': 'वेतन वृद्धि',
-    'Level': 'Level ' + r.level,
-    'वर्तमान Cell': r.currentCell,
-    'वर्तमान मूल वेतन (₹)': r.currentPay,
-    'वृद्धि संख्या': r.incrementCount,
-    'नया Cell': r.newCell,
-    'नया मूल वेतन (₹)': r.newPay,
-    'वृद्धि राशि (₹)': r.incrementAmount,
-    'कुल Cells': r.totalCells,
-    'गणना तिथि': r.calculationDate
-  };
+  return { 'प्रकार': 'वेतन वृद्धि', 'Level': 'Level ' + r.level, 'वर्तमान Cell': r.currentCell,
+    'वर्तमान मूल वेतन (₹)': r.currentPay, 'वृद्धि संख्या': r.incrementCount,
+    'नया Cell': r.newCell, 'नया मूल वेतन (₹)': r.newPay, 'वृद्धि राशि (₹)': r.incrementAmount,
+    'कुल Cells': r.totalCells, 'गणना तिथि': r.calculationDate };
 }
-
 function buildACPRow(r) {
-  return {
-    'प्रकार': 'ACP',
-    'कर्मचारी नाम': r.name,
-    'पदनाम': r.desig,
-    'पुराना Level': 'Level ' + r.currentLevel,
-    'पुराना मूल वेतन (₹)': r.currentPay,
-    'नया Level': 'Level ' + r.targetLevel,
-    'ACP चक्र (वर्ष)': r.cycle,
-    'नियुक्ति तिथि': r.joinDate,
-    'ACP तिथि': r.acpDate,
-    'DNI': r.dniDate,
-    'सेवा अवधि (वर्ष)': r.serviceYears,
-    'विकल्प 1 वेतन (₹)': r.pay1,
-    'विकल्प 2 वेतन (₹)': r.pay2,
-    'अनुशंसित': r.recommended,
-    'अनुशंसित वेतन (₹)': r.recommendedPay,
-    'गणना तिथि': r.calculationDate
-  };
+  return { 'प्रकार': 'ACP', 'कर्मचारी नाम': r.name, 'पदनाम': r.desig,
+    'पुराना Level': 'Level ' + r.currentLevel, 'पुराना मूल वेतन (₹)': r.currentPay,
+    'नया Level': 'Level ' + r.targetLevel, 'ACP चक्र (वर्ष)': r.cycle,
+    'नियुक्ति तिथि': r.joinDate, 'ACP तिथि': r.acpDate, 'DNI': r.dniDate,
+    'सेवा अवधि (वर्ष)': r.serviceYears, 'विकल्प 1 वेतन (₹)': r.pay1, 'विकल्प 2 वेतन (₹)': r.pay2,
+    'अनुशंसित': r.recommended, 'अनुशंसित वेतन (₹)': r.recommendedPay, 'गणना तिथि': r.calculationDate };
 }
-
 function exportPromoToExcel() {
   if (!promoResult) { showToast('पहले गणना करें', 'error'); return; }
-  exportToExcel([buildPromoRow(promoResult)], 'पदोन्नति_वेतन_' + new Date().toISOString().split('T')[0]);
+  exportToExcel([buildPromoRow(promoResult)], 'DreamJosh_पदोन्नति_वेतन_' + new Date().toISOString().split('T')[0]);
 }
-
 function exportIncToExcel() {
   if (!incResult) { showToast('पहले वेतन वृद्धि की गणना करें', 'error'); return; }
-  exportToExcel([buildIncRow(incResult)], 'वेतन_वृद्धि_' + new Date().toISOString().split('T')[0]);
+  exportToExcel([buildIncRow(incResult)], 'DreamJosh_वेतन_वृद्धि_' + new Date().toISOString().split('T')[0]);
 }
-
 function exportACPToExcel() {
   if (!acpResult) { showToast('पहले ACP गणना करें', 'error'); return; }
-  exportToExcel([buildACPRow(acpResult)], 'ACP_वेतन_' + new Date().toISOString().split('T')[0]);
+  exportToExcel([buildACPRow(acpResult)], 'DreamJosh_ACP_वेतन_' + new Date().toISOString().split('T')[0]);
 }
-
 function exportHistoryToExcel() {
   if (history.length === 0) { showToast('इतिहास खाली है', 'error'); return; }
-  const rows = history.map(r => {
-    if (r.type === 'promotion') return buildPromoRow(r);
-    if (r.type === 'increment') return buildIncRow(r);
-    if (r.type === 'acp') return buildACPRow(r);
-    return {};
-  });
-  exportToExcel(rows, 'राजस्थान_MACP_ACP_इतिहास_' + new Date().toISOString().split('T')[0]);
+  const rows = history.map(r => r.type === 'promotion' ? buildPromoRow(r) : r.type === 'increment' ? buildIncRow(r) : r.type === 'acp' ? buildACPRow(r) : {});
+  exportToExcel(rows, 'DreamJosh_MACP_ACP_इतिहास_' + new Date().toISOString().split('T')[0]);
 }
-
 function exportHistoryToCSV() {
   if (history.length === 0) { showToast('इतिहास खाली है', 'error'); return; }
-  const rows = history.map(r => {
-    if (r.type === 'promotion') return buildPromoRow(r);
-    if (r.type === 'increment') return buildIncRow(r);
-    if (r.type === 'acp') return buildACPRow(r);
-    return {};
-  });
-  exportRowsToCSV(rows, 'राजस्थान_MACP_ACP_इतिहास_' + new Date().toISOString().split('T')[0]);
+  const rows = history.map(r => r.type === 'promotion' ? buildPromoRow(r) : r.type === 'increment' ? buildIncRow(r) : r.type === 'acp' ? buildACPRow(r) : {});
+  exportRowsToCSV(rows, 'DreamJosh_MACP_ACP_इतिहास_' + new Date().toISOString().split('T')[0]);
 }
-
 function exportFullMatrixToExcel() {
   const rows = [];
   for (const [key, cells] of Object.entries(RAJ_MATRIX)) {
     const lvl = parseInt(key);
-    cells.forEach((c, i) => {
-      rows.push({ 'Level': 'Level ' + lvl, 'Cell क्रमांक': i + 1, 'मूल वेतन (₹)': c });
-    });
+    cells.forEach((c, i) => rows.push({ 'Level': 'Level ' + lvl, 'Cell क्रमांक': i + 1, 'मूल वेतन (₹)': c }));
   }
-  exportToExcel(rows, 'राजस्थान_वेतन_मैट्रिक्स_पूर्ण_' + new Date().toISOString().split('T')[0]);
+  exportToExcel(rows, 'DreamJosh_वेतन_मैट्रिक्स_पूर्ण_' + new Date().toISOString().split('T')[0]);
 }
-
 function exportFullMatrixToCSV() {
   const rows = [];
   for (const [key, cells] of Object.entries(RAJ_MATRIX)) {
     const lvl = parseInt(key);
-    cells.forEach((c, i) => {
-      rows.push({ 'Level': 'Level ' + lvl, 'Cell': i + 1, 'Basic Pay': c });
-    });
+    cells.forEach((c, i) => rows.push({ 'Level': 'Level ' + lvl, 'Cell': i + 1, 'Basic Pay': c }));
   }
-  exportRowsToCSV(rows, 'Rajasthan_Pay_Matrix_Full_' + new Date().toISOString().split('T')[0]);
+  exportRowsToCSV(rows, 'DreamJosh_Pay_Matrix_Full_' + new Date().toISOString().split('T')[0]);
 }
-
 function exportToExcel(rows, filename) {
-  if (typeof XLSX === 'undefined') {
-    showToast('Excel लाइब्रेरी लोड नहीं हुई, CSV में डाउनलोड', 'error');
-    exportRowsToCSV(rows, filename);
-    return;
-  }
+  if (typeof XLSX === 'undefined') { showToast('Excel लाइब्रेरी लोड नहीं हुई, CSV में डाउनलोड', 'error'); exportRowsToCSV(rows, filename); return; }
   try {
     const ws = XLSX.utils.json_to_sheet(rows);
     const colWidths = Object.keys(rows[0]).map(k => ({ wch: Math.max(k.length + 2, 16) }));
     ws['!cols'] = colWidths;
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Calculation');
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
     XLSX.writeFile(wb, filename + '.xlsx');
     showToast('Excel फ़ाइल डाउनलोड हो गई', 'success');
-  } catch (e) {
-    showToast('Excel त्रुटि, CSV में डाउनलोड', 'error');
-    exportRowsToCSV(rows, filename);
-  }
+  } catch (e) { showToast('Excel त्रुटि, CSV में डाउनलोड', 'error'); exportRowsToCSV(rows, filename); }
 }
-
 function exportRowsToCSV(rows, filename) {
   if (!rows.length) return;
   const headers = Object.keys(rows[0]);
@@ -1215,14 +1264,14 @@ function exportRowsToCSV(rows, filename) {
 // ========== Toast ==========
 function showToast(msg, type = '') {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'toast show ' + type;
+  t.textContent = msg; t.className = 'toast show ' + type;
   setTimeout(() => { t.className = 'toast ' + type; }, 2500);
 }
 
 // प्रारंभिक रेंडर
 renderMatrixPreview(1, -1);
 renderHistory();
+renderEmployeeTable();
 </script>
 </body>
 </html>
