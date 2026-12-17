@@ -18,6 +18,7 @@
   --success:#1f7a4c; --danger:#b22234; --warning:#c98a00;
   --th:#eef4fa; --hover:#f6faff; --input:#fafcfe;
   --shadow:0 8px 24px rgba(0,20,40,.08);
+  --emp-font-size:16px;
 }
 body.dark{
   --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8;
@@ -29,6 +30,7 @@ body.dark{
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,system-ui,sans-serif;}
 body{background:var(--bg);color:var(--text);transition:background .3s,color .3s;min-height:100vh;}
 
+/* Devlys 010 for DATA only */
 .data-font,
 #viewEmpSelect,#tr_empId,#inc_empId,#pun_empId,#att_empId,#dep_empId,
 #empTable td,#trTable td,#incTable td,#punTable td,#attTable td,#depTable td,
@@ -37,6 +39,9 @@ body{background:var(--bg);color:var(--text);transition:background .3s,color .3s;
 .emp-cell{
   font-family:'Devlys010','Noto Sans Devanagari','Mangal','Nirmala UI',sans-serif !important;
 }
+/* Employee table data font-size controlled by admin */
+#empTable td.emp-cell{ font-size: var(--emp-font-size) !important; }
+
 label,th,.btn,h2,h3,.summary-card .label,.summary-card .value,
 .form-group label,.toolbar input,.toolbar select,.toast,.pagination button,
 .nav-item,.topbar .brand,.card-header,.modal h2,.detail-row .k,.action-modal h2,.action-modal h3,.action-modal label{
@@ -156,7 +161,7 @@ body.admin-mode .admin-only{display:block;}
 body.admin-mode .admin-hide{display:none;}
 #addEmpCard{display:block;}
 
-.col-mgr-table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:700px;}
+.col-mgr-table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:760px;}
 .col-mgr-table th{background:var(--th);padding:.55rem .6rem;border-bottom:2px solid var(--border);text-align:left;}
 .col-mgr-table td{padding:.45rem .6rem;border-bottom:1px solid var(--border);vertical-align:middle;}
 .col-mgr-table input,.col-mgr-table select{padding:.4rem .6rem;border:1.5px solid var(--border);border-radius:8px;background:var(--input);color:var(--text);font-size:.8rem;width:100%;outline:none;}
@@ -166,6 +171,7 @@ body.admin-mode .admin-hide{display:none;}
 .order-btns button{border:1px solid var(--border);background:var(--card);color:var(--text);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:.7rem;display:inline-flex;align-items:center;justify-content:center;}
 .order-btns button:hover:not(:disabled){background:var(--hover);}
 .order-btns button:disabled{opacity:.3;cursor:not-allowed;}
+.hidden-badge{font-size:.68rem;background:rgba(178,34,52,.12);color:var(--danger);padding:.15rem .5rem;border-radius:10px;font-weight:600;}
 
 .cat-list{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem;}
 .cat-chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--input);border:1.5px solid var(--border);border-radius:20px;padding:.35rem .8rem;font-size:.85rem;font-family:'Devlys010','Noto Sans Devanagari','Mangal',sans-serif;}
@@ -226,7 +232,7 @@ body.admin-mode .admin-hide{display:none;}
         <h3><i class="fas fa-id-card"></i> View Employee Details</h3>
         <div class="form-grid">
           <div class="form-group">
-            <label>Select Employee (Belt No. / Name)</label>
+            <label>Select Employee (Belt No.)</label>
             <select id="viewEmpSelect"></select>
           </div>
         </div>
@@ -270,7 +276,7 @@ body.admin-mode .admin-hide{display:none;}
       </div>
       <div class="card">
         <h3><i class="fas fa-file-excel"></i> Import Multiple Employees from Excel</h3>
-        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.7rem;">Select an Excel file. Column order matches the form fields from top to bottom.</p>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.7rem;">Select an Excel file. Column order matches the visible form fields from top to bottom.</p>
         <div class="form-actions" style="margin-top:.2rem;">
           <input type="file" id="addExcelInput" accept=".xlsx,.xls,.csv">
           <button class="btn btn-success" id="addExcelImportBtn"><i class="fas fa-upload"></i> Import from Excel</button>
@@ -466,6 +472,24 @@ body.admin-mode .admin-hide{display:none;}
           <div class="summary-card"><span class="label">Deputations</span><span class="value" id="adDep">0</span></div>
         </div>
 
+        <!-- FONT SIZE SETTING -->
+        <div class="card">
+          <h3><i class="fas fa-text-height"></i> Employee List Font Size Setting</h3>
+          <p style="font-size:.83rem;color:var(--muted);margin-bottom:.7rem;">
+            Employee List टेबल के डेटा (नाम, पद, जिला आदि) का फ़ॉन्ट साइज़ सेट करें। डिफ़ॉल्ट 16px है।
+          </p>
+          <div class="form-grid" style="margin-bottom:.6rem;max-width:320px;">
+            <div class="form-group">
+              <label>Font Size (px)</label>
+              <input type="number" id="empFontSizeInput" min="10" max="40" step="1" value="16">
+            </div>
+          </div>
+          <div class="form-actions" style="margin-top:.2rem;">
+            <button class="btn btn-primary" id="saveFontSizeBtn"><i class="fas fa-save"></i> Save Font Size</button>
+            <button class="btn btn-outline" id="resetFontSizeBtn"><i class="fas fa-undo"></i> Reset to 16px</button>
+          </div>
+        </div>
+
         <!-- CATEGORY OPTIONS MANAGER -->
         <div class="card">
           <h3><i class="fas fa-list-ul"></i> Manage CATEGORY Dropdown Options (Add / Remove)</h3>
@@ -482,11 +506,11 @@ body.admin-mode .admin-hide{display:none;}
           </div>
         </div>
 
-        <!-- COLUMN MANAGER with UP/DOWN ORDER -->
+        <!-- COLUMN MANAGER with UP/DOWN + DELETE (ALL COLUMNS) -->
         <div class="card">
-          <h3><i class="fas fa-columns"></i> Manage Employee Form Columns (Order / Edit / Add / Remove)</h3>
+          <h3><i class="fas fa-columns"></i> Manage Employee Form Columns (Order / Edit / Add / Delete)</h3>
           <p style="font-size:.83rem;color:var(--muted);margin-bottom:.7rem;">
-            ▲▼ बटन से किसी भी फ़ील्ड (जैसे S.No., Name, Category) का क्रम ऊपर-नीचे बदलें। Label/Placeholder भी बदल सकते हैं, नया कॉलम जोड़/हटा सकते हैं। बदलाव तुरंत लागू होंगे।
+            ▲▼ से क्रम बदलें, Label/Placeholder बदलें, नया कॉलम जोड़ें, या <strong>किसी भी कॉलम को डिलीट करें</strong> (बेस फ़ील्ड सहित)। डिलीट किया हुआ कॉलम फ़ॉर्म/टेबल/एक्सपोर्ट से हट जाता है (डेटा सुरक्षित रहता है)।
           </p>
           <div class="table-wrap" style="margin-bottom:.8rem;">
             <table class="col-mgr-table" id="colMgrTable">
@@ -497,7 +521,7 @@ body.admin-mode .admin-hide{display:none;}
                   <th>Label (Column Name)</th>
                   <th>Placeholder / Default</th>
                   <th>Type</th>
-                  <th style="width:80px;">Remove</th>
+                  <th style="width:120px;">Action</th>
                 </tr>
               </thead>
               <tbody id="colMgrBody"></tbody>
@@ -514,6 +538,7 @@ body.admin-mode .admin-hide{display:none;}
             <button class="btn btn-success" id="addColBtn"><i class="fas fa-plus"></i> Add Column</button>
             <button class="btn btn-primary" id="saveColsBtn"><i class="fas fa-save"></i> Save Order &amp; Changes</button>
             <button class="btn btn-outline" id="resetColsBtn"><i class="fas fa-undo"></i> Reset Order &amp; Labels</button>
+            <button class="btn btn-warning" id="restoreHiddenBtn"><i class="fas fa-eye"></i> Restore Deleted Columns</button>
           </div>
         </div>
 
@@ -547,7 +572,7 @@ body.admin-mode .admin-hide{display:none;}
             <button class="btn" id="adminRestoreBtn"><i class="fas fa-upload"></i> Restore</button>
             <button class="btn btn-danger" id="adminResetAllBtn"><i class="fas fa-bomb"></i> Reset Everything</button>
           </div>
-          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem;">Backup file contains data of all pages + column order + labels + category options.</p>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem;">Backup file contains data of all pages + column order + hidden fields + labels + category options + font size.</p>
         </div>
 
         <div class="card">
@@ -596,13 +621,15 @@ body.admin-mode .admin-hide{display:none;}
     employee:'dm_employees', transfer:'dm_transfers', increment:'dm_increments',
     punishment:'dm_punishments', attachment:'dm_attachments', deputation:'dm_deputations',
     customCols:'dm_custom_cols', baseColsMeta:'dm_base_cols_meta', categoryOptions:'dm_category_options',
-    columnOrder:'dm_column_order'
+    columnOrder:'dm_column_order', hiddenCols:'dm_hidden_cols', empFontSize:'dm_emp_font_size'
   };
   let data = { employee:[], transfer:[], increment:[], punishment:[], attachment:[], deputation:[] };
   let customCols = [];
   let baseColsMeta = {};
   let categoryOptions = [];
-  let columnOrder = []; // array of field keys in desired order
+  let columnOrder = [];
+  let hiddenCols = []; // array of field keys hidden/deleted
+  let empFontSize = 16;
   let editState = { employee:-1, transfer:-1, increment:-1, punishment:-1, attachment:-1, deputation:-1 };
   let pageState = { employee:1, transfer:1, increment:1, punishment:1, attachment:1, deputation:1 };
   const PAGE_SIZE = 8;
@@ -646,24 +673,25 @@ body.admin-mode .admin-hide{display:none;}
     });
   }
 
-  // Build ordered list of all fields (base + custom) according to columnOrder
-  function orderedAllFields(){
+  // Ordered ALL fields (including hidden) for admin manager
+  function orderedAllFields(includeHidden){
     const base = getBaseFields();
     const allMap = {};
     base.forEach(f=>allMap[f.key] = {...f, isCustom:false});
     customCols.forEach(c=>allMap[c.key] = {key:c.key, label:c.label, type:c.type, placeholder:c.placeholder||'', custom:true, isCustom:true});
-    // Ensure columnOrder contains all keys (add missing at end)
     const keys = Object.keys(allMap);
     const ordered = [];
     columnOrder.forEach(k=>{ if(allMap[k]){ ordered.push(allMap[k]); } });
     keys.forEach(k=>{ if(!columnOrder.includes(k)) ordered.push(allMap[k]); });
-    return ordered;
+    if(includeHidden) return ordered;
+    return ordered.filter(f=>!hiddenCols.includes(f.key));
   }
-  function allEmpFields(){ return orderedAllFields(); }
+  // Visible fields only (used in form/table/export)
+  function allEmpFields(){ return orderedAllFields(false); }
 
   function loadAll(){
     Object.keys(KEYS).forEach(k=>{
-      if(['customCols','baseColsMeta','categoryOptions','columnOrder'].includes(k)) return;
+      if(['customCols','baseColsMeta','categoryOptions','columnOrder','hiddenCols','empFontSize'].includes(k)) return;
       try{ const s = localStorage.getItem(KEYS[k]); data[k] = s ? JSON.parse(s) : []; }catch(e){ data[k] = []; }
     });
     try{ const s = localStorage.getItem(KEYS.customCols); customCols = s ? JSON.parse(s) : []; }catch(e){ customCols = []; }
@@ -678,24 +706,32 @@ body.admin-mode .admin-hide{display:none;}
       columnOrder = s ? JSON.parse(s) : [];
       if(!Array.isArray(columnOrder)) columnOrder = [];
     }catch(e){ columnOrder = []; }
+    try{
+      const s = localStorage.getItem(KEYS.hiddenCols);
+      hiddenCols = s ? JSON.parse(s) : [];
+      if(!Array.isArray(hiddenCols)) hiddenCols = [];
+    }catch(e){ hiddenCols = []; }
+    try{
+      const s = localStorage.getItem(KEYS.empFontSize);
+      empFontSize = s ? parseInt(s) : 16;
+      if(!empFontSize || empFontSize < 10 || empFontSize > 40) empFontSize = 16;
+    }catch(e){ empFontSize = 16; }
 
-    // Ensure default base order present
     const allKeysNow = defaultBaseFields.map(f=>f.key).concat(customCols.map(c=>c.key));
     if(!columnOrder.length){
-      columnOrder = defaultBaseFields.map(f=>f.key).concat(customCols.map(c=>c.key));
+      columnOrder = allKeysNow.slice();
       saveColumnOrder();
     } else {
-      // add any missing new keys at end
       let changed = false;
       allKeysNow.forEach(k=>{ if(!columnOrder.includes(k)){ columnOrder.push(k); changed = true; } });
-      // remove stale keys
       columnOrder = columnOrder.filter(k=>allKeysNow.includes(k));
       if(changed) saveColumnOrder();
     }
 
     data.employee = data.employee.map(e=>{
       const obj = {};
-      allEmpFields().forEach(f=>{ obj[f.key] = (e[f.key] !== undefined && e[f.key] !== null) ? e[f.key] : (f.key==='category' ? (categoryOptions[0]||'') : ''); });
+      // ensure all possible fields (incl hidden) initialized
+      orderedAllFields(true).forEach(f=>{ obj[f.key] = (e[f.key] !== undefined && e[f.key] !== null) ? e[f.key] : (f.key==='category' ? (categoryOptions[0]||'') : ''); });
       Object.keys(e).forEach(k=>{ if(!(k in obj)) obj[k] = e[k]; });
       return obj;
     });
@@ -707,13 +743,20 @@ body.admin-mode .admin-hide{display:none;}
       ];
       save('employee');
     }
+    applyEmpFontSize();
   }
   function save(key){ localStorage.setItem(KEYS[key], JSON.stringify(data[key])); }
   function saveCustomCols(){ localStorage.setItem(KEYS.customCols, JSON.stringify(customCols)); }
   function saveBaseMeta(){ localStorage.setItem(KEYS.baseColsMeta, JSON.stringify(baseColsMeta)); }
   function saveCategoryOptions(){ localStorage.setItem(KEYS.categoryOptions, JSON.stringify(categoryOptions)); }
   function saveColumnOrder(){ localStorage.setItem(KEYS.columnOrder, JSON.stringify(columnOrder)); }
-  function saveAll(){ Object.keys(data).forEach(save); saveCustomCols(); saveBaseMeta(); saveCategoryOptions(); saveColumnOrder(); }
+  function saveHiddenCols(){ localStorage.setItem(KEYS.hiddenCols, JSON.stringify(hiddenCols)); }
+  function saveEmpFontSize(){ localStorage.setItem(KEYS.empFontSize, String(empFontSize)); }
+  function saveAll(){ Object.keys(data).forEach(save); saveCustomCols(); saveBaseMeta(); saveCategoryOptions(); saveColumnOrder(); saveHiddenCols(); saveEmpFontSize(); }
+
+  function applyEmpFontSize(){
+    document.documentElement.style.setProperty('--emp-font-size', empFontSize + 'px');
+  }
 
   function getInactiveEmpIds(){
     const set = new Set();
@@ -803,6 +846,29 @@ body.admin-mode .admin-hide{display:none;}
     toast('Word file downloaded');
   }
 
+  // ===== FONT SIZE SETTING =====
+  document.getElementById('saveFontSizeBtn').addEventListener('click', ()=>{
+    if(!adminMode){ toast('Admin login required','error'); return; }
+    const inp = document.getElementById('empFontSizeInput');
+    let val = parseInt(inp.value);
+    if(!val || val < 10 || val > 40){ toast('Please enter font size between 10 and 40','error'); return; }
+    empFontSize = val;
+    saveEmpFontSize();
+    applyEmpFontSize();
+    inp.value = empFontSize;
+    renderEmployee();
+    toast(`Font size set to ${empFontSize}px`);
+  });
+  document.getElementById('resetFontSizeBtn').addEventListener('click', ()=>{
+    if(!adminMode){ toast('Admin login required','error'); return; }
+    empFontSize = 16;
+    saveEmpFontSize();
+    applyEmpFontSize();
+    document.getElementById('empFontSizeInput').value = 16;
+    renderEmployee();
+    toast('Font size reset to 16px');
+  });
+
   // ===== CATEGORY OPTIONS MANAGER =====
   function renderCatChips(){
     const box = document.getElementById('catChipList');
@@ -859,12 +925,20 @@ body.admin-mode .admin-hide{display:none;}
   // ===== EMPLOYEE =====
   let empSearch='', empFilterCat='';
 
+  function empLabelForSelect(e){
+    // Show ONLY Belt No. (designation) or Sr. No. if designation empty
+    const belt = (e.designation||'').trim();
+    if(belt) return belt;
+    if(e.name) return 'Belt #'+(e.sno||'');
+    return 'Employee #'+(e.sno||'');
+  }
+
   function populateViewEmpSelect(selected){
     const sel = document.getElementById('viewEmpSelect');
     if(!sel) return;
     const active = activeEmployees();
-    sel.innerHTML = '<option value="">-- Select Employee --</option>' + active.map(o=>{
-      return `<option value="${o.i}" ${selected===o.i?'selected':''}>${o.e.name||'Employee #'+(o.i+1)} (${o.e.designation||'—'})</option>`;
+    sel.innerHTML = '<option value="">-- Select Employee (Belt No.) --</option>' + active.map(o=>{
+      return `<option value="${o.i}" ${selected===o.i?'selected':''}>${empLabelForSelect(o.e)}</option>`;
     }).join('');
   }
 
@@ -964,10 +1038,17 @@ body.admin-mode .admin-hide{display:none;}
 
   document.getElementById('addEmpSaveBtn').addEventListener('click', ()=>{
     const d = getAddForm();
-    if(!d.name){ toast('Name is required','error'); return; }
+    if(d.name !== undefined && !d.name){ toast('Name is required','error'); return; }
     if(d.mobile && !/^\d{10}$/.test(d.mobile)){ toast('Mobile must be 10 digits','error'); return; }
-    if(addEditIdx>=0){ data.employee[addEditIdx] = d; toast('Employee updated'); addEditIdx = -1; }
-    else { if(!d.sno) d.sno = nextSno(); data.employee.push(d); toast('New employee added'); }
+    if(addEditIdx>=0){
+      // merge with existing so hidden fields preserved
+      data.employee[addEditIdx] = Object.assign({}, data.employee[addEditIdx], d);
+      toast('Employee updated'); addEditIdx = -1;
+    } else {
+      if(d.sno === undefined || !d.sno) d.sno = nextSno();
+      data.employee.push(Object.assign({}, d));
+      toast('New employee added');
+    }
     save('employee'); renderEmployee(); populateViewEmpSelect(); clearAddForm();
   });
   document.getElementById('addEmpClearBtn').addEventListener('click', clearAddForm);
@@ -1654,11 +1735,12 @@ body.admin-mode .admin-hide{display:none;}
     downloadWord('deputations.doc', 'Deputation List', header, rows);
   });
 
-  // ===== COLUMN MANAGER (with UP/DOWN order) =====
+  // ===== COLUMN MANAGER (order + edit + delete ANY column + restore) =====
   function renderColMgr(){
     const body = document.getElementById('colMgrBody');
-    const all = orderedAllFields().map(f=>({...f, isCustom: !!f.custom}));
+    const all = orderedAllFields(true).map(f=>({...f, isCustom: !!f.custom}));
     body.innerHTML = all.map((f, i)=>{
+      const isHidden = hiddenCols.includes(f.key);
       return `<tr data-key="${f.key}" data-custom="${f.isCustom}">
         <td>
           <div class="order-btns">
@@ -1666,11 +1748,13 @@ body.admin-mode .admin-hide{display:none;}
             <button type="button" data-move="down" data-idx="${i}" ${i===all.length-1?'disabled':''} title="Move Down"><i class="fas fa-chevron-down"></i></button>
           </div>
         </td>
-        <td><code>${f.key}</code></td>
+        <td><code>${f.key}</code> ${isHidden?'<span class="hidden-badge">DELETED</span>':''}</td>
         <td><input type="text" class="col-label-input" value="${(f.label||'').replace(/"/g,'&quot;')}"></td>
         <td><input type="text" class="col-ph-input" value="${(f.placeholder||'').replace(/"/g,'&quot;')}" placeholder="${f.type==='select'?'—':''}"></td>
         <td>${f.type}${f.isCustom?' <span style="color:var(--success);font-size:.7rem;">(custom)</span>':''}</td>
-        <td>${f.isCustom ? `<button type="button" class="btn btn-danger btn-sm" data-del-key="${f.key}"><i class="fas fa-trash-alt"></i></button>` : '<span style="font-size:.72rem;color:var(--muted);">Base</span>'}</td>
+        <td>
+          <button type="button" class="btn btn-danger btn-sm" data-del-key="${f.key}" title="Delete column"><i class="fas fa-trash-alt"></i> Delete</button>
+        </td>
       </tr>`;
     }).join('');
 
@@ -1690,19 +1774,39 @@ body.admin-mode .admin-hide{display:none;}
       });
     });
 
-    // remove custom
+    // delete (hide) ANY column
     body.querySelectorAll('button[data-del-key]').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const key = btn.dataset.delKey;
-        if(!confirm(`Remove custom column "${key}"?`)) return;
-        customCols = customCols.filter(c=>c.key!==key);
-        columnOrder = columnOrder.filter(k=>k!==key);
-        saveCustomCols(); saveColumnOrder();
+        const fld = all.find(x=>x.key===key);
+        const label = fld ? fld.label : key;
+        if(!confirm(`Delete column "${label}" (${key})?\n\nयह फ़ॉर्म/टेबल/एक्सपोर्ट से हट जाएगा। डेटा सुरक्षित रहेगा और "Restore Deleted Columns" से वापस लाया जा सकता है।`)) return;
+        // Hide it
+        if(!hiddenCols.includes(key)) hiddenCols.push(key);
+        saveHiddenCols();
+        // If custom column -> remove from customCols & columnOrder
+        if(fld && fld.isCustom){
+          customCols = customCols.filter(c=>c.key!==key);
+          saveCustomCols();
+          columnOrder = columnOrder.filter(k=>k!==key);
+          hiddenCols = hiddenCols.filter(k=>k!==key);
+          saveColumnOrder(); saveHiddenCols();
+        }
         renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee();
-        toast('Column removed');
+        populateViewEmpSelect();
+        toast(`Column "${label}" deleted`);
       });
     });
   }
+
+  document.getElementById('restoreHiddenBtn').addEventListener('click', ()=>{
+    if(!adminMode){ toast('Admin login required','error'); return; }
+    if(!hiddenCols.length){ toast('No deleted columns to restore'); return; }
+    hiddenCols = [];
+    saveHiddenCols();
+    renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee(); populateViewEmpSelect();
+    toast('All deleted columns restored');
+  });
 
   function applyColumnChanges(){
     document.querySelectorAll('#colMgrBody tr').forEach(tr=>{
@@ -1728,12 +1832,13 @@ body.admin-mode .admin-hide{display:none;}
   document.getElementById('saveColsBtn').addEventListener('click', applyColumnChanges);
 
   document.getElementById('resetColsBtn').addEventListener('click', ()=>{
-    if(!confirm('Reset column order and base labels/placeholders to default? Custom columns will remain.')) return;
+    if(!confirm('Reset column order, labels/placeholders and restore hidden columns? Custom columns will remain.')) return;
     baseColsMeta = {};
+    hiddenCols = [];
     columnOrder = defaultBaseFields.map(f=>f.key).concat(customCols.map(c=>c.key));
-    saveBaseMeta(); saveColumnOrder();
-    renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee();
-    toast('Order & labels reset to default');
+    saveBaseMeta(); saveColumnOrder(); saveHiddenCols();
+    renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee(); populateViewEmpSelect();
+    toast('Order, labels & hidden columns reset');
   });
 
   document.getElementById('addColBtn').addEventListener('click', ()=>{
@@ -1743,11 +1848,12 @@ body.admin-mode .admin-hide{display:none;}
     const type = document.getElementById('newColType').value;
     const ph = document.getElementById('newColPlaceholder').value.trim();
     if(!label || !key){ toast('Please enter column label and key','error'); return; }
-    const existingKeys = allEmpFields().map(f=>f.key);
+    const existingKeys = orderedAllFields(true).map(f=>f.key);
     if(existingKeys.includes(key)){ toast('Field key already exists','error'); return; }
     customCols.push({label, key, type, placeholder:ph});
     if(!columnOrder.includes(key)) columnOrder.push(key);
-    saveCustomCols(); saveColumnOrder();
+    hiddenCols = hiddenCols.filter(k=>k!==key);
+    saveCustomCols(); saveColumnOrder(); saveHiddenCols();
     data.employee = data.employee.map(e=>{ if(!(key in e)) e[key] = ''; return e; });
     save('employee');
     document.getElementById('newColLabel').value = '';
@@ -1765,6 +1871,7 @@ body.admin-mode .admin-hide{display:none;}
       applyAdminModeUI();
       document.getElementById('adminPass').value = '';
       document.getElementById('adminLoginMsg').textContent = '';
+      document.getElementById('empFontSizeInput').value = empFontSize;
       renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment(); renderAttachment(); renderDeputation();
       renderAddEmpForm(); initAddEmpForm();
       renderColMgr(); renderCatChips();
@@ -1801,6 +1908,7 @@ body.admin-mode .admin-hide{display:none;}
     document.getElementById('adPun').textContent = data.punishment.length;
     document.getElementById('adAtt').textContent = data.attachment.length;
     document.getElementById('adDep').textContent = data.deputation.length;
+    document.getElementById('empFontSizeInput').value = empFontSize;
     renderAdminTable();
     renderColMgr();
     renderCatChips();
@@ -1858,7 +1966,7 @@ body.admin-mode .admin-hide{display:none;}
   });
 
   document.getElementById('adminBackupBtn').addEventListener('click', ()=>{
-    const payload = { data, customCols, baseColsMeta, categoryOptions, columnOrder };
+    const payload = { data, customCols, baseColsMeta, categoryOptions, columnOrder, hiddenCols, empFontSize };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1875,15 +1983,18 @@ body.admin-mode .admin-hide{display:none;}
         const obj = JSON.parse(ev.target.result);
         if(typeof obj !== 'object') throw new Error('invalid');
         if(obj.data && typeof obj.data === 'object'){
-          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions','columnOrder'].includes(k) && Array.isArray(obj.data[k])) data[k] = obj.data[k]; });
+          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions','columnOrder','hiddenCols','empFontSize'].includes(k) && Array.isArray(obj.data[k])) data[k] = obj.data[k]; });
           if(Array.isArray(obj.customCols)) customCols = obj.customCols;
           if(obj.baseColsMeta && typeof obj.baseColsMeta === 'object') baseColsMeta = obj.baseColsMeta;
           if(Array.isArray(obj.categoryOptions) && obj.categoryOptions.length) categoryOptions = obj.categoryOptions;
           if(Array.isArray(obj.columnOrder)) columnOrder = obj.columnOrder;
+          if(Array.isArray(obj.hiddenCols)) hiddenCols = obj.hiddenCols;
+          if(obj.empFontSize) empFontSize = parseInt(obj.empFontSize)||16;
         } else {
-          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions','columnOrder'].includes(k) && Array.isArray(obj[k])) data[k] = obj[k]; });
+          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions','columnOrder','hiddenCols','empFontSize'].includes(k) && Array.isArray(obj[k])) data[k] = obj[k]; });
         }
         saveAll();
+        applyEmpFontSize();
         renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment(); renderAttachment(); renderDeputation();
         renderAddEmpForm(); initAddEmpForm();
         renderColMgr(); renderCatChips();
@@ -1894,12 +2005,14 @@ body.admin-mode .admin-hide{display:none;}
     e.target.value = '';
   });
   document.getElementById('adminResetAllBtn').addEventListener('click', ()=>{
-    if(!confirm('⚠️ Delete ALL data (all pages), custom columns, order, labels and category options? This cannot be undone.')) return;
+    if(!confirm('⚠️ Delete ALL data (all pages), custom columns, order, hidden fields, labels, category options and font size? This cannot be undone.')) return;
     Object.keys(KEYS).forEach(k=>{
       if(k==='customCols'){ customCols = []; saveCustomCols(); }
       else if(k==='baseColsMeta'){ baseColsMeta = {}; saveBaseMeta(); }
       else if(k==='categoryOptions'){ categoryOptions = DEFAULT_CATEGORIES.slice(); saveCategoryOptions(); }
       else if(k==='columnOrder'){ columnOrder = defaultBaseFields.map(f=>f.key); saveColumnOrder(); }
+      else if(k==='hiddenCols'){ hiddenCols = []; saveHiddenCols(); }
+      else if(k==='empFontSize'){ empFontSize = 16; saveEmpFontSize(); applyEmpFontSize(); }
       else { data[k] = []; save(k); }
     });
     renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment(); renderAttachment(); renderDeputation();
@@ -1920,6 +2033,8 @@ body.admin-mode .admin-hide{display:none;}
   // ===== INIT =====
   loadAll();
   applyAdminModeUI();
+  applyEmpFontSize();
+  document.getElementById('empFontSizeInput').value = empFontSize;
   renderAddEmpForm();
   renderEmployee();
   populateViewEmpSelect();
