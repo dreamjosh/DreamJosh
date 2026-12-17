@@ -46,7 +46,6 @@
   .btn-admin { background:#2d5182; color:#fff; }
   .btn-admin:hover { background:#1a3e6f; }
 
-  /* Admin login modal */
   .modal {
     position:fixed; top:0; left:0; width:100%; height:100%;
     background:rgba(0,0,0,.55); display:none; justify-content:center;
@@ -84,14 +83,21 @@
     border-radius:0 0 12px 12px; box-shadow:0 12px 30px rgba(0,0,0,.15);
     border:1px solid #c5d0dd; border-top:none;
   }
+  /* View mode: fields look clean but are still editable */
   .a4-sheet.view-mode input,
   .a4-sheet.view-mode textarea,
   .a4-sheet.view-mode select {
     border:none !important; background:transparent !important; box-shadow:none !important;
-    pointer-events:none; color:#1f2a36; font-weight:500;
+    color:#1f2a36; font-weight:500;
   }
   .a4-sheet.view-mode input[type="date"]::-webkit-calendar-picker-indicator { display:none; }
+  .a4-sheet.view-mode input:focus,
+  .a4-sheet.view-mode textarea:focus,
+  .a4-sheet.view-mode select:focus {
+    outline:none; border-bottom:1px dashed #1a3e6f;
+  }
 
+  /* Edit mode: highlighted fields */
   .a4-sheet.edit-mode input,
   .a4-sheet.edit-mode textarea,
   .a4-sheet.edit-mode select {
@@ -215,13 +221,12 @@
 </head>
 <body>
 
-<!-- MAIN APP — opens directly, no login -->
 <div id="appWrap" style="max-width:1100px;width:100%;">
 
   <div class="admin-bar">
     <div class="brand">
       📄 वेतन निर्धारण चेक लिस्ट
-      <small>प्रिंट / MS Word डाउनलोड • 7th CPC Auto Chart</small>
+      <small>फॉर्म भरें • प्रिंट / MS Word डाउनलोड • 7th CPC Auto Chart</small>
     </div>
     <div class="admin-actions">
       <button class="btn btn-print" onclick="window.print()">🖨️ प्रिंट (A4)</button>
@@ -234,9 +239,8 @@
     </div>
   </div>
 
-  <!-- Employee list (admin only) -->
   <div class="emp-list-wrap" id="empListWrap" style="display:none;">
-    <h3>📋 कर्मचारी सूची (क्लिक करें विवरण देखने हेतु)</h3>
+    <h3>📋 कर्मचारी सूची (नाम पर क्लिक करें — फॉर्म स्वतः भर जाएगा)</h3>
     <div class="emp-list" id="empList"></div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-save" onclick="addBlankEmployee()">➕ नया कर्मचारी (खाली फॉर्म)</button>
@@ -245,7 +249,6 @@
     </div>
   </div>
 
-  <!-- A4 SHEET -->
   <div class="a4-sheet view-mode" id="sheet">
     <div class="sheet-header">
       <h1>वेतन निर्धारण चेक लिस्ट</h1>
@@ -341,12 +344,11 @@
     </div>
 
     <div class="status-bar" id="statusBar">
-      📄 A4 पेज पर प्रिंट/डाउनलोड के लिए तैयार • एडिट करने हेतु "Admin" बटन दबाएँ
+      📄 फॉर्म भरें • प्रिंट/डाउनलोड के लिए तैयार • एडिट/सेव हेतु "Admin" बटन दबाएँ
     </div>
   </div>
 </div>
 
-<!-- ADMIN LOGIN MODAL -->
 <div class="modal" id="adminLoginModal">
   <div class="modal-box small">
     <h3>🔐 Admin Login</h3>
@@ -361,7 +363,6 @@
   </div>
 </div>
 
-<!-- EXCEL IMPORT MODAL -->
 <div class="modal" id="excelModal">
   <div class="modal-box">
     <h3>📊 Excel / CSV इम्पोर्ट — सभी कर्मचारी</h3>
@@ -386,7 +387,6 @@
   </div>
 </div>
 
-<!-- CSV TEXT IMPORT MODAL -->
 <div class="modal" id="bulkModal">
   <div class="modal-box">
     <h3>📥 टेक्स्ट (CSV) इम्पोर्ट</h3>
@@ -401,7 +401,7 @@
 
 <script>
 /* ============================================================
-   AUTH — form opens without login, admin panel needs login
+   AUTH
    ============================================================ */
 const USERS = { admin: 'admin123' };
 let isAdmin = false;
@@ -433,7 +433,7 @@ function doAdminLogin() {
 function doLogout() {
   isAdmin = false;
   disableAdminUI();
-  setStatus('🔒 Admin मोड बंद — केवल व्यू/प्रिंट');
+  setStatus('🔒 Admin मोड बंद — फॉर्म भर सकते हैं, प्रिंट/डाउनलोड कर सकते हैं');
 }
 
 function enableAdminUI() {
@@ -456,6 +456,15 @@ function disableAdminUI() {
   document.getElementById('btnAutoChart').style.display = 'none';
   document.getElementById('sheet').classList.remove('edit-mode');
   document.getElementById('sheet').classList.add('view-mode');
+  // Make fields editable even in view mode for non-admin
+  setFieldsEditable(true);
+}
+
+/* Non-admin can still fill the form, just without highlight/borders */
+function setFieldsEditable(editable) {
+  document.querySelectorAll('#sheet input, #sheet textarea, #sheet select').forEach(el => {
+    el.disabled = !editable;
+  });
 }
 
 /* ============================================================
@@ -464,6 +473,7 @@ function disableAdminUI() {
 let employees = [];
 let currentEmpId = null;
 let isEditMode = false;
+let formDirty = false;
 
 function loadAllEmployees() {
   try {
@@ -565,7 +575,7 @@ function loadCurrentEmployee() {
     `;
     tbody.appendChild(tr);
   });
-  setStatus(isAdmin ? '👁️ व्यू मोड — एडिट करने हेतु "एडिट करें" दबाएँ' : '📄 प्रिंट/डाउनलोड के लिए तैयार');
+  setStatus(isAdmin ? '👁️ व्यू मोड — एडिट करने हेतु "एडिट करें" दबाएँ' : '📄 फॉर्म भरें • प्रिंट/डाउनलोड के लिए तैयार');
 }
 
 function escapeHtml(s) {
@@ -578,7 +588,7 @@ function escapeAttr(s) {
 }
 
 /* ============================================================
-   EDIT MODE
+   EDIT MODE (Admin only)
    ============================================================ */
 function toggleEdit() {
   if (!isAdmin) { openAdminLogin(); return; }
@@ -606,9 +616,10 @@ function toggleEdit() {
 }
 
 /* ============================================================
-   SAVE
+   SAVE (Admin only)
    ============================================================ */
 function saveData() {
+  if (!isAdmin) { openAdminLogin(); return; }
   const emp = employees.find(e => e.id === currentEmpId);
   if (!emp) return;
   emp.data = collectFormData();
@@ -642,7 +653,7 @@ function collectFormData() {
 }
 
 /* ============================================================
-   7th CPC + ACP/MACP AUTO CHART
+   7th CPC + ACP/MACP AUTO CHART (Admin only)
    ============================================================ */
 function autoGenerateChart() {
   if (!isAdmin) { openAdminLogin(); return; }
@@ -773,7 +784,7 @@ function renumberSalaryRows() {
 }
 
 /* ============================================================
-   NEW / RESET
+   NEW / RESET (Admin only)
    ============================================================ */
 function addBlankEmployee() {
   if (!isAdmin) { openAdminLogin(); return; }
@@ -802,7 +813,7 @@ function setStatus(msg) {
 }
 
 /* ============================================================
-   EXCEL / CSV IMPORT
+   EXCEL / CSV IMPORT (Admin only)
    ============================================================ */
 let excelRowsCache = [];
 
@@ -850,6 +861,7 @@ function findCol(headers, keys) {
 }
 
 function processExcelImport() {
+  if (!isAdmin) { openAdminLogin(); return; }
   if (!excelRowsCache.length) { alert('कृपया पहले Excel/CSV फ़ाइल चुनें।'); return; }
   const headers = window.__excelHeaders || [];
   const nameCol = findCol(headers, ['नाम', 'name', 'employee']);
@@ -920,7 +932,7 @@ function downloadExcelTemplate() {
 }
 
 /* ============================================================
-   TEXT CSV IMPORT
+   TEXT CSV IMPORT (Admin only)
    ============================================================ */
 function openBulkImport() {
   if (!isAdmin) { openAdminLogin(); return; }
@@ -930,6 +942,7 @@ function closeBulkImport() {
   document.getElementById('bulkModal').classList.remove('show');
 }
 function processBulkImport() {
+  if (!isAdmin) { openAdminLogin(); return; }
   const csv = document.getElementById('bulkCsv').value.trim();
   if (!csv) { alert('कृपया CSV डेटा भरें'); return; }
   const lines = csv.split('\n').filter(l => l.trim());
@@ -964,15 +977,13 @@ function processBulkImport() {
 }
 
 /* ============================================================
-   MS WORD DOWNLOAD
+   MS WORD DOWNLOAD — works with currently filled form
+   (even if not saved / non-admin)
    ============================================================ */
 function downloadWord() {
-  const emp = employees.find(e => e.id === currentEmpId);
-  if (!emp) {
-    alert('कोई कर्मचारी चयनित नहीं है। Admin लॉगिन करके कर्मचारी चुनें।');
-    return;
-  }
-  const data = emp.data;
+  // Read directly from the visible form (works without admin/save)
+  const data = collectFormData();
+  const empName = data.f1_name || 'कर्मचारी';
   let html = `
   <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
   <head><meta charset="UTF-8"><title>वेतन निर्धारण चेक लिस्ट</title>
@@ -1070,25 +1081,24 @@ function downloadWord() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `वेतन_निर्धारण_चेक_लिस्ट_${(data.f1_name || 'कर्मचारी').replace(/[^\u0900-\u097F\w]/g, '_')}.doc`;
+  a.download = `वेतन_निर्धारण_चेक_लिस्ट_${empName.replace(/[^\u0900-\u097F\w]/g, '_')}.doc`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  setStatus('⬇️ MS Word फ़ाइल डाउनलोड हो गई');
+  setStatus('⬇️ MS Word फ़ाइल डाउनलोड हो गई (वर्तमान फॉर्म डेटा के साथ)');
 }
 
 /* ============================================================
-   INIT — form opens directly, no login
+   INIT
    ============================================================ */
 window.addEventListener('DOMContentLoaded', () => {
-  // Load saved employees silently so first employee's data can be shown
   loadAllEmployees();
   currentEmpId = employees[0]?.id || null;
   loadCurrentEmployee();
-  // Admin UI is hidden until login
-  disableAdminUI();
-  setStatus('📄 प्रिंट/डाउनलोड के लिए तैयार • एडिट करने हेतु "Admin" बटन दबाएँ');
+  disableAdminUI();          // hides admin controls, keeps form editable
+  setFieldsEditable(true);   // non-admin can fill the form
+  setStatus('📄 फॉर्म भरें • प्रिंट/डाउनलोड के लिए तैयार • एडिट/सेव हेतु "Admin" बटन दबाएँ');
 });
 </script>
 </body>
