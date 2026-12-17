@@ -1,907 +1,942 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>फोर्च ब्रांच · डेटा प्रबंधक</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-  <!-- SheetJS for Excel parsing -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', 'Noto Sans Devanagari', Roboto, system-ui, sans-serif;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Management</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f0f4f8; --card:#fff; --text:#1e293b; --muted:#4b5e6b;
+  --border:#d7e0e8; --primary:#1e4b6e; --primary-dark:#0f3b5e;
+  --success:#1f7a4c; --danger:#b22234; --warning:#c98a00;
+  --th:#eef4fa; --hover:#f6faff; --input:#fafcfe;
+  --shadow:0 8px 24px rgba(0,20,40,.08);
+}
+body.dark{
+  --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8;
+  --border:#334155; --primary:#3b82f6; --primary-dark:#2563eb;
+  --success:#22c55e; --danger:#ef4444; --warning:#eab308;
+  --th:#1e3a5f; --hover:#2d3f5a; --input:#0f172a;
+  --shadow:0 8px 24px rgba(0,0,0,.4);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Noto Sans Devanagari',Roboto,system-ui,sans-serif;}
+body{background:var(--bg);color:var(--text);transition:background .3s,color .3s;min-height:100vh;}
 
-    body {
-      background: #f0f4f8;
-      padding: 2rem 1.5rem;
-      color: #1e293b;
-    }
+/* Layout */
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:.7rem 1.2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.04);flex-wrap:wrap;gap:.6rem;}
+.topbar .brand{display:flex;align-items:center;gap:.6rem;font-size:1.2rem;font-weight:700;color:var(--primary);}
+.topbar .brand i{background:var(--primary);color:#fff;padding:.45rem;border-radius:10px;}
+.topbar .actions{display:flex;gap:.5rem;align-items:center;}
+.icon-btn{background:var(--card);border:1.5px solid var(--border);color:var(--text);padding:.45rem .7rem;border-radius:30px;cursor:pointer;font-size:.9rem;}
+.icon-btn:hover{background:var(--hover);}
 
-    .app-container {
-      max-width: 1400px;
-      margin: 0 auto;
-    }
+.layout{display:flex;min-height:calc(100vh - 56px);}
+.sidebar{width:220px;background:var(--card);border-right:1px solid var(--border);padding:1rem .6rem;flex-shrink:0;}
+.sidebar .nav-item{display:flex;align-items:center;gap:.7rem;padding:.7rem .9rem;border-radius:12px;cursor:pointer;font-weight:600;font-size:.92rem;color:var(--text);margin-bottom:.3rem;transition:.15s;}
+.sidebar .nav-item i{width:20px;text-align:center;color:var(--primary);}
+.sidebar .nav-item:hover{background:var(--hover);}
+.sidebar .nav-item.active{background:var(--primary);color:#fff;}
+.sidebar .nav-item.active i{color:#fff;}
 
-    /* header */
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
+.main{flex:1;padding:1.5rem;overflow-x:auto;}
+.page{display:none;}
+.page.active{display:block;}
 
-    .header h1 {
-      font-size: 2rem;
-      font-weight: 600;
-      background: linear-gradient(145deg, #0f3b5e, #1e4b6e);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
+h2.page-title{font-size:1.5rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:.6rem;color:var(--primary);}
+h2.page-title i{font-size:1.3rem;}
 
-    .header h1 i {
-      background: #1e4b6e;
-      -webkit-text-fill-color: white;
-      background-clip: unset;
-      padding: 0.5rem;
-      border-radius: 12px;
-      font-size: 1.6rem;
-      color: white;
-      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
-    }
+/* Cards */
+.card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:1.2rem;margin-bottom:1.2rem;border:1px solid var(--border);}
+.card h3{font-size:1rem;margin-bottom:1rem;color:var(--text);display:flex;align-items:center;gap:.5rem;border-bottom:2px solid var(--border);padding-bottom:.5rem;}
 
-    .badge-branch {
-      background: #1e4b6e;
-      color: white;
-      padding: 0.4rem 1.2rem;
-      border-radius: 40px;
-      font-weight: 500;
-      letter-spacing: 0.3px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.9rem;
-    }
+/* Summary */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1.2rem;}
+.summary-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:.9rem;display:flex;flex-direction:column;gap:.2rem;box-shadow:var(--shadow);}
+.summary-card .label{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;}
+.summary-card .value{font-size:1.5rem;font-weight:700;color:var(--primary);}
 
-    /* cards */
-    .card {
-      background: #ffffff;
-      border-radius: 24px;
-      box-shadow: 0 8px 24px rgba(0, 20, 40, 0.08);
-      padding: 1.8rem 1.8rem 2rem;
-      margin-bottom: 2.5rem;
-      border: 1px solid #e9eef3;
-    }
+/* Forms */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.9rem;}
+.form-group{display:flex;flex-direction:column;gap:.3rem;}
+.form-group label{font-size:.72rem;font-weight:600;text-transform:uppercase;color:var(--muted);}
+.form-group input,.form-group select,.form-group textarea{padding:.6rem .8rem;border:1.5px solid var(--border);border-radius:12px;font-size:.88rem;background:var(--input);color:var(--text);outline:none;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(42,107,156,.2);}
+.form-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;}
 
-    .card-header {
-      display: flex;
-      align-items: center;
-      gap: 0.8rem;
-      margin-bottom: 1.6rem;
-      font-weight: 600;
-      font-size: 1.3rem;
-      color: #1e3b4f;
-      border-bottom: 2px solid #d0dfe9;
-      padding-bottom: 0.7rem;
-    }
+/* Buttons */
+.btn{border:none;padding:.55rem 1.2rem;border-radius:30px;font-weight:600;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.15s;background:var(--card);color:var(--text);border:1.5px solid var(--border);}
+.btn:hover{background:var(--hover);}
+.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff;}
+.btn-primary:hover{background:var(--primary-dark);}
+.btn-success{background:var(--success);border-color:var(--success);color:#fff;}
+.btn-success:hover{filter:brightness(.9);}
+.btn-danger{background:var(--danger);border-color:var(--danger);color:#fff;}
+.btn-danger:hover{filter:brightness(.9);}
+.btn-sm{padding:.35rem .8rem;font-size:.78rem;}
 
-    .card-header i {
-      color: #2a6b9c;
-      font-size: 1.4rem;
-    }
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.8rem;}
+.toolbar input,.toolbar select{padding:.5rem .8rem;border:1.5px solid var(--border);border-radius:30px;background:var(--input);color:var(--text);font-size:.85rem;outline:none;}
+.toolbar input[type="text"]{flex:1;min-width:160px;}
 
-    /* form grid */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 1.2rem 1.5rem;
-      align-items: end;
-    }
+/* Table */
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:900px;}
+th{background:var(--th);color:var(--text);font-weight:600;padding:.75rem .7rem;text-align:left;white-space:nowrap;border-bottom:2px solid var(--border);}
+td{padding:.7rem .7rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:hover td{background:var(--hover);}
+.action-icons{display:flex;gap:.4rem;}
+.action-icons i{font-size:.95rem;cursor:pointer;padding:.25rem;border-radius:6px;}
+.edit-icon{color:var(--primary);} .edit-icon:hover{background:rgba(42,107,156,.15);}
+.delete-icon{color:var(--danger);} .delete-icon:hover{background:rgba(178,34,52,.15);}
+.empty-row td{text-align:center;padding:2.5rem;color:var(--muted);font-style:italic;}
 
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
+/* Pagination */
+.pagination{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;}
+.pagination button{padding:.35rem .8rem;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.8rem;}
+.pagination button:disabled{opacity:.4;cursor:not-allowed;}
+.pagination .page-info{font-size:.8rem;color:var(--muted);}
 
-    .form-group label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-      color: #4b5e6b;
-    }
+/* Toast */
+.toast-container{position:fixed;bottom:1.2rem;right:1.2rem;z-index:2000;display:flex;flex-direction:column;gap:.5rem;}
+.toast{background:var(--primary);color:#fff;padding:.7rem 1.2rem;border-radius:12px;font-size:.85rem;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;gap:.5rem;animation:slideIn .3s ease;}
+.toast.success{background:var(--success);} .toast.error{background:var(--danger);}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
 
-    .form-group input, .form-group select {
-      padding: 0.7rem 0.9rem;
-      border: 1.5px solid #d7e0e8;
-      border-radius: 14px;
-      font-size: 0.95rem;
-      background: #fafcfe;
-      transition: 0.2s;
-      outline: none;
-    }
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:1500;padding:1rem;}
+.modal-overlay.active{display:flex;}
+.modal{background:var(--card);border-radius:20px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;padding:1.5rem;box-shadow:var(--shadow);border:1px solid var(--border);}
+.modal h2{margin-bottom:1rem;color:var(--primary);font-size:1.2rem;}
+.modal .detail-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.85rem;}
+.modal .detail-row .k{font-weight:600;color:var(--muted);}
+.modal .close-btn{margin-top:1rem;}
 
-    .form-group input:focus, .form-group select:focus {
-      border-color: #2a6b9c;
-      box-shadow: 0 0 0 3px rgba(42,107,156,0.15);
-      background: #ffffff;
-    }
+/* Admin login */
+.admin-lock{max-width:360px;margin:2rem auto;text-align:center;}
+.admin-lock input{padding:.7rem 1rem;border:1.5px solid var(--border);border-radius:12px;background:var(--input);color:var(--text);width:100%;margin-bottom:.7rem;font-size:.95rem;}
 
-    .form-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.8rem;
-      margin-top: 1.8rem;
-      align-items: center;
-    }
-
-    .btn {
-      border: none;
-      padding: 0.7rem 1.6rem;
-      border-radius: 30px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: 0.15s;
-      background: white;
-      color: #1e3b4f;
-      border: 1.5px solid #cbd8e3;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-    }
-
-    .btn-primary {
-      background: #1e4b6e;
-      border: 1.5px solid #1e4b6e;
-      color: white;
-      box-shadow: 0 6px 14px rgba(30,75,110,0.25);
-    }
-
-    .btn-primary:hover {
-      background: #0f3b5e;
-      border-color: #0f3b5e;
-    }
-
-    .btn-success {
-      background: #1f7a4c;
-      border-color: #1f7a4c;
-      color: white;
-    }
-
-    .btn-success:hover {
-      background: #16613b;
-      border-color: #16613b;
-    }
-
-    .btn-danger {
-      background: #b22234;
-      border-color: #b22234;
-      color: white;
-    }
-
-    .btn-danger:hover {
-      background: #8f1c2b;
-    }
-
-    .btn-outline {
-      background: transparent;
-      border: 1.5px solid #b8c9d9;
-    }
-
-    .btn-outline:hover {
-      background: #eaf0f6;
-    }
-
-    .btn-sm {
-      padding: 0.4rem 1rem;
-      font-size: 0.8rem;
-    }
-
-    /* table */
-    .table-wrapper {
-      overflow-x: auto;
-      border-radius: 18px;
-      border: 1px solid #dee7ef;
-      background: white;
-      margin-top: 0.5rem;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-      min-width: 1300px;
-    }
-
-    th {
-      background: #eef4fa;
-      color: #1e3b4f;
-      font-weight: 600;
-      padding: 1rem 0.8rem;
-      text-align: left;
-      white-space: nowrap;
-      border-bottom: 2px solid #cbdae6;
-    }
-
-    td {
-      padding: 0.9rem 0.8rem;
-      border-bottom: 1px solid #e3eaf1;
-      vertical-align: middle;
-      background: white;
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    tr:hover td {
-      background: #f6faff;
-    }
-
-    .action-icons {
-      display: flex;
-      gap: 0.5rem;
-      align-items: center;
-    }
-
-    .action-icons i {
-      font-size: 1rem;
-      cursor: pointer;
-      padding: 0.3rem;
-      border-radius: 8px;
-      transition: 0.1s;
-    }
-
-    .edit-icon {
-      color: #2a6b9c;
-    }
-    .edit-icon:hover {
-      background: #d9e9f7;
-    }
-
-    .delete-icon {
-      color: #b22234;
-    }
-    .delete-icon:hover {
-      background: #fbe4e8;
-    }
-
-    .empty-row td {
-      text-align: center;
-      padding: 3rem;
-      color: #6b7f8f;
-      font-style: italic;
-    }
-
-    /* footer note */
-    .footer-note {
-      font-size: 0.8rem;
-      color: #6e7f8d;
-      margin-top: 1rem;
-      display: flex;
-      justify-content: flex-end;
-      gap: 1rem;
-    }
-
-    .import-section {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 1rem;
-      align-items: center;
-      margin-top: 0.8rem;
-      padding-top: 0.5rem;
-    }
-
-    .file-input-wrapper {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .file-input-wrapper input[type="file"] {
-      font-size: 0.85rem;
-      padding: 0.3rem;
-      border: 1.5px dashed #b8c9d9;
-      border-radius: 30px;
-      background: #fafcfe;
-      cursor: pointer;
-    }
-
-    .import-msg {
-      font-size: 0.85rem;
-      color: #1f7a4c;
-      font-weight: 500;
-      margin-left: 0.5rem;
-    }
-
-    /* responsive */
-    @media (max-width: 640px) {
-      body { padding: 1.2rem 0.8rem; }
-      .card { padding: 1.5rem 1rem; }
-    }
-  </style>
+@media(max-width:768px){
+  .layout{flex-direction:column;}
+  .sidebar{width:100%;display:flex;overflow-x:auto;padding:.5rem;gap:.3rem;}
+  .sidebar .nav-item{white-space:nowrap;margin-bottom:0;}
+  .main{padding:1rem;}
+}
+@media print{
+  .topbar,.sidebar,.toolbar,.form-actions,.pagination,.action-icons,.no-print{display:none!important;}
+  body{background:#fff;}
+  .card{box-shadow:none;border:none;padding:0;}
+  table{min-width:0;}
+}
+</style>
 </head>
 <body>
-<div class="app-container">
 
-  <!-- header -->
-  <div class="header">
-    <h1>
-      <i class="fas fa-code-branch"></i>
-      फोर्च ब्रांच
-    </h1>
-    <span class="badge-branch">
-      <i class="fas fa-users"></i> कर्मचारी डेटा प्रबंधन
-    </span>
+<!-- Topbar -->
+<div class="topbar no-print">
+  <div class="brand"><i class="fas fa-database"></i> Data Management</div>
+  <div class="actions">
+    <button class="icon-btn" id="themeToggle" title="डार्क मोड"><i class="fas fa-moon"></i></button>
+    <button class="icon-btn" id="printBtn" title="प्रिंट"><i class="fas fa-print"></i></button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <div class="sidebar no-print">
+    <div class="nav-item active" data-page="employee"><i class="fas fa-users"></i> Employee</div>
+    <div class="nav-item" data-page="transfer"><i class="fas fa-exchange-alt"></i> Transfer</div>
+    <div class="nav-item" data-page="increment"><i class="fas fa-chart-line"></i> Increment</div>
+    <div class="nav-item" data-page="punishment"><i class="fas fa-gavel"></i> Punishment</div>
+    <div class="nav-item" data-page="admin"><i class="fas fa-user-shield"></i> Admin</div>
   </div>
 
-  <!-- add / edit form card -->
-  <div class="card">
-    <div class="card-header">
-      <i class="fas fa-user-plus" id="formIcon"></i>
-      <span id="formTitle">नया कर्मचारी जोड़ें</span>
-    </div>
-    <div class="form-grid" id="employeeForm">
-      <div class="form-group">
-        <label>क्रमांक (Ø-la-)</label>
-        <input type="number" id="sno" placeholder="स्वतः" value="1" min="1" step="1">
+  <!-- Main -->
+  <div class="main">
+
+    <!-- ========== EMPLOYEE PAGE ========== -->
+    <div class="page active" id="page-employee">
+      <h2 class="page-title"><i class="fas fa-users"></i> कर्मचारी प्रबंधन (Employee)</h2>
+
+      <div class="summary-grid">
+        <div class="summary-card"><span class="label">कुल कर्मचारी</span><span class="value" id="empTotal">0</span></div>
+        <div class="summary-card"><span class="label">सामान्य</span><span class="value" id="empGen">0</span></div>
+        <div class="summary-card"><span class="label">ओबीसी</span><span class="value" id="empObc">0</span></div>
+        <div class="summary-card"><span class="label">एससी/एसटी</span><span class="value" id="empScst">0</span></div>
+        <div class="summary-card"><span class="label">औसत वेतन</span><span class="value" id="empAvg">0</span></div>
       </div>
-      <div class="form-group">
-        <label>नाम (uke vf/kdkjh)</label>
-        <input type="text" id="name" placeholder="पूरा नाम">
+
+      <div class="card">
+        <h3><i class="fas fa-user-plus" id="empFormIcon"></i> <span id="empFormTitle">नया कर्मचारी जोड़ें</span></h3>
+        <div class="form-grid" id="empForm">
+          <div class="form-group"><label>क्रमांक</label><input type="number" id="e_sno" min="1"></div>
+          <div class="form-group"><label>नाम *</label><input type="text" id="e_name" placeholder="पूरा नाम"></div>
+          <div class="form-group"><label>पिता का नाम</label><input type="text" id="e_father"></div>
+          <div class="form-group"><label>पद</label><input type="text" id="e_designation"></div>
+          <div class="form-group"><label>जाति</label><select id="e_category"><option value="सामान्य">सामान्य</option><option value="ओबीसी">ओबीसी</option><option value="एससी">एससी</option><option value="एसटी">एसटी</option><option value="ईडब्ल्यूएस">ईडब्ल्यूएस</option></select></div>
+          <div class="form-group"><label>वर्ग</label><input type="text" id="e_class"></div>
+          <div class="form-group"><label>गृह जिला</label><input type="text" id="e_district"></div>
+          <div class="form-group"><label>जन्म तिथि</label><input type="date" id="e_dob"></div>
+          <div class="form-group"><label>नियुक्ति तिथि</label><input type="date" id="e_appointment"></div>
+          <div class="form-group"><label>शिक्षा</label><input type="text" id="e_education"></div>
+          <div class="form-group"><label>स्थायीकरण तिथि</label><input type="date" id="e_permanent"></div>
+          <div class="form-group"><label>पदोन्नति तिथि</label><input type="date" id="e_promotion"></div>
+          <div class="form-group"><label>कहाँ से आया</label><input type="text" id="e_fromWhere"></div>
+          <div class="form-group"><label>बटालियन तिथि</label><input type="date" id="e_battalionDate"></div>
+          <div class="form-group"><label>प्रतिनियुक्ति</label><input type="text" id="e_deputation"></div>
+          <div class="form-group"><label>मोबाइल</label><input type="text" id="e_mobile" maxlength="10" placeholder="10 अंक"></div>
+          <div class="form-group"><label>मूल वेतन</label><input type="number" id="e_basicPay"></div>
+          <div class="form-group"><label>वेतन वृद्धि तिथि</label><input type="date" id="e_salaryIncrement"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="empSaveBtn"><i class="fas fa-save"></i> सहेजें</button>
+          <button class="btn" id="empCancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
+          <button class="btn btn-danger" id="empClearBtn"><i class="fas fa-trash-alt"></i> सभी हटाएं</button>
+          <input type="file" id="empExcelInput" accept=".xlsx,.xls,.csv" style="display:none;">
+          <button class="btn btn-success" id="empImportBtn"><i class="fas fa-upload"></i> एक्सेल आयात</button>
+          <button class="btn" id="empExportBtn"><i class="fas fa-file-excel"></i> एक्सेल निर्यात</button>
+        </div>
       </div>
-      <div class="form-group">
-        <label>पिता का नाम (firk dk uke)</label>
-        <input type="text" id="father" placeholder="पिता का नाम">
-      </div>
-      <div class="form-group">
-        <label>पद (in)</label>
-        <input type="text" id="designation" placeholder="जैसे: सहायक कमांडेंट">
-      </div>
-      <div class="form-group">
-        <label>जाति (tkfr)</label>
-        <select id="category">
-          <option value="सामान्य">सामान्य</option>
-          <option value="ओबीसी">ओबीसी</option>
-          <option value="एससी">एससी</option>
-          <option value="एसटी">एसटी</option>
-          <option value="ईडब्ल्यूएस">ईडब्ल्यूएस</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>वर्ग (oxZ)</label>
-        <input type="text" id="class" placeholder="वर्ग">
-      </div>
-      <div class="form-group">
-        <label>गृह जिला (x`g ftyk)</label>
-        <input type="text" id="district" placeholder="जिला">
-      </div>
-      <div class="form-group">
-        <label>जन्म तिथि (tUe fnukad)</label>
-        <input type="date" id="dob">
-      </div>
-      <div class="form-group">
-        <label>नियुक्ति तिथि (fu;qfDr frfFk)</label>
-        <input type="date" id="appointment">
-      </div>
-      <div class="form-group">
-        <label>शिक्षा (f'k{kk)</label>
-        <input type="text" id="education" placeholder="जैसे: B.A., M.A.">
-      </div>
-      <div class="form-group">
-        <label>स्थायीकरण तिथि (LFkk;hdj.k)</label>
-        <input type="date" id="permanent">
-      </div>
-      <div class="form-group">
-        <label>पदोन्नति तिथि (inksUufr)</label>
-        <input type="date" id="promotion">
-      </div>
-      <div class="form-group">
-        <label>कहाँ से आया (LFkkukUrj.k)</label>
-        <input type="text" id="fromWhere" placeholder="पिछला स्थान">
-      </div>
-      <div class="form-group">
-        <label>बटालियन में पदस्थापन तिथि</label>
-        <input type="date" id="battalionDate">
-      </div>
-      <div class="form-group">
-        <label>प्रतिनियुक्ति स्थान/कंपनी</label>
-        <input type="text" id="deputation" placeholder="प्रतिनियुक्ति स्थान">
-      </div>
-      <div class="form-group">
-        <label>मोबाइल नंबर (eks-ua-)</label>
-        <input type="text" id="mobile" placeholder="मोबाइल नंबर">
-      </div>
-      <div class="form-group">
-        <label>मूल वेतन (ewy osru)</label>
-        <input type="number" id="basicPay" placeholder="मूल वेतन">
-      </div>
-      <div class="form-group">
-        <label>वेतन वृद्धि तिथि</label>
-        <input type="date" id="salaryIncrement">
+
+      <div class="card">
+        <h3><i class="fas fa-table"></i> कर्मचारी सूची</h3>
+        <div class="toolbar no-print">
+          <input type="text" id="empSearch" placeholder="🔍 नाम, पद, जिला, मोबाइल...">
+          <select id="empFilterCat"><option value="">सभी जाति</option><option value="सामान्य">सामान्य</option><option value="ओबीसी">ओबीसी</option><option value="एससी">एससी</option><option value="एसटी">एसटी</option><option value="ईडब्ल्यूएस">ईडब्ल्यूएस</option></select>
+        </div>
+        <div class="table-wrap">
+          <table id="empTable">
+            <thead><tr>
+              <th>क्रमांक</th><th>नाम</th><th>पिता</th><th>पद</th><th>जाति</th><th>वर्ग</th><th>जिला</th><th>मोबाइल</th><th>मूल वेतन</th><th>कार्रवाई</th>
+            </tr></thead>
+            <tbody id="empBody"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="empPagination"></div>
       </div>
     </div>
 
-    <div class="form-actions">
-      <button class="btn btn-primary" id="saveBtn"><i class="fas fa-save"></i> कर्मचारी सहेजें</button>
-      <button class="btn btn-outline" id="cancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
-      <button class="btn btn-outline" id="clearAllBtn"><i class="fas fa-trash-alt"></i> सभी डेटा हटाएं</button>
+    <!-- ========== TRANSFER PAGE ========== -->
+    <div class="page" id="page-transfer">
+      <h2 class="page-title"><i class="fas fa-exchange-alt"></i> स्थानांतरण प्रबंधन (Transfer)</h2>
+      <div class="card">
+        <h3><i class="fas fa-plus-circle" id="trFormIcon"></i> <span id="trFormTitle">नया स्थानांतरण जोड़ें</span></h3>
+        <div class="form-grid">
+          <div class="form-group"><label>कर्मचारी चुनें</label><select id="tr_empId"></select></div>
+          <div class="form-group"><label>स्थानांतरण तिथि</label><input type="date" id="tr_date"></div>
+          <div class="form-group"><label>पुराना स्थान</label><input type="text" id="tr_from"></div>
+          <div class="form-group"><label>नया स्थान</label><input type="text" id="tr_to"></div>
+          <div class="form-group"><label>आदेश संख्या</label><input type="text" id="tr_orderNo"></div>
+          <div class="form-group"><label>टिप्पणी</label><input type="text" id="tr_remark"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="trSaveBtn"><i class="fas fa-save"></i> सहेजें</button>
+          <button class="btn" id="trCancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-table"></i> स्थानांतरण सूची</h3>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th>क्रमांक</th><th>कर्मचारी</th><th>तिथि</th><th>पुराना स्थान</th><th>नया स्थान</th><th>आदेश संख्या</th><th>टिप्पणी</th><th>कार्रवाई</th>
+          </tr></thead><tbody id="trBody"></tbody></table>
+        </div>
+      </div>
     </div>
 
-    <!-- Excel Import Section -->
-    <div class="import-section">
-      <div class="file-input-wrapper">
-        <i class="fas fa-file-excel" style="color: #1f7a4c; font-size: 1.2rem;"></i>
-        <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv">
-        <button class="btn btn-success btn-sm" id="importExcelBtn"><i class="fas fa-upload"></i> एक्सेल से आयात करें</button>
+    <!-- ========== INCREMENT PAGE ========== -->
+    <div class="page" id="page-increment">
+      <h2 class="page-title"><i class="fas fa-chart-line"></i> वेतन वृद्धि प्रबंधन (Increment)</h2>
+      <div class="card">
+        <h3><i class="fas fa-plus-circle" id="incFormIcon"></i> <span id="incFormTitle">नई वेतन वृद्धि जोड़ें</span></h3>
+        <div class="form-grid">
+          <div class="form-group"><label>कर्मचारी चुनें</label><select id="inc_empId"></select></div>
+          <div class="form-group"><label>वृद्धि तिथि</label><input type="date" id="inc_date"></div>
+          <div class="form-group"><label>पुराना वेतन</label><input type="number" id="inc_oldPay"></div>
+          <div class="form-group"><label>नया वेतन</label><input type="number" id="inc_newPay"></div>
+          <div class="form-group"><label>वृद्धि राशि</label><input type="number" id="inc_amount"></div>
+          <div class="form-group"><label>आदेश संख्या</label><input type="text" id="inc_orderNo"></div>
+          <div class="form-group"><label>टिप्पणी</label><input type="text" id="inc_remark"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="incSaveBtn"><i class="fas fa-save"></i> सहेजें</button>
+          <button class="btn" id="incCancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
+        </div>
       </div>
-      <span id="importMessage" class="import-msg"></span>
+      <div class="card">
+        <h3><i class="fas fa-table"></i> वेतन वृद्धि सूची</h3>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th>क्रमांक</th><th>कर्मचारी</th><th>तिथि</th><th>पुराना वेतन</th><th>नया वेतन</th><th>वृद्धि</th><th>आदेश संख्या</th><th>टिप्पणी</th><th>कार्रवाई</th>
+          </tr></thead><tbody id="incBody"></tbody></table>
+        </div>
+      </div>
     </div>
+
+    <!-- ========== PUNISHMENT PAGE ========== -->
+    <div class="page" id="page-punishment">
+      <h2 class="page-title"><i class="fas fa-gavel"></i> दंड प्रबंधन (Punishment)</h2>
+      <div class="card">
+        <h3><i class="fas fa-plus-circle" id="punFormIcon"></i> <span id="punFormTitle">नया दंड जोड़ें</span></h3>
+        <div class="form-grid">
+          <div class="form-group"><label>कर्मचारी चुनें</label><select id="pun_empId"></select></div>
+          <div class="form-group"><label>दंड तिथि</label><input type="date" id="pun_date"></div>
+          <div class="form-group"><label>दंड प्रकार</label><select id="pun_type"><option value="चेतावनी">चेतावनी</option><option value="वेतन कटौती">वेतन कटौती</option><option value="स्थगन">स्थगन</option><option value="निलंबन">निलंबन</option><option value="अन्य">अन्य</option></select></div>
+          <div class="form-group"><label>विवरण</label><input type="text" id="pun_detail"></div>
+          <div class="form-group"><label>आदेश संख्या</label><input type="text" id="pun_orderNo"></div>
+          <div class="form-group"><label>टिप्पणी</label><input type="text" id="pun_remark"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" id="punSaveBtn"><i class="fas fa-save"></i> सहेजें</button>
+          <button class="btn" id="punCancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3><i class="fas fa-table"></i> दंड सूची</h3>
+        <div class="table-wrap">
+          <table><thead><tr>
+            <th>क्रमांक</th><th>कर्मचारी</th><th>तिथि</th><th>प्रकार</th><th>विवरण</th><th>आदेश संख्या</th><th>टिप्पणी</th><th>कार्रवाई</th>
+          </tr></thead><tbody id="punBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ADMIN PAGE ========== -->
+    <div class="page" id="page-admin">
+      <h2 class="page-title"><i class="fas fa-user-shield"></i> एडमिन पैनल (Admin)</h2>
+
+      <!-- Login lock -->
+      <div class="card admin-lock" id="adminLock">
+        <h3><i class="fas fa-lock"></i> एडमिन लॉगिन</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem;">सभी पेज का डेटा देखने/बदलने के लिए पासवर्ड डालें</p>
+        <input type="password" id="adminPass" placeholder="पासवर्ड (default: admin123)">
+        <button class="btn btn-primary" id="adminLoginBtn" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> लॉगिन</button>
+        <p id="adminLoginMsg" style="font-size:.8rem;color:var(--danger);margin-top:.5rem;"></p>
+      </div>
+
+      <!-- Admin content -->
+      <div id="adminContent" style="display:none;">
+        <div class="summary-grid">
+          <div class="summary-card"><span class="label">कर्मचारी</span><span class="value" id="adEmp">0</span></div>
+          <div class="summary-card"><span class="label">स्थानांतरण</span><span class="value" id="adTr">0</span></div>
+          <div class="summary-card"><span class="label">वेतन वृद्धि</span><span class="value" id="adInc">0</span></div>
+          <div class="summary-card"><span class="label">दंड</span><span class="value" id="adPun">0</span></div>
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-database"></i> डेटा प्रबंधन (सभी पेज का डेटा)</h3>
+          <div class="toolbar no-print">
+            <select id="adminDataSelect">
+              <option value="employee">कर्मचारी (Employee)</option>
+              <option value="transfer">स्थानांतरण (Transfer)</option>
+              <option value="increment">वेतन वृद्धि (Increment)</option>
+              <option value="punishment">दंड (Punishment)</option>
+            </select>
+            <button class="btn btn-sm btn-outline" id="adminRefreshBtn"><i class="fas fa-sync-alt"></i> रीफ्रेश</button>
+            <button class="btn btn-sm btn-danger" id="adminClearSelectedBtn"><i class="fas fa-trash-alt"></i> चयनित पेज का डेटा हटाएं</button>
+          </div>
+          <div class="table-wrap">
+            <table id="adminTable">
+              <thead id="adminThead"></thead>
+              <tbody id="adminBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-tools"></i> बैकअप / रिस्टोर / सेटिंग्स</h3>
+          <div class="form-actions">
+            <button class="btn" id="adminBackupBtn"><i class="fas fa-download"></i> पूरा बैकअप (JSON)</button>
+            <input type="file" id="adminRestoreInput" accept=".json" style="display:none;">
+            <button class="btn" id="adminRestoreBtn"><i class="fas fa-upload"></i> रिस्टोर करें</button>
+            <button class="btn btn-danger" id="adminResetAllBtn"><i class="fas fa-bomb"></i> सब कुछ रीसेट करें</button>
+          </div>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem;">बैकअप फ़ाइल में सभी पेज (Employee, Transfer, Increment, Punishment) का डेटा सेव रहता है।</p>
+        </div>
+      </div>
+    </div>
+
   </div>
+</div>
 
-  <!-- data table card -->
-  <div class="card">
-    <div class="card-header">
-      <i class="fas fa-table"></i> कर्मचारी रिकॉर्ड
-      <span style="margin-left: auto; font-size: 0.85rem; font-weight: 400; color: #4b6b82;">
-        <i class="fas fa-database"></i> <span id="recordCount">0</span> प्रविष्टियाँ
-      </span>
-    </div>
-    <div class="table-wrapper">
-      <table id="employeeTable">
-        <thead>
-          <tr>
-            <th>क्रमांक</th>
-            <th>नाम</th>
-            <th>पिता का नाम</th>
-            <th>पद</th>
-            <th>जाति</th>
-            <th>वर्ग</th>
-            <th>गृह जिला</th>
-            <th>जन्म तिथि</th>
-            <th>नियुक्ति</th>
-            <th>शिक्षा</th>
-            <th>स्थायीकरण</th>
-            <th>पदोन्नति</th>
-            <th>कहाँ से आया</th>
-            <th>बटालियन तिथि</th>
-            <th>प्रतिनियुक्ति</th>
-            <th>मोबाइल</th>
-            <th>मूल वेतन</th>
-            <th>वेतन वृद्धि तिथि</th>
-            <th>कार्रवाई</th>
-          </tr>
-        </thead>
-        <tbody id="tableBody">
-          <tr class="empty-row">
-            <td colspan="19"><i class="fas fa-inbox"></i> अभी कोई रिकॉर्ड नहीं। ऊपर से कर्मचारी जोड़ें।</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="footer-note">
-      <span><i class="fas fa-edit"></i> संपादित करने के लिए एडिट पर क्लिक करें</span>
-      <span><i class="fas fa-trash"></i> डिलीट से रिकॉर्ड हटाएं</span>
-    </div>
+<!-- Toast -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2 id="modalTitle"><i class="fas fa-info-circle"></i> विवरण</h2>
+    <div id="modalContent"></div>
+    <button class="btn btn-primary close-btn" id="modalCloseBtn">बंद करें</button>
   </div>
 </div>
 
 <script>
-  (function() {
-    const STORAGE_KEY = 'forchBranchEmployees';
-    let employees = [];
+(function(){
+  // ================== STORAGE ==================
+  const KEYS = {
+    employee: 'dm_employees',
+    transfer: 'dm_transfers',
+    increment: 'dm_increments',
+    punishment: 'dm_punishments'
+  };
+  let data = { employee: [], transfer: [], increment: [], punishment: [] };
+  let editState = { employee: -1, transfer: -1, increment: -1, punishment: -1 };
+  let pageState = { employee: 1, transfer: 1, increment: 1, punishment: 1 };
+  const PAGE_SIZE = 8;
 
-    // ---------- STORAGE ----------
-    function loadFromStorage() {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        try {
-          employees = JSON.parse(stored);
-        } catch(e) {
-          employees = [];
-        }
-      } else {
-        // default seed data
-        employees = [
-          {
-            sno: 1,
-            name: "राजेश कुमार",
-            father: "सुरेश कुमार",
-            designation: "सहायक कमांडेंट",
-            category: "सामान्य",
-            class: "प्रथम श्रेणी",
-            district: "जयपुर",
-            dob: "1985-06-15",
-            appointment: "2010-07-01",
-            education: "B.A., M.A.",
-            permanent: "2015-04-01",
-            promotion: "2020-01-01",
-            fromWhere: "अजमेर",
-            battalionDate: "2018-03-10",
-            deputation: "7वीं बटालियन",
-            mobile: "9876543210",
-            basicPay: 45000,
-            salaryIncrement: "2024-07-01"
-          },
-          {
-            sno: 2,
-            name: "विक्रम सिंह",
-            father: "महेंद्र सिंह",
-            designation: "कंपनी कमांडर",
-            category: "ओबीसी",
-            class: "द्वितीय श्रेणी",
-            district: "जोधपुर",
-            dob: "1988-11-22",
-            appointment: "2013-01-10",
-            education: "B.Sc., B.Ed.",
-            permanent: "2018-04-01",
-            promotion: "2022-01-01",
-            fromWhere: "उदयपुर",
-            battalionDate: "2019-07-15",
-            deputation: "9वीं बटालियन",
-            mobile: "9412345678",
-            basicPay: 38000,
-            salaryIncrement: "2023-07-01"
-          }
-        ];
-      }
-    }
-
-    function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(employees));
-    }
-
-    // ---------- RENDER TABLE ----------
-    function renderTable() {
-      const tbody = document.getElementById('tableBody');
-      const recordCountSpan = document.getElementById('recordCount');
-
-      if (!employees.length) {
-        tbody.innerHTML = `<tr class="empty-row"><td colspan="19"><i class="fas fa-inbox"></i> अभी कोई रिकॉर्ड नहीं। ऊपर से कर्मचारी जोड़ें।</td></tr>`;
-        recordCountSpan.textContent = '0';
-        return;
-      }
-
-      let html = '';
-      employees.forEach((emp, index) => {
-        html += `<tr data-index="${index}">
-          <td>${emp.sno || ''}</td>
-          <td><strong>${emp.name || ''}</strong></td>
-          <td>${emp.father || ''}</td>
-          <td>${emp.designation || ''}</td>
-          <td>${emp.category || ''}</td>
-          <td>${emp.class || ''}</td>
-          <td>${emp.district || ''}</td>
-          <td>${emp.dob || ''}</td>
-          <td>${emp.appointment || ''}</td>
-          <td>${emp.education || ''}</td>
-          <td>${emp.permanent || ''}</td>
-          <td>${emp.promotion || ''}</td>
-          <td>${emp.fromWhere || ''}</td>
-          <td>${emp.battalionDate || ''}</td>
-          <td>${emp.deputation || ''}</td>
-          <td>${emp.mobile || ''}</td>
-          <td>${emp.basicPay || ''}</td>
-          <td>${emp.salaryIncrement || ''}</td>
-          <td>
-            <div class="action-icons">
-              <i class="fas fa-edit edit-icon" data-index="${index}" title="संपादित करें"></i>
-              <i class="fas fa-trash-alt delete-icon" data-index="${index}" title="हटाएं"></i>
-            </div>
-          </td>
-        </tr>`;
-      });
-      tbody.innerHTML = html;
-      recordCountSpan.textContent = employees.length;
-
-      document.querySelectorAll('.edit-icon').forEach(icon => {
-        icon.addEventListener('click', (e) => {
-          const idx = e.target.getAttribute('data-index');
-          if (idx !== null) editEmployee(parseInt(idx));
-        });
-      });
-      document.querySelectorAll('.delete-icon').forEach(icon => {
-        icon.addEventListener('click', (e) => {
-          const idx = e.target.getAttribute('data-index');
-          if (idx !== null) deleteEmployee(parseInt(idx));
-        });
-      });
-    }
-
-    // ---------- FORM FIELDS ----------
-    const fields = [
-      'sno', 'name', 'father', 'designation', 'category', 'class', 'district', 'dob',
-      'appointment', 'education', 'permanent', 'promotion', 'fromWhere', 'battalionDate',
-      'deputation', 'mobile', 'basicPay', 'salaryIncrement'
-    ];
-
-    function clearForm() {
-      fields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          if (id === 'sno') {
-            const maxSno = employees.reduce((max, e) => Math.max(max, e.sno || 0), 0);
-            el.value = maxSno + 1;
-          } else {
-            el.value = '';
-          }
-        }
-      });
-      document.getElementById('category').value = 'सामान्य';
-      document.getElementById('saveBtn').innerHTML = '<i class="fas fa-save"></i> कर्मचारी सहेजें';
-      document.getElementById('formTitle').innerText = 'नया कर्मचारी जोड़ें';
-      document.getElementById('formIcon').className = 'fas fa-user-plus';
-      editingIndex = -1;
-      const maxSno = employees.reduce((max, e) => Math.max(max, e.sno || 0), 0);
-      document.getElementById('sno').value = maxSno + 1;
-    }
-
-    function fillForm(emp) {
-      fields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          if (id === 'sno') {
-            el.value = emp.sno || '';
-          } else {
-            el.value = emp[id] || '';
-          }
-        }
-      });
-      const catSelect = document.getElementById('category');
-      if (emp.category) {
-        catSelect.value = emp.category;
-      } else {
-        catSelect.value = 'सामान्य';
-      }
-    }
-
-    function getFormData() {
-      const data = {};
-      fields.forEach(id => {
-        const el = document.getElementById(id);
-        if (el) {
-          let value = el.value;
-          if (id === 'sno' || id === 'basicPay') {
-            value = value ? Number(value) : '';
-          }
-          data[id] = value;
-        }
-      });
-      data.category = document.getElementById('category').value;
-      return data;
-    }
-
-    // ---------- CRUD ----------
-    let editingIndex = -1;
-
-    function editEmployee(index) {
-      if (index < 0 || index >= employees.length) return;
-      const emp = employees[index];
-      fillForm(emp);
-      editingIndex = index;
-      document.getElementById('saveBtn').innerHTML = '<i class="fas fa-pen"></i> कर्मचारी अपडेट करें';
-      document.getElementById('formTitle').innerText = 'कर्मचारी संपादित करें';
-      document.getElementById('formIcon').className = 'fas fa-user-edit';
-      document.querySelector('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function deleteEmployee(index) {
-      if (index < 0 || index >= employees.length) return;
-      if (confirm('क्या आप इस कर्मचारी रिकॉर्ड को हटाना चाहते हैं?')) {
-        employees.splice(index, 1);
-        saveToStorage();
-        renderTable();
-        if (editingIndex === index) {
-          clearForm();
-        } else if (editingIndex > index) {
-          editingIndex--;
-        }
-      }
-    }
-
-    function saveEmployee() {
-      const data = getFormData();
-      if (!data.name || data.name.trim() === '') {
-        alert('कृपया कर्मचारी का नाम दर्ज करें।');
-        return;
-      }
-      if (!data.sno || data.sno < 1) {
-        data.sno = employees.reduce((max, e) => Math.max(max, e.sno || 0), 0) + 1;
-      }
-      if (editingIndex >= 0 && editingIndex < employees.length) {
-        employees[editingIndex] = { ...data };
-      } else {
-        employees.push({ ...data });
-      }
-      saveToStorage();
-      renderTable();
-      clearForm();
-    }
-
-    function clearAllData() {
-      if (confirm('⚠️ क्या आप सभी कर्मचारी रिकॉर्ड हटाना चाहते हैं? इसे पूर्ववत नहीं किया जा सकता।')) {
-        employees = [];
-        saveToStorage();
-        renderTable();
-        clearForm();
-      }
-    }
-
-    // ---------- EXCEL IMPORT ----------
-    function importFromExcel(file) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          // Convert to array of arrays (header: 1)
-          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-          
-          if (!rows || rows.length < 2) {
-            document.getElementById('importMessage').innerText = 'फ़ाइल में पर्याप्त डेटा नहीं है।';
-            return;
-          }
-
-          // Assuming first row is header and data starts from row 1 (index 1)
-          // We'll map columns based on the original Excel order (A to R)
-          // Columns: A=sno, B=name, C=father, D=designation, E=category, F=class, G=district,
-          // H=dob, I=appointment, J=education, K=permanent, L=promotion, M=fromWhere,
-          // N=battalionDate, O=deputation, P=mobile, Q=basicPay, R=salaryIncrement
-          const headerRow = rows[0];
-          let importedCount = 0;
-
-          // Helper to get cell value as string, trim
-          const getVal = (row, colIndex) => {
-            const val = row[colIndex];
-            return val !== undefined && val !== null ? String(val).trim() : '';
-          };
-
-          for (let i = 1; i < rows.length; i++) {
-            const row = rows[i];
-            // Skip completely empty rows
-            if (!row || row.every(cell => cell === '' || cell === undefined || cell === null)) continue;
-
-            const emp = {
-              sno: parseInt(getVal(row, 0)) || (employees.length + importedCount + 1),
-              name: getVal(row, 1),
-              father: getVal(row, 2),
-              designation: getVal(row, 3),
-              category: getVal(row, 4) || 'सामान्य',
-              class: getVal(row, 5),
-              district: getVal(row, 6),
-              dob: getVal(row, 7),
-              appointment: getVal(row, 8),
-              education: getVal(row, 9),
-              permanent: getVal(row, 10),
-              promotion: getVal(row, 11),
-              fromWhere: getVal(row, 12),
-              battalionDate: getVal(row, 13),
-              deputation: getVal(row, 14),
-              mobile: getVal(row, 15),
-              basicPay: parseFloat(getVal(row, 16)) || '',
-              salaryIncrement: getVal(row, 17)
-            };
-
-            // Only add if at least name is present
-            if (emp.name) {
-              employees.push(emp);
-              importedCount++;
-            }
-          }
-
-          if (importedCount > 0) {
-            saveToStorage();
-            renderTable();
-            document.getElementById('importMessage').innerText = `✅ ${importedCount} कर्मचारी सफलतापूर्वक आयात किए गए।`;
-            // Clear file input
-            document.getElementById('excelFileInput').value = '';
-            // Update sno field
-            const maxSno = employees.reduce((max, e) => Math.max(max, e.sno || 0), 0);
-            document.getElementById('sno').value = maxSno + 1;
-          } else {
-            document.getElementById('importMessage').innerText = '⚠️ कोई मान्य कर्मचारी डेटा नहीं मिला।';
-          }
-        } catch (err) {
-          console.error(err);
-          document.getElementById('importMessage').innerText = '❌ फ़ाइल पढ़ने में त्रुटि। कृपया सही एक्सेल फ़ाइल चुनें।';
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    // ---------- INITIALIZATION ----------
-    loadFromStorage();
-
-    if (!employees.length) {
-      // fallback seed if empty (should not happen because loadFromStorage sets defaults)
-      employees = [
-        {
-          sno: 1,
-          name: "राजेश कुमार",
-          father: "सुरेश कुमार",
-          designation: "सहायक कमांडेंट",
-          category: "सामान्य",
-          class: "प्रथम श्रेणी",
-          district: "जयपुर",
-          dob: "1985-06-15",
-          appointment: "2010-07-01",
-          education: "B.A., M.A.",
-          permanent: "2015-04-01",
-          promotion: "2020-01-01",
-          fromWhere: "अजमेर",
-          battalionDate: "2018-03-10",
-          deputation: "7वीं बटालियन",
-          mobile: "9876543210",
-          basicPay: 45000,
-          salaryIncrement: "2024-07-01"
-        },
-        {
-          sno: 2,
-          name: "विक्रम सिंह",
-          father: "महेंद्र सिंह",
-          designation: "कंपनी कमांडर",
-          category: "ओबीसी",
-          class: "द्वितीय श्रेणी",
-          district: "जोधपुर",
-          dob: "1988-11-22",
-          appointment: "2013-01-10",
-          education: "B.Sc., B.Ed.",
-          permanent: "2018-04-01",
-          promotion: "2022-01-01",
-          fromWhere: "उदयपुर",
-          battalionDate: "2019-07-15",
-          deputation: "9वीं बटालियन",
-          mobile: "9412345678",
-          basicPay: 38000,
-          salaryIncrement: "2023-07-01"
-        }
+  function loadAll(){
+    Object.keys(KEYS).forEach(k=>{
+      try{
+        const s = localStorage.getItem(KEYS[k]);
+        data[k] = s ? JSON.parse(s) : [];
+      }catch(e){ data[k] = []; }
+    });
+    // seed demo employees if empty
+    if(!data.employee.length){
+      data.employee = [
+        {sno:1,name:"राजेश कुमार",father:"सुरेश कुमार",designation:"सहायक कमांडेंट",category:"सामान्य",class:"प्रथम",district:"जयपुर",dob:"1985-06-15",appointment:"2010-07-01",education:"B.A., M.A.",permanent:"2015-04-01",promotion:"2020-01-01",fromWhere:"अजमेर",battalionDate:"2018-03-10",deputation:"7वीं बटालियन",mobile:"9876543210",basicPay:45000,salaryIncrement:"2024-07-01"},
+        {sno:2,name:"विक्रम सिंह",father:"महेंद्र सिंह",designation:"कंपनी कमांडर",category:"ओबीसी",class:"द्वितीय",district:"जोधपुर",dob:"1988-11-22",appointment:"2013-01-10",education:"B.Sc., B.Ed.",permanent:"2018-04-01",promotion:"2022-01-01",fromWhere:"उदयपुर",battalionDate:"2019-07-15",deputation:"9वीं बटालियन",mobile:"9412345678",basicPay:38000,salaryIncrement:"2023-07-01"},
+        {sno:3,name:"अमित शर्मा",father:"रमेश शर्मा",designation:"कांस्टेबल",category:"एससी",class:"तृतीय",district:"अलवर",dob:"1992-01-05",appointment:"2016-06-01",education:"12वीं",permanent:"2020-04-01",promotion:"",fromWhere:"भरतपुर",battalionDate:"2021-01-10",deputation:"3री बटालियन",mobile:"9812345670",basicPay:28000,salaryIncrement:"2024-07-01"}
       ];
-      saveToStorage();
+      save('employee');
     }
+  }
+  function save(key){ localStorage.setItem(KEYS[key], JSON.stringify(data[key])); }
+  function saveAll(){ Object.keys(KEYS).forEach(save); }
 
-    const maxSno = employees.reduce((max, e) => Math.max(max, e.sno || 0), 0);
-    document.getElementById('sno').value = maxSno + 1;
+  // ================== TOAST ==================
+  function toast(msg, type='success'){
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    t.className = 'toast ' + type;
+    t.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${msg}`;
+    c.appendChild(t);
+    setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, 2500);
+  }
 
-    renderTable();
+  // ================== NAV ==================
+  document.querySelectorAll('.sidebar .nav-item').forEach(item=>{
+    item.addEventListener('click', ()=>{
+      document.querySelectorAll('.sidebar .nav-item').forEach(i=>i.classList.remove('active'));
+      item.classList.add('active');
+      const page = item.dataset.page;
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById('page-'+page).classList.add('active');
+      if(page==='employee') renderEmployee();
+      if(page==='transfer') renderTransfer();
+      if(page==='increment') renderIncrement();
+      if(page==='punishment') renderPunishment();
+      if(page==='admin') renderAdmin();
+    });
+  });
 
-    // Event listeners
-    document.getElementById('saveBtn').addEventListener('click', saveEmployee);
-    document.getElementById('cancelBtn').addEventListener('click', clearForm);
-    document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
+  // ================== MODAL ==================
+  function openModal(title, html){
+    document.getElementById('modalTitle').innerHTML = `<i class="fas fa-info-circle"></i> ${title}`;
+    document.getElementById('modalContent').innerHTML = html;
+    document.getElementById('modalOverlay').classList.add('active');
+  }
+  document.getElementById('modalCloseBtn').addEventListener('click', ()=>document.getElementById('modalOverlay').classList.remove('active'));
+  document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target===e.currentTarget) e.currentTarget.classList.remove('active'); });
 
-    // Excel import button
-    document.getElementById('importExcelBtn').addEventListener('click', function() {
-      const fileInput = document.getElementById('excelFileInput');
-      if (!fileInput.files.length) {
-        document.getElementById('importMessage').innerText = '⚠️ कृपया पहले एक्सेल फ़ाइल चुनें।';
-        return;
+  // ================== EMPLOYEE ==================
+  const empFields = ['sno','name','father','designation','category','class','district','dob','appointment','education','permanent','promotion','fromWhere','battalionDate','deputation','mobile','basicPay','salaryIncrement'];
+  const empInputIds = { sno:'e_sno', name:'e_name', father:'e_father', designation:'e_designation', category:'e_category', class:'e_class', district:'e_district', dob:'e_dob', appointment:'e_appointment', education:'e_education', permanent:'e_permanent', promotion:'e_promotion', fromWhere:'e_fromWhere', battalionDate:'e_battalionDate', deputation:'e_deputation', mobile:'e_mobile', basicPay:'e_basicPay', salaryIncrement:'e_salaryIncrement' };
+
+  let empSearch='', empFilterCat='';
+
+  function renderEmployee(){
+    const list = data.employee.filter(e=>{
+      const q = empSearch.toLowerCase();
+      const mq = !q || [e.name,e.father,e.designation,e.district,e.mobile].some(v=>(v||'').toLowerCase().includes(q));
+      const mc = !empFilterCat || e.category===empFilterCat;
+      return mq && mc;
+    });
+    const total = list.length;
+    const pages = Math.max(1, Math.ceil(total/PAGE_SIZE));
+    if(pageState.employee > pages) pageState.employee = pages;
+    const start = (pageState.employee-1)*PAGE_SIZE;
+    const items = list.slice(start, start+PAGE_SIZE);
+    const body = document.getElementById('empBody');
+    if(!items.length){
+      body.innerHTML = `<tr class="empty-row"><td colspan="10">कोई रिकॉर्ड नहीं</td></tr>`;
+    } else {
+      body.innerHTML = items.map(e=>{
+        const idx = data.employee.indexOf(e);
+        return `<tr>
+          <td>${e.sno||''}</td><td><strong>${e.name||''}</strong></td><td>${e.father||''}</td><td>${e.designation||''}</td><td>${e.category||''}</td><td>${e.class||''}</td><td>${e.district||''}</td><td>${e.mobile||''}</td><td>${e.basicPay||''}</td>
+          <td><div class="action-icons">
+            <i class="fas fa-eye" style="color:var(--primary)" data-act="view" data-idx="${idx}" title="देखें"></i>
+            <i class="fas fa-edit edit-icon" data-act="edit" data-idx="${idx}" title="एडिट"></i>
+            <i class="fas fa-trash-alt delete-icon" data-act="del" data-idx="${idx}" title="डिलीट"></i>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+    body.querySelectorAll('i[data-act]').forEach(ic=>{
+      ic.addEventListener('click', ev=>{
+        const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
+        if(act==='view') viewEmployee(idx);
+        if(act==='edit') editEmployee(idx);
+        if(act==='del') delEmployee(idx);
+      });
+    });
+    // pagination
+    document.getElementById('empPagination').innerHTML = `
+      <button ${pageState.employee===1?'disabled':''} id="empPrev">पिछला</button>
+      <span class="page-info">पेज ${pageState.employee} / ${pages}</span>
+      <button ${pageState.employee===pages?'disabled':''} id="empNext">अगला</button>`;
+    document.getElementById('empPrev')?.addEventListener('click', ()=>{ if(pageState.employee>1){pageState.employee--; renderEmployee();} });
+    document.getElementById('empNext')?.addEventListener('click', ()=>{ if(pageState.employee<pages){pageState.employee++; renderEmployee();} });
+    // summary
+    document.getElementById('empTotal').textContent = data.employee.length;
+    document.getElementById('empGen').textContent = data.employee.filter(e=>e.category==='सामान्य').length;
+    document.getElementById('empObc').textContent = data.employee.filter(e=>e.category==='ओबीसी').length;
+    document.getElementById('empScst').textContent = data.employee.filter(e=>e.category==='एससी'||e.category==='एसटी').length;
+    const pays = data.employee.map(e=>Number(e.basicPay)).filter(p=>p>0);
+    document.getElementById('empAvg').textContent = pays.length?Math.round(pays.reduce((a,b)=>a+b,0)/pays.length).toLocaleString('hi-IN'):0;
+  }
+
+  function fillEmpForm(e){
+    empFields.forEach(k=>{
+      const el = document.getElementById(empInputIds[k]);
+      if(el) el.value = e[k] ?? '';
+    });
+  }
+  function clearEmpForm(){
+    empFields.forEach(k=>{
+      const el = document.getElementById(empInputIds[k]);
+      if(el){
+        if(k==='sno') el.value = data.employee.reduce((m,x)=>Math.max(m,x.sno||0),0)+1;
+        else if(k==='category') el.value = 'सामान्य';
+        else el.value = '';
       }
-      importFromExcel(fileInput.files[0]);
     });
-
-    // Clear import message when file changes
-    document.getElementById('excelFileInput').addEventListener('change', function() {
-      document.getElementById('importMessage').innerText = '';
+    editState.employee = -1;
+    document.getElementById('empFormTitle').textContent = 'नया कर्मचारी जोड़ें';
+    document.getElementById('empFormIcon').className = 'fas fa-user-plus';
+    document.getElementById('empSaveBtn').innerHTML = '<i class="fas fa-save"></i> सहेजें';
+  }
+  function getEmpForm(){
+    const d = {};
+    empFields.forEach(k=>{
+      const el = document.getElementById(empInputIds[k]);
+      let v = el ? el.value.trim() : '';
+      if(k==='sno'||k==='basicPay') v = v?Number(v):'';
+      d[k] = v;
     });
+    d.category = document.getElementById('e_category').value;
+    return d;
+  }
+  function viewEmployee(idx){
+    const e = data.employee[idx]; if(!e) return;
+    const rows = [['क्रमांक',e.sno],['नाम',e.name],['पिता',e.father],['पद',e.designation],['जाति',e.category],['वर्ग',e.class],['जिला',e.district],['जन्म तिथि',e.dob],['नियुक्ति',e.appointment],['शिक्षा',e.education],['स्थायीकरण',e.permanent],['पदोन्नति',e.promotion],['कहाँ से आया',e.fromWhere],['बटालियन',e.battalionDate],['प्रतिनियुक्ति',e.deputation],['मोबाइल',e.mobile],['मूल वेतन',e.basicPay],['वेतन वृद्धि',e.salaryIncrement]];
+    openModal(e.name||'कर्मचारी विवरण', rows.map(([k,v])=>`<div class="detail-row"><span class="k">${k}</span><span class="v">${v||'—'}</span></div>`).join(''));
+  }
+  function editEmployee(idx){
+    const e = data.employee[idx]; if(!e) return;
+    fillEmpForm(e);
+    editState.employee = idx;
+    document.getElementById('empFormTitle').textContent = 'कर्मचारी संपादित करें';
+    document.getElementById('empFormIcon').className = 'fas fa-user-edit';
+    document.getElementById('empSaveBtn').innerHTML = '<i class="fas fa-pen"></i> अपडेट करें';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function delEmployee(idx){
+    if(!confirm('इस कर्मचारी को हटाएं?')) return;
+    data.employee.splice(idx,1);
+    save('employee'); renderEmployee();
+    if(editState.employee===idx) clearEmpForm();
+    else if(editState.employee>idx) editState.employee--;
+    toast('कर्मचारी हटा दिया गया');
+  }
+  document.getElementById('empSaveBtn').addEventListener('click', ()=>{
+    const d = getEmpForm();
+    if(!d.name){ toast('नाम अनिवार्य है','error'); return; }
+    if(d.mobile && !/^\d{10}$/.test(d.mobile)){ toast('मोबाइल 10 अंक का हो','error'); return; }
+    if(editState.employee>=0){ data.employee[editState.employee] = d; toast('अपडेट हो गया'); }
+    else { data.employee.push(d); toast('कर्मचारी जोड़ा गया'); }
+    save('employee'); renderEmployee(); clearEmpForm();
+  });
+  document.getElementById('empCancelBtn').addEventListener('click', clearEmpForm);
+  document.getElementById('empClearBtn').addEventListener('click', ()=>{
+    if(!confirm('सभी कर्मचारी हटाएं?')) return;
+    data.employee = []; save('employee'); renderEmployee(); clearEmpForm(); toast('सभी कर्मचारी हटाए गए');
+  });
+  document.getElementById('empSearch').addEventListener('input', e=>{ empSearch = e.target.value; pageState.employee=1; renderEmployee(); });
+  document.getElementById('empFilterCat').addEventListener('change', e=>{ empFilterCat = e.target.value; pageState.employee=1; renderEmployee(); });
 
-    // Initial clear to ensure form is clean
-    clearForm();
-  })();
+  // Excel import/export for employee
+  document.getElementById('empImportBtn').addEventListener('click', ()=>document.getElementById('empExcelInput').click());
+  document.getElementById('empExcelInput').addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try{
+        const wb = XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+        let count = 0;
+        for(let i=1;i<rows.length;i++){
+          const r = rows[i]; if(!r || r.every(c=>!c)) continue;
+          const g = c => (r[c]??'').toString().trim();
+          const emp = { sno:parseInt(g(0))||(data.employee.length+count+1), name:g(1), father:g(2), designation:g(3), category:g(4)||'सामान्य', class:g(5), district:g(6), dob:g(7), appointment:g(8), education:g(9), permanent:g(10), promotion:g(11), fromWhere:g(12), battalionDate:g(13), deputation:g(14), mobile:g(15), basicPay:parseFloat(g(16))||'', salaryIncrement:g(17) };
+          if(emp.name){ data.employee.push(emp); count++; }
+        }
+        if(count){ save('employee'); renderEmployee(); toast(`${count} कर्मचारी आयात हुए`); }
+        else toast('कोई मान्य डेटा नहीं','error');
+      }catch(err){ console.error(err); toast('फ़ाइल पढ़ने में त्रुटि','error'); }
+    };
+    reader.readAsArrayBuffer(f);
+    e.target.value = '';
+  });
+  document.getElementById('empExportBtn').addEventListener('click', ()=>{
+    if(!data.employee.length){ toast('कोई डेटा नहीं','error'); return; }
+    const header = ['क्रमांक','नाम','पिता','पद','जाति','वर्ग','जिला','जन्म','नियुक्ति','शिक्षा','स्थायीकरण','पदोन्नति','कहाँ से आया','बटालियन','प्रतिनियुक्ति','मोबाइल','मूल वेतन','वेतन वृद्धि'];
+    const rows = data.employee.map(e=>[e.sno,e.name,e.father,e.designation,e.category,e.class,e.district,e.dob,e.appointment,e.education,e.permanent,e.promotion,e.fromWhere,e.battalionDate,e.deputation,e.mobile,e.basicPay,e.salaryIncrement]);
+    const ws = XLSX.utils.aoa_to_sheet([header,...rows]);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Employee');
+    XLSX.writeFile(wb,'employees.xlsx');
+    toast('एक्सेल डाउनलोड हो गई');
+  });
+
+  // ================== TRANSFER ==================
+  function populateEmpSelect(selId, selected){
+    const sel = document.getElementById(selId);
+    sel.innerHTML = '<option value="">-- चुनें --</option>' + data.employee.map((e,i)=>`<option value="${i}" ${selected===i?'selected':''}>${e.name||'कर्मचारी #'+(i+1)}</option>`).join('');
+  }
+  function renderTransfer(){
+    populateEmpSelect('tr_empId', editState.transfer>=0 ? data.transfer[editState.transfer]?.empId : undefined);
+    const body = document.getElementById('trBody');
+    if(!data.transfer.length){ body.innerHTML = `<tr class="empty-row"><td colspan="8">कोई स्थानांतरण रिकॉर्ड नहीं</td></tr>`; return; }
+    body.innerHTML = data.transfer.map((t,i)=>{
+      const emp = data.employee[t.empId];
+      return `<tr>
+        <td>${i+1}</td><td>${emp?emp.name:'—'}</td><td>${t.date||''}</td><td>${t.from||''}</td><td>${t.to||''}</td><td>${t.orderNo||''}</td><td>${t.remark||''}</td>
+        <td><div class="action-icons">
+          <i class="fas fa-edit edit-icon" data-act="edit" data-idx="${i}"></i>
+          <i class="fas fa-trash-alt delete-icon" data-act="del" data-idx="${i}"></i>
+        </div></td>
+      </tr>`;
+    }).join('');
+    body.querySelectorAll('i[data-act]').forEach(ic=>{
+      ic.addEventListener('click', ev=>{
+        const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
+        if(act==='edit') editTransfer(idx);
+        if(act==='del') delTransfer(idx);
+      });
+    });
+  }
+  function getTransferForm(){
+    return { empId: document.getElementById('tr_empId').value, date: document.getElementById('tr_date').value, from: document.getElementById('tr_from').value.trim(), to: document.getElementById('tr_to').value.trim(), orderNo: document.getElementById('tr_orderNo').value.trim(), remark: document.getElementById('tr_remark').value.trim() };
+  }
+  function clearTransferForm(){
+    document.getElementById('tr_empId').value=''; document.getElementById('tr_date').value=''; document.getElementById('tr_from').value=''; document.getElementById('tr_to').value=''; document.getElementById('tr_orderNo').value=''; document.getElementById('tr_remark').value='';
+    editState.transfer = -1;
+    document.getElementById('trFormTitle').textContent = 'नया स्थानांतरण जोड़ें';
+    document.getElementById('trFormIcon').className = 'fas fa-plus-circle';
+    document.getElementById('trSaveBtn').innerHTML = '<i class="fas fa-save"></i> सहेजें';
+  }
+  function editTransfer(idx){
+    const t = data.transfer[idx]; if(!t) return;
+    populateEmpSelect('tr_empId', t.empId);
+    document.getElementById('tr_date').value = t.date||'';
+    document.getElementById('tr_from').value = t.from||'';
+    document.getElementById('tr_to').value = t.to||'';
+    document.getElementById('tr_orderNo').value = t.orderNo||'';
+    document.getElementById('tr_remark').value = t.remark||'';
+    editState.transfer = idx;
+    document.getElementById('trFormTitle').textContent = 'स्थानांतरण संपादित करें';
+    document.getElementById('trFormIcon').className = 'fas fa-edit';
+    document.getElementById('trSaveBtn').innerHTML = '<i class="fas fa-pen"></i> अपडेट करें';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function delTransfer(idx){
+    if(!confirm('हटाएं?')) return;
+    data.transfer.splice(idx,1); save('transfer'); renderTransfer();
+    if(editState.transfer===idx) clearTransferForm(); else if(editState.transfer>idx) editState.transfer--;
+    toast('स्थानांतरण हटा दिया गया');
+  }
+  document.getElementById('trSaveBtn').addEventListener('click', ()=>{
+    const d = getTransferForm();
+    if(!d.empId){ toast('कर्मचारी चुनें','error'); return; }
+    if(editState.transfer>=0){ data.transfer[editState.transfer] = d; toast('अपडेट हो गया'); }
+    else { data.transfer.push(d); toast('स्थानांतरण जोड़ा गया'); }
+    save('transfer'); renderTransfer(); clearTransferForm();
+  });
+  document.getElementById('trCancelBtn').addEventListener('click', clearTransferForm);
+
+  // ================== INCREMENT ==================
+  function renderIncrement(){
+    populateEmpSelect('inc_empId', editState.increment>=0 ? data.increment[editState.increment]?.empId : undefined);
+    const body = document.getElementById('incBody');
+    if(!data.increment.length){ body.innerHTML = `<tr class="empty-row"><td colspan="9">कोई वेतन वृद्धि रिकॉर्ड नहीं</td></tr>`; return; }
+    body.innerHTML = data.increment.map((t,i)=>{
+      const emp = data.employee[t.empId];
+      return `<tr>
+        <td>${i+1}</td><td>${emp?emp.name:'—'}</td><td>${t.date||''}</td><td>${t.oldPay||''}</td><td>${t.newPay||''}</td><td>${t.amount||''}</td><td>${t.orderNo||''}</td><td>${t.remark||''}</td>
+        <td><div class="action-icons">
+          <i class="fas fa-edit edit-icon" data-act="edit" data-idx="${i}"></i>
+          <i class="fas fa-trash-alt delete-icon" data-act="del" data-idx="${i}"></i>
+        </div></td>
+      </tr>`;
+    }).join('');
+    body.querySelectorAll('i[data-act]').forEach(ic=>{
+      ic.addEventListener('click', ev=>{
+        const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
+        if(act==='edit') editIncrement(idx);
+        if(act==='del') delIncrement(idx);
+      });
+    });
+  }
+  function getIncForm(){
+    return { empId: document.getElementById('inc_empId').value, date: document.getElementById('inc_date').value, oldPay: document.getElementById('inc_oldPay').value, newPay: document.getElementById('inc_newPay').value, amount: document.getElementById('inc_amount').value, orderNo: document.getElementById('inc_orderNo').value.trim(), remark: document.getElementById('inc_remark').value.trim() };
+  }
+  function clearIncForm(){
+    ['inc_empId','inc_date','inc_oldPay','inc_newPay','inc_amount','inc_orderNo','inc_remark'].forEach(id=>document.getElementById(id).value='');
+    editState.increment = -1;
+    document.getElementById('incFormTitle').textContent = 'नई वेतन वृद्धि जोड़ें';
+    document.getElementById('incFormIcon').className = 'fas fa-plus-circle';
+    document.getElementById('incSaveBtn').innerHTML = '<i class="fas fa-save"></i> सहेजें';
+  }
+  function editIncrement(idx){
+    const t = data.increment[idx]; if(!t) return;
+    populateEmpSelect('inc_empId', t.empId);
+    document.getElementById('inc_date').value = t.date||'';
+    document.getElementById('inc_oldPay').value = t.oldPay||'';
+    document.getElementById('inc_newPay').value = t.newPay||'';
+    document.getElementById('inc_amount').value = t.amount||'';
+    document.getElementById('inc_orderNo').value = t.orderNo||'';
+    document.getElementById('inc_remark').value = t.remark||'';
+    editState.increment = idx;
+    document.getElementById('incFormTitle').textContent = 'वेतन वृद्धि संपादित करें';
+    document.getElementById('incFormIcon').className = 'fas fa-edit';
+    document.getElementById('incSaveBtn').innerHTML = '<i class="fas fa-pen"></i> अपडेट करें';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function delIncrement(idx){
+    if(!confirm('हटाएं?')) return;
+    data.increment.splice(idx,1); save('increment'); renderIncrement();
+    if(editState.increment===idx) clearIncForm(); else if(editState.increment>idx) editState.increment--;
+    toast('वेतन वृद्धि हटा दी गई');
+  }
+  document.getElementById('incSaveBtn').addEventListener('click', ()=>{
+    const d = getIncForm();
+    if(!d.empId){ toast('कर्मचारी चुनें','error'); return; }
+    if(editState.increment>=0){ data.increment[editState.increment] = d; toast('अपडेट हो गया'); }
+    else { data.increment.push(d); toast('वेतन वृद्धि जोड़ी गई'); }
+    save('increment'); renderIncrement(); clearIncForm();
+  });
+  document.getElementById('incCancelBtn').addEventListener('click', clearIncForm);
+
+  // ================== PUNISHMENT ==================
+  function renderPunishment(){
+    populateEmpSelect('pun_empId', editState.punishment>=0 ? data.punishment[editState.punishment]?.empId : undefined);
+    const body = document.getElementById('punBody');
+    if(!data.punishment.length){ body.innerHTML = `<tr class="empty-row"><td colspan="8">कोई दंड रिकॉर्ड नहीं</td></tr>`; return; }
+    body.innerHTML = data.punishment.map((t,i)=>{
+      const emp = data.employee[t.empId];
+      return `<tr>
+        <td>${i+1}</td><td>${emp?emp.name:'—'}</td><td>${t.date||''}</td><td>${t.type||''}</td><td>${t.detail||''}</td><td>${t.orderNo||''}</td><td>${t.remark||''}</td>
+        <td><div class="action-icons">
+          <i class="fas fa-edit edit-icon" data-act="edit" data-idx="${i}"></i>
+          <i class="fas fa-trash-alt delete-icon" data-act="del" data-idx="${i}"></i>
+        </div></td>
+      </tr>`;
+    }).join('');
+    body.querySelectorAll('i[data-act]').forEach(ic=>{
+      ic.addEventListener('click', ev=>{
+        const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
+        if(act==='edit') editPunishment(idx);
+        if(act==='del') delPunishment(idx);
+      });
+    });
+  }
+  function getPunForm(){
+    return { empId: document.getElementById('pun_empId').value, date: document.getElementById('pun_date').value, type: document.getElementById('pun_type').value, detail: document.getElementById('pun_detail').value.trim(), orderNo: document.getElementById('pun_orderNo').value.trim(), remark: document.getElementById('pun_remark').value.trim() };
+  }
+  function clearPunForm(){
+    ['pun_empId','pun_date','pun_detail','pun_orderNo','pun_remark'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('pun_type').value = 'चेतावनी';
+    editState.punishment = -1;
+    document.getElementById('punFormTitle').textContent = 'नया दंड जोड़ें';
+    document.getElementById('punFormIcon').className = 'fas fa-plus-circle';
+    document.getElementById('punSaveBtn').innerHTML = '<i class="fas fa-save"></i> सहेजें';
+  }
+  function editPunishment(idx){
+    const t = data.punishment[idx]; if(!t) return;
+    populateEmpSelect('pun_empId', t.empId);
+    document.getElementById('pun_date').value = t.date||'';
+    document.getElementById('pun_type').value = t.type||'चेतावनी';
+    document.getElementById('pun_detail').value = t.detail||'';
+    document.getElementById('pun_orderNo').value = t.orderNo||'';
+    document.getElementById('pun_remark').value = t.remark||'';
+    editState.punishment = idx;
+    document.getElementById('punFormTitle').textContent = 'दंड संपादित करें';
+    document.getElementById('punFormIcon').className = 'fas fa-edit';
+    document.getElementById('punSaveBtn').innerHTML = '<i class="fas fa-pen"></i> अपडेट करें';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function delPunishment(idx){
+    if(!confirm('हटाएं?')) return;
+    data.punishment.splice(idx,1); save('punishment'); renderPunishment();
+    if(editState.punishment===idx) clearPunForm(); else if(editState.punishment>idx) editState.punishment--;
+    toast('दंड हटा दिया गया');
+  }
+  document.getElementById('punSaveBtn').addEventListener('click', ()=>{
+    const d = getPunForm();
+    if(!d.empId){ toast('कर्मचारी चुनें','error'); return; }
+    if(editState.punishment>=0){ data.punishment[editState.punishment] = d; toast('अपडेट हो गया'); }
+    else { data.punishment.push(d); toast('दंड जोड़ा गया'); }
+    save('punishment'); renderPunishment(); clearPunForm();
+  });
+  document.getElementById('punCancelBtn').addEventListener('click', clearPunForm);
+
+  // ================== ADMIN ==================
+  let adminLoggedIn = false;
+  const ADMIN_PASS = 'admin123';
+  document.getElementById('adminLoginBtn').addEventListener('click', ()=>{
+    const p = document.getElementById('adminPass').value;
+    if(p === ADMIN_PASS){
+      adminLoggedIn = true;
+      document.getElementById('adminLock').style.display = 'none';
+      document.getElementById('adminContent').style.display = 'block';
+      renderAdmin();
+      toast('एडमिन लॉगिन सफल');
+    } else {
+      document.getElementById('adminLoginMsg').textContent = 'गलत पासवर्ड!';
+    }
+  });
+
+  let adminSelectedPage = 'employee';
+  document.getElementById('adminDataSelect').addEventListener('change', e=>{
+    adminSelectedPage = e.target.value;
+    renderAdminTable();
+  });
+  document.getElementById('adminRefreshBtn').addEventListener('click', renderAdmin);
+
+  function renderAdmin(){
+    if(!adminLoggedIn) return;
+    document.getElementById('adEmp').textContent = data.employee.length;
+    document.getElementById('adTr').textContent = data.transfer.length;
+    document.getElementById('adInc').textContent = data.increment.length;
+    document.getElementById('adPun').textContent = data.punishment.length;
+    renderAdminTable();
+  }
+
+  function renderAdminTable(){
+    const key = adminSelectedPage;
+    const thead = document.getElementById('adminThead');
+    const tbody = document.getElementById('adminBody');
+    const list = data[key];
+    if(!list.length){
+      thead.innerHTML = '<tr><th>डेटा</th></tr>';
+      tbody.innerHTML = '<tr class="empty-row"><td>इस पेज में कोई डेटा नहीं</td></tr>';
+      return;
+    }
+    // build columns dynamically from first item
+    const cols = Object.keys(list[0]);
+    thead.innerHTML = '<tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '<th>कार्रवाई</th></tr>';
+    tbody.innerHTML = list.map((item, idx)=>{
+      const emp = (key!=='employee' && item.empId!==undefined) ? data.employee[item.empId] : null;
+      return '<tr>' + cols.map(c=>{
+        let v = item[c];
+        if(c==='empId' && emp) v = emp.name;
+        return `<td>${v ?? ''}</td>`;
+      }).join('') + `<td><div class="action-icons">
+        <i class="fas fa-edit edit-icon" data-act="edit" data-idx="${idx}"></i>
+        <i class="fas fa-trash-alt delete-icon" data-act="del" data-idx="${idx}"></i>
+      </div></td></tr>`;
+    }).join('');
+    tbody.querySelectorAll('i[data-act]').forEach(ic=>{
+      ic.addEventListener('click', ev=>{
+        const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
+        if(act==='edit') adminEditItem(key, idx);
+        if(act==='del') adminDeleteItem(key, idx);
+      });
+    });
+  }
+
+  function adminEditItem(key, idx){
+    // navigate to relevant page and load edit
+    document.querySelector(`.sidebar .nav-item[data-page="${key}"]`).click();
+    setTimeout(()=>{
+      if(key==='employee') editEmployee(idx);
+      if(key==='transfer') editTransfer(idx);
+      if(key==='increment') editIncrement(idx);
+      if(key==='punishment') editPunishment(idx);
+    }, 100);
+  }
+  function adminDeleteItem(key, idx){
+    if(!confirm('इस आइटम को हटाएं?')) return;
+    data[key].splice(idx,1);
+    save(key);
+    renderAdmin();
+    // refresh that page if currently open? just re-render admin
+    toast('आइटम हटा दिया गया');
+  }
+
+  document.getElementById('adminClearSelectedBtn').addEventListener('click', ()=>{
+    if(!confirm(`"${adminSelectedPage}" पेज का सारा डेटा हटाएं?`)) return;
+    data[adminSelectedPage] = [];
+    save(adminSelectedPage);
+    renderAdmin();
+    toast('डेटा हटा दिया गया');
+  });
+
+  document.getElementById('adminBackupBtn').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `data-management-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    toast('बैकअप डाउनलोड हो गया');
+  });
+  document.getElementById('adminRestoreBtn').addEventListener('click', ()=>document.getElementById('adminRestoreInput').click());
+  document.getElementById('adminRestoreInput').addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try{
+        const obj = JSON.parse(ev.target.result);
+        if(typeof obj !== 'object') throw new Error('invalid');
+        Object.keys(KEYS).forEach(k=>{ if(Array.isArray(obj[k])) data[k] = obj[k]; });
+        saveAll();
+        renderAdmin();
+        toast('बैकअप रिस्टोर हो गया');
+      }catch(err){ toast('गलत बैकअप फ़ाइल','error'); }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  });
+  document.getElementById('adminResetAllBtn').addEventListener('click', ()=>{
+    if(!confirm('⚠️ सारा डेटा (सभी पेज) हटाएं? यह पूर्ववत नहीं होगा।')) return;
+    Object.keys(KEYS).forEach(k=>{ data[k] = []; save(k); });
+    renderAdmin();
+    toast('सब कुछ रीसेट हो गया');
+  });
+
+  // ================== THEME + PRINT ==================
+  document.getElementById('themeToggle').addEventListener('click', ()=>{
+    document.body.classList.toggle('dark');
+    const dark = document.body.classList.contains('dark');
+    localStorage.setItem('dmTheme', dark?'dark':'light');
+    document.getElementById('themeToggle').innerHTML = dark?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>';
+  });
+  if(localStorage.getItem('dmTheme')==='dark'){ document.body.classList.add('dark'); document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i>'; }
+  document.getElementById('printBtn').addEventListener('click', ()=>window.print());
+
+  // ================== INIT ==================
+  loadAll();
+  clearEmpForm();
+  renderEmployee();
+  renderTransfer();
+  renderIncrement();
+  renderPunishment();
+})();
 </script>
-
 </body>
 </html>
