@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
 <style>
-/* Devlys 010 / Devanagari font stack */
+/* Devlys 010 font for employee DATA only */
 @font-face {
   font-family: 'Devlys010';
   src: local('Devlys 010'), local('DevLys 010'), local('Devlys010'), local('Mangal'), local('Noto Sans Devanagari');
@@ -27,11 +27,11 @@ body.dark{
   --th:#1e3a5f; --hover:#2d3f5a; --input:#0f172a;
   --shadow:0 8px 24px rgba(0,0,0,.4);
 }
-*{
-  margin:0;padding:0;box-sizing:border-box;
-  font-family:'Devlys010','Noto Sans Devanagari','Mangal','Nirmala UI','Segoe UI',Roboto,sans-serif;
-}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Roboto,system-ui,sans-serif;}
 body{background:var(--bg);color:var(--text);transition:background .3s,color .3s;min-height:100vh;}
+
+/* Employee data font class */
+.dev-font{font-family:'Devlys010','Noto Sans Devanagari','Mangal','Nirmala UI',sans-serif !important;}
 
 .topbar{background:var(--card);border-bottom:1px solid var(--border);padding:.7rem 1.2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.04);flex-wrap:wrap;gap:.6rem;}
 .topbar .brand{display:flex;align-items:center;gap:.6rem;font-size:1.2rem;font-weight:700;color:var(--primary);}
@@ -68,6 +68,9 @@ h2.page-title i{font-size:1.3rem;}
 .form-group label{font-size:.72rem;font-weight:600;text-transform:uppercase;color:var(--muted);}
 .form-group input,.form-group select,.form-group textarea{padding:.6rem .8rem;border:1.5px solid var(--border);border-radius:12px;font-size:.88rem;background:var(--input);color:var(--text);outline:none;}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(42,107,156,.2);}
+/* apply dev font to employee input fields */
+#empForm input, #empForm select, #addEmpCard input, #addEmpCard select{font-family:'Devlys010','Noto Sans Devanagari','Mangal','Nirmala UI',sans-serif !important;}
+
 .form-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;}
 
 .btn{border:none;padding:.55rem 1.2rem;border-radius:30px;font-weight:600;font-size:.85rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.15s;background:var(--card);color:var(--text);border:1.5px solid var(--border);}
@@ -83,17 +86,20 @@ h2.page-title i{font-size:1.3rem;}
 .toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:.8rem;}
 .toolbar input,.toolbar select{padding:.5rem .8rem;border:1.5px solid var(--border);border-radius:30px;background:var(--input);color:var(--text);font-size:.85rem;outline:none;}
 .toolbar input[type="text"]{flex:1;min-width:160px;}
+.toolbar input::placeholder{font-family:'Segoe UI',sans-serif;}
 
 .table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);}
 table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:900px;}
 th{background:var(--th);color:var(--text);font-weight:600;padding:.75rem .7rem;text-align:left;white-space:nowrap;border-bottom:2px solid var(--border);}
 td{padding:.7rem .7rem;border-bottom:1px solid var(--border);vertical-align:middle;}
+/* apply dev font to employee table data */
+#empTable td, #trTable td, #incTable td, #punTable td{font-family:'Devlys010','Noto Sans Devanagari','Mangal','Nirmala UI',sans-serif;}
 tr:hover td{background:var(--hover);}
 .action-icons{display:flex;gap:.4rem;}
 .action-icons i{font-size:.95rem;cursor:pointer;padding:.25rem;border-radius:6px;}
 .edit-icon{color:var(--primary);} .edit-icon:hover{background:rgba(42,107,156,.15);}
 .delete-icon{color:var(--danger);} .delete-icon:hover{background:rgba(178,34,52,.15);}
-.empty-row td{text-align:center;padding:2.5rem;color:var(--muted);font-style:italic;}
+.empty-row td{text-align:center;padding:2.5rem;color:var(--muted);font-style:italic;font-family:'Segoe UI',sans-serif;}
 
 .pagination{display:flex;justify-content:center;align-items:center;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;}
 .pagination button{padding:.35rem .8rem;border-radius:20px;border:1.5px solid var(--border);background:var(--card);color:var(--text);cursor:pointer;font-size:.8rem;}
@@ -120,14 +126,12 @@ tr:hover td{background:var(--hover);}
 .detail-card .detail-row{display:flex;justify-content:space-between;gap:1rem;padding:.5rem .2rem;border-bottom:1px dashed var(--border);font-size:.88rem;}
 .detail-card .detail-row:last-child{border-bottom:none;}
 .detail-card .detail-row .k{font-weight:600;color:var(--muted);flex-shrink:0;min-width:140px;}
-.detail-card .detail-row .v{color:var(--text);text-align:right;word-break:break-word;}
+.detail-card .detail-row .v{color:var(--text);text-align:right;word-break:break-word;font-family:'Devlys010','Noto Sans Devanagari','Mangal','Nirmala UI',sans-serif;}
 
 .admin-note{background:rgba(201,138,0,.15);border:1px solid var(--warning);color:var(--warning);padding:.5rem .9rem;border-radius:10px;font-size:.82rem;margin-bottom:.8rem;display:flex;align-items:center;gap:.5rem;}
 .admin-only{display:none;}
 body.admin-mode .admin-only{display:block;}
 body.admin-mode .admin-hide{display:none;}
-
-/* Always-visible Add Employee form (no lock) */
 #addEmpCard{display:block;}
 
 @media(max-width:768px){
@@ -150,9 +154,9 @@ body.admin-mode .admin-hide{display:none;}
 <div class="topbar no-print">
   <div class="brand"><i class="fas fa-database"></i> Data Management</div>
   <div class="actions">
-    <button class="icon-btn" id="themeToggle" title="डार्क मोड"><i class="fas fa-moon"></i></button>
-    <button class="icon-btn" id="printBtn" title="प्रिंट"><i class="fas fa-print"></i></button>
-    <button class="icon-btn" id="adminToggleBtn" title="एडमिन मोड"><i class="fas fa-user-shield"></i> <span id="adminModeLabel">Admin</span></button>
+    <button class="icon-btn" id="themeToggle" title="Dark Mode"><i class="fas fa-moon"></i></button>
+    <button class="icon-btn" id="printBtn" title="Print"><i class="fas fa-print"></i></button>
+    <button class="icon-btn" id="adminToggleBtn" title="Admin Mode"><i class="fas fa-user-shield"></i> <span id="adminModeLabel">Admin</span></button>
   </div>
 </div>
 
@@ -172,44 +176,44 @@ body.admin-mode .admin-hide{display:none;}
 
     <!-- ========== EMPLOYEE PAGE ========== -->
     <div class="page active" id="page-employee">
-      <h2 class="page-title"><i class="fas fa-users"></i> कर्मचारी प्रबंधन (Employee)</h2>
+      <h2 class="page-title"><i class="fas fa-users"></i> Employee Management</h2>
 
       <div class="summary-grid">
-        <div class="summary-card"><span class="label">कुल कर्मचारी</span><span class="value" id="empTotal">0</span></div>
-        <div class="summary-card"><span class="label">सामान्य</span><span class="value" id="empGen">0</span></div>
-        <div class="summary-card"><span class="label">ओबीसी</span><span class="value" id="empObc">0</span></div>
-        <div class="summary-card"><span class="label">एससी/एसटी</span><span class="value" id="empScst">0</span></div>
-        <div class="summary-card"><span class="label">औसत वेतन</span><span class="value" id="empAvg">0</span></div>
+        <div class="summary-card"><span class="label">Total Employees</span><span class="value" id="empTotal">0</span></div>
+        <div class="summary-card"><span class="label">General</span><span class="value" id="empGen">0</span></div>
+        <div class="summary-card"><span class="label">OBC</span><span class="value" id="empObc">0</span></div>
+        <div class="summary-card"><span class="label">SC/ST</span><span class="value" id="empScst">0</span></div>
+        <div class="summary-card"><span class="label">Avg Salary</span><span class="value" id="empAvg">0</span></div>
       </div>
 
       <div class="card">
-        <h3><i class="fas fa-id-card"></i> कर्मचारी विवरण देखें (View Employee Details)</h3>
+        <h3><i class="fas fa-id-card"></i> View Employee Details</h3>
         <div class="form-grid">
           <div class="form-group">
-            <label>कर्मचारी चुनें (बेल्ट नंबर / नाम)</label>
-            <select id="viewEmpSelect"></select>
+            <label>Select Employee (Belt No. / Name)</label>
+            <select id="viewEmpSelect" class="dev-font"></select>
           </div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary" id="viewEmpBtn"><i class="fas fa-eye"></i> विवरण देखें</button>
-          <button class="btn btn-outline" id="editFromViewBtn" disabled><i class="fas fa-edit"></i> एडिट करें</button>
-          <button class="btn btn-outline" id="clearViewBtn"><i class="fas fa-times"></i> क्लियर</button>
+          <button class="btn btn-primary" id="viewEmpBtn"><i class="fas fa-eye"></i> View Details</button>
+          <button class="btn btn-outline" id="editFromViewBtn" disabled><i class="fas fa-edit"></i> Edit</button>
+          <button class="btn btn-outline" id="clearViewBtn"><i class="fas fa-times"></i> Clear</button>
         </div>
         <div id="empDetailCard" class="detail-card" style="display:none;"></div>
       </div>
 
       <div class="card">
-        <h3><i class="fas fa-table"></i> कर्मचारी सूची (स्थानांतरित कर्मचारी यहाँ नहीं दिखेंगे)</h3>
+        <h3><i class="fas fa-table"></i> Employee List (Transferred employees not shown here)</h3>
         <div class="toolbar no-print">
-          <input type="text" id="empSearch" placeholder="🔍 बेल्ट नंबर / नाम / पद / जिला / मोबाइल...">
-          <select id="empFilterCat"><option value="">सभी जाति</option><option value="सामान्य">सामान्य</option><option value="ओबीसी">ओबीसी</option><option value="एससी">एससी</option><option value="एसटी">एसटी</option><option value="ईडब्ल्यूएस">ईडब्ल्यूएस</option></select>
+          <input type="text" id="empSearch" placeholder="🔍 Belt No. / Name / Post / District / Mobile...">
+          <select id="empFilterCat"><option value="">All Categories</option><option value="सामान्य">General</option><option value="ओबीसी">OBC</option><option value="एससी">SC</option><option value="एसटी">ST</option><option value="ईडब्ल्यूएस">EWS</option></select>
           <button class="btn btn-sm btn-outline" id="empExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
           <button class="btn btn-sm btn-outline" id="empWordBtn"><i class="fas fa-file-word"></i> Word</button>
         </div>
         <div class="table-wrap">
           <table id="empTable">
             <thead><tr>
-              <th>क्रमांक</th><th>नाम</th><th>पिता</th><th>पद / बेल्ट नंबर</th><th>जाति</th><th>वर्ग</th><th>जिला</th><th>मोबाइल</th><th>मूल वेतन</th><th>कार्रवाई</th>
+              <th>Sr.</th><th>Name</th><th>Father</th><th>Post / Belt No.</th><th>Category</th><th>Class</th><th>District</th><th>Mobile</th><th>Basic Pay</th><th>Action</th>
             </tr></thead>
             <tbody id="empBody"></tbody>
           </table>
@@ -218,49 +222,48 @@ body.admin-mode .admin-hide{display:none;}
       </div>
     </div>
 
-    <!-- ========== ADD EMPLOYEE PAGE (NO LOCK) ========== -->
+    <!-- ========== ADD EMPLOYEE PAGE ========== -->
     <div class="page" id="page-add-employee">
-      <h2 class="page-title"><i class="fas fa-user-plus"></i> नया कर्मचारी जोड़ें (Add Employee)</h2>
+      <h2 class="page-title"><i class="fas fa-user-plus"></i> Add Employee</h2>
 
       <div class="card" id="addEmpCard">
-        <h3><i class="fas fa-user-plus"></i> कर्मचारी की जानकारी भरें</h3>
+        <h3><i class="fas fa-user-plus"></i> Fill Employee Details</h3>
         <div class="form-grid">
-          <div class="form-group"><label>क्रमांक</label><input type="number" id="a_sno" min="1"></div>
-          <div class="form-group"><label>नाम *</label><input type="text" id="a_name" placeholder="पूरा नाम"></div>
-          <div class="form-group"><label>पिता का नाम</label><input type="text" id="a_father"></div>
-          <div class="form-group"><label>पद / बेल्ट नंबर</label><input type="text" id="a_designation" placeholder="जैसे: सहायक कमांडेंट / Belt-101"></div>
-          <div class="form-group"><label>जाति</label><select id="a_category"><option value="सामान्य">सामान्य</option><option value="ओबीसी">ओबीसी</option><option value="एससी">एससी</option><option value="एसटी">एसटी</option><option value="ईडब्ल्यूएस">ईडब्ल्यूएस</option></select></div>
-          <div class="form-group"><label>वर्ग</label><input type="text" id="a_class"></div>
-          <div class="form-group"><label>गृह जिला</label><input type="text" id="a_district"></div>
-          <div class="form-group"><label>जन्म तिथि</label><input type="date" id="a_dob"></div>
-          <div class="form-group"><label>नियुक्ति तिथि</label><input type="date" id="a_appointment"></div>
-          <div class="form-group"><label>शिक्षा</label><input type="text" id="a_education"></div>
-          <div class="form-group"><label>स्थायीकरण तिथि</label><input type="date" id="a_permanent"></div>
-          <div class="form-group"><label>पदोन्नति तिथि</label><input type="date" id="a_promotion"></div>
-          <div class="form-group"><label>कहाँ से आया</label><input type="text" id="a_fromWhere"></div>
-          <div class="form-group"><label>बटालियन तिथि</label><input type="date" id="a_battalionDate"></div>
-          <div class="form-group"><label>प्रतिनियुक्ति</label><input type="text" id="a_deputation"></div>
-          <div class="form-group"><label>मोबाइल</label><input type="text" id="a_mobile" maxlength="10" placeholder="10 अंक"></div>
-          <div class="form-group"><label>मूल वेतन</label><input type="number" id="a_basicPay"></div>
-          <div class="form-group"><label>वेतन वृद्धि तिथि</label><input type="date" id="a_salaryIncrement"></div>
+          <div class="form-group"><label>Sr. No.</label><input type="number" id="a_sno" min="1"></div>
+          <div class="form-group"><label>Name *</label><input type="text" id="a_name" placeholder="Full name"></div>
+          <div class="form-group"><label>Father's Name</label><input type="text" id="a_father"></div>
+          <div class="form-group"><label>Post / Belt No.</label><input type="text" id="a_designation" placeholder="e.g. Assistant Commandant / Belt-101"></div>
+          <div class="form-group"><label>Category</label><select id="a_category"><option value="सामान्य">General</option><option value="ओबीसी">OBC</option><option value="एससी">SC</option><option value="एसटी">ST</option><option value="ईडब्ल्यूएस">EWS</option></select></div>
+          <div class="form-group"><label>Class</label><input type="text" id="a_class"></div>
+          <div class="form-group"><label>Home District</label><input type="text" id="a_district"></div>
+          <div class="form-group"><label>Date of Birth</label><input type="date" id="a_dob"></div>
+          <div class="form-group"><label>Appointment Date</label><input type="date" id="a_appointment"></div>
+          <div class="form-group"><label>Education</label><input type="text" id="a_education"></div>
+          <div class="form-group"><label>Permanent Date</label><input type="date" id="a_permanent"></div>
+          <div class="form-group"><label>Promotion Date</label><input type="date" id="a_promotion"></div>
+          <div class="form-group"><label>From Where</label><input type="text" id="a_fromWhere"></div>
+          <div class="form-group"><label>Battalion Date</label><input type="date" id="a_battalionDate"></div>
+          <div class="form-group"><label>Deputation</label><input type="text" id="a_deputation"></div>
+          <div class="form-group"><label>Mobile</label><input type="text" id="a_mobile" maxlength="10" placeholder="10 digits"></div>
+          <div class="form-group"><label>Basic Pay</label><input type="number" id="a_basicPay"></div>
+          <div class="form-group"><label>Salary Increment Date</label><input type="date" id="a_salaryIncrement"></div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary" id="addEmpSaveBtn"><i class="fas fa-save"></i> कर्मचारी जोड़ें</button>
-          <button class="btn" id="addEmpClearBtn"><i class="fas fa-eraser"></i> फ़ॉर्म साफ़ करें</button>
-          <button class="btn btn-outline" id="addEmpBackBtn"><i class="fas fa-arrow-left"></i> Employee सूची पर जाएं</button>
+          <button class="btn btn-primary" id="addEmpSaveBtn"><i class="fas fa-save"></i> Save Employee</button>
+          <button class="btn" id="addEmpClearBtn"><i class="fas fa-eraser"></i> Clear Form</button>
+          <button class="btn btn-outline" id="addEmpBackBtn"><i class="fas fa-arrow-left"></i> Back to Employee List</button>
         </div>
       </div>
 
-      <!-- Excel bulk import card -->
       <div class="card">
-        <h3><i class="fas fa-file-excel"></i> Excel से एक साथ कई कर्मचारी जोड़ें</h3>
+        <h3><i class="fas fa-file-excel"></i> Import Multiple Employees from Excel</h3>
         <p style="font-size:.85rem;color:var(--muted);margin-bottom:.7rem;">
-          नीचे Excel फ़ाइल चुनें। कॉलम क्रम: क्रमांक, नाम, पिता, पद/बेल्ट, जाति, वर्ग, जिला, जन्म, नियुक्ति, शिक्षा, स्थायीकरण, पदोन्नति, कहाँ से आया, बटालियन, प्रतिनियुक्ति, मोबाइल, मूल वेतन, वेतन वृद्धि।
+          Select an Excel file. Column order: Sr., Name, Father, Post/Belt, Category, Class, District, DOB, Appointment, Education, Permanent, Promotion, From Where, Battalion, Deputation, Mobile, Basic Pay, Salary Increment.
         </p>
         <div class="form-actions" style="margin-top:.2rem;">
           <input type="file" id="addExcelInput" accept=".xlsx,.xls,.csv">
-          <button class="btn btn-success" id="addExcelImportBtn"><i class="fas fa-upload"></i> Excel से आयात करें</button>
-          <button class="btn btn-outline" id="addExcelTemplateBtn"><i class="fas fa-download"></i> नमूना Excel डाउनलोड</button>
+          <button class="btn btn-success" id="addExcelImportBtn"><i class="fas fa-upload"></i> Import from Excel</button>
+          <button class="btn btn-outline" id="addExcelTemplateBtn"><i class="fas fa-download"></i> Download Sample Excel</button>
         </div>
         <p id="addExcelMsg" style="font-size:.85rem;color:var(--success);margin-top:.5rem;"></p>
       </div>
@@ -268,32 +271,32 @@ body.admin-mode .admin-hide{display:none;}
 
     <!-- ========== TRANSFER PAGE ========== -->
     <div class="page" id="page-transfer">
-      <h2 class="page-title"><i class="fas fa-exchange-alt"></i> स्थानांतरण प्रबंधन (Transfer)</h2>
+      <h2 class="page-title"><i class="fas fa-exchange-alt"></i> Transfer Management</h2>
       <div class="card admin-only">
-        <div class="admin-note"><i class="fas fa-lock"></i> स्थानांतरण जोड़ने/बदलने के लिए एडमिन लॉगिन करें</div>
-        <h3><i class="fas fa-plus-circle" id="trFormIcon"></i> <span id="trFormTitle">नया स्थानांतरण जोड़ें</span></h3>
+        <div class="admin-note"><i class="fas fa-lock"></i> Admin login required to add/edit transfers</div>
+        <h3><i class="fas fa-plus-circle" id="trFormIcon"></i> <span id="trFormTitle">Add New Transfer</span></h3>
         <div class="form-grid">
-          <div class="form-group"><label>कर्मचारी चुनें</label><select id="tr_empId"></select></div>
-          <div class="form-group"><label>स्थानांतरण तिथि</label><input type="date" id="tr_date"></div>
-          <div class="form-group"><label>पुराना स्थान</label><input type="text" id="tr_from"></div>
-          <div class="form-group"><label>नया स्थान</label><input type="text" id="tr_to"></div>
-          <div class="form-group"><label>आदेश संख्या</label><input type="text" id="tr_orderNo"></div>
-          <div class="form-group"><label>टिप्पणी</label><input type="text" id="tr_remark"></div>
+          <div class="form-group"><label>Select Employee</label><select id="tr_empId" class="dev-font"></select></div>
+          <div class="form-group"><label>Transfer Date</label><input type="date" id="tr_date"></div>
+          <div class="form-group"><label>Old Location</label><input type="text" id="tr_from"></div>
+          <div class="form-group"><label>New Location</label><input type="text" id="tr_to"></div>
+          <div class="form-group"><label>Order No.</label><input type="text" id="tr_orderNo"></div>
+          <div class="form-group"><label>Remark</label><input type="text" id="tr_remark"></div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary" id="trSaveBtn"><i class="fas fa-save"></i> सहेजें</button>
-          <button class="btn" id="trCancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
+          <button class="btn btn-primary" id="trSaveBtn"><i class="fas fa-save"></i> Save</button>
+          <button class="btn" id="trCancelBtn"><i class="fas fa-undo-alt"></i> Cancel</button>
         </div>
       </div>
       <div class="card">
-        <h3><i class="fas fa-table"></i> स्थानांतरण सूची (स्थानांतरित कर्मचारी यहाँ दिखते हैं)</h3>
+        <h3><i class="fas fa-table"></i> Transfer List (Transferred employees appear here)</h3>
         <div class="toolbar no-print" style="margin-bottom:.5rem;">
           <button class="btn btn-sm btn-outline" id="trExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
           <button class="btn btn-sm btn-outline" id="trWordBtn"><i class="fas fa-file-word"></i> Word</button>
         </div>
         <div class="table-wrap">
-          <table><thead><tr>
-            <th>क्रमांक</th><th>कर्मचारी</th><th>पद / बेल्ट नंबर</th><th>तिथि</th><th>पुराना स्थान</th><th>नया स्थान</th><th>आदेश संख्या</th><th>टिप्पणी</th><th>कार्रवाई</th>
+          <table id="trTable"><thead><tr>
+            <th>Sr.</th><th>Employee</th><th>Post / Belt No.</th><th>Date</th><th>Old Location</th><th>New Location</th><th>Order No.</th><th>Remark</th><th>Action</th>
           </tr></thead><tbody id="trBody"></tbody></table>
         </div>
       </div>
@@ -301,33 +304,33 @@ body.admin-mode .admin-hide{display:none;}
 
     <!-- ========== INCREMENT PAGE ========== -->
     <div class="page" id="page-increment">
-      <h2 class="page-title"><i class="fas fa-chart-line"></i> वेतन वृद्धि प्रबंधन (Increment)</h2>
+      <h2 class="page-title"><i class="fas fa-chart-line"></i> Increment Management</h2>
       <div class="card admin-only">
-        <div class="admin-note"><i class="fas fa-lock"></i> वेतन वृद्धि जोड़ने/बदलने के लिए एडमिन लॉगिन करें</div>
-        <h3><i class="fas fa-plus-circle" id="incFormIcon"></i> <span id="incFormTitle">नई वेतन वृद्धि जोड़ें</span></h3>
+        <div class="admin-note"><i class="fas fa-lock"></i> Admin login required to add/edit increments</div>
+        <h3><i class="fas fa-plus-circle" id="incFormIcon"></i> <span id="incFormTitle">Add New Increment</span></h3>
         <div class="form-grid">
-          <div class="form-group"><label>कर्मचारी चुनें</label><select id="inc_empId"></select></div>
-          <div class="form-group"><label>वृद्धि तिथि</label><input type="date" id="inc_date"></div>
-          <div class="form-group"><label>पुराना वेतन</label><input type="number" id="inc_oldPay"></div>
-          <div class="form-group"><label>नया वेतन</label><input type="number" id="inc_newPay"></div>
-          <div class="form-group"><label>वृद्धि राशि</label><input type="number" id="inc_amount"></div>
-          <div class="form-group"><label>आदेश संख्या</label><input type="text" id="inc_orderNo"></div>
-          <div class="form-group"><label>टिप्पणी</label><input type="text" id="inc_remark"></div>
+          <div class="form-group"><label>Select Employee</label><select id="inc_empId" class="dev-font"></select></div>
+          <div class="form-group"><label>Increment Date</label><input type="date" id="inc_date"></div>
+          <div class="form-group"><label>Old Pay</label><input type="number" id="inc_oldPay"></div>
+          <div class="form-group"><label>New Pay</label><input type="number" id="inc_newPay"></div>
+          <div class="form-group"><label>Increment Amount</label><input type="number" id="inc_amount"></div>
+          <div class="form-group"><label>Order No.</label><input type="text" id="inc_orderNo"></div>
+          <div class="form-group"><label>Remark</label><input type="text" id="inc_remark"></div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary" id="incSaveBtn"><i class="fas fa-save"></i> सहेजें</button>
-          <button class="btn" id="incCancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
+          <button class="btn btn-primary" id="incSaveBtn"><i class="fas fa-save"></i> Save</button>
+          <button class="btn" id="incCancelBtn"><i class="fas fa-undo-alt"></i> Cancel</button>
         </div>
       </div>
       <div class="card">
-        <h3><i class="fas fa-table"></i> वेतन वृद्धि सूची</h3>
+        <h3><i class="fas fa-table"></i> Increment List</h3>
         <div class="toolbar no-print" style="margin-bottom:.5rem;">
           <button class="btn btn-sm btn-outline" id="incExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
           <button class="btn btn-sm btn-outline" id="incWordBtn"><i class="fas fa-file-word"></i> Word</button>
         </div>
         <div class="table-wrap">
-          <table><thead><tr>
-            <th>क्रमांक</th><th>कर्मचारी</th><th>तिथि</th><th>पुराना वेतन</th><th>नया वेतन</th><th>वृद्धि</th><th>आदेश संख्या</th><th>टिप्पणी</th><th>कार्रवाई</th>
+          <table id="incTable"><thead><tr>
+            <th>Sr.</th><th>Employee</th><th>Date</th><th>Old Pay</th><th>New Pay</th><th>Increment</th><th>Order No.</th><th>Remark</th><th>Action</th>
           </tr></thead><tbody id="incBody"></tbody></table>
         </div>
       </div>
@@ -335,32 +338,32 @@ body.admin-mode .admin-hide{display:none;}
 
     <!-- ========== PUNISHMENT PAGE ========== -->
     <div class="page" id="page-punishment">
-      <h2 class="page-title"><i class="fas fa-gavel"></i> दंड प्रबंधन (Punishment)</h2>
+      <h2 class="page-title"><i class="fas fa-gavel"></i> Punishment Management</h2>
       <div class="card admin-only">
-        <div class="admin-note"><i class="fas fa-lock"></i> दंड जोड़ने/बदलने के लिए एडमिन लॉगिन करें</div>
-        <h3><i class="fas fa-plus-circle" id="punFormIcon"></i> <span id="punFormTitle">नया दंड जोड़ें</span></h3>
+        <div class="admin-note"><i class="fas fa-lock"></i> Admin login required to add/edit punishments</div>
+        <h3><i class="fas fa-plus-circle" id="punFormIcon"></i> <span id="punFormTitle">Add New Punishment</span></h3>
         <div class="form-grid">
-          <div class="form-group"><label>कर्मचारी चुनें</label><select id="pun_empId"></select></div>
-          <div class="form-group"><label>दंड तिथि</label><input type="date" id="pun_date"></div>
-          <div class="form-group"><label>दंड प्रकार</label><select id="pun_type"><option value="चेतावनी">चेतावनी</option><option value="वेतन कटौती">वेतन कटौती</option><option value="स्थगन">स्थगन</option><option value="निलंबन">निलंबन</option><option value="अन्य">अन्य</option></select></div>
-          <div class="form-group"><label>विवरण</label><input type="text" id="pun_detail"></div>
-          <div class="form-group"><label>आदेश संख्या</label><input type="text" id="pun_orderNo"></div>
-          <div class="form-group"><label>टिप्पणी</label><input type="text" id="pun_remark"></div>
+          <div class="form-group"><label>Select Employee</label><select id="pun_empId" class="dev-font"></select></div>
+          <div class="form-group"><label>Punishment Date</label><input type="date" id="pun_date"></div>
+          <div class="form-group"><label>Punishment Type</label><select id="pun_type"><option value="चेतावनी">Warning</option><option value="वेतन कटौती">Salary Deduction</option><option value="स्थगन">Suspension</option><option value="निलंबन">Termination</option><option value="अन्य">Other</option></select></div>
+          <div class="form-group"><label>Details</label><input type="text" id="pun_detail"></div>
+          <div class="form-group"><label>Order No.</label><input type="text" id="pun_orderNo"></div>
+          <div class="form-group"><label>Remark</label><input type="text" id="pun_remark"></div>
         </div>
         <div class="form-actions">
-          <button class="btn btn-primary" id="punSaveBtn"><i class="fas fa-save"></i> सहेजें</button>
-          <button class="btn" id="punCancelBtn"><i class="fas fa-undo-alt"></i> रद्द करें</button>
+          <button class="btn btn-primary" id="punSaveBtn"><i class="fas fa-save"></i> Save</button>
+          <button class="btn" id="punCancelBtn"><i class="fas fa-undo-alt"></i> Cancel</button>
         </div>
       </div>
       <div class="card">
-        <h3><i class="fas fa-table"></i> दंड सूची</h3>
+        <h3><i class="fas fa-table"></i> Punishment List</h3>
         <div class="toolbar no-print" style="margin-bottom:.5rem;">
           <button class="btn btn-sm btn-outline" id="punExcelBtn"><i class="fas fa-file-excel"></i> Excel</button>
           <button class="btn btn-sm btn-outline" id="punWordBtn"><i class="fas fa-file-word"></i> Word</button>
         </div>
         <div class="table-wrap">
-          <table><thead><tr>
-            <th>क्रमांक</th><th>कर्मचारी</th><th>तिथि</th><th>प्रकार</th><th>विवरण</th><th>आदेश संख्या</th><th>टिप्पणी</th><th>कार्रवाई</th>
+          <table id="punTable"><thead><tr>
+            <th>Sr.</th><th>Employee</th><th>Date</th><th>Type</th><th>Details</th><th>Order No.</th><th>Remark</th><th>Action</th>
           </tr></thead><tbody id="punBody"></tbody></table>
         </div>
       </div>
@@ -368,35 +371,35 @@ body.admin-mode .admin-hide{display:none;}
 
     <!-- ========== ADMIN PAGE ========== -->
     <div class="page" id="page-admin">
-      <h2 class="page-title"><i class="fas fa-user-shield"></i> एडमिन पैनल (Admin)</h2>
+      <h2 class="page-title"><i class="fas fa-user-shield"></i> Admin Panel</h2>
 
       <div class="card admin-lock" id="adminLock">
-        <h3><i class="fas fa-lock"></i> एडमिन लॉगिन</h3>
-        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem;">सभी पेज का डेटा जोड़ने/बदलने के लिए पासवर्ड डालें</p>
-        <input type="password" id="adminPass" placeholder="पासवर्ड (default: admin123)">
-        <button class="btn btn-primary" id="adminLoginBtn" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> लॉगिन</button>
+        <h3><i class="fas fa-lock"></i> Admin Login</h3>
+        <p style="font-size:.85rem;color:var(--muted);margin-bottom:.8rem;">Enter password to add/edit data on all pages</p>
+        <input type="password" id="adminPass" placeholder="Password (default: admin123)">
+        <button class="btn btn-primary" id="adminLoginBtn" style="width:100%;justify-content:center;"><i class="fas fa-sign-in-alt"></i> Login</button>
         <p id="adminLoginMsg" style="font-size:.8rem;color:var(--danger);margin-top:.5rem;"></p>
       </div>
 
       <div id="adminContent" style="display:none;">
         <div class="summary-grid">
-          <div class="summary-card"><span class="label">कर्मचारी</span><span class="value" id="adEmp">0</span></div>
-          <div class="summary-card"><span class="label">स्थानांतरण</span><span class="value" id="adTr">0</span></div>
-          <div class="summary-card"><span class="label">वेतन वृद्धि</span><span class="value" id="adInc">0</span></div>
-          <div class="summary-card"><span class="label">दंड</span><span class="value" id="adPun">0</span></div>
+          <div class="summary-card"><span class="label">Employees</span><span class="value" id="adEmp">0</span></div>
+          <div class="summary-card"><span class="label">Transfers</span><span class="value" id="adTr">0</span></div>
+          <div class="summary-card"><span class="label">Increments</span><span class="value" id="adInc">0</span></div>
+          <div class="summary-card"><span class="label">Punishments</span><span class="value" id="adPun">0</span></div>
         </div>
 
         <div class="card">
-          <h3><i class="fas fa-database"></i> डेटा प्रबंधन (सभी पेज का डेटा)</h3>
+          <h3><i class="fas fa-database"></i> Data Management (All Pages Data)</h3>
           <div class="toolbar no-print">
             <select id="adminDataSelect">
-              <option value="employee">कर्मचारी (Employee)</option>
-              <option value="transfer">स्थानांतरण (Transfer)</option>
-              <option value="increment">वेतन वृद्धि (Increment)</option>
-              <option value="punishment">दंड (Punishment)</option>
+              <option value="employee">Employee</option>
+              <option value="transfer">Transfer</option>
+              <option value="increment">Increment</option>
+              <option value="punishment">Punishment</option>
             </select>
-            <button class="btn btn-sm btn-outline" id="adminRefreshBtn"><i class="fas fa-sync-alt"></i> रीफ्रेश</button>
-            <button class="btn btn-sm btn-danger" id="adminClearSelectedBtn"><i class="fas fa-trash-alt"></i> चयनित पेज का डेटा हटाएं</button>
+            <button class="btn btn-sm btn-outline" id="adminRefreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+            <button class="btn btn-sm btn-danger" id="adminClearSelectedBtn"><i class="fas fa-trash-alt"></i> Clear Selected Page Data</button>
           </div>
           <div class="table-wrap">
             <table id="adminTable">
@@ -407,19 +410,19 @@ body.admin-mode .admin-hide{display:none;}
         </div>
 
         <div class="card">
-          <h3><i class="fas fa-tools"></i> बैकअप / रिस्टोर / सेटिंग्स</h3>
+          <h3><i class="fas fa-tools"></i> Backup / Restore / Settings</h3>
           <div class="form-actions">
-            <button class="btn" id="adminBackupBtn"><i class="fas fa-download"></i> पूरा बैकअप (JSON)</button>
+            <button class="btn" id="adminBackupBtn"><i class="fas fa-download"></i> Full Backup (JSON)</button>
             <input type="file" id="adminRestoreInput" accept=".json" style="display:none;">
-            <button class="btn" id="adminRestoreBtn"><i class="fas fa-upload"></i> रिस्टोर करें</button>
-            <button class="btn btn-danger" id="adminResetAllBtn"><i class="fas fa-bomb"></i> सब कुछ रीसेट करें</button>
+            <button class="btn" id="adminRestoreBtn"><i class="fas fa-upload"></i> Restore</button>
+            <button class="btn btn-danger" id="adminResetAllBtn"><i class="fas fa-bomb"></i> Reset Everything</button>
           </div>
-          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem;">बैकअप फ़ाइल में सभी पेज (Employee, Transfer, Increment, Punishment) का डेटा सेव रहता है।</p>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem;">Backup file contains data of all pages (Employee, Transfer, Increment, Punishment).</p>
         </div>
 
         <div class="card">
-          <h3><i class="fas fa-sign-out-alt"></i> लॉगआउट</h3>
-          <button class="btn btn-danger" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> एडमिन लॉगआउट</button>
+          <h3><i class="fas fa-sign-out-alt"></i> Logout</h3>
+          <button class="btn btn-danger" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Admin Logout</button>
         </div>
       </div>
     </div>
@@ -433,9 +436,9 @@ body.admin-mode .admin-hide{display:none;}
 <!-- Modal -->
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal">
-    <h2 id="modalTitle"><i class="fas fa-info-circle"></i> विवरण</h2>
+    <h2 id="modalTitle"><i class="fas fa-info-circle"></i> Details</h2>
     <div id="modalContent"></div>
-    <button class="btn btn-primary close-btn" id="modalCloseBtn">बंद करें</button>
+    <button class="btn btn-primary close-btn" id="modalCloseBtn">Close</button>
   </div>
 </div>
 
@@ -523,7 +526,7 @@ body.admin-mode .admin-hide{display:none;}
   document.getElementById('modalCloseBtn').addEventListener('click', ()=>document.getElementById('modalOverlay').classList.remove('active'));
   document.getElementById('modalOverlay').addEventListener('click', e=>{ if(e.target===e.currentTarget) e.currentTarget.classList.remove('active'); });
 
-  // ================== EXPORT HELPERS (Excel + Word) ==================
+  // ================== EXPORT HELPERS ==================
   function downloadExcel(filename, header, rows){
     const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
     const wb = XLSX.utils.book_new();
@@ -548,7 +551,7 @@ body.admin-mode .admin-hide{display:none;}
     a.href = URL.createObjectURL(blob);
     a.download = filename;
     a.click();
-    toast('Word फ़ाइल डाउनलोड हो गई');
+    toast('Word file downloaded');
   }
 
   // ================== EMPLOYEE ==================
@@ -558,8 +561,8 @@ body.admin-mode .admin-hide{display:none;}
     const sel = document.getElementById('viewEmpSelect');
     if(!sel) return;
     const active = activeEmployees();
-    sel.innerHTML = '<option value="">-- कर्मचारी चुनें --</option>' + active.map(o=>{
-      return `<option value="${o.i}" ${selected===o.i?'selected':''}>${o.e.name||'कर्मचारी #'+(o.i+1)} (${o.e.designation||'—'})</option>`;
+    sel.innerHTML = '<option value="">-- Select Employee --</option>' + active.map(o=>{
+      return `<option value="${o.i}" ${selected===o.i?'selected':''}>${o.e.name||'Employee #'+(o.i+1)} (${o.e.designation||'—'})</option>`;
     }).join('');
   }
 
@@ -571,14 +574,14 @@ body.admin-mode .admin-hide{display:none;}
     const tr = getTransferredEmpIds();
     const isTransferred = tr.has(idx);
     const rows = [
-      ['क्रमांक', e.sno], ['नाम', e.name], ['पिता का नाम', e.father], ['पद / बेल्ट नंबर', e.designation],
-      ['जाति', e.category], ['वर्ग', e.class], ['गृह जिला', e.district], ['जन्म तिथि', e.dob],
-      ['नियुक्ति', e.appointment], ['शिक्षा', e.education], ['स्थायीकरण', e.permanent],
-      ['पदोन्नति', e.promotion], ['कहाँ से आया', e.fromWhere], ['बटालियन तिथि', e.battalionDate],
-      ['प्रतिनियुक्ति', e.deputation], ['मोबाइल', e.mobile], ['मूल वेतन', e.basicPay], ['वेतन वृद्धि', e.salaryIncrement]
+      ['Sr. No.', e.sno], ['Name', e.name], ['Father', e.father], ['Post / Belt No.', e.designation],
+      ['Category', e.category], ['Class', e.class], ['District', e.district], ['DOB', e.dob],
+      ['Appointment', e.appointment], ['Education', e.education], ['Permanent', e.permanent],
+      ['Promotion', e.promotion], ['From Where', e.fromWhere], ['Battalion Date', e.battalionDate],
+      ['Deputation', e.deputation], ['Mobile', e.mobile], ['Basic Pay', e.basicPay], ['Salary Increment', e.salaryIncrement]
     ];
     card.innerHTML = rows.map(([k,v])=>`<div class="detail-row"><span class="k">${k}</span><span class="v">${v||'—'}</span></div>`).join('')
-      + (isTransferred ? `<div class="detail-row"><span class="k">स्थिति</span><span class="v" style="color:var(--warning);font-weight:600;">स्थानांतरित (Transfer पेज में देखें)</span></div>` : '');
+      + (isTransferred ? `<div class="detail-row"><span class="k">Status</span><span class="v" style="color:var(--warning);font-weight:600;">Transferred (see Transfer page)</span></div>` : '');
     card.style.display = 'block';
     editBtn.disabled = isTransferred;
     editBtn.dataset.idx = idx;
@@ -586,7 +589,7 @@ body.admin-mode .admin-hide{display:none;}
 
   document.getElementById('viewEmpBtn').addEventListener('click', ()=>{
     const val = document.getElementById('viewEmpSelect').value;
-    if(val === ''){ toast('कृपया कर्मचारी चुनें','error'); return; }
+    if(val === ''){ toast('Please select an employee','error'); return; }
     showEmployeeDetail(parseInt(val));
   });
   document.getElementById('clearViewBtn').addEventListener('click', ()=>{
@@ -599,7 +602,7 @@ body.admin-mode .admin-hide{display:none;}
     if(!isNaN(idx)) gotoEditEmployee(idx);
   });
 
-  // ================== ADD EMPLOYEE (NO LOCK, ALWAYS VISIBLE) ==================
+  // ================== ADD EMPLOYEE ==================
   const addFields = ['sno','name','father','designation','category','class','district','dob','appointment','education','permanent','promotion','fromWhere','battalionDate','deputation','mobile','basicPay','salaryIncrement'];
   const addInputIds = { sno:'a_sno', name:'a_name', father:'a_father', designation:'a_designation', category:'a_category', class:'a_class', district:'a_district', dob:'a_dob', appointment:'a_appointment', education:'a_education', permanent:'a_permanent', promotion:'a_promotion', fromWhere:'a_fromWhere', battalionDate:'a_battalionDate', deputation:'a_deputation', mobile:'a_mobile', basicPay:'a_basicPay', salaryIncrement:'a_salaryIncrement' };
   let addEditIdx = -1;
@@ -640,10 +643,10 @@ body.admin-mode .admin-hide{display:none;}
 
   document.getElementById('addEmpSaveBtn').addEventListener('click', ()=>{
     const d = getAddForm();
-    if(!d.name){ toast('नाम अनिवार्य है','error'); return; }
-    if(d.mobile && !/^\d{10}$/.test(d.mobile)){ toast('मोबाइल 10 अंक का हो','error'); return; }
-    if(addEditIdx>=0){ data.employee[addEditIdx] = d; toast('कर्मचारी अपडेट हो गया'); addEditIdx = -1; }
-    else { data.employee.push(d); toast('नया कर्मचारी जोड़ा गया'); }
+    if(!d.name){ toast('Name is required','error'); return; }
+    if(d.mobile && !/^\d{10}$/.test(d.mobile)){ toast('Mobile must be 10 digits','error'); return; }
+    if(addEditIdx>=0){ data.employee[addEditIdx] = d; toast('Employee updated'); addEditIdx = -1; }
+    else { data.employee.push(d); toast('New employee added'); }
     save('employee'); renderEmployee(); populateViewEmpSelect(); clearAddForm();
   });
   document.getElementById('addEmpClearBtn').addEventListener('click', clearAddForm);
@@ -657,17 +660,16 @@ body.admin-mode .admin-hide{display:none;}
     setTimeout(()=>initAddEmpForm(), 50);
   }
 
-  // ---------- Excel bulk import on Add Employee page ----------
   document.getElementById('addExcelImportBtn').addEventListener('click', ()=>{
     const f = document.getElementById('addExcelInput').files[0];
-    if(!f){ document.getElementById('addExcelMsg').textContent = '⚠️ पहले Excel फ़ाइल चुनें'; return; }
+    if(!f){ document.getElementById('addExcelMsg').textContent = '⚠️ Please select an Excel file first'; return; }
     const reader = new FileReader();
     reader.onload = ev=>{
       try{
         const wb = XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
         const ws = wb.Sheets[wb.SheetNames[0]];
         const rows = XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-        if(!rows || rows.length < 2){ document.getElementById('addExcelMsg').textContent = 'फ़ाइल में पर्याप्त डेटा नहीं'; return; }
+        if(!rows || rows.length < 2){ document.getElementById('addExcelMsg').textContent = 'Not enough data in file'; return; }
         let count = 0;
         for(let i=1;i<rows.length;i++){
           const r = rows[i]; if(!r || r.every(c=>!c)) continue;
@@ -677,21 +679,21 @@ body.admin-mode .admin-hide{display:none;}
         }
         if(count){
           save('employee'); renderEmployee(); populateViewEmpSelect(); initAddEmpForm();
-          document.getElementById('addExcelMsg').textContent = `✅ ${count} कर्मचारी सफलतापूर्वक जोड़े गए`;
+          document.getElementById('addExcelMsg').textContent = `✅ ${count} employees imported successfully`;
           document.getElementById('addExcelInput').value = '';
-          toast(`${count} कर्मचारी आयात हुए`);
+          toast(`${count} employees imported`);
         } else {
-          document.getElementById('addExcelMsg').textContent = '⚠️ कोई मान्य डेटा नहीं मिला';
+          document.getElementById('addExcelMsg').textContent = '⚠️ No valid data found';
         }
-      }catch(err){ console.error(err); document.getElementById('addExcelMsg').textContent = '❌ फ़ाइल पढ़ने में त्रुटि'; }
+      }catch(err){ console.error(err); document.getElementById('addExcelMsg').textContent = '❌ Error reading file'; }
     };
     reader.readAsArrayBuffer(f);
   });
   document.getElementById('addExcelTemplateBtn').addEventListener('click', ()=>{
-    const header = ['क्रमांक','नाम','पिता','पद/बेल्ट नंबर','जाति','वर्ग','जिला','जन्म','नियुक्ति','शिक्षा','स्थायीकरण','पदोन्नति','कहाँ से आया','बटालियन','प्रतिनियुक्ति','मोबाइल','मूल वेतन','वेतन वृद्धि'];
+    const header = ['Sr.','Name','Father','Post/Belt','Category','Class','District','DOB','Appointment','Education','Permanent','Promotion','From Where','Battalion','Deputation','Mobile','Basic Pay','Salary Increment'];
     const sample = [1,'उदाहरण नाम','पिता का नाम','Belt-101','सामान्य','प्रथम','जयपुर','1990-01-01','2015-01-01','B.A.','2018-01-01','2022-01-01','अजमेर','2019-01-01','7वीं बटालियन','9876543210',30000,'2024-07-01'];
     downloadExcel('employee-template.xlsx', header, [sample]);
-    toast('नमूना Excel डाउनलोड हो गई');
+    toast('Sample Excel downloaded');
   });
 
   // ================== EMPLOYEE TABLE RENDER ==================
@@ -713,16 +715,16 @@ body.admin-mode .admin-hide{display:none;}
     const items = list.slice(start, start+PAGE_SIZE);
     const body = document.getElementById('empBody');
     if(!items.length){
-      body.innerHTML = `<tr class="empty-row"><td colspan="10">कोई सक्रिय कर्मचारी नहीं (स्थानांतरित कर्मचारी Transfer पेज में देखें)</td></tr>`;
+      body.innerHTML = `<tr class="empty-row"><td colspan="10">No active employees (transferred employees are on Transfer page)</td></tr>`;
     } else {
       body.innerHTML = items.map(o=>{
         const e = o.e, idx = o.i;
         return `<tr>
           <td>${e.sno||''}</td><td><strong>${e.name||''}</strong></td><td>${e.father||''}</td><td>${e.designation||''}</td><td>${e.category||''}</td><td>${e.class||''}</td><td>${e.district||''}</td><td>${e.mobile||''}</td><td>${e.basicPay||''}</td>
           <td><div class="action-icons">
-            <i class="fas fa-eye" style="color:var(--primary)" data-act="view" data-idx="${idx}" title="विवरण"></i>
-            <i class="fas fa-edit edit-icon" data-act="edit" data-idx="${idx}" title="एडिट"></i>
-            <i class="fas fa-trash-alt delete-icon" data-act="del" data-idx="${idx}" title="डिलीट"></i>
+            <i class="fas fa-eye" style="color:var(--primary)" data-act="view" data-idx="${idx}" title="View"></i>
+            <i class="fas fa-edit edit-icon" data-act="edit" data-idx="${idx}" title="Edit"></i>
+            <i class="fas fa-trash-alt delete-icon" data-act="del" data-idx="${idx}" title="Delete"></i>
           </div></td>
         </tr>`;
       }).join('');
@@ -736,9 +738,9 @@ body.admin-mode .admin-hide{display:none;}
       });
     });
     document.getElementById('empPagination').innerHTML = `
-      <button ${pageState.employee===1?'disabled':''} id="empPrev">पिछला</button>
-      <span class="page-info">पेज ${pageState.employee} / ${pages}</span>
-      <button ${pageState.employee===pages?'disabled':''} id="empNext">अगला</button>`;
+      <button ${pageState.employee===1?'disabled':''} id="empPrev">Previous</button>
+      <span class="page-info">Page ${pageState.employee} / ${pages}</span>
+      <button ${pageState.employee===pages?'disabled':''} id="empNext">Next</button>`;
     document.getElementById('empPrev')?.addEventListener('click', ()=>{ if(pageState.employee>1){pageState.employee--; renderEmployee();} });
     document.getElementById('empNext')?.addEventListener('click', ()=>{ if(pageState.employee<pages){pageState.employee++; renderEmployee();} });
 
@@ -747,35 +749,34 @@ body.admin-mode .admin-hide{display:none;}
     document.getElementById('empObc').textContent = active.filter(o=>o.e.category==='ओबीसी').length;
     document.getElementById('empScst').textContent = active.filter(o=>o.e.category==='एससी'||o.e.category==='एसटी').length;
     const pays = active.map(o=>Number(o.e.basicPay)).filter(p=>p>0);
-    document.getElementById('empAvg').textContent = pays.length?Math.round(pays.reduce((a,b)=>a+b,0)/pays.length).toLocaleString('hi-IN'):0;
+    document.getElementById('empAvg').textContent = pays.length?Math.round(pays.reduce((a,b)=>a+b,0)/pays.length).toLocaleString('en-IN'):0;
   }
 
   function delEmployee(idx){
-    if(!confirm('इस कर्मचारी को हटाएं?')) return;
+    if(!confirm('Delete this employee?')) return;
     data.employee.splice(idx,1);
     data.transfer = data.transfer.filter(t=>Number(t.empId)!==idx).map(t=>{ if(Number(t.empId)>idx) t.empId = Number(t.empId)-1; return t; });
     data.increment = data.increment.filter(t=>Number(t.empId)!==idx).map(t=>{ if(Number(t.empId)>idx) t.empId = Number(t.empId)-1; return t; });
     data.punishment = data.punishment.filter(t=>Number(t.empId)!==idx).map(t=>{ if(Number(t.empId)>idx) t.empId = Number(t.empId)-1; return t; });
     saveAll(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment();
-    toast('कर्मचारी हटा दिया गया');
+    toast('Employee deleted');
   }
 
   document.getElementById('empSearch').addEventListener('input', e=>{ empSearch = e.target.value; pageState.employee=1; renderEmployee(); });
   document.getElementById('empFilterCat').addEventListener('change', e=>{ empFilterCat = e.target.value; pageState.employee=1; renderEmployee(); });
 
-  // Export Employee to Excel / Word
   document.getElementById('empExcelBtn').addEventListener('click', ()=>{
-    if(!data.employee.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','नाम','पिता','पद/बेल्ट नंबर','जाति','वर्ग','जिला','जन्म','नियुक्ति','शिक्षा','स्थायीकरण','पदोन्नति','कहाँ से आया','बटालियन','प्रतिनियुक्ति','मोबाइल','मूल वेतन','वेतन वृद्धि'];
+    if(!data.employee.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Name','Father','Post/Belt','Category','Class','District','DOB','Appointment','Education','Permanent','Promotion','From Where','Battalion','Deputation','Mobile','Basic Pay','Salary Increment'];
     const rows = data.employee.map(e=>[e.sno,e.name,e.father,e.designation,e.category,e.class,e.district,e.dob,e.appointment,e.education,e.permanent,e.promotion,e.fromWhere,e.battalionDate,e.deputation,e.mobile,e.basicPay,e.salaryIncrement]);
     downloadExcel('employees.xlsx', header, rows);
-    toast('Excel डाउनलोड हो गई');
+    toast('Excel downloaded');
   });
   document.getElementById('empWordBtn').addEventListener('click', ()=>{
-    if(!data.employee.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','नाम','पिता','पद/बेल्ट','जाति','वर्ग','जिला','जन्म','नियुक्ति','शिक्षा','स्थायीकरण','पदोन्नति','कहाँ से आया','बटालियन','प्रतिनियुक्ति','मोबाइल','मूल वेतन','वेतन वृद्धि'];
+    if(!data.employee.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Name','Father','Post/Belt','Category','Class','District','DOB','Appointment','Education','Permanent','Promotion','From Where','Battalion','Deputation','Mobile','Basic Pay','Salary Increment'];
     const rows = data.employee.map(e=>[e.sno,e.name,e.father,e.designation,e.category,e.class,e.district,e.dob,e.appointment,e.education,e.permanent,e.promotion,e.fromWhere,e.battalionDate,e.deputation,e.mobile,e.basicPay,e.salaryIncrement]);
-    downloadWord('employees.doc', 'कर्मचारी सूची (Employee List)', header, rows);
+    downloadWord('employees.doc', 'Employee List', header, rows);
   });
 
   // ================== TRANSFER ==================
@@ -784,12 +785,12 @@ body.admin-mode .admin-hide{display:none;}
     if(!sel) return;
     let list = data.employee.map((e,i)=>({e,i}));
     if(onlyActive){ const tr = getTransferredEmpIds(); list = list.filter(o=>!tr.has(o.i)); }
-    sel.innerHTML = '<option value="">-- चुनें --</option>' + list.map(o=>`<option value="${o.i}" ${selected===o.i?'selected':''}>${o.e.name||'कर्मचारी #'+(o.i+1)} (${o.e.designation||'—'})</option>`).join('');
+    sel.innerHTML = '<option value="">-- Select --</option>' + list.map(o=>`<option value="${o.i}" ${selected===o.i?'selected':''}>${o.e.name||'Employee #'+(o.i+1)} (${o.e.designation||'—'})</option>`).join('');
   }
   function renderTransfer(){
     populateEmpSelect('tr_empId', editState.transfer>=0 ? data.transfer[editState.transfer]?.empId : undefined, true);
     const body = document.getElementById('trBody');
-    if(!data.transfer.length){ body.innerHTML = `<tr class="empty-row"><td colspan="9">कोई स्थानांतरण रिकॉर्ड नहीं</td></tr>`; return; }
+    if(!data.transfer.length){ body.innerHTML = `<tr class="empty-row"><td colspan="9">No transfer records</td></tr>`; return; }
     body.innerHTML = data.transfer.map((t,i)=>{
       const emp = data.employee[t.empId];
       return `<tr>
@@ -802,7 +803,7 @@ body.admin-mode .admin-hide{display:none;}
     }).join('');
     body.querySelectorAll('i[data-act]').forEach(ic=>{
       ic.addEventListener('click', ev=>{
-        if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+        if(!adminMode){ toast('Admin login required','error'); return; }
         const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
         if(act==='edit') editTransfer(idx);
         if(act==='del') delTransfer(idx);
@@ -815,12 +816,12 @@ body.admin-mode .admin-hide{display:none;}
   function clearTransferForm(){
     document.getElementById('tr_empId').value=''; document.getElementById('tr_date').value=''; document.getElementById('tr_from').value=''; document.getElementById('tr_to').value=''; document.getElementById('tr_orderNo').value=''; document.getElementById('tr_remark').value='';
     editState.transfer = -1;
-    document.getElementById('trFormTitle').textContent = 'नया स्थानांतरण जोड़ें';
+    document.getElementById('trFormTitle').textContent = 'Add New Transfer';
     document.getElementById('trFormIcon').className = 'fas fa-plus-circle';
-    document.getElementById('trSaveBtn').innerHTML = '<i class="fas fa-save"></i> सहेजें';
+    document.getElementById('trSaveBtn').innerHTML = '<i class="fas fa-save"></i> Save';
   }
   function editTransfer(idx){
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+    if(!adminMode){ toast('Admin login required','error'); return; }
     const t = data.transfer[idx]; if(!t) return;
     populateEmpSelect('tr_empId', t.empId, false);
     document.getElementById('tr_date').value = t.date||'';
@@ -829,46 +830,46 @@ body.admin-mode .admin-hide{display:none;}
     document.getElementById('tr_orderNo').value = t.orderNo||'';
     document.getElementById('tr_remark').value = t.remark||'';
     editState.transfer = idx;
-    document.getElementById('trFormTitle').textContent = 'स्थानांतरण संपादित करें';
+    document.getElementById('trFormTitle').textContent = 'Edit Transfer';
     document.getElementById('trFormIcon').className = 'fas fa-edit';
-    document.getElementById('trSaveBtn').innerHTML = '<i class="fas fa-pen"></i> अपडेट करें';
+    document.getElementById('trSaveBtn').innerHTML = '<i class="fas fa-pen"></i> Update';
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function delTransfer(idx){
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
-    if(!confirm('हटाएं?')) return;
+    if(!adminMode){ toast('Admin login required','error'); return; }
+    if(!confirm('Delete?')) return;
     data.transfer.splice(idx,1); save('transfer'); renderTransfer(); renderEmployee();
     if(editState.transfer===idx) clearTransferForm(); else if(editState.transfer>idx) editState.transfer--;
-    toast('स्थानांतरण हटा दिया गया');
+    toast('Transfer deleted');
   }
   document.getElementById('trSaveBtn').addEventListener('click', ()=>{
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+    if(!adminMode){ toast('Admin login required','error'); return; }
     const d = getTransferForm();
-    if(!d.empId){ toast('कर्मचारी चुनें','error'); return; }
-    if(editState.transfer>=0){ data.transfer[editState.transfer] = d; toast('अपडेट हो गया'); }
-    else { data.transfer.push(d); toast('स्थानांतरण जोड़ा गया — कर्मचारी अब Employee सूची से हट गया'); }
+    if(!d.empId){ toast('Select an employee','error'); return; }
+    if(editState.transfer>=0){ data.transfer[editState.transfer] = d; toast('Updated'); }
+    else { data.transfer.push(d); toast('Transfer added — employee moved out of Employee list'); }
     save('transfer'); renderTransfer(); renderEmployee(); clearTransferForm();
   });
   document.getElementById('trCancelBtn').addEventListener('click', clearTransferForm);
 
   document.getElementById('trExcelBtn').addEventListener('click', ()=>{
-    if(!data.transfer.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','कर्मचारी','पद/बेल्ट','तिथि','पुराना स्थान','नया स्थान','आदेश संख्या','टिप्पणी'];
+    if(!data.transfer.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Employee','Post/Belt','Date','Old Location','New Location','Order No.','Remark'];
     const rows = data.transfer.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', e?e.designation:'', t.date, t.from, t.to, t.orderNo, t.remark]; });
-    downloadExcel('transfers.xlsx', header, rows); toast('Excel डाउनलोड हो गई');
+    downloadExcel('transfers.xlsx', header, rows); toast('Excel downloaded');
   });
   document.getElementById('trWordBtn').addEventListener('click', ()=>{
-    if(!data.transfer.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','कर्मचारी','पद/बेल्ट','तिथि','पुराना स्थान','नया स्थान','आदेश संख्या','टिप्पणी'];
+    if(!data.transfer.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Employee','Post/Belt','Date','Old Location','New Location','Order No.','Remark'];
     const rows = data.transfer.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', e?e.designation:'', t.date, t.from, t.to, t.orderNo, t.remark]; });
-    downloadWord('transfers.doc', 'स्थानांतरण सूची (Transfer List)', header, rows);
+    downloadWord('transfers.doc', 'Transfer List', header, rows);
   });
 
   // ================== INCREMENT ==================
   function renderIncrement(){
     populateEmpSelect('inc_empId', editState.increment>=0 ? data.increment[editState.increment]?.empId : undefined, false);
     const body = document.getElementById('incBody');
-    if(!data.increment.length){ body.innerHTML = `<tr class="empty-row"><td colspan="9">कोई वेतन वृद्धि रिकॉर्ड नहीं</td></tr>`; return; }
+    if(!data.increment.length){ body.innerHTML = `<tr class="empty-row"><td colspan="9">No increment records</td></tr>`; return; }
     body.innerHTML = data.increment.map((t,i)=>{
       const emp = data.employee[t.empId];
       return `<tr>
@@ -881,7 +882,7 @@ body.admin-mode .admin-hide{display:none;}
     }).join('');
     body.querySelectorAll('i[data-act]').forEach(ic=>{
       ic.addEventListener('click', ev=>{
-        if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+        if(!adminMode){ toast('Admin login required','error'); return; }
         const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
         if(act==='edit') editIncrement(idx);
         if(act==='del') delIncrement(idx);
@@ -894,12 +895,12 @@ body.admin-mode .admin-hide{display:none;}
   function clearIncForm(){
     ['inc_empId','inc_date','inc_oldPay','inc_newPay','inc_amount','inc_orderNo','inc_remark'].forEach(id=>document.getElementById(id).value='');
     editState.increment = -1;
-    document.getElementById('incFormTitle').textContent = 'नई वेतन वृद्धि जोड़ें';
+    document.getElementById('incFormTitle').textContent = 'Add New Increment';
     document.getElementById('incFormIcon').className = 'fas fa-plus-circle';
-    document.getElementById('incSaveBtn').innerHTML = '<i class="fas fa-save"></i> सहेजें';
+    document.getElementById('incSaveBtn').innerHTML = '<i class="fas fa-save"></i> Save';
   }
   function editIncrement(idx){
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+    if(!adminMode){ toast('Admin login required','error'); return; }
     const t = data.increment[idx]; if(!t) return;
     populateEmpSelect('inc_empId', t.empId, false);
     document.getElementById('inc_date').value = t.date||'';
@@ -909,46 +910,46 @@ body.admin-mode .admin-hide{display:none;}
     document.getElementById('inc_orderNo').value = t.orderNo||'';
     document.getElementById('inc_remark').value = t.remark||'';
     editState.increment = idx;
-    document.getElementById('incFormTitle').textContent = 'वेतन वृद्धि संपादित करें';
+    document.getElementById('incFormTitle').textContent = 'Edit Increment';
     document.getElementById('incFormIcon').className = 'fas fa-edit';
-    document.getElementById('incSaveBtn').innerHTML = '<i class="fas fa-pen"></i> अपडेट करें';
+    document.getElementById('incSaveBtn').innerHTML = '<i class="fas fa-pen"></i> Update';
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function delIncrement(idx){
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
-    if(!confirm('हटाएं?')) return;
+    if(!adminMode){ toast('Admin login required','error'); return; }
+    if(!confirm('Delete?')) return;
     data.increment.splice(idx,1); save('increment'); renderIncrement();
     if(editState.increment===idx) clearIncForm(); else if(editState.increment>idx) editState.increment--;
-    toast('वेतन वृद्धि हटा दी गई');
+    toast('Increment deleted');
   }
   document.getElementById('incSaveBtn').addEventListener('click', ()=>{
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+    if(!adminMode){ toast('Admin login required','error'); return; }
     const d = getIncForm();
-    if(!d.empId){ toast('कर्मचारी चुनें','error'); return; }
-    if(editState.increment>=0){ data.increment[editState.increment] = d; toast('अपडेट हो गया'); }
-    else { data.increment.push(d); toast('वेतन वृद्धि जोड़ी गई'); }
+    if(!d.empId){ toast('Select an employee','error'); return; }
+    if(editState.increment>=0){ data.increment[editState.increment] = d; toast('Updated'); }
+    else { data.increment.push(d); toast('Increment added'); }
     save('increment'); renderIncrement(); clearIncForm();
   });
   document.getElementById('incCancelBtn').addEventListener('click', clearIncForm);
 
   document.getElementById('incExcelBtn').addEventListener('click', ()=>{
-    if(!data.increment.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','कर्मचारी','तिथि','पुराना वेतन','नया वेतन','वृद्धि','आदेश संख्या','टिप्पणी'];
+    if(!data.increment.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Employee','Date','Old Pay','New Pay','Increment','Order No.','Remark'];
     const rows = data.increment.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', t.date, t.oldPay, t.newPay, t.amount, t.orderNo, t.remark]; });
-    downloadExcel('increments.xlsx', header, rows); toast('Excel डाउनलोड हो गई');
+    downloadExcel('increments.xlsx', header, rows); toast('Excel downloaded');
   });
   document.getElementById('incWordBtn').addEventListener('click', ()=>{
-    if(!data.increment.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','कर्मचारी','तिथि','पुराना वेतन','नया वेतन','वृद्धि','आदेश संख्या','टिप्पणी'];
+    if(!data.increment.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Employee','Date','Old Pay','New Pay','Increment','Order No.','Remark'];
     const rows = data.increment.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', t.date, t.oldPay, t.newPay, t.amount, t.orderNo, t.remark]; });
-    downloadWord('increments.doc', 'वेतन वृद्धि सूची (Increment List)', header, rows);
+    downloadWord('increments.doc', 'Increment List', header, rows);
   });
 
   // ================== PUNISHMENT ==================
   function renderPunishment(){
     populateEmpSelect('pun_empId', editState.punishment>=0 ? data.punishment[editState.punishment]?.empId : undefined, false);
     const body = document.getElementById('punBody');
-    if(!data.punishment.length){ body.innerHTML = `<tr class="empty-row"><td colspan="8">कोई दंड रिकॉर्ड नहीं</td></tr>`; return; }
+    if(!data.punishment.length){ body.innerHTML = `<tr class="empty-row"><td colspan="8">No punishment records</td></tr>`; return; }
     body.innerHTML = data.punishment.map((t,i)=>{
       const emp = data.employee[t.empId];
       return `<tr>
@@ -961,7 +962,7 @@ body.admin-mode .admin-hide{display:none;}
     }).join('');
     body.querySelectorAll('i[data-act]').forEach(ic=>{
       ic.addEventListener('click', ev=>{
-        if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+        if(!adminMode){ toast('Admin login required','error'); return; }
         const act = ic.dataset.act, idx = parseInt(ic.dataset.idx);
         if(act==='edit') editPunishment(idx);
         if(act==='del') delPunishment(idx);
@@ -975,12 +976,12 @@ body.admin-mode .admin-hide{display:none;}
     ['pun_empId','pun_date','pun_detail','pun_orderNo','pun_remark'].forEach(id=>document.getElementById(id).value='');
     document.getElementById('pun_type').value = 'चेतावनी';
     editState.punishment = -1;
-    document.getElementById('punFormTitle').textContent = 'नया दंड जोड़ें';
+    document.getElementById('punFormTitle').textContent = 'Add New Punishment';
     document.getElementById('punFormIcon').className = 'fas fa-plus-circle';
-    document.getElementById('punSaveBtn').innerHTML = '<i class="fas fa-save"></i> सहेजें';
+    document.getElementById('punSaveBtn').innerHTML = '<i class="fas fa-save"></i> Save';
   }
   function editPunishment(idx){
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+    if(!adminMode){ toast('Admin login required','error'); return; }
     const t = data.punishment[idx]; if(!t) return;
     populateEmpSelect('pun_empId', t.empId, false);
     document.getElementById('pun_date').value = t.date||'';
@@ -989,39 +990,39 @@ body.admin-mode .admin-hide{display:none;}
     document.getElementById('pun_orderNo').value = t.orderNo||'';
     document.getElementById('pun_remark').value = t.remark||'';
     editState.punishment = idx;
-    document.getElementById('punFormTitle').textContent = 'दंड संपादित करें';
+    document.getElementById('punFormTitle').textContent = 'Edit Punishment';
     document.getElementById('punFormIcon').className = 'fas fa-edit';
-    document.getElementById('punSaveBtn').innerHTML = '<i class="fas fa-pen"></i> अपडेट करें';
+    document.getElementById('punSaveBtn').innerHTML = '<i class="fas fa-pen"></i> Update';
     window.scrollTo({top:0,behavior:'smooth'});
   }
   function delPunishment(idx){
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
-    if(!confirm('हटाएं?')) return;
+    if(!adminMode){ toast('Admin login required','error'); return; }
+    if(!confirm('Delete?')) return;
     data.punishment.splice(idx,1); save('punishment'); renderPunishment();
     if(editState.punishment===idx) clearPunForm(); else if(editState.punishment>idx) editState.punishment--;
-    toast('दंड हटा दिया गया');
+    toast('Punishment deleted');
   }
   document.getElementById('punSaveBtn').addEventListener('click', ()=>{
-    if(!adminMode){ toast('एडमिन लॉगिन करें','error'); return; }
+    if(!adminMode){ toast('Admin login required','error'); return; }
     const d = getPunForm();
-    if(!d.empId){ toast('कर्मचारी चुनें','error'); return; }
-    if(editState.punishment>=0){ data.punishment[editState.punishment] = d; toast('अपडेट हो गया'); }
-    else { data.punishment.push(d); toast('दंड जोड़ा गया'); }
+    if(!d.empId){ toast('Select an employee','error'); return; }
+    if(editState.punishment>=0){ data.punishment[editState.punishment] = d; toast('Updated'); }
+    else { data.punishment.push(d); toast('Punishment added'); }
     save('punishment'); renderPunishment(); clearPunForm();
   });
   document.getElementById('punCancelBtn').addEventListener('click', clearPunForm);
 
   document.getElementById('punExcelBtn').addEventListener('click', ()=>{
-    if(!data.punishment.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','कर्मचारी','तिथि','प्रकार','विवरण','आदेश संख्या','टिप्पणी'];
+    if(!data.punishment.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Employee','Date','Type','Details','Order No.','Remark'];
     const rows = data.punishment.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', t.date, t.type, t.detail, t.orderNo, t.remark]; });
-    downloadExcel('punishments.xlsx', header, rows); toast('Excel डाउनलोड हो गई');
+    downloadExcel('punishments.xlsx', header, rows); toast('Excel downloaded');
   });
   document.getElementById('punWordBtn').addEventListener('click', ()=>{
-    if(!data.punishment.length){ toast('कोई डेटा नहीं','error'); return; }
-    const header = ['क्रमांक','कर्मचारी','तिथि','प्रकार','विवरण','आदेश संख्या','टिप्पणी'];
+    if(!data.punishment.length){ toast('No data','error'); return; }
+    const header = ['Sr.','Employee','Date','Type','Details','Order No.','Remark'];
     const rows = data.punishment.map((t,i)=>{ const e=data.employee[t.empId]; return [i+1, e?e.name:'', t.date, t.type, t.detail, t.orderNo, t.remark]; });
-    downloadWord('punishments.doc', 'दंड सूची (Punishment List)', header, rows);
+    downloadWord('punishments.doc', 'Punishment List', header, rows);
   });
 
   // ================== ADMIN LOGIN ==================
@@ -1034,9 +1035,9 @@ body.admin-mode .admin-hide{display:none;}
       document.getElementById('adminLoginMsg').textContent = '';
       renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment();
       initAddEmpForm();
-      toast('एडमिन लॉगिन सफल');
+      toast('Admin login successful');
     } else {
-      document.getElementById('adminLoginMsg').textContent = 'गलत पासवर्ड!';
+      document.getElementById('adminLoginMsg').textContent = 'Wrong password!';
     }
   }
   document.getElementById('adminLoginBtn').addEventListener('click', doAdminLogin);
@@ -1048,7 +1049,7 @@ body.admin-mode .admin-hide{display:none;}
     applyAdminModeUI();
     clearAddForm(); clearTransferForm(); clearIncForm(); clearPunForm();
     renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment();
-    toast('एडमिन लॉगआउट हो गया');
+    toast('Admin logged out');
   }
   document.getElementById('adminLogoutBtn').addEventListener('click', doAdminLogout);
 
@@ -1074,12 +1075,12 @@ body.admin-mode .admin-hide{display:none;}
     const tbody = document.getElementById('adminBody');
     const list = data[key];
     if(!list.length){
-      thead.innerHTML = '<tr><th>डेटा</th></tr>';
-      tbody.innerHTML = '<tr class="empty-row"><td>इस पेज में कोई डेटा नहीं</td></tr>';
+      thead.innerHTML = '<tr><th>Data</th></tr>';
+      tbody.innerHTML = '<tr class="empty-row"><td>No data in this page</td></tr>';
       return;
     }
     const cols = Object.keys(list[0]);
-    thead.innerHTML = '<tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '<th>कार्रवाई</th></tr>';
+    thead.innerHTML = '<tr>' + cols.map(c=>`<th>${c}</th>`).join('') + '<th>Action</th></tr>';
     tbody.innerHTML = list.map((item, idx)=>{
       const emp = (key!=='employee' && item.empId!==undefined) ? data.employee[item.empId] : null;
       return '<tr>' + cols.map(c=>{
@@ -1110,19 +1111,19 @@ body.admin-mode .admin-hide{display:none;}
     }, 100);
   }
   function adminDeleteItem(key, idx){
-    if(!confirm('इस आइटम को हटाएं?')) return;
+    if(!confirm('Delete this item?')) return;
     data[key].splice(idx,1);
     save(key);
     renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment();
-    toast('आइटम हटा दिया गया');
+    toast('Item deleted');
   }
 
   document.getElementById('adminClearSelectedBtn').addEventListener('click', ()=>{
-    if(!confirm(`"${adminSelectedPage}" पेज का सारा डेटा हटाएं?`)) return;
+    if(!confirm(`Clear all data of "${adminSelectedPage}" page?`)) return;
     data[adminSelectedPage] = [];
     save(adminSelectedPage);
     renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment();
-    toast('डेटा हटा दिया गया');
+    toast('Data cleared');
   });
 
   document.getElementById('adminBackupBtn').addEventListener('click', ()=>{
@@ -1131,7 +1132,7 @@ body.admin-mode .admin-hide{display:none;}
     a.href = URL.createObjectURL(blob);
     a.download = `data-management-backup-${new Date().toISOString().slice(0,10)}.json`;
     a.click();
-    toast('बैकअप डाउनलोड हो गया');
+    toast('Backup downloaded');
   });
   document.getElementById('adminRestoreBtn').addEventListener('click', ()=>document.getElementById('adminRestoreInput').click());
   document.getElementById('adminRestoreInput').addEventListener('change', e=>{
@@ -1144,17 +1145,17 @@ body.admin-mode .admin-hide{display:none;}
         Object.keys(KEYS).forEach(k=>{ if(Array.isArray(obj[k])) data[k] = obj[k]; });
         saveAll();
         renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment();
-        toast('बैकअप रिस्टोर हो गया');
-      }catch(err){ toast('गलत बैकअप फ़ाइल','error'); }
+        toast('Backup restored');
+      }catch(err){ toast('Invalid backup file','error'); }
     };
     reader.readAsText(f);
     e.target.value = '';
   });
   document.getElementById('adminResetAllBtn').addEventListener('click', ()=>{
-    if(!confirm('⚠️ सारा डेटा (सभी पेज) हटाएं? यह पूर्ववत नहीं होगा।')) return;
+    if(!confirm('⚠️ Delete ALL data (all pages)? This cannot be undone.')) return;
     Object.keys(KEYS).forEach(k=>{ data[k] = []; save(k); });
     renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment();
-    toast('सब कुछ रीसेट हो गया');
+    toast('Everything reset');
   });
 
   // ================== THEME + PRINT ==================
