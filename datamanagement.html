@@ -156,14 +156,17 @@ body.admin-mode .admin-only{display:block;}
 body.admin-mode .admin-hide{display:none;}
 #addEmpCard{display:block;}
 
-.col-mgr-table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:600px;}
+.col-mgr-table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:700px;}
 .col-mgr-table th{background:var(--th);padding:.55rem .6rem;border-bottom:2px solid var(--border);text-align:left;}
-.col-mgr-table td{padding:.45rem .6rem;border-bottom:1px solid var(--border);}
+.col-mgr-table td{padding:.45rem .6rem;border-bottom:1px solid var(--border);vertical-align:middle;}
 .col-mgr-table input,.col-mgr-table select{padding:.4rem .6rem;border:1.5px solid var(--border);border-radius:8px;background:var(--input);color:var(--text);font-size:.8rem;width:100%;outline:none;}
 .col-mgr-table input:focus,.col-mgr-table select:focus{border-color:var(--primary);}
 .col-mgr-table code{font-family:Consolas,Monaco,monospace;font-size:.78rem;color:var(--primary);}
+.order-btns{display:flex;gap:.25rem;}
+.order-btns button{border:1px solid var(--border);background:var(--card);color:var(--text);width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:.7rem;display:inline-flex;align-items:center;justify-content:center;}
+.order-btns button:hover:not(:disabled){background:var(--hover);}
+.order-btns button:disabled{opacity:.3;cursor:not-allowed;}
 
-/* Category options chips */
 .cat-list{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem;}
 .cat-chip{display:inline-flex;align-items:center;gap:.4rem;background:var(--input);border:1.5px solid var(--border);border-radius:20px;padding:.35rem .8rem;font-size:.85rem;font-family:'Devlys010','Noto Sans Devanagari','Mangal',sans-serif;}
 .cat-chip i{cursor:pointer;color:var(--danger);font-size:.8rem;}
@@ -463,11 +466,11 @@ body.admin-mode .admin-hide{display:none;}
           <div class="summary-card"><span class="label">Deputations</span><span class="value" id="adDep">0</span></div>
         </div>
 
-        <!-- ===== NEW: CATEGORY OPTIONS MANAGER ===== -->
+        <!-- CATEGORY OPTIONS MANAGER -->
         <div class="card">
           <h3><i class="fas fa-list-ul"></i> Manage CATEGORY Dropdown Options (Add / Remove)</h3>
           <p style="font-size:.83rem;color:var(--muted);margin-bottom:.7rem;">
-            यहाँ से Add Employee फ़ॉर्म के CATEGORY ड्रॉपडाउन में अपनी पसंद की कैटेगरी जोड़ें या हटाएं। बदलाव तुरंत लागू होंगे।
+            यहाँ से Add Employee फ़ॉर्म के CATEGORY ड्रॉपडाउन में अपनी पसंद की कैटेगरी जोड़ें या हटाएं।
           </p>
           <div class="cat-list" id="catChipList"></div>
           <div class="form-grid" style="margin-bottom:.6rem;">
@@ -479,12 +482,24 @@ body.admin-mode .admin-hide{display:none;}
           </div>
         </div>
 
+        <!-- COLUMN MANAGER with UP/DOWN ORDER -->
         <div class="card">
-          <h3><i class="fas fa-columns"></i> Manage Employee Form Columns (Edit / Update / Add / Remove)</h3>
-          <p style="font-size:.83rem;color:var(--muted);margin-bottom:.7rem;">Change any column's Label or Placeholder, add a new custom column, or remove it.</p>
+          <h3><i class="fas fa-columns"></i> Manage Employee Form Columns (Order / Edit / Add / Remove)</h3>
+          <p style="font-size:.83rem;color:var(--muted);margin-bottom:.7rem;">
+            ▲▼ बटन से किसी भी फ़ील्ड (जैसे S.No., Name, Category) का क्रम ऊपर-नीचे बदलें। Label/Placeholder भी बदल सकते हैं, नया कॉलम जोड़/हटा सकते हैं। बदलाव तुरंत लागू होंगे।
+          </p>
           <div class="table-wrap" style="margin-bottom:.8rem;">
             <table class="col-mgr-table" id="colMgrTable">
-              <thead><tr><th style="width:30px;">#</th><th>Field Key</th><th>Label (Column Name)</th><th>Placeholder / Default</th><th>Type</th><th style="width:80px;">Action</th></tr></thead>
+              <thead>
+                <tr>
+                  <th style="width:70px;">Order</th>
+                  <th>Field Key</th>
+                  <th>Label (Column Name)</th>
+                  <th>Placeholder / Default</th>
+                  <th>Type</th>
+                  <th style="width:80px;">Remove</th>
+                </tr>
+              </thead>
               <tbody id="colMgrBody"></tbody>
             </table>
           </div>
@@ -497,8 +512,8 @@ body.admin-mode .admin-hide{display:none;}
           </div>
           <div class="form-actions" style="margin-top:.2rem;">
             <button class="btn btn-success" id="addColBtn"><i class="fas fa-plus"></i> Add Column</button>
-            <button class="btn btn-primary" id="saveColsBtn"><i class="fas fa-save"></i> Save All Column Changes</button>
-            <button class="btn btn-outline" id="resetColsBtn"><i class="fas fa-undo"></i> Reset Labels to Default</button>
+            <button class="btn btn-primary" id="saveColsBtn"><i class="fas fa-save"></i> Save Order &amp; Changes</button>
+            <button class="btn btn-outline" id="resetColsBtn"><i class="fas fa-undo"></i> Reset Order &amp; Labels</button>
           </div>
         </div>
 
@@ -532,7 +547,7 @@ body.admin-mode .admin-hide{display:none;}
             <button class="btn" id="adminRestoreBtn"><i class="fas fa-upload"></i> Restore</button>
             <button class="btn btn-danger" id="adminResetAllBtn"><i class="fas fa-bomb"></i> Reset Everything</button>
           </div>
-          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem;">Backup file contains data of all pages + column settings + category options.</p>
+          <p style="font-size:.78rem;color:var(--muted);margin-top:.8rem;">Backup file contains data of all pages + column order + labels + category options.</p>
         </div>
 
         <div class="card">
@@ -580,12 +595,14 @@ body.admin-mode .admin-hide{display:none;}
   const KEYS = {
     employee:'dm_employees', transfer:'dm_transfers', increment:'dm_increments',
     punishment:'dm_punishments', attachment:'dm_attachments', deputation:'dm_deputations',
-    customCols:'dm_custom_cols', baseColsMeta:'dm_base_cols_meta', categoryOptions:'dm_category_options'
+    customCols:'dm_custom_cols', baseColsMeta:'dm_base_cols_meta', categoryOptions:'dm_category_options',
+    columnOrder:'dm_column_order'
   };
   let data = { employee:[], transfer:[], increment:[], punishment:[], attachment:[], deputation:[] };
   let customCols = [];
   let baseColsMeta = {};
   let categoryOptions = [];
+  let columnOrder = []; // array of field keys in desired order
   let editState = { employee:-1, transfer:-1, increment:-1, punishment:-1, attachment:-1, deputation:-1 };
   let pageState = { employee:1, transfer:1, increment:1, punishment:1, attachment:1, deputation:1 };
   const PAGE_SIZE = 8;
@@ -598,7 +615,7 @@ body.admin-mode .admin-hide{display:none;}
     {key:'name', label:'Name *', type:'text', placeholder:'Full name'},
     {key:'father', label:"Father's Name", type:'text', placeholder:"Father's name"},
     {key:'designation', label:'Post / Belt No.', type:'text', placeholder:'e.g. Assistant Commandant / Belt-101'},
-    {key:'category', label:'Category', type:'select', options:null, default:null}, // options come from categoryOptions
+    {key:'category', label:'Category', type:'select', options:null, default:null},
     {key:'class', label:'Class', type:'text', placeholder:'Class'},
     {key:'district', label:'Home District', type:'text', placeholder:'District'},
     {key:'dob', label:'Date of Birth', type:'date'},
@@ -628,13 +645,25 @@ body.admin-mode .admin-hide{display:none;}
       return out;
     });
   }
-  function allEmpFields(){
-    return getBaseFields().concat(customCols.map(c=>({key:c.key, label:c.label, type:c.type, placeholder:c.placeholder||'', custom:true})));
+
+  // Build ordered list of all fields (base + custom) according to columnOrder
+  function orderedAllFields(){
+    const base = getBaseFields();
+    const allMap = {};
+    base.forEach(f=>allMap[f.key] = {...f, isCustom:false});
+    customCols.forEach(c=>allMap[c.key] = {key:c.key, label:c.label, type:c.type, placeholder:c.placeholder||'', custom:true, isCustom:true});
+    // Ensure columnOrder contains all keys (add missing at end)
+    const keys = Object.keys(allMap);
+    const ordered = [];
+    columnOrder.forEach(k=>{ if(allMap[k]){ ordered.push(allMap[k]); } });
+    keys.forEach(k=>{ if(!columnOrder.includes(k)) ordered.push(allMap[k]); });
+    return ordered;
   }
+  function allEmpFields(){ return orderedAllFields(); }
 
   function loadAll(){
     Object.keys(KEYS).forEach(k=>{
-      if(['customCols','baseColsMeta','categoryOptions'].includes(k)) return;
+      if(['customCols','baseColsMeta','categoryOptions','columnOrder'].includes(k)) return;
       try{ const s = localStorage.getItem(KEYS[k]); data[k] = s ? JSON.parse(s) : []; }catch(e){ data[k] = []; }
     });
     try{ const s = localStorage.getItem(KEYS.customCols); customCols = s ? JSON.parse(s) : []; }catch(e){ customCols = []; }
@@ -644,6 +673,25 @@ body.admin-mode .admin-hide{display:none;}
       categoryOptions = s ? JSON.parse(s) : DEFAULT_CATEGORIES.slice();
       if(!Array.isArray(categoryOptions) || !categoryOptions.length) categoryOptions = DEFAULT_CATEGORIES.slice();
     }catch(e){ categoryOptions = DEFAULT_CATEGORIES.slice(); }
+    try{
+      const s = localStorage.getItem(KEYS.columnOrder);
+      columnOrder = s ? JSON.parse(s) : [];
+      if(!Array.isArray(columnOrder)) columnOrder = [];
+    }catch(e){ columnOrder = []; }
+
+    // Ensure default base order present
+    const allKeysNow = defaultBaseFields.map(f=>f.key).concat(customCols.map(c=>c.key));
+    if(!columnOrder.length){
+      columnOrder = defaultBaseFields.map(f=>f.key).concat(customCols.map(c=>c.key));
+      saveColumnOrder();
+    } else {
+      // add any missing new keys at end
+      let changed = false;
+      allKeysNow.forEach(k=>{ if(!columnOrder.includes(k)){ columnOrder.push(k); changed = true; } });
+      // remove stale keys
+      columnOrder = columnOrder.filter(k=>allKeysNow.includes(k));
+      if(changed) saveColumnOrder();
+    }
 
     data.employee = data.employee.map(e=>{
       const obj = {};
@@ -664,7 +712,8 @@ body.admin-mode .admin-hide{display:none;}
   function saveCustomCols(){ localStorage.setItem(KEYS.customCols, JSON.stringify(customCols)); }
   function saveBaseMeta(){ localStorage.setItem(KEYS.baseColsMeta, JSON.stringify(baseColsMeta)); }
   function saveCategoryOptions(){ localStorage.setItem(KEYS.categoryOptions, JSON.stringify(categoryOptions)); }
-  function saveAll(){ Object.keys(data).forEach(save); saveCustomCols(); saveBaseMeta(); saveCategoryOptions(); }
+  function saveColumnOrder(){ localStorage.setItem(KEYS.columnOrder, JSON.stringify(columnOrder)); }
+  function saveAll(){ Object.keys(data).forEach(save); saveCustomCols(); saveBaseMeta(); saveCategoryOptions(); saveColumnOrder(); }
 
   function getInactiveEmpIds(){
     const set = new Set();
@@ -1605,27 +1654,50 @@ body.admin-mode .admin-hide{display:none;}
     downloadWord('deputations.doc', 'Deputation List', header, rows);
   });
 
-  // ===== COLUMN MANAGER =====
+  // ===== COLUMN MANAGER (with UP/DOWN order) =====
   function renderColMgr(){
     const body = document.getElementById('colMgrBody');
-    const baseFields = getBaseFields();
-    const all = baseFields.map(f=>({...f, isCustom:false})).concat(customCols.map(c=>({...c, isCustom:true})));
+    const all = orderedAllFields().map(f=>({...f, isCustom: !!f.custom}));
     body.innerHTML = all.map((f, i)=>{
       return `<tr data-key="${f.key}" data-custom="${f.isCustom}">
-        <td>${i+1}</td>
+        <td>
+          <div class="order-btns">
+            <button type="button" data-move="up" data-idx="${i}" ${i===0?'disabled':''} title="Move Up"><i class="fas fa-chevron-up"></i></button>
+            <button type="button" data-move="down" data-idx="${i}" ${i===all.length-1?'disabled':''} title="Move Down"><i class="fas fa-chevron-down"></i></button>
+          </div>
+        </td>
         <td><code>${f.key}</code></td>
         <td><input type="text" class="col-label-input" value="${(f.label||'').replace(/"/g,'&quot;')}"></td>
         <td><input type="text" class="col-ph-input" value="${(f.placeholder||'').replace(/"/g,'&quot;')}" placeholder="${f.type==='select'?'—':''}"></td>
         <td>${f.type}${f.isCustom?' <span style="color:var(--success);font-size:.7rem;">(custom)</span>':''}</td>
-        <td>${f.isCustom ? `<button type="button" class="btn btn-danger btn-sm" data-del-key="${f.key}"><i class="fas fa-trash-alt"></i></button>` : '<span style="font-size:.72rem;color:var(--muted);">Base field</span>'}</td>
+        <td>${f.isCustom ? `<button type="button" class="btn btn-danger btn-sm" data-del-key="${f.key}"><i class="fas fa-trash-alt"></i></button>` : '<span style="font-size:.72rem;color:var(--muted);">Base</span>'}</td>
       </tr>`;
     }).join('');
+
+    // move buttons
+    body.querySelectorAll('button[data-move]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const idx = parseInt(btn.dataset.idx);
+        const dir = btn.dataset.move;
+        if(dir==='up' && idx>0){
+          [columnOrder[idx-1], columnOrder[idx]] = [columnOrder[idx], columnOrder[idx-1]];
+        } else if(dir==='down' && idx<columnOrder.length-1){
+          [columnOrder[idx+1], columnOrder[idx]] = [columnOrder[idx], columnOrder[idx+1]];
+        }
+        saveColumnOrder();
+        renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee();
+        toast('Order changed — saved');
+      });
+    });
+
+    // remove custom
     body.querySelectorAll('button[data-del-key]').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const key = btn.dataset.delKey;
         if(!confirm(`Remove custom column "${key}"?`)) return;
         customCols = customCols.filter(c=>c.key!==key);
-        saveCustomCols();
+        columnOrder = columnOrder.filter(k=>k!==key);
+        saveCustomCols(); saveColumnOrder();
         renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee();
         toast('Column removed');
       });
@@ -1647,20 +1719,21 @@ body.admin-mode .admin-hide{display:none;}
         baseColsMeta[key].placeholder = ph;
       }
     });
-    saveBaseMeta(); saveCustomCols();
+    saveBaseMeta(); saveCustomCols(); saveColumnOrder();
     renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee();
     renderTransfer(); renderIncrement(); renderPunishment(); renderAttachment(); renderDeputation();
-    toast('Column labels & placeholders updated');
+    toast('Column order, labels & placeholders updated');
   }
 
   document.getElementById('saveColsBtn').addEventListener('click', applyColumnChanges);
 
   document.getElementById('resetColsBtn').addEventListener('click', ()=>{
-    if(!confirm('Reset all base column labels/placeholders to default? Custom columns will remain.')) return;
+    if(!confirm('Reset column order and base labels/placeholders to default? Custom columns will remain.')) return;
     baseColsMeta = {};
-    saveBaseMeta();
+    columnOrder = defaultBaseFields.map(f=>f.key).concat(customCols.map(c=>c.key));
+    saveBaseMeta(); saveColumnOrder();
     renderColMgr(); renderAddEmpForm(); initAddEmpForm(); renderEmployee();
-    toast('Base labels reset to default');
+    toast('Order & labels reset to default');
   });
 
   document.getElementById('addColBtn').addEventListener('click', ()=>{
@@ -1673,7 +1746,8 @@ body.admin-mode .admin-hide{display:none;}
     const existingKeys = allEmpFields().map(f=>f.key);
     if(existingKeys.includes(key)){ toast('Field key already exists','error'); return; }
     customCols.push({label, key, type, placeholder:ph});
-    saveCustomCols();
+    if(!columnOrder.includes(key)) columnOrder.push(key);
+    saveCustomCols(); saveColumnOrder();
     data.employee = data.employee.map(e=>{ if(!(key in e)) e[key] = ''; return e; });
     save('employee');
     document.getElementById('newColLabel').value = '';
@@ -1784,7 +1858,7 @@ body.admin-mode .admin-hide{display:none;}
   });
 
   document.getElementById('adminBackupBtn').addEventListener('click', ()=>{
-    const payload = { data, customCols, baseColsMeta, categoryOptions };
+    const payload = { data, customCols, baseColsMeta, categoryOptions, columnOrder };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1801,12 +1875,13 @@ body.admin-mode .admin-hide{display:none;}
         const obj = JSON.parse(ev.target.result);
         if(typeof obj !== 'object') throw new Error('invalid');
         if(obj.data && typeof obj.data === 'object'){
-          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions'].includes(k) && Array.isArray(obj.data[k])) data[k] = obj.data[k]; });
+          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions','columnOrder'].includes(k) && Array.isArray(obj.data[k])) data[k] = obj.data[k]; });
           if(Array.isArray(obj.customCols)) customCols = obj.customCols;
           if(obj.baseColsMeta && typeof obj.baseColsMeta === 'object') baseColsMeta = obj.baseColsMeta;
           if(Array.isArray(obj.categoryOptions) && obj.categoryOptions.length) categoryOptions = obj.categoryOptions;
+          if(Array.isArray(obj.columnOrder)) columnOrder = obj.columnOrder;
         } else {
-          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions'].includes(k) && Array.isArray(obj[k])) data[k] = obj[k]; });
+          Object.keys(KEYS).forEach(k=>{ if(!['customCols','baseColsMeta','categoryOptions','columnOrder'].includes(k) && Array.isArray(obj[k])) data[k] = obj[k]; });
         }
         saveAll();
         renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment(); renderAttachment(); renderDeputation();
@@ -1819,11 +1894,12 @@ body.admin-mode .admin-hide{display:none;}
     e.target.value = '';
   });
   document.getElementById('adminResetAllBtn').addEventListener('click', ()=>{
-    if(!confirm('⚠️ Delete ALL data (all pages), custom columns, label settings and category options? This cannot be undone.')) return;
+    if(!confirm('⚠️ Delete ALL data (all pages), custom columns, order, labels and category options? This cannot be undone.')) return;
     Object.keys(KEYS).forEach(k=>{
       if(k==='customCols'){ customCols = []; saveCustomCols(); }
       else if(k==='baseColsMeta'){ baseColsMeta = {}; saveBaseMeta(); }
       else if(k==='categoryOptions'){ categoryOptions = DEFAULT_CATEGORIES.slice(); saveCategoryOptions(); }
+      else if(k==='columnOrder'){ columnOrder = defaultBaseFields.map(f=>f.key); saveColumnOrder(); }
       else { data[k] = []; save(k); }
     });
     renderAdmin(); renderEmployee(); renderTransfer(); renderIncrement(); renderPunishment(); renderAttachment(); renderDeputation();
