@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>वेतन निर्धारण चेक लिस्ट - Admin Panel</title>
+<title>वेतन निर्धारण चेक लिस्ट</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -43,19 +43,41 @@
   .btn-logout:hover { background:#3f2b50; }
   .btn-excel { background:#1d6f42; color:#fff; }
   .btn-excel:hover { background:#14532d; }
+  .btn-admin { background:#2d5182; color:#fff; }
+  .btn-admin:hover { background:#1a3e6f; }
 
-  .login-wrap {
-    max-width:400px; width:100%; margin:40px auto; background:#fff;
-    border-radius:16px; padding:32px; box-shadow:0 12px 30px rgba(0,0,0,.15);
-    text-align:center;
+  /* Admin login modal */
+  .modal {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    background:rgba(0,0,0,.55); display:none; justify-content:center;
+    align-items:center; z-index:1000; padding:20px;
   }
-  .login-wrap h2 { color:#1a3e6f; margin-bottom:18px; font-size:1.3rem; }
-  .login-wrap input {
+  .modal.show { display:flex; }
+  .modal-box {
+    background:#fff; border-radius:14px; padding:24px; max-width:750px;
+    width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,.3);
+  }
+  .modal-box.small { max-width:400px; }
+  .modal-box h3 { color:#1a3e6f; margin-bottom:10px; }
+  .modal-box input[type="text"], .modal-box input[type="password"] {
     width:100%; padding:10px 14px; border:1px solid #c5d0dd; border-radius:8px;
-    font-size:.9rem; margin-bottom:12px; font-family:inherit;
+    font-size:.9rem; margin-bottom:10px; font-family:inherit;
   }
-  .login-wrap .btn { width:100%; justify-content:center; padding:10px; }
-  .login-err { color:#a33; font-size:.8rem; margin-top:8px; }
+  .modal-box textarea {
+    width:100%; height:180px; border:1px solid #c5d0dd; border-radius:8px;
+    padding:10px; font-family:monospace; font-size:.78rem; resize:vertical;
+  }
+  .modal-box .hint { font-size:.75rem; color:#4b5f75; margin-bottom:8px; line-height:1.6; }
+  .modal-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .modal-err { color:#a33; font-size:.8rem; margin-top:6px; }
+  .file-drop {
+    border:2px dashed #7ba87b; border-radius:10px; padding:24px; text-align:center;
+    background:#f4faf4; margin-bottom:10px; cursor:pointer;
+  }
+  .file-drop:hover { background:#e6f4e6; }
+  .file-drop input { display:none; }
+  .file-drop .icon { font-size:2rem; }
+  .file-drop .txt { font-size:.85rem; color:#0a4b2b; font-weight:600; margin-top:4px; }
 
   .a4-sheet {
     max-width:1100px; width:100%; background:#fff; padding:28px 34px 34px;
@@ -142,7 +164,6 @@
 
   .status-bar { margin-top:14px; text-align:center; font-size:.78rem; color:#4b5f75; border-top:1px solid #dfe6ef; padding-top:8px; }
 
-  /* Employee list */
   .emp-list-wrap {
     max-width:1100px; width:100%; background:#fff; border-radius:12px;
     box-shadow:0 6px 18px rgba(0,0,0,.12); margin:18px auto; padding:16px 22px;
@@ -159,33 +180,6 @@
   .emp-chip.active { background:#1a3e6f; color:#fff; border-color:#1a3e6f; }
   .emp-chip .del { font-size:.7rem; color:#a33; margin-left:4px; }
   .emp-chip .del:hover { color:#d00; }
-
-  /* Modals */
-  .modal {
-    position:fixed; top:0; left:0; width:100%; height:100%;
-    background:rgba(0,0,0,.5); display:none; justify-content:center;
-    align-items:center; z-index:1000; padding:20px;
-  }
-  .modal.show { display:flex; }
-  .modal-box {
-    background:#fff; border-radius:14px; padding:24px; max-width:750px;
-    width:100%; max-height:90vh; overflow-y:auto; box-shadow:0 20px 50px rgba(0,0,0,.3);
-  }
-  .modal-box h3 { color:#1a3e6f; margin-bottom:10px; }
-  .modal-box textarea {
-    width:100%; height:180px; border:1px solid #c5d0dd; border-radius:8px;
-    padding:10px; font-family:monospace; font-size:.78rem; resize:vertical;
-  }
-  .modal-box .hint { font-size:.75rem; color:#4b5f75; margin-bottom:8px; line-height:1.6; }
-  .modal-actions { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
-  .file-drop {
-    border:2px dashed #7ba87b; border-radius:10px; padding:24px; text-align:center;
-    background:#f4faf4; margin-bottom:10px; cursor:pointer;
-  }
-  .file-drop:hover { background:#e6f4e6; }
-  .file-drop input { display:none; }
-  .file-drop .icon { font-size:2rem; }
-  .file-drop .txt { font-size:.85rem; color:#0a4b2b; font-weight:600; margin-top:4px; }
 
   @page { size: A4 portrait; margin: 10mm; }
   @media print {
@@ -221,36 +215,27 @@
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="loginScreen" class="login-wrap">
-  <h2>🔐 Admin Login</h2>
-  <input type="text" id="loginUser" placeholder="Username" autocomplete="off">
-  <input type="password" id="loginPass" placeholder="Password" autocomplete="off">
-  <button class="btn btn-save" onclick="doLogin()">लॉगिन करें</button>
-  <div class="login-err" id="loginErr"></div>
-  <div style="font-size:.72rem;color:#8a9eb5;margin-top:14px;">Default: admin / admin123</div>
-</div>
-
-<!-- MAIN APP -->
-<div id="appWrap" style="max-width:1100px;width:100%;display:none;">
+<!-- MAIN APP — opens directly, no login -->
+<div id="appWrap" style="max-width:1100px;width:100%;">
 
   <div class="admin-bar">
     <div class="brand">
-      🛠️ Admin Panel — वेतन निर्धारण चेक लिस्ट
-      <small>Excel Import • 7th CPC Auto Chart • ACP/MACP • Print / Word</small>
+      📄 वेतन निर्धारण चेक लिस्ट
+      <small>प्रिंट / MS Word डाउनलोड • 7th CPC Auto Chart</small>
     </div>
     <div class="admin-actions">
-      <button class="btn btn-edit" id="btnEdit" onclick="toggleEdit()">✏️ एडिट करें</button>
-      <button class="btn btn-save" id="btnSave" onclick="saveData()" style="display:none;">💾 सेव करें</button>
-      <button class="btn btn-word" onclick="downloadWord()">⬇️ MS Word</button>
       <button class="btn btn-print" onclick="window.print()">🖨️ प्रिंट (A4)</button>
-      <button class="btn btn-reset" onclick="resetForm()">🔄 रीसेट</button>
-      <button class="btn btn-logout" onclick="doLogout()">🚪 लॉगआउट</button>
+      <button class="btn btn-word" onclick="downloadWord()">⬇️ MS Word</button>
+      <button class="btn btn-admin" id="btnAdmin" onclick="openAdminLogin()">🔐 Admin</button>
+      <button class="btn btn-edit" id="btnEdit" onclick="toggleEdit()" style="display:none;">✏️ एडिट करें</button>
+      <button class="btn btn-save" id="btnSave" onclick="saveData()" style="display:none;">💾 सेव करें</button>
+      <button class="btn btn-reset" id="btnReset" onclick="resetForm()" style="display:none;">🔄 रीसेट</button>
+      <button class="btn btn-logout" id="btnLogout" onclick="doLogout()" style="display:none;">🚪 लॉगआउट</button>
     </div>
   </div>
 
-  <!-- EMPLOYEE LIST -->
-  <div class="emp-list-wrap">
+  <!-- Employee list (admin only) -->
+  <div class="emp-list-wrap" id="empListWrap" style="display:none;">
     <h3>📋 कर्मचारी सूची (क्लिक करें विवरण देखने हेतु)</h3>
     <div class="emp-list" id="empList"></div>
     <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
@@ -323,8 +308,8 @@
 
     <div class="salary-section">
       <h2>वेतन चार्ट (7th CPC + ACP/MACP स्वतः गणना)</h2>
-      <button class="btn-add-row" onclick="addSalaryRow()">➕ नई पंक्ति जोड़ें</button>
-      <button class="btn-add-row" onclick="autoGenerateChart()" style="background:#e0f0e0;border-color:#1f8a4c;color:#0a4b2b;">⚙️ ऑटो चार्ट (नियुक्ति दिनांक + ACP/MACP)</button>
+      <button class="btn-add-row" onclick="addSalaryRow()" id="btnAddRow" style="display:none;">➕ नई पंक्ति जोड़ें</button>
+      <button class="btn-add-row" onclick="autoGenerateChart()" id="btnAutoChart" style="display:none;background:#e0f0e0;border-color:#1f8a4c;color:#0a4b2b;">⚙️ ऑटो चार्ट (नियुक्ति दिनांक + ACP/MACP)</button>
       <table class="salary-table" id="salaryTable">
         <thead>
           <tr>
@@ -356,8 +341,23 @@
     </div>
 
     <div class="status-bar" id="statusBar">
-      📄 A4 पेज पर प्रिंट/डाउनलोड के लिए तैयार • एडिट करने हेतु "एडिट करें" बटन दबाएँ
+      📄 A4 पेज पर प्रिंट/डाउनलोड के लिए तैयार • एडिट करने हेतु "Admin" बटन दबाएँ
     </div>
+  </div>
+</div>
+
+<!-- ADMIN LOGIN MODAL -->
+<div class="modal" id="adminLoginModal">
+  <div class="modal-box small">
+    <h3>🔐 Admin Login</h3>
+    <input type="text" id="adminUser" placeholder="Username" autocomplete="off">
+    <input type="password" id="adminPass" placeholder="Password" autocomplete="off">
+    <div class="modal-actions">
+      <button class="btn btn-save" onclick="doAdminLogin()">लॉगिन करें</button>
+      <button class="btn btn-reset" onclick="closeAdminLogin()">रद्द करें</button>
+    </div>
+    <div class="modal-err" id="adminErr"></div>
+    <div style="font-size:.72rem;color:#8a9eb5;margin-top:14px;">Default: admin / admin123</div>
   </div>
 </div>
 
@@ -401,26 +401,61 @@
 
 <script>
 /* ============================================================
-   AUTH
+   AUTH — form opens without login, admin panel needs login
    ============================================================ */
 const USERS = { admin: 'admin123' };
-function doLogin() {
-  const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value.trim();
+let isAdmin = false;
+
+function openAdminLogin() {
+  document.getElementById('adminLoginModal').classList.add('show');
+  document.getElementById('adminUser').value = '';
+  document.getElementById('adminPass').value = '';
+  document.getElementById('adminErr').textContent = '';
+}
+function closeAdminLogin() {
+  document.getElementById('adminLoginModal').classList.remove('show');
+}
+function doAdminLogin() {
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value.trim();
   if (USERS[u] && USERS[u] === p) {
-    document.getElementById('loginScreen').style.display = 'none';
-    document.getElementById('appWrap').style.display = 'block';
+    isAdmin = true;
+    closeAdminLogin();
+    enableAdminUI();
     loadAllEmployees();
     renderEmpList();
     loadCurrentEmployee();
+    setStatus('🔓 Admin मोड चालू — कर्मचारी जोड़ें/एडिट करें');
   } else {
-    document.getElementById('loginErr').textContent = '❌ गलत यूजरनेम या पासवर्ड';
+    document.getElementById('adminErr').textContent = '❌ गलत यूजरनेम या पासवर्ड';
   }
 }
 function doLogout() {
-  document.getElementById('appWrap').style.display = 'none';
-  document.getElementById('loginScreen').style.display = 'block';
-  document.getElementById('loginPass').value = '';
+  isAdmin = false;
+  disableAdminUI();
+  setStatus('🔒 Admin मोड बंद — केवल व्यू/प्रिंट');
+}
+
+function enableAdminUI() {
+  document.getElementById('empListWrap').style.display = 'block';
+  document.getElementById('btnEdit').style.display = 'inline-flex';
+  document.getElementById('btnReset').style.display = 'inline-flex';
+  document.getElementById('btnLogout').style.display = 'inline-flex';
+  document.getElementById('btnAdmin').style.display = 'none';
+  document.getElementById('btnAddRow').style.display = 'inline-flex';
+  document.getElementById('btnAutoChart').style.display = 'inline-flex';
+}
+function disableAdminUI() {
+  document.getElementById('empListWrap').style.display = 'none';
+  document.getElementById('btnEdit').style.display = 'none';
+  document.getElementById('btnSave').style.display = 'none';
+  document.getElementById('btnReset').style.display = 'none';
+  document.getElementById('btnLogout').style.display = 'none';
+  document.getElementById('btnAdmin').style.display = 'inline-flex';
+  document.getElementById('btnAddRow').style.display = 'none';
+  document.getElementById('btnAutoChart').style.display = 'none';
+  document.getElementById('sheet').classList.remove('edit-mode');
+  document.getElementById('sheet').classList.add('view-mode');
 }
 
 /* ============================================================
@@ -530,7 +565,7 @@ function loadCurrentEmployee() {
     `;
     tbody.appendChild(tr);
   });
-  setStatus('👁️ व्यू मोड — प्रिंट/डाउनलोड के लिए तैयार');
+  setStatus(isAdmin ? '👁️ व्यू मोड — एडिट करने हेतु "एडिट करें" दबाएँ' : '📄 प्रिंट/डाउनलोड के लिए तैयार');
 }
 
 function escapeHtml(s) {
@@ -546,6 +581,7 @@ function escapeAttr(s) {
    EDIT MODE
    ============================================================ */
 function toggleEdit() {
+  if (!isAdmin) { openAdminLogin(); return; }
   isEditMode = !isEditMode;
   const sheet = document.getElementById('sheet');
   const btnEdit = document.getElementById('btnEdit');
@@ -609,6 +645,7 @@ function collectFormData() {
    7th CPC + ACP/MACP AUTO CHART
    ============================================================ */
 function autoGenerateChart() {
+  if (!isAdmin) { openAdminLogin(); return; }
   const joinDate = document.getElementById('f2_date').value;
   if (!joinDate) { alert('कृपया पहले प्रथम नियुक्ति दिनांक भरें (क्रम 2)।'); return; }
   const startScale = parseFloat(document.getElementById('f10_scale').value.replace(/[^0-9.]/g, '')) || 20800;
@@ -635,7 +672,6 @@ function autoGenerateChart() {
   setStatus('⚙️ 7th CPC + ACP/MACP चार्ट तैयार — "सेव करें" दबाएँ');
 }
 
-/* Core chart builder — returns array of rows */
 function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, macpScale) {
   const join = new Date(joinDate);
   if (isNaN(join)) return [];
@@ -644,12 +680,10 @@ function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, mac
 
   rows.push({ desc: 'प्रथम नियुक्ति', date: joinDate, amount: currentBasic, note: '—' });
 
-  // Probation / confirmation — 2 years after join
   const confirmDate = new Date(join);
   confirmDate.setFullYear(confirmDate.getFullYear() + 2);
   rows.push({ desc: 'स्थायीकरण', date: toDateInput(confirmDate), amount: currentBasic, note: '—' });
 
-  // ACP 1st (if provided) — otherwise auto 10 years after join
   let acp1Date = acpDate ? new Date(acpDate) : null;
   if (!acp1Date || isNaN(acp1Date)) {
     acp1Date = new Date(join);
@@ -658,7 +692,6 @@ function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, mac
   let acp1Scale = acpScale || Math.round(currentBasic * 1.03 / 100) * 100 + 300;
   if (acp1Scale < currentBasic) acp1Scale = currentBasic + 300;
 
-  // MACP 2nd (if provided) — otherwise auto 20 years after join
   let macpDate2 = macpDate ? new Date(macpDate) : null;
   if (!macpDate2 || isNaN(macpDate2)) {
     macpDate2 = new Date(join);
@@ -667,47 +700,27 @@ function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, mac
   let macpScale2 = macpScale || Math.round(acp1Scale * 1.03 / 100) * 100 + 300;
   if (macpScale2 < acp1Scale) macpScale2 = acp1Scale + 300;
 
-  // Annual increments from year after confirmation to current year + 2
   const startYear = confirmDate.getFullYear() + 1;
   const endYear = new Date().getFullYear() + 2;
 
   for (let y = startYear; y <= endYear; y++) {
-    const incDate = new Date(y, 6, 1); // July 1
+    const incDate = new Date(y, 6, 1);
     if (incDate < confirmDate) continue;
 
-    // Check if ACP falls in this year before increment
     if (acp1Date && incDate >= acp1Date && currentBasic < acp1Scale) {
       currentBasic = acp1Scale;
-      rows.push({
-        desc: 'ACP (प्रथम)',
-        date: toDateInput(acp1Date),
-        amount: currentBasic,
-        note: 'ACP स्वीकृत'
-      });
+      rows.push({ desc: 'ACP (प्रथम)', date: toDateInput(acp1Date), amount: currentBasic, note: 'ACP स्वीकृत' });
     }
-    // Check MACP
     if (macpDate2 && incDate >= macpDate2 && currentBasic < macpScale2) {
       currentBasic = macpScale2;
-      rows.push({
-        desc: 'MACP (द्वितीय)',
-        date: toDateInput(macpDate2),
-        amount: currentBasic,
-        note: 'MACP स्वीकृत'
-      });
+      rows.push({ desc: 'MACP (द्वितीय)', date: toDateInput(macpDate2), amount: currentBasic, note: 'MACP स्वीकृत' });
     }
 
-    // Annual increment 3% (min 300), round to nearest 100
     const inc = Math.max(300, Math.round(currentBasic * 0.03 / 100) * 100);
     currentBasic += inc;
-    rows.push({
-      desc: 'वार्षिक वेतन वृद्धि',
-      date: toDateInput(incDate),
-      amount: currentBasic,
-      note: `+${inc}`
-    });
+    rows.push({ desc: 'वार्षिक वेतन वृद्धि', date: toDateInput(incDate), amount: currentBasic, note: `+${inc}` });
   }
 
-  // If ACP/MACP date is after last increment, still add
   if (acp1Date && !rows.some(r => r.desc === 'ACP (प्रथम)')) {
     rows.push({ desc: 'ACP (प्रथम)', date: toDateInput(acp1Date), amount: acp1Scale, note: 'ACP स्वीकृत' });
   }
@@ -715,7 +728,6 @@ function buildSalaryChart(joinDate, startScale, acpDate, acpScale, macpDate, mac
     rows.push({ desc: 'MACP (द्वितीय)', date: toDateInput(macpDate2), amount: macpScale2, note: 'MACP स्वीकृत' });
   }
 
-  // Sort by date
   rows.sort((a, b) => new Date(a.date) - new Date(b.date));
   return rows;
 }
@@ -732,6 +744,7 @@ function toDateInput(d) {
    SALARY ROW ADD/REMOVE
    ============================================================ */
 function addSalaryRow() {
+  if (!isAdmin) { openAdminLogin(); return; }
   const tbody = document.getElementById('salaryBody');
   const tr = document.createElement('tr');
   tr.innerHTML = `
@@ -746,6 +759,7 @@ function addSalaryRow() {
   renumberSalaryRows();
 }
 function removeSalaryRow(btn) {
+  if (!isAdmin) { openAdminLogin(); return; }
   const tbody = document.getElementById('salaryBody');
   if (tbody.rows.length <= 1) { alert('कम से कम एक पंक्ति आवश्यक है।'); return; }
   btn.closest('tr').remove();
@@ -762,6 +776,7 @@ function renumberSalaryRows() {
    NEW / RESET
    ============================================================ */
 function addBlankEmployee() {
+  if (!isAdmin) { openAdminLogin(); return; }
   const emp = createEmployee('नया कर्मचारी', '', '', '', '');
   employees.push(emp);
   currentEmpId = emp.id;
@@ -772,6 +787,7 @@ function addBlankEmployee() {
 }
 
 function resetForm() {
+  if (!isAdmin) { openAdminLogin(); return; }
   if (!confirm('क्या आप वर्तमान कर्मचारी का डेटा रीसेट करना चाहते हैं?')) return;
   const emp = employees.find(e => e.id === currentEmpId);
   if (!emp) return;
@@ -791,9 +807,11 @@ function setStatus(msg) {
 let excelRowsCache = [];
 
 function openExcelImport() {
+  if (!isAdmin) { openAdminLogin(); return; }
   document.getElementById('excelModal').classList.add('show');
   document.getElementById('excelPreview').textContent = '';
   excelRowsCache = [];
+  window.__excelHeaders = [];
 }
 function closeExcelImport() {
   document.getElementById('excelModal').classList.remove('show');
@@ -810,10 +828,10 @@ function handleExcelFile(event) {
       const sheet = workbook.Sheets[workbook.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
       if (rows.length < 2) { alert('फ़ाइल में डेटा नहीं मिला।'); return; }
-      const headers = rows[0].map(h => String(h).trim().toLowerCase());
+      window.__excelHeaders = rows[0].map(h => String(h).trim());
       excelRowsCache = rows.slice(1).filter(r => r.some(c => String(c).trim() !== ''));
       document.getElementById('excelPreview').innerHTML =
-        `✅ ${excelRowsCache.length} पंक्तियाँ मिलीं • हेडर: ${headers.join(', ')}`;
+        `✅ ${excelRowsCache.length} पंक्तियाँ मिलीं • हेडर: ${window.__excelHeaders.join(', ')}`;
     } catch (err) {
       alert('फ़ाइल पढ़ने में त्रुटि: ' + err.message);
     }
@@ -821,7 +839,6 @@ function handleExcelFile(event) {
   reader.readAsArrayBuffer(file);
 }
 
-/* Map header names (Hindi or English) to column indexes */
 function findCol(headers, keys) {
   for (let i = 0; i < headers.length; i++) {
     const h = headers[i].toLowerCase();
@@ -834,10 +851,6 @@ function findCol(headers, keys) {
 
 function processExcelImport() {
   if (!excelRowsCache.length) { alert('कृपया पहले Excel/CSV फ़ाइल चुनें।'); return; }
-  const reader = new FileReader();
-  // We need headers again — re-read from cache? store them.
-  // Simplest: re-parse file? We already have rows in cache but not headers.
-  // Let's store headers globally on load.
   const headers = window.__excelHeaders || [];
   const nameCol = findCol(headers, ['नाम', 'name', 'employee']);
   const desigCol = findCol(headers, ['पदनाम', 'designation', 'post']);
@@ -856,7 +869,6 @@ function processExcelImport() {
     if (!name) return;
     const desig = get(desigCol);
     let joinDate = get(joinCol);
-    // Normalize Excel date number
     if (/^\d+(\.\d+)?$/.test(joinDate)) {
       const d = XLSX.SSF.parse_date_code(parseFloat(joinDate));
       if (d) joinDate = `${d.y}-${String(d.m).padStart(2,'0')}-${String(d.d).padStart(2,'0')}`;
@@ -865,13 +877,11 @@ function processExcelImport() {
     const service = get(serviceCol);
 
     const emp = createEmployee(name, desig, joinDate, scale, service);
-    // ACP/MACP
     emp.data.f12_a_date = get(acpDateCol);
     emp.data.f12_a_scale = get(acpScaleCol);
     emp.data.f12_b_date = get(macpDateCol);
     emp.data.f12_b_scale = get(macpScaleCol);
 
-    // Auto-build salary chart if joinDate present
     if (joinDate) {
       const startScale = parseFloat(scale.replace(/[^0-9.]/g, '')) || 20800;
       const acpScale = parseFloat(emp.data.f12_a_scale.replace(/[^0-9.]/g, '')) || 0;
@@ -897,31 +907,6 @@ function processExcelImport() {
   }
 }
 
-/* Store headers when file loaded */
-const _origHandleExcelFile = handleExcelFile;
-handleExcelFile = function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const sheet = workbook.Sheets[workbook.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-      if (rows.length < 2) { alert('फ़ाइल में डेटा नहीं मिला।'); return; }
-      window.__excelHeaders = rows[0].map(h => String(h).trim());
-      excelRowsCache = rows.slice(1).filter(r => r.some(c => String(c).trim() !== ''));
-      document.getElementById('excelPreview').innerHTML =
-        `✅ ${excelRowsCache.length} पंक्तियाँ मिलीं • हेडर: ${window.__excelHeaders.join(', ')}`;
-    } catch (err) {
-      alert('फ़ाइल पढ़ने में त्रुटि: ' + err.message);
-    }
-  };
-  reader.readAsArrayBuffer(file);
-};
-
-/* Download sample template */
 function downloadExcelTemplate() {
   const wb = XLSX.utils.book_new();
   const data = [
@@ -938,6 +923,7 @@ function downloadExcelTemplate() {
    TEXT CSV IMPORT
    ============================================================ */
 function openBulkImport() {
+  if (!isAdmin) { openAdminLogin(); return; }
   document.getElementById('bulkModal').classList.add('show');
 }
 function closeBulkImport() {
@@ -982,7 +968,10 @@ function processBulkImport() {
    ============================================================ */
 function downloadWord() {
   const emp = employees.find(e => e.id === currentEmpId);
-  if (!emp) return;
+  if (!emp) {
+    alert('कोई कर्मचारी चयनित नहीं है। Admin लॉगिन करके कर्मचारी चुनें।');
+    return;
+  }
   const data = emp.data;
   let html = `
   <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
@@ -1090,9 +1079,17 @@ function downloadWord() {
 }
 
 /* ============================================================
-   INIT
+   INIT — form opens directly, no login
    ============================================================ */
-window.addEventListener('DOMContentLoaded', () => {});
+window.addEventListener('DOMContentLoaded', () => {
+  // Load saved employees silently so first employee's data can be shown
+  loadAllEmployees();
+  currentEmpId = employees[0]?.id || null;
+  loadCurrentEmployee();
+  // Admin UI is hidden until login
+  disableAdminUI();
+  setStatus('📄 प्रिंट/डाउनलोड के लिए तैयार • एडिट करने हेतु "Admin" बटन दबाएँ');
+});
 </script>
 </body>
 </html>
