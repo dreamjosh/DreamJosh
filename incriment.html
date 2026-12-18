@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>राजस्थान कर्मचारी — वृद्धि क्रम + ACP (1 वर्ष पर पहली वृद्धि)</title>
+<title>राजस्थान कर्मचारी — वृद्धि क्रम + ACP (प्रोबेशन नियम अनुसार)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -103,7 +103,7 @@
 <body>
 <div class="container">
   <h1>राजस्थान कर्मचारी — वृद्धियाँ क्रम से नीचे, ACP उसी वृद्धि के साथ</h1>
-  <div class="subtitle">पहली वृद्धि जॉइनिंग के 1 वर्ष बाद — फिर हर वर्ष एक वृद्धि: 4th (वर्षगाँठ) → 5th/6th (1 मार्च) → 7th (1 जुलाई)</div>
+  <div class="subtitle">20-01-2006 से 2 वर्ष प्रोबेशन — पहली वृद्धि प्रोबेशन कन्फर्मेशन के बाद; उससे पहले जॉइनिंग पर जॉइनिंग+1 वर्ष</div>
 
   <!-- INPUT -->
   <div class="card no-print">
@@ -123,7 +123,7 @@
       <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
       <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
     </div>
-    <div class="note">* नाम और जॉइनिंग डेट भरकर "कर्मचारी जोड़ें" दबाएँ — <b>पहली वृद्धि जॉइनिंग के 1 वर्ष बाद</b>; फिर हर वर्ष एक वृद्धि उस वर्ष के आयोग अनुसार; ACP (9/18/27 वर्ष) उसी वृद्धि के साथ। प्रोबेशन 2 वर्ष (कन्फर्मेशन 2 वर्ष पर)। गणना 01-07-2026 तक।</div>
+    <div class="note">* नाम और जॉइनिंग डेट भरकर "कर्मचारी जोड़ें" दबाएँ — <b>20-01-2006 या बाद</b> जॉइनिंग पर 2 वर्ष प्रोबेशन कन्फर्मेशन के बाद ही पहली वृद्धि; उससे पहले जॉइनिंग पर जॉइनिंग+1 वर्ष से। ACP (9/18/27 वर्ष) उसी वृद्धि के साथ। गणना 01-07-2026 तक।</div>
   </div>
 
   <!-- MAIN SHEET -->
@@ -140,12 +140,12 @@
 
 <script>
 /* ============ FIXED DATES ============ */
-const FOURTH_PAY_START = new Date(1998, 0, 1);  // 01-01-1998
-const FIFTH_PAY_START  = new Date(2008, 8, 1);  // 01-09-2008
-const SIXTH_PAY_START  = new Date(2017, 6, 1);  // 01-07-2017
-const CALC_END         = new Date(2026, 6, 1);  // 01-07-2026
-const PROBATION_YEARS  = 2;                      // 2 वर्ष प्रोबेशन (कन्फर्मेशन)
-const FIRST_INC_YEARS  = 1;                      // पहली वृद्धि जॉइनिंग के 1 वर्ष बाद
+const FOURTH_PAY_START  = new Date(1998, 0, 1);  // 01-01-1998
+const FIFTH_PAY_START   = new Date(2008, 8, 1);  // 01-09-2008
+const SIXTH_PAY_START   = new Date(2017, 6, 1);  // 01-07-2017
+const CALC_END          = new Date(2026, 6, 1);  // 01-07-2026
+const PROBATION_RULE_START = new Date(2006, 0, 20); // 20-01-2006
+const PROBATION_YEARS   = 2;                       // 2 वर्ष प्रोबेशन
 
 let employees = [];
 
@@ -172,14 +172,22 @@ function escapeHtml(str) {
   return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* ============ प्रोबेशन कन्फर्मेशन डेट (2 वर्ष) ============ */
-function getConfirmationDate(join) {
-  return addYearsClamped(join, PROBATION_YEARS);
+/* ============ प्रोबेशन नियम लागू है या नहीं ============ */
+function isProbationApplicable(join) {
+  return join >= PROBATION_RULE_START; // 20-01-2006 या बाद
 }
 
-/* ============ पहली वृद्धि की न्यूनतम तिथि (जॉइनिंग + 1 वर्ष) ============ */
+/* ============ कन्फर्मेशन डेट ============ */
+function getConfirmationDate(join) {
+  if (isProbationApplicable(join)) {
+    return addYearsClamped(join, PROBATION_YEARS); // 2 वर्ष
+  }
+  return addOneYearClamped(join); // पुराना नियम: 1 वर्ष
+}
+
+/* ============ पहली वृद्धि की न्यूनतम तिथि ============ */
 function getFirstIncEligibleDate(join) {
-  return addYearsClamped(join, FIRST_INC_YEARS);
+  return getConfirmationDate(join);
 }
 
 /* ============ फेज़ निर्धारण (वर्ष के आधार पर) ============ */
@@ -198,15 +206,15 @@ function incrementDateForYear(join, year) {
     return new Date(year, join.getMonth(), Math.min(join.getDate(), daysInMonth(year, join.getMonth())));
   }
   if (phase === 'fifth') {
-    return new Date(year, 2, 1); // 1 मार्च
+    return new Date(year, 2, 1); // 5th: 1 मार्च
   }
   if (phase === 'sixth') {
-    return new Date(year, 2, 1); // 1 मार्च
+    return new Date(year, 2, 1); // 6th: 1 मार्च
   }
   return new Date(year, 6, 1); // 7th: 1 जुलाई
 }
 
-/* ============ सभी वृद्धियाँ (जॉइनिंग + 1 वर्ष से, एक वर्ष एक वृद्धि) ============ */
+/* ============ सभी वृद्धियाँ (कन्फर्मेशन के बाद, एक वर्ष एक वृद्धि) ============ */
 function getAllIncrements(join) {
   let list = [];
   const firstEligible = getFirstIncEligibleDate(join);
@@ -215,7 +223,6 @@ function getAllIncrements(join) {
 
   for (let y = startYear; y <= endYear; y++) {
     const d = incrementDateForYear(join, y);
-    // वृद्धि जॉइनिंग+1 वर्ष के बाद (या उसी दिन) और CALC_END से पहले/बराबर
     if (d >= firstEligible && d <= CALC_END) {
       list.push({ date: d, phase: phaseForYear(y), year: y });
     }
@@ -290,13 +297,14 @@ function renderSheet() {
         <th style="width:60px;">क्र.</th>
         <th style="width:180px;">कर्मचारी का नाम</th>
         <th style="width:120px;">जॉइनिंग डेट</th>
-        <th>वेतन वृद्धि (जॉइनिंग के 1 वर्ष बाद से) + ACP उसी के साथ</th>
+        <th>वेतन वृद्धि (प्रोबेशन नियम अनुसार) + ACP उसी के साथ</th>
       </tr>
     </thead>
     <tbody>`;
 
   employees.forEach((emp, idx) => {
     const { timeline, acps, confirmDate } = buildTimeline(emp.join);
+    const prob = isProbationApplicable(emp.join);
 
     let listHtml = '';
     if (timeline.length === 0) {
@@ -337,7 +345,9 @@ function renderSheet() {
       <td style="text-align:center;">${fmt(emp.join)}</td>
       <td>
         <div style="font-size:.72rem;color:#64748b;margin-bottom:6px;">
-          प्रोबेशन कन्फर्मेशन: <b>${fmt(confirmDate)}</b> (2 वर्ष) • पहली वृद्धि: <b>जॉइनिंग + 1 वर्ष</b>
+          ${prob
+            ? `प्रोबेशन (2 वर्ष): <b>${fmt(confirmDate)}</b> को कन्फर्मेशन`
+            : `प्रोबेशन नियम लागू नहीं (20-01-2006 से पहले) — पहली वृद्धि: <b>${fmt(confirmDate)}</b> (जॉइनिंग+1 वर्ष)`}
         </div>
         <ul class="inc-list">${listHtml}</ul>
         ${standalone}
@@ -353,7 +363,7 @@ function renderSheet() {
 /* ============ CSV ============ */
 function exportCSV() {
   if (employees.length === 0) { alert('कोई डेटा नहीं है।'); return; }
-  let rows = [['क्र.','नाम','जॉइनिंग डेट','प्रोबेशन कन्फर्मेशन','वृद्धि/ACP क्रम (तिथि — विवरण)']];
+  let rows = [['क्र.','नाम','जॉइनिंग डेट','कन्फर्मेशन डेट','वृद्धि/ACP क्रम (तिथि — विवरण)']];
   employees.forEach((emp, idx) => {
     const { timeline, acps, confirmDate } = buildTimeline(emp.join);
     let lines = [];
