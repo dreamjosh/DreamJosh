@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>राजस्थान कर्मचारी — 4th/5th/6th/7th Pay (सही चरणानुसार, 01-07-2026 तक)</title>
+<title>राजस्थान कर्मचारी — 4th/5th/6th/7th Pay (प्रभावी तिथि अनुसार, 01-07-2026 तक)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -84,6 +84,11 @@
   .phase-six    { background: #ffedd5; color: #9a3412; }
   .phase-sev    { background: #dbeafe; color: #1e40af; }
 
+  .fitment-tag {
+    background: #f0fdf4; color: #166534; font-weight: 700;
+    border: 1px solid #bbf7d0; border-radius: 999px; font-size: .5rem;
+    padding: 1px 6px;
+  }
   .acp-line {
     background: #f0fdf4; border-left: 3px solid #16a34a;
     padding-left: 6px; margin-left: 2px;
@@ -138,15 +143,15 @@
 </head>
 <body>
 <div class="container">
-  <h1>राजस्थान कर्मचारी — 4th/5th/6th/7th Pay (सही चरणानुसार, 01-07-2026 तक)</h1>
-  <div class="subtitle">4th (1989): केवल Pay Scale (GP नहीं) · 5th: PB + GP · 6th: GP · 7th: Pay Matrix (अपरिवर्तित)</div>
+  <h1>राजस्थान कर्मचारी — 4th/5th/6th/7th Pay (प्रभावी तिथि अनुसार, 01-07-2026 तक)</h1>
+  <div class="subtitle">4th w.e.f. 01-09-1988 · 5th w.e.f. 01-09-1996 · 6th w.e.f. 01-01-2006 · 7th w.e.f. 01-01-2016</div>
 
   <div class="info-strip">
-    <b>चरणानुसार संरचना:</b>
-    <b>4th Pay (1989 नियम, 01-09-1988):</b> Pay Scale स्लैब (जैसे 950-1400), कोई ग्रेड-पे नहीं, वृद्धि वर्षगाँठ पर।
-    <b>5th Pay (01-01-1998):</b> PB (जैसे 5200-20200) + GP (जैसे 2400) = प्रारंभिक ₹7,600, वृद्धि 1 मार्च को।
-    <b>6th Pay (01-09-2008):</b> न्यूनतम + GP (जैसे ₹8,400 + 2,400), वृद्धि 1 मार्च।
-    <b>7th Pay (01-07-2017 से):</b> Pay Matrix Level-5: ₹20,800 → ₹21,400 (01-07-2021) → ₹22,000 (01-07-2022) → ... → ₹24,800 (01-07-2026)। <b>01-07-2026 के बाद वृद्धि नहीं।</b>
+    <b>चरण-परिवर्तन लाभ (Fitment):</b>
+    <b>4th → 5th (01-09-1996):</b> 5th PB+GP का लाभ स्वतः।
+    <b>5th → 6th (01-01-2006):</b> 6th न्यूनतम+GP का लाभ।
+    <b>6th → 7th (01-01-2016):</b> 7th Pay Matrix (Level/Cell) में Fitment स्वतः।
+    <b>01-07-2026 के बाद वृद्धि नहीं।</b>
   </div>
 
   <!-- INPUT -->
@@ -157,45 +162,30 @@
         <input type="text" id="empName" placeholder="जैसे: रामलाल शर्मा">
       </div>
       <div>
+        <label for="policePost">पद (राजस्थान पुलिस अधीनस्थ सेवा) *</label>
+        <select id="policePost" onchange="onPostChange()">
+          <option value="">-- पद चुनें --</option>
+          <option value="constable">कांस्टेबल</option>
+          <option value="head_constable">हेड कांस्टेबल</option>
+          <option value="platoon_cmd">प्लाटून कमाण्डर</option>
+          <option value="company_cmd">कम्पनी कमाण्डर</option>
+        </select>
+      </div>
+      <div>
         <label for="joinDate">जॉइनिंग डेट *</label>
         <input type="date" id="joinDate" onchange="updateRecruitInfo()">
       </div>
       <div>
         <label>भर्ती वेतनमान (स्वतः)</label>
-        <input type="text" id="recruitPayInfo" readonly placeholder="जॉइनिंग डेट चुनें">
+        <input type="text" id="recruitPayInfo" readonly placeholder="पद/जॉइनिंग डेट चुनें">
       </div>
       <div>
         <label>भर्ती लेवल/स्लैब (स्वतः)</label>
         <input type="text" id="recruitLevelInfo" readonly placeholder="स्वतः सेट होगा">
       </div>
       <div>
-        <label for="recruitGP">भर्ती ग्रेड-पे / स्लैब *</label>
-        <select id="recruitGP" onchange="updateRecruitInfo()">
-          <option value="1700-2">GP 1700 (GP No. 2) → L-1 / 4th: 750-1150</option>
-          <option value="1750-3">GP 1750 (GP No. 3) → L-2 / 4th: 775-1200</option>
-          <option value="1900-4">GP 1900 (GP No. 4) → L-3 / 4th: 800-1200</option>
-          <option value="2000-5">GP 2000 (GP No. 5) → L-4 / 4th: 850-1300</option>
-          <option value="2400-9" selected>GP 2400 (GP No. 9) → L-5 / 4th: 950-1400</option>
-          <option value="2400-9A">GP 2400 (GP No. 9A) → L-6 / 4th: 950-1400</option>
-          <option value="2400-9B">GP 2400 (GP No. 9B) → L-7 / 4th: 950-1400</option>
-          <option value="2800-10">GP 2800 (GP No. 10) → L-8 / 4th: 1000-1500</option>
-          <option value="2800-10A">GP 2800 (GP No. 10A) → L-9 / 4th: 1000-1500</option>
-          <option value="3600-11">GP 3600 (GP No. 11) → L-10 / 4th: 1100-1600</option>
-          <option value="4200-12">GP 4200 (GP No. 12) → L-11 / 4th: 1200-1800</option>
-          <option value="4800-14">GP 4800 (GP No. 14) → L-12 / 4th: 1300-1900</option>
-          <option value="5400-15">GP 5400 (GP No. 15) → L-13 / 4th: 1400-2000</option>
-          <option value="5400-15A">GP 5400 (GP No. 15) → L-14 / 4th: 1500-2200</option>
-          <option value="6000-16">GP 6000 (GP No. 16) → L-15 / 4th: 1500-2200</option>
-          <option value="6600-17">GP 6600 (GP No. 17) → L-16 / 4th: 1600-2400</option>
-          <option value="6800-18">GP 6800 (GP No. 18) → L-17 / 4th: 1800-2600</option>
-          <option value="7200-19">GP 7200 (GP No. 19) → L-18 / 4th: 1800-2600</option>
-          <option value="7600-20">GP 7600 (GP No. 20) → L-19 / 4th: 2000-3000</option>
-          <option value="8200-21">GP 8200 (GP No. 21) → L-20 / 4th: 2200-3200</option>
-          <option value="8700-22">GP 8700 (GP No. 22) → L-21 / 4th: 2400-3400</option>
-          <option value="8900-23">GP 8900 (GP No. 23) → L-22 / 4th: 2600-3600</option>
-          <option value="9500-23A">GP 9500 (GP No. 23A) → L-23 / 4th: 2800-3800</option>
-          <option value="10000-24">GP 10000 (GP No. 24) → L-24 / 4th: 3000-4000</option>
-        </select>
+        <label>भर्ती ग्रेड-पे / स्लैब (स्वतः) *</label>
+        <input type="text" id="recruitGP" readonly placeholder="Pay Matrix अनुसार पूरा डेटा">
       </div>
       <div>
         <label for="curBasic">वर्तमान मूल वेतन (7th Pay, ₹) *</label>
@@ -208,13 +198,13 @@
       <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
       <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
     </div>
-    <div class="note">* प्रत्येक चरण का वेतन उसी Pay Commission के अनुसार: 4th में Pay Scale स्लैब, 5th में PB+GP, 6th में GP, 7th में Pay Matrix Cell।</div>
+    <div class="note">* पद में केवल नाम है; उसका पूरा 4th/5th/6th/7th Pay Matrix डेटा जॉइनिंग डेट के अनुसार स्वतः भर जाता है।</div>
   </div>
 
   <!-- MAIN SHEET -->
   <div class="card">
     <div class="sheet-title">
-      <h3>📋 मुख्य शीट — 4th/5th/6th/7th Pay + 01-07-2026 तक वृद्धि + ACP</h3>
+      <h3>📋 मुख्य शीट — 4th/5th/6th/7th Pay + Fitment + 01-07-2026 तक वृद्धि + ACP</h3>
       <span class="count-badge" id="countBadge">कुल कर्मचारी: 0</span>
     </div>
     <div id="sheetWrap">
@@ -224,16 +214,16 @@
 </div>
 
 <script>
-/* ============ FIXED DATES ============ */
+/* ============ FIXED DATES (राजस्थान प्रभावी तिथियाँ) ============ */
 const CALC_END = new Date(2026, 6, 1);            // 01-07-2026
 const FOURTH_PAY_START = new Date(1988, 8, 1);    // 01-09-1988
-const FIFTH_PAY_START  = new Date(1998, 0, 1);    // 01-01-1998
-const SIXTH_PAY_START  = new Date(2008, 8, 1);    // 01-09-2008
-const SEVENTH_PAY_START= new Date(2017, 6, 1);    // 01-07-2017
+const FIFTH_PAY_START  = new Date(1996, 8, 1);    // 01-09-1996
+const SIXTH_PAY_START  = new Date(2006, 0, 1);    // 01-01-2006
+const SEVENTH_PAY_START= new Date(2016, 0, 1);    // 01-01-2016
 const PROBATION_RULE_START = new Date(2006, 0, 20);
 const PROBATION_YEARS = 2;
 
-/* ============ 7th Pay Matrix ============ */
+/* ============ 7th Pay Matrix (PDF Schedule-I Part-B अनुसार पूरा — L1..L24, Cell 1..40) ============ */
 const LEVEL_MATRIX = {
   1:  [17700,18200,18700,19300,19900,20500,21100,21700,22400,23100,23800,24500,25200,26000,26800,27600,28400,29300,30200,31100,32000,33000,34000,35000,36100,37200,38300,39400,40600,41800,43100,44400,45700,47100,48500,50000,51500,53000,54600,56200],
   2:  [17900,18400,19000,19600,20200,20800,21400,22000,22700,23400,24100,24800,25500,26300,27100,27900,28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800],
@@ -246,7 +236,7 @@ const LEVEL_MATRIX = {
   9:  [28700,29600,30500,31400,32300,33300,34300,35300,36400,37500,38600,39800,41000,42200,43500,44800,46100,47500,48900,50400,51900,53500,55100,56800,58500,60300,62100,64000,65900,67900,69900,72000,74200,76400,78700,81100,83500,86000,88600,91300],
   10: [33800,34800,35800,36900,38000,39100,40300,41500,42700,44000,45300,46700,48100,49500,51000,52500,54100,55700,57400,59100,60900,62700,64600,66500,68500,70600,72700,74900,77100,79400,81800,84300,86800,89400,92100,94900,97700,100600,103600,106700],
   11: [37800,38900,40100,41300,42500,43800,45100,46500,47900,49300,50800,52300,53900,55500,57200,58900,60700,62500,64400,66300,68300,70300,72400,74600,76800,79100,81500,83900,86400,89000,91700,94500,97300,100200,103200,106300,109500,112800,116200,119700],
-  12: [44300,45600,47000,48400,49900,51400,52900,54500,56100,57800,59500,61300,65100,65000,67000,69000,71100,73200,75400,77700,80000,82400,84900,87400,90000,92700,95500,98400,101400,104400,107500,110700,114000,117400,120900,124500,128200,132000,136000,140100],
+  12: [44300,45600,47000,48400,49900,51400,52900,54500,56100,57800,59500,61300,63100,65000,67000,69000,71100,73200,75400,77700,80000,82400,84900,87400,90000,92700,95500,98400,101400,104400,107500,110700,114000,117400,120900,124500,128200,132000,136000,140100],
   13: [53100,54700,56300,58000,59700,61500,63300,65200,67200,69200,71300,73400,75600,77900,80200,82600,85100,87700,90300,93000,95800,98700,101700,104800,107900,111100,114400,117800,121300,124900,128600,132500,136500,140600,144800,149100,153600,158200,162900,167800],
   14: [56100,57800,59500,61300,63100,65000,67000,69000,71100,73200,75400,77700,80000,82400,84900,87400,90000,92700,95500,98400,101400,104400,107500,110700,114000,117400,120900,124500,128200,132000,136000,140100,144300,148600,153100,157700,162400,167300,172300,177500],
   15: [60700,62500,64400,66300,68300,70300,72400,74600,76800,79100,81500,83900,86400,89000,91700,94500,97300,100200,103200,106300,109500,112800,116200,119700,123300,127000,130800,134700,138700,142900,147200,151600,156100,160800,165600,170600,175700,181000,186400,192000],
@@ -261,10 +251,13 @@ const LEVEL_MATRIX = {
   24: [148800,153300,157900,162600,167500,172500,177700,183000,188500,194200,200000,206000,212200,218600,225200,232000,239000,246200,253600,261200,269000,277100,285400,294000,302800,311900,321300,330900,340800,351000,361500,372300,383500,395000,406900,419100,431700,444700,458000,471700]
 };
 
-/* ============ GP → चरणानुसार वेतनमान (4th/5th/6th/7th) ============ */
-/* 4th (1989): Pay Scale स्लैब (min, max, वृद्धि राशि)
-   5th (1998): PB न्यूनतम + GP (वृद्धि ₹100/वर्ष)
-   6th (2008): न्यूनतम + GP (वृद्धि 3% या निश्चित) */
+/* ============ 4th Pay Matrix (PDF Table No.5 अनुसार — कांस्टेबल 825-1350) ============ */
+const FOURTH_CONSTABLE_STAGES = [
+  825, 840, 855, 870, 885, 900, 920, 940, 960, 980, 1000, 1020, 1040, 1060,
+  1080, 1100, 1120, 1140, 1160, 1180, 1200, 1225, 1250, 1275, 1300, 1325, 1350
+];
+
+/* ============ GP → चरणानुसार वेतनमान ============ */
 const GP_DATA = {
   '1700-2':  { level:1,  s4:{min:750, max:1150, inc:25},  pb5:2550, gp5:1700, gp6:1800, min6:5200  },
   '1750-3':  { level:2,  s4:{min:775, max:1200, inc:25},  pb5:2600, gp5:1750, gp6:1900, min6:5200  },
@@ -290,6 +283,35 @@ const GP_DATA = {
   '8900-23': { level:22, s4:{min:2600, max:3600, inc:25}, pb5:10000,gp5:8900, gp6:8900, min6:37400 },
   '9500-23A':{ level:23, s4:{min:2800, max:3800, inc:25}, pb5:11000,gp5:9500, gp6:9500, min6:37400 },
   '10000-24':{ level:24, s4:{min:3000, max:4000, inc:25}, pb5:12000,gp5:10000,gp6:10000,min6:37400 }
+};
+
+/* ============ राजस्थान पुलिस अधीनस्थ सेवा — पद मैपिंग ============ */
+const POLICE_POSTS = {
+  'constable': {
+    label: 'कांस्टेबल',
+    gpKey: '2000-5',
+    fourthScale: '825-1350 (760-1350 पुराना, GP No. 4)',
+    initialPay4: 855,
+    stageMatrix: FOURTH_CONSTABLE_STAGES
+  },
+  'head_constable': {
+    label: 'हेड कांस्टेबल',
+    gpKey: '2400-9',
+    fourthScale: '880-1680 / 950-1680 (GP No. 6)',
+    initialPay4: 950
+  },
+  'platoon_cmd': {
+    label: 'प्लाटून कमाण्डर',
+    gpKey: '4200-12',
+    fourthScale: '1160-2360 / 1400-2360 (GP No. 11)',
+    initialPay4: 1400
+  },
+  'company_cmd': {
+    label: 'कम्पनी कमाण्डर',
+    gpKey: '5400-15',
+    fourthScale: '1490-3050 / 2000-3200 (GP No. 14)',
+    initialPay4: 2000
+  }
 };
 
 const ACP_LEVEL_UP = 1;
@@ -326,86 +348,135 @@ function findCellIndexGE(level, amount) {
   for (let i = 0; i < m.length; i++) if (m[i] >= amount) return i;
   return m.length - 1;
 }
-
-/* ============ चरणानुसार प्रारंभिक वेतन ============ */
-function initialPayForPhase(phase, gpKey) {
-  const d = GP_DATA[gpKey] || GP_DATA['2400-9'];
-  if (phase === 'fourth') return { basic: d.s4.min, scale: d.s4 };
-  if (phase === 'fifth')  return { basic: d.pb5 + d.gp5, pb: d.pb5, gp: d.gp5 };
-  if (phase === 'sixth')  return { basic: d.min6 + d.gp6, min6: d.min6, gp: d.gp6 };
-  // 7th
-  return { basic: firstCell(d.level), level: d.level };
+function findCellIndexByBasic(level, basic) {
+  const m = getMatrix(level);
+  let idx = 0;
+  for (let i = 0; i < m.length; i++) { if (m[i] <= basic) idx = i; }
+  return idx;
 }
 
-/* ============ अगली वृद्धि (चरणानुसार) ============ */
-function nextIncrement(phase, prev, gpKey) {
+/* ============ 4th Pay Stage — PDF Matrix या +inc ============ */
+function nextFourthStage(gpKey, currentBasic, postKey) {
+  const p = postKey ? POLICE_POSTS[postKey] : null;
+  if (p && p.stageMatrix) {
+    const arr = p.stageMatrix;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] > currentBasic) return arr[i];
+    }
+    return arr[arr.length - 1];
+  }
   const d = GP_DATA[gpKey] || GP_DATA['2400-9'];
+  return Math.min(currentBasic + d.s4.inc, d.s4.max);
+}
+
+/* ============ प्रभावी तिथि अनुसार चरण ============ */
+function phaseForDate(date) {
+  if (date < FIFTH_PAY_START) return 'fourth';     // 01-09-1996 से पहले
+  if (date < SIXTH_PAY_START) return 'fifth';      // 01-09-1996 से 01-01-2006 तक
+  if (date < SEVENTH_PAY_START) return 'sixth';    // 01-01-2006 से 01-01-2016 तक
+  return 'seventh';                                 // 01-01-2016 से आगे
+}
+
+/* ============ Fitment: चरण-परिवर्तन का लाभ ============ */
+function fitmentToFifth(d, prevBasic) {
+  // 4th → 5th: 5th PB+GP का न्यूनतम लाभ (सरल: PB+GP का 1.86 गुणक या न्यूनतम PB+GP)
+  const minFifth = d.pb5 + d.gp5;
+  return Math.max(minFifth, Math.round(prevBasic * 1.86 + d.gp5));
+}
+function fitmentToSixth(d, prevBasic) {
+  // 5th → 6th: 6th न्यूनतम+GP (न्यूनतम लाभ)
+  const minSixth = d.min6 + d.gp6;
+  return Math.max(minSixth, Math.round(prevBasic * 1.86 + d.gp6));
+}
+function fitmentToSeventh(d, prevBasic) {
+  // 6th → 7th: 7th Pay Matrix में Fitment — समान/अगला Cell
+  const m = getMatrix(d.level);
+  const idx = findCellIndexGE(d.level, prevBasic);
+  return { level: d.level, cell: idx + 1, basic: m[idx] };
+}
+
+/* ============ भर्ती वेतनमान (जॉइनिंग डेट अनुसार) ============ */
+function recruitPayDescription(join, gpKey, postKey) {
+  const phase = phaseForDate(join);
+  const d = GP_DATA[gpKey] || GP_DATA['2400-9'];
+  const p = postKey ? POLICE_POSTS[postKey] : null;
+
   if (phase === 'fourth') {
-    const newBasic = Math.min(prev.basic + d.s4.inc, d.s4.max);
-    return { basic: newBasic, scale: d.s4 };
+    if (p) return `4th Pay (01-09-1988) — ₹${p.fourthScale} — प्रा. ₹${p.initialPay4}`;
+    return `4th Pay (01-09-1988) — Pay Scale ₹${d.s4.min}-${d.s4.max} (GP नहीं)`;
   }
-  if (phase === 'fifth') {
-    // 5th Pay: PB में +100 (GP स्थिर)
-    return { basic: prev.basic + 100, pb: d.pb5, gp: d.gp5 };
-  }
-  if (phase === 'sixth') {
-    // 6th Pay: 3% या न्यूनतम ₹200 (सरल 3%)
-    const inc = Math.max(200, Math.round(prev.basic * 0.03 / 10) * 10);
-    return { basic: prev.basic + inc, min6: d.min6, gp: d.gp6 };
-  }
-  // 7th
-  const m = getMatrix(prev.level);
-  const idx = Math.min(prev.cell, m.length - 1);
-  return { basic: m[idx], level: prev.level, cell: idx + 1 };
+  if (phase === 'fifth') return `5th Pay (01-09-1996) — PB ₹${d.pb5} + GP ₹${d.gp5} = ₹${d.pb5 + d.gp5}`;
+  if (phase === 'sixth') return `6th Pay (01-01-2006) — ₹${d.min6} + GP ₹${d.gp6} = ₹${d.min6 + d.gp6}`;
+  return `7th Pay (01-01-2016) — Level-${d.level} (प्रथम ₹${firstCell(d.level).toLocaleString('en-IN')})`;
 }
 
-/* ============ भर्ती वर्ष का वेतनमान स्वतः ============ */
-function payCommissionForYear(year) {
-  if (year < 1998) return '4th Pay (RCS 1989)';
-  if (year < 2008) return '5th Pay';
-  if (year < 2017) return '6th Pay';
-  return '7th Pay';
-}
-function recruitPayDescription(join, gpKey) {
-  const year = join.getFullYear();
-  const phase = payCommissionForYear(year);
+/* ============ भर्ती लेवल/स्लैब ============ */
+function recruitLevelName(join, gpKey, postKey) {
+  const phase = phaseForDate(join);
   const d = GP_DATA[gpKey] || GP_DATA['2400-9'];
-  if (phase === '4th Pay (RCS 1989)') return `4th Pay (1989) — Pay Scale ₹${d.s4.min}-${d.s4.max} (GP नहीं)`;
-  if (phase === '5th Pay') return `5th Pay — PB ₹${d.pb5} + GP ₹${d.gp5} = ₹${d.pb5 + d.gp5}`;
-  if (phase === '6th Pay') return `6th Pay — ₹${d.min6} + GP ₹${d.gp6} = ₹${d.min6 + d.gp6}`;
-  return `7th Pay — Level-${d.level} (प्रथम ₹${firstCell(d.level).toLocaleString('en-IN')})`;
+  const p = postKey ? POLICE_POSTS[postKey] : null;
+
+  if (phase === 'fourth') {
+    if (p) return `4th स्लैब ₹${p.fourthScale} | स्टेज ₹${p.initialPay4}`;
+    return `4th स्केल ₹${d.s4.min}-${d.s4.max}`;
+  }
+  if (phase === 'fifth')  return `5th: PB ₹${d.pb5} + GP ₹${d.gp5} = ₹${d.pb5 + d.gp5}`;
+  if (phase === 'sixth')  return `6th: ₹${d.min6} + GP ₹${d.gp6} = ₹${d.min6 + d.gp6}`;
+  return `7th: Level-${d.level} / Cell-1 (₹${firstCell(d.level).toLocaleString('en-IN')})`;
 }
-function recruitLevelName(gpKey) {
+
+/* ============ भर्ती ग्रेड-पे / स्लैब (पूरा Pay Matrix डेटा) ============ */
+function recruitGPName(join, gpKey, postKey) {
+  const phase = phaseForDate(join);
   const d = GP_DATA[gpKey] || GP_DATA['2400-9'];
-  return 'Level-' + d.level + ' / 4th: ' + d.s4.min + '-' + d.s4.max;
+  const p = postKey ? POLICE_POSTS[postKey] : null;
+
+  if (phase === 'fourth') {
+    if (p) return `4th Pay Scale: ₹${p.fourthScale} | स्टेज: ₹${p.initialPay4} (GP नहीं)`;
+    return `4th Pay Scale: ₹${d.s4.min}-${d.s4.max} (GP नहीं)`;
+  }
+  if (phase === 'fifth')  return `5th PB ₹${d.pb5} + GP ₹${d.gp5} = ₹${d.pb5 + d.gp5}`;
+  if (phase === 'sixth')  return `6th न्यूनतम ₹${d.min6} + GP ₹${d.gp6} = ₹${d.min6 + d.gp6}`;
+  return `7th Pay Matrix: Level-${d.level} | Cell-1 ₹${firstCell(d.level).toLocaleString('en-IN')} | (पूर्ण मैट्रिक्स)`;
 }
+
+/* ============ पद बदलने पर ============ */
+function onPostChange() { updateRecruitInfo(); }
+
 function updateRecruitInfo() {
   const joinStr = document.getElementById('joinDate').value;
-  const gpKey = document.getElementById('recruitGP').value;
+  const postKey = document.getElementById('policePost').value;
+  const gpKey = postKey && POLICE_POSTS[postKey] ? POLICE_POSTS[postKey].gpKey : '2400-9';
+
   if (!joinStr) {
-    document.getElementById('recruitPayInfo').value = '';
-    document.getElementById('recruitLevelInfo').value = '';
+    if (postKey && POLICE_POSTS[postKey]) {
+      const p = POLICE_POSTS[postKey];
+      document.getElementById('recruitPayInfo').value =
+        `पद: ${p.label} | 4th स्केल ₹${p.fourthScale} | प्रा. वेतन ₹${p.initialPay4}`;
+      document.getElementById('recruitLevelInfo').value = `4th स्लैब: ₹${p.fourthScale} | स्टेज ₹${p.initialPay4}`;
+      document.getElementById('recruitGP').value = `4th Pay Scale: ₹${p.fourthScale} | स्टेज: ₹${p.initialPay4} (GP नहीं)`;
+    } else {
+      document.getElementById('recruitPayInfo').value = '';
+      document.getElementById('recruitLevelInfo').value = '';
+      document.getElementById('recruitGP').value = '';
+    }
     return;
   }
+
   const join = parseDate(joinStr);
-  document.getElementById('recruitPayInfo').value = recruitPayDescription(join, gpKey);
-  document.getElementById('recruitLevelInfo').value = recruitLevelName(gpKey);
+  document.getElementById('recruitPayInfo').value = recruitPayDescription(join, gpKey, postKey);
+  document.getElementById('recruitLevelInfo').value = recruitLevelName(join, gpKey, postKey);
+  document.getElementById('recruitGP').value = recruitGPName(join, gpKey, postKey);
 }
 
-/* ============ प्रोबेशन / फेज़ / वृद्धि ============ */
+/* ============ प्रोबेशन / वृद्धि ============ */
 function isProbationApplicable(join) { return join >= PROBATION_RULE_START; }
 function getConfirmationDate(join) {
   if (isProbationApplicable(join)) return addYearsClamped(join, PROBATION_YEARS);
   return addOneYearClamped(join);
 }
-function phaseForYear(year) {
-  if (year < 1998) return 'fourth';
-  if (year < 2008) return 'fifth';
-  if (year < 2017) return 'sixth';
-  return 'seventh';
-}
 function incrementDateForYear(join, year) {
-  const phase = phaseForYear(year);
+  const phase = phaseForDate(new Date(year, 0, 1));
   if (phase === 'fourth') {
     return new Date(year, join.getMonth(), Math.min(join.getDate(), daysInMonth(year, join.getMonth())));
   }
@@ -421,13 +492,13 @@ function getAllIncrements(join) {
   for (let y = startYear; y <= endYear; y++) {
     const d = incrementDateForYear(join, y);
     if (d >= firstEligible && d <= CALC_END) {
-      list.push({ date: d, phase: phaseForYear(y), year: y });
+      list.push({ date: d, phase: phaseForDate(d), year: y });
     }
   }
   return list;
 }
 
-/* ============ ACP (केवल 01-07-2026 तक लागू होने पर) ============ */
+/* ============ ACP ============ */
 function getACPList(join) {
   const all = [
     { label: 'ACP-1 (9 वर्ष)', date: addYearsClamped(join, 9), type: 'चयनित वेतनमान' },
@@ -449,34 +520,57 @@ function buildEvents(join) {
   return { events, confirmDate: getConfirmationDate(join), increments, acps };
 }
 
-/* ============ FORWARD CALCULATION (चरणानुसार) ============ */
-function computeForwardTimeline(join, recruitGP, events) {
+/* ============ FORWARD CALCULATION (Fitment सहित) ============ */
+function computeForwardTimeline(join, recruitGP, postKey, events) {
   const d = GP_DATA[recruitGP] || GP_DATA['2400-9'];
+  const p = postKey ? POLICE_POSTS[postKey] : null;
   let state = null;
   let currentPhase = null;
   const out = [];
 
   events.forEach(ev => {
-    const year = ev.date.getFullYear();
-    const ph = phaseForYear(year);
+    const ph = phaseForDate(ev.date);
 
-    // चरण बदलने पर नए चरण का प्रारंभिक वेतन लें (fitment)
     if (currentPhase !== ph) {
-      currentPhase = ph;
-      if (ph === 'fourth') {
-        state = { basic: d.s4.min, scale: d.s4, level: d.level, cell: 1 };
+      const prevBasic = state ? state.basic : null;
+
+      if (currentPhase === null) {
+        // भर्ती चरण
+        if (ph === 'fourth') {
+          const initBasic = (p && p.initialPay4 && p.stageMatrix) ? p.initialPay4 : d.s4.min;
+          state = { basic: initBasic, scale: d.s4, level: d.level, cell: 1 };
+        } else if (ph === 'fifth') {
+          state = { basic: d.pb5 + d.gp5, pb: d.pb5, gp: d.gp5, level: d.level, cell: 1 };
+        } else if (ph === 'sixth') {
+          state = { basic: d.min6 + d.gp6, min6: d.min6, gp: d.gp6, level: d.level, cell: 1 };
+        } else {
+          state = { basic: firstCell(d.level), level: d.level, cell: 1 };
+        }
       } else if (ph === 'fifth') {
-        state = { basic: d.pb5 + d.gp5, pb: d.pb5, gp: d.gp5, level: d.level, cell: 1 };
+        // 4th → 5th Fitment
+        const fit = fitmentToFifth(d, prevBasic);
+        state = { basic: fit, pb: d.pb5, gp: d.gp5, level: d.level, cell: 1 };
+        out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit, pb:d.pb5, gp:d.gp5,
+                   level:d.level, cell:1, label:'4th → 5th Fitment' });
       } else if (ph === 'sixth') {
-        state = { basic: d.min6 + d.gp6, min6: d.min6, gp: d.gp6, level: d.level, cell: 1 };
+        // 5th → 6th Fitment
+        const fit = fitmentToSixth(d, prevBasic);
+        state = { basic: fit, min6: d.min6, gp: d.gp6, level: d.level, cell: 1 };
+        out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit, min6:d.min6, gp:d.gp6,
+                   level:d.level, cell:1, label:'5th → 6th Fitment' });
       } else {
-        state = { basic: firstCell(d.level), level: d.level, cell: 1 };
+        // 6th → 7th Fitment
+        const fit = fitmentToSeventh(d, prevBasic);
+        state = { basic: fit.basic, level: fit.level, cell: fit.cell };
+        out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit.basic,
+                   level:fit.level, cell:fit.cell, label:'6th → 7th Fitment (Pay Matrix)' });
       }
+      currentPhase = ph;
     }
 
     if (ev.kind === 'increment') {
       if (ph === 'fourth') {
-        state.basic = Math.min(state.basic + d.s4.inc, d.s4.max);
+        state.basic = nextFourthStage(recruitGP, state.basic, postKey);
         out.push({ date: ev.date, kind:'increment', phase:ph, basic:state.basic,
                    scale:d.s4, level:d.level, cell:state.cell });
       } else if (ph === 'fifth') {
@@ -496,7 +590,6 @@ function computeForwardTimeline(join, recruitGP, events) {
                    level:state.level, cell:state.cell });
       }
     } else {
-      // ACP — Level ऊपर (7th Pay में), या चरणानुसार GP/Pay Scale ऊपर
       if (ph === 'seventh') {
         const curBasic = state.basic;
         state.level = Math.min(24, state.level + ACP_LEVEL_UP);
@@ -506,7 +599,6 @@ function computeForwardTimeline(join, recruitGP, events) {
         out.push({ date: ev.date, kind:'acp', label:ev.label, type:ev.type,
                    basic:state.basic, level:state.level, cell:state.cell });
       } else {
-        // पुराने चरणों में ACP का सरल प्रभाव — basic वही
         out.push({ date: ev.date, kind:'acp', label:ev.label, type:ev.type,
                    basic:state.basic, level:d.level, cell:state.cell });
       }
@@ -519,24 +611,28 @@ function computeForwardTimeline(join, recruitGP, events) {
 /* ============ ADD ============ */
 function addEmployee() {
   const name = document.getElementById('empName').value.trim();
+  const postKey = document.getElementById('policePost').value;
   const joinStr = document.getElementById('joinDate').value;
-  const recruitGP = document.getElementById('recruitGP').value;
   const curBasic = parseFloat(document.getElementById('curBasic').value);
 
   if (!name) { alert('कृपया कर्मचारी का नाम भरें।'); return; }
+  if (!postKey) { alert('कृपया पद (Post) चुनें।'); return; }
   if (!joinStr) { alert('कृपया जॉइनिंग डेट भरें।'); return; }
   if (!curBasic || curBasic <= 0) { alert('कृपया वर्तमान मूल वेतन भरें।'); return; }
 
-  employees.push({ name, join: parseDate(joinStr), recruitGP, curBasic });
+  const gpKey = POLICE_POSTS[postKey] ? POLICE_POSTS[postKey].gpKey : '2400-9';
+  employees.push({ name, postKey, join: parseDate(joinStr), recruitGP: gpKey, curBasic });
   renderSheet();
   clearInputs();
 }
 function clearInputs() {
   document.getElementById('empName').value = '';
+  document.getElementById('policePost').value = '';
   document.getElementById('joinDate').value = '';
   document.getElementById('curBasic').value = '';
   document.getElementById('recruitPayInfo').value = '';
   document.getElementById('recruitLevelInfo').value = '';
+  document.getElementById('recruitGP').value = '';
   document.getElementById('empName').focus();
 }
 
@@ -553,12 +649,13 @@ function renderSheet() {
     <thead>
       <tr>
         <th style="width:26px;">क्र.</th>
-        <th style="width:100px;">नाम</th>
+        <th style="width:95px;">नाम</th>
+        <th style="width:95px;">पद</th>
         <th style="width:75px;">जॉइनिंग</th>
-        <th style="width:135px;">भर्ती वेतनमान (स्वतः)</th>
-        <th style="width:90px;">भर्ती लेवल/स्लैब</th>
+        <th style="width:150px;">भर्ती वेतनमान (स्वतः)</th>
+        <th style="width:130px;">भर्ती लेवल/स्लैब</th>
         <th style="width:90px;">वर्तमान मूल वेतन</th>
-        <th>वृद्धि + ACP (चरणानुसार 4th/5th/6th/7th — 01-07-2026 तक)</th>
+        <th>वृद्धि + Fitment + ACP (01-07-2026 तक)</th>
       </tr>
     </thead>
     <tbody>`;
@@ -566,9 +663,11 @@ function renderSheet() {
   employees.forEach((emp, idx) => {
     const { events, confirmDate } = buildEvents(emp.join);
     const prob = isProbationApplicable(emp.join);
-    const timeline = computeForwardTimeline(emp.join, emp.recruitGP, events);
+    const timeline = computeForwardTimeline(emp.join, emp.recruitGP, emp.postKey, events);
     const d = GP_DATA[emp.recruitGP] || GP_DATA['2400-9'];
-    const recruitPayText = recruitPayDescription(emp.join, emp.recruitGP);
+    const recruitPayText = recruitPayDescription(emp.join, emp.recruitGP, emp.postKey);
+    const recruitLvlText = recruitLevelName(emp.join, emp.recruitGP, emp.postKey);
+    const postLabel = POLICE_POSTS[emp.postKey]?.label || '—';
 
     let finalBasic = firstCell(d.level);
     let finalLevel = d.level;
@@ -577,22 +676,21 @@ function renderSheet() {
       finalLevel = timeline[timeline.length - 1].level;
     }
 
-    let firstIncIdx = -1, secondIncIdx = -1, count = 0;
-    timeline.forEach((ev, i) => {
-      if (ev.kind === 'increment') {
-        if (count === 0) firstIncIdx = i;
-        if (count === 1) secondIncIdx = i;
-        count++;
-      }
-    });
-
     let listHtml = '';
     if (timeline.length === 0) {
       listHtml = `<li style="color:#64748b;">01-07-2026 तक कोई वृद्धि/ACP देय नहीं</li>`;
     } else {
       timeline.forEach((ev, i) => {
-        const lvlInfo = 'Level-' + ev.level;
-        if (ev.kind === 'increment') {
+        if (ev.kind === 'fitment') {
+          let phTag = ev.phase === 'fifth' ? '5th Fitment'
+                    : ev.phase === 'sixth' ? '6th Fitment' : '7th Fitment';
+          listHtml += `<li>
+            <span class="inc-date">${fmt(ev.date)}</span>
+            <span class="fitment-tag">🔄 ${ev.label}</span>
+            <span class="pay-inline">₹${ev.basic.toLocaleString('en-IN')}</span>
+            <span class="lvl-inline">Level-${ev.level}${ev.cell ? ' / Cell-' + ev.cell : ''}</span>
+          </li>`;
+        } else if (ev.kind === 'increment') {
           let phaseTag = '';
           if (ev.phase === 'fourth') phaseTag = `<span class="phase-tag phase-fourth">4th • वर्षगाँठ</span>`;
           else if (ev.phase === 'fifth') phaseTag = `<span class="phase-tag phase-fifth">5th • 1 मार्च</span>`;
@@ -605,24 +703,19 @@ function renderSheet() {
           else if (ev.phase === 'sixth') gpTag = `<span class="gp-inline">₹${d.min6} + GP ₹${d.gp6}</span>`;
           else gpTag = `<span class="gp-inline">Level-${ev.level}</span>`;
 
-          let badge = '';
-          if (i === firstIncIdx) badge = '<span class="highlight-pay">पहली वृद्धि ₹' + ev.basic.toLocaleString('en-IN') + '</span>';
-          else if (i === secondIncIdx) badge = '<span class="highlight-pay">दूसरी वृद्धि ₹' + ev.basic.toLocaleString('en-IN') + '</span>';
-
           listHtml += `<li>
             <span class="inc-date">${fmt(ev.date)}</span>
             ${phaseTag}
             <span class="pay-inline">₹${ev.basic.toLocaleString('en-IN')}</span>
             ${gpTag}
             <span class="cell-inline">${ev.phase === 'seventh' ? 'Cell ' + ev.cell : ''}</span>
-            ${badge}
           </li>`;
         } else {
           listHtml += `<li class="acp-line">
             <span class="inc-date">${fmt(ev.date)}</span>
             <span class="acp-line-badge">⚡ ${ev.label} — ${ev.type}</span>
             <span class="pay-inline">₹${ev.basic.toLocaleString('en-IN')}</span>
-            <span class="lvl-inline">${lvlInfo}</span>
+            <span class="lvl-inline">Level-${ev.level}</span>
             <span class="cell-inline">Cell ${ev.cell}</span>
           </li>`;
         }
@@ -632,9 +725,10 @@ function renderSheet() {
     html += `<tr>
       <td style="text-align:center;">${idx + 1}</td>
       <td class="emp-block-head">${escapeHtml(emp.name)}</td>
+      <td style="text-align:center;font-weight:600;color:#0b4f8a;">${escapeHtml(postLabel)}</td>
       <td style="text-align:center;">${fmt(emp.join)}</td>
       <td style="text-align:center;">${recruitPayText}</td>
-      <td style="text-align:center;">${recruitLevelName(emp.recruitGP)}</td>
+      <td style="text-align:center;">${recruitLvlText}</td>
       <td style="text-align:center;font-weight:700;">₹${finalBasic.toLocaleString('en-IN')} <br><span style="font-size:.56rem;color:#64748b;">Level-${finalLevel}</span></td>
       <td>
         <div style="font-size:.56rem;color:#64748b;margin-bottom:5px;">
@@ -655,13 +749,17 @@ function renderSheet() {
 /* ============ CSV ============ */
 function exportCSV() {
   if (employees.length === 0) { alert('कोई डेटा नहीं है।'); return; }
-  let rows = [['क्र.','नाम','जॉइनिंग','भर्ती वेतनमान','भर्ती लेवल/स्लैब','वृद्धि/ACP क्रम (01-07-2026 तक)']];
+  let rows = [['क्र.','नाम','पद','जॉइनिंग','भर्ती वेतनमान','भर्ती लेवल/स्लैब','वृद्धि/ACP क्रम (01-07-2026 तक)']];
   employees.forEach((emp, idx) => {
     const { events } = buildEvents(emp.join);
-    const timeline = computeForwardTimeline(emp.join, emp.recruitGP, events);
+    const timeline = computeForwardTimeline(emp.join, emp.recruitGP, emp.postKey, events);
     const d = GP_DATA[emp.recruitGP] || GP_DATA['2400-9'];
+    const postLabel = POLICE_POSTS[emp.postKey]?.label || '—';
 
     let lines = timeline.map(ev => {
+      if (ev.kind === 'fitment') {
+        return `${fmt(ev.date)} — ${ev.label} — ₹${ev.basic} — Level-${ev.level}${ev.cell ? ' Cell-'+ev.cell : ''}`;
+      }
       if (ev.kind === 'increment') {
         let phaseName = ev.phase === 'fourth' ? '4th • वर्षगाँठ'
                       : ev.phase === 'fifth'  ? '5th • 1 मार्च'
@@ -677,15 +775,16 @@ function exportCSV() {
     });
 
     rows.push([
-      idx + 1, emp.name, fmt(emp.join), recruitPayDescription(emp.join, emp.recruitGP),
-      recruitLevelName(emp.recruitGP), lines.join('\n')
+      idx + 1, emp.name, postLabel, fmt(emp.join),
+      recruitPayDescription(emp.join, emp.recruitGP, emp.postKey),
+      recruitLevelName(emp.join, emp.recruitGP, emp.postKey), lines.join('\n')
     ]);
   });
   let csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'rajasthan_employee_4th5th6th7th_pay_final.csv';
+  link.download = 'rajasthan_police_4th5th6th7th_pay_final.csv';
   link.click();
   URL.revokeObjectURL(link.href);
 }
@@ -700,6 +799,9 @@ function clearAll() {
 
 /* ============ INIT ============ */
 document.getElementById('empName').addEventListener('keypress', e => {
+  if (e.key === 'Enter') document.getElementById('policePost').focus();
+});
+document.getElementById('policePost').addEventListener('keypress', e => {
   if (e.key === 'Enter') document.getElementById('joinDate').focus();
 });
 document.getElementById('joinDate').addEventListener('keypress', e => {
