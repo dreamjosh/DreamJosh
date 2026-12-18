@@ -103,7 +103,7 @@
 <body>
 <div class="container">
   <h1>राजस्थान कर्मचारी — वृद्धियाँ क्रम से नीचे, ACP उसी वृद्धि के साथ</h1>
-  <div class="subtitle">एक वर्ष में एक ही वृद्धि — 4th (वर्षगाँठ) → 5th (1 जुलाई) → 6th (1 मार्च) → 7th (1 जुलाई)</div>
+  <div class="subtitle">एक वर्ष में एक ही वृद्धि — 4th (वर्षगाँठ) → 5th (1 मार्च) → 6th (1 मार्च) → 7th (1 जुलाई)</div>
 
   <!-- INPUT -->
   <div class="card no-print">
@@ -184,12 +184,11 @@ function incrementDateForYear(join, year) {
 
   if (phase === 'fourth') {
     // 4th आयोग: जॉइनिंग की वर्षगाँठ
-    let d = new Date(year, join.getMonth(), Math.min(join.getDate(), daysInMonth(year, join.getMonth())));
-    return d;
+    return new Date(year, join.getMonth(), Math.min(join.getDate(), daysInMonth(year, join.getMonth())));
   }
   if (phase === 'fifth') {
-    // 5th आयोग: 1 जुलाई
-    return new Date(year, 6, 1);
+    // 5th आयोग: 1 मार्च
+    return new Date(year, 2, 1);
   }
   if (phase === 'sixth') {
     // 6th आयोग: 1 मार्च
@@ -207,7 +206,6 @@ function getAllIncrements(join) {
 
   for (let y = startYear; y <= endYear; y++) {
     const d = incrementDateForYear(join, y);
-    // वृद्धि जॉइनिंग के बाद और CALC_END से पहले/बराबर हो
     if (d > join && d <= CALC_END) {
       list.push({ date: d, phase: phaseForYear(y), year: y });
     }
@@ -297,7 +295,7 @@ function renderSheet() {
       timeline.forEach(t => {
         let phaseTag = '';
         if (t.phase === 'fourth') phaseTag = `<span class="phase-tag phase-fourth">4th • वर्षगाँठ</span>`;
-        else if (t.phase === 'fifth') phaseTag = `<span class="phase-tag phase-fifth">5th • 1 जुलाई</span>`;
+        else if (t.phase === 'fifth') phaseTag = `<span class="phase-tag phase-fifth">5th • 1 मार्च</span>`;
         else if (t.phase === 'sixth') phaseTag = `<span class="phase-tag phase-six">6th • 1 मार्च</span>`;
         else if (t.phase === 'seventh') phaseTag = `<span class="phase-tag phase-sev">7th • 1 जुलाई</span>`;
 
@@ -348,7 +346,7 @@ function exportCSV() {
     let lines = [];
     timeline.forEach(t => {
       let phaseName = t.phase === 'fourth' ? '4th • वर्षगाँठ'
-                    : t.phase === 'fifth'  ? '5th • 1 जुलाई'
+                    : t.phase === 'fifth'  ? '5th • 1 मार्च'
                     : t.phase === 'sixth'  ? '6th • 1 मार्च'
                     : '7th • 1 जुलाई';
       let line = fmt(t.date) + ' — ' + phaseName;
