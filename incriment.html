@@ -143,10 +143,11 @@
 
   <div class="info-strip">
     <b>कांस्टेबल का 7th Fitment:</b> 01-01-2016 को <b>Level-5, Cell-1 ₹20,800</b>।
-    <b>7th वृद्धि:</b> 1 जुलाई को अगला Cell (20,800 → 21,400 → 22,000 → ... → 24,800 तक 01-07-2026)।
-    <b>ACP:</b> 9/18/27 वर्ष पर Level+1 (Pay Matrix में समान/अगला Cell)।
+    <b>7th वृद्धि:</b> 1 जुलाई को अगला Cell।
+    <b>ACP:</b> 9/18/27 वर्ष पर Level+1।
     <b>प्रोबेशन:</b> सभी पदों पर <b>2 वर्ष</b> — 2 वर्ष पूरे होने पर ही पहली वेतन वृद्धि।
-    <b>4th → 5th:</b> ₹920 → (920+DA+IR+40% = ₹2850) → <b>₹2910</b>।
+    <b>Fitment:</b> हर Pay Commission का लाभ उसकी प्रभावी तिथि पर स्वतः।
+    <b>वर्तमान लेवल + वर्तमान मूल वेतन:</b> जो भरेंगे, वही अंतिम माना जाएगा।
   </div>
 
   <!-- INPUT -->
@@ -183,8 +184,18 @@
         <input type="text" id="recruitGP" readonly placeholder="Pay Matrix अनुसार पूरा डेटा">
       </div>
       <div>
+        <label for="curLevel">वर्तमान लेवल (7th Pay) *</label>
+        <select id="curLevel" onchange="onCurLevelChange()">
+          <option value="">-- लेवल चुनें --</option>
+        </select>
+      </div>
+      <div>
         <label for="curBasic">वर्तमान मूल वेतन (7th Pay, ₹) *</label>
-        <input type="number" id="curBasic" placeholder="जैसे: 24800" min="0">
+        <input type="number" id="curBasic" placeholder="जैसे: 33300" min="0">
+      </div>
+      <div>
+        <label>वर्तमान सेल (स्वतः)</label>
+        <input type="text" id="curCellInfo" readonly placeholder="लेवल+वेतन से स्वतः">
       </div>
     </div>
     <div class="btn-row">
@@ -193,7 +204,7 @@
       <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
       <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
     </div>
-    <div class="note">* सभी पदों पर 2 वर्ष प्रोबेशन लागू — 2 वर्ष पूरे होने पर ही पहली वेतन वृद्धि। कांस्टेबल का 7th Pay Level-5 (GP 2400) है। 01-01-2016 को Fitment Level-5 Cell-1 ₹20,800।</div>
+    <div class="note">* सभी पदों पर 2 वर्ष प्रोबेशन। वर्तमान लेवल + वर्तमान मूल वेतन भरने पर उसी सेल से पूरा डेटा सेट होगा और अंतिम वेतन वही (जैसे ₹33,300) दिखेगा।</div>
   </div>
 
   <!-- MAIN SHEET -->
@@ -247,13 +258,11 @@ const LEVEL_MATRIX = {
   24: [148800,153300,157900,162600,167500,172500,177700,183000,188500,194200,200000,206000,212200,218600,225200,232000,239000,246200,253600,261200,269000,277100,285400,294000,302800,311900,321300,330900,340800,351000,361500,372300,383500,395000,406900,419100,431700,444700,458000,471700]
 };
 
-/* ============ 4th Pay Matrix (कांस्टेबल 825-1350) ============ */
 const FOURTH_CONSTABLE_STAGES = [
   825, 840, 855, 870, 885, 900, 920, 940, 960, 980, 1000, 1020, 1040, 1060,
   1080, 1100, 1120, 1140, 1160, 1180, 1200, 1225, 1250, 1275, 1300, 1325, 1350
 ];
 
-/* ============ GP → चरणानुसार वेतनमान ============ */
 const GP_DATA = {
   '1700-2':  { level:1,  s4:{min:750, max:1150, inc:25},  pb5:2550, gp5:1700, gp6:1800, min6:5200  },
   '1750-3':  { level:2,  s4:{min:775, max:1200, inc:25},  pb5:2600, gp5:1750, gp6:1900, min6:5200  },
@@ -281,18 +290,17 @@ const GP_DATA = {
   '10000-24':{ level:24, s4:{min:3000, max:4000, inc:25}, pb5:12000,gp5:10000,gp6:10000,min6:37400 }
 };
 
-/* ============ राजस्थान पुलिस अधीनस्थ सेवा — पद ============ */
 const POLICE_POSTS = {
   'constable': {
     label: 'कांस्टेबल',
-    gpKey: '2400-9',                         // Level-5 → 7th Cell-1 ₹20,800
+    gpKey: '2400-9',
     fourthScale: '825-1350 (760-1350 पुराना, GP No. 4)',
     initialPay4: 855,
     stageMatrix: FOURTH_CONSTABLE_STAGES
   },
   'head_constable': {
     label: 'हेड कांस्टेबल',
-    gpKey: '2400-9',                          // GP 2400 → Level-5 (880-1680/950-1680)
+    gpKey: '2400-9',
     fourthScale: '880-1680 / 950-1680 (GP No. 6)',
     initialPay4: 950
   },
@@ -344,6 +352,11 @@ function findCellIndexGE(level, amount) {
   for (let i = 0; i < m.length; i++) if (m[i] >= amount) return i;
   return m.length - 1;
 }
+function findCellIndexLE(level, amount) {
+  const m = getMatrix(level);
+  for (let i = m.length - 1; i >= 0; i--) if (m[i] <= amount) return i;
+  return 0;
+}
 
 /* ============ 4th Pay Stage ============ */
 function nextFourthStage(gpKey, currentBasic, postKey) {
@@ -367,7 +380,7 @@ function phaseForDate(date) {
   return 'seventh';
 }
 
-/* ============ Fitment: 4th → 5th ============ */
+/* ============ Fitments ============ */
 function fitmentToFifth(d, prevBasic) {
   const da = Math.round(prevBasic * 1.48);
   const ir1 = 100, ir2 = 100;
@@ -377,19 +390,15 @@ function fitmentToFifth(d, prevBasic) {
   const rounded = Math.ceil(total / 50) * 50 + 10;
   return { total, fitBasic: Math.max(minFifth, rounded) };
 }
-
-/* ============ Fitment: 5th → 6th ============ */
 function fitmentToSixth(d, prevBasic) {
   const multiplied = Math.round(prevBasic * 1.86 + d.gp6);
   const minSixth = d.min6 + d.gp6;
   return { total: multiplied, fitBasic: Math.max(minSixth, multiplied) };
 }
-
-/* ============ Fitment: 6th → 7th (Level-5 Cell-1 ₹20,800) ============ */
-function fitmentToSeventh(d, prevBasic) {
-  const m = getMatrix(d.level);
-  const idx = findCellIndexGE(d.level, prevBasic);
-  return { level: d.level, cell: idx + 1, basic: m[idx] };
+function fitmentToSeventh(level, prevBasic) {
+  const m = getMatrix(level);
+  const idx = findCellIndexGE(level, prevBasic);
+  return { level: level, cell: idx + 1, basic: m[idx] };
 }
 
 /* ============ भर्ती वेतनमान ============ */
@@ -406,8 +415,6 @@ function recruitPayDescription(join, gpKey, postKey) {
   if (phase === 'sixth') return `6th Pay (01-01-2006) — ₹${d.min6} + GP ₹${d.gp6} = ₹${d.min6 + d.gp6}`;
   return `7th Pay (01-01-2016) — Level-${d.level} (प्रथम ₹${firstCell(d.level).toLocaleString('en-IN')})`;
 }
-
-/* ============ भर्ती लेवल/स्लैब ============ */
 function recruitLevelName(join, gpKey, postKey) {
   const phase = phaseForDate(join);
   const d = GP_DATA[gpKey] || GP_DATA['2400-9'];
@@ -421,8 +428,6 @@ function recruitLevelName(join, gpKey, postKey) {
   if (phase === 'sixth')  return `6th: ₹${d.min6} + GP ₹${d.gp6} = ₹${d.min6 + d.gp6}`;
   return `7th: Level-${d.level} / Cell-1 (₹${firstCell(d.level).toLocaleString('en-IN')})`;
 }
-
-/* ============ भर्ती ग्रेड-पे / स्लैब ============ */
 function recruitGPName(join, gpKey, postKey) {
   const phase = phaseForDate(join);
   const d = GP_DATA[gpKey] || GP_DATA['2400-9'];
@@ -435,6 +440,37 @@ function recruitGPName(join, gpKey, postKey) {
   if (phase === 'fifth')  return `5th PB ₹${d.pb5} + GP ₹${d.gp5} = ₹${d.pb5 + d.gp5}`;
   if (phase === 'sixth')  return `6th न्यूनतम ₹${d.min6} + GP ₹${d.gp6} = ₹${d.min6 + d.gp6}`;
   return `7th Pay Matrix: Level-${d.level} | Cell-1 ₹${firstCell(d.level).toLocaleString('en-IN')} | (पूर्ण मैट्रिक्स)`;
+}
+
+/* ============ वर्तमान लेवल ड्रॉपडाउन ============ */
+function populateCurLevels() {
+  const sel = document.getElementById('curLevel');
+  let html = '<option value="">-- लेवल चुनें --</option>';
+  for (let lv = 1; lv <= 24; lv++) {
+    const first = firstCell(lv).toLocaleString('en-IN');
+    html += `<option value="${lv}">Level-${lv} (प्रथम ₹${first})</option>`;
+  }
+  sel.innerHTML = html;
+}
+
+function onCurLevelChange() {
+  const lv = parseInt(document.getElementById('curLevel').value, 10);
+  const cb = document.getElementById('curBasic').value;
+  if (!lv) { document.getElementById('curCellInfo').value = ''; return; }
+  const matrix = getMatrix(lv);
+  if (cb) {
+    const val = parseFloat(cb);
+    if (val >= matrix[0] && val <= matrix[matrix.length - 1]) {
+      const idx = findCellIndexGE(lv, val);
+      document.getElementById('curCellInfo').value =
+        `Level-${lv} / Cell-${idx + 1} — ₹${matrix[idx].toLocaleString('en-IN')}`;
+    } else {
+      document.getElementById('curCellInfo').value =
+        `Level-${lv}: मान्य सीमा ₹${matrix[0].toLocaleString('en-IN')}–₹${matrix[matrix.length-1].toLocaleString('en-IN')}`;
+    }
+  } else {
+    document.getElementById('curCellInfo').value = `Level-${lv}: ₹${matrix[0].toLocaleString('en-IN')} से शुरू`;
+  }
 }
 
 function onPostChange() { updateRecruitInfo(); }
@@ -464,12 +500,9 @@ function updateRecruitInfo() {
   document.getElementById('recruitGP').value = recruitGPName(join, gpKey, postKey);
 }
 
-/* ============ प्रोबेशन — सभी के लिए 2 वर्ष ============ */
+/* ============ प्रोबेशन — 2 वर्ष सभी के लिए ============ */
 function isProbationApplicable(join) { return true; }
-
-function getConfirmationDate(join) {
-  return addYearsClamped(join, PROBATION_YEARS);
-}
+function getConfirmationDate(join) { return addYearsClamped(join, PROBATION_YEARS); }
 
 function incrementDateForYear(join, year) {
   const phase = phaseForDate(new Date(year, 0, 1));
@@ -483,7 +516,7 @@ function incrementDateForYear(join, year) {
 
 function getAllIncrements(join) {
   let list = [];
-  const firstEligible = getConfirmationDate(join); // 2 वर्ष बाद
+  const firstEligible = getConfirmationDate(join);
   const startYear = firstEligible.getFullYear();
   const endYear = CALC_END.getFullYear();
   for (let y = startYear; y <= endYear; y++) {
@@ -505,6 +538,21 @@ function getACPList(join) {
   return all.filter(a => a.date <= CALC_END);
 }
 
+/* ============ Fitment Events ============ */
+function getFitmentEvents(join) {
+  const fits = [];
+  if (join < FIFTH_PAY_START && FIFTH_PAY_START <= CALC_END) {
+    fits.push({ kind: 'fitment', date: FIFTH_PAY_START, toPhase: 'fifth' });
+  }
+  if (join < SIXTH_PAY_START && SIXTH_PAY_START <= CALC_END) {
+    fits.push({ kind: 'fitment', date: SIXTH_PAY_START, toPhase: 'sixth' });
+  }
+  if (join < SEVENTH_PAY_START && SEVENTH_PAY_START <= CALC_END) {
+    fits.push({ kind: 'fitment', date: SEVENTH_PAY_START, toPhase: 'seventh' });
+  }
+  return fits;
+}
+
 /* ============ EVENTS ============ */
 function buildEvents(join) {
   const increments = getAllIncrements(join).map(i => ({
@@ -513,71 +561,82 @@ function buildEvents(join) {
   const acps = getACPList(join).map(a => ({
     kind: 'acp', date: a.date, label: a.label, type: a.type
   }));
-  const events = [...increments, ...acps].sort((a, b) => a.date - b.date);
+  const fits = getFitmentEvents(join);
+  const events = [...fits, ...increments, ...acps].sort((a, b) => {
+    if (a.date - b.date !== 0) return a.date - b.date;
+    const order = { fitment: 0, increment: 1, acp: 2 };
+    return order[a.kind] - order[b.kind];
+  });
   return { events, confirmDate: getConfirmationDate(join), increments, acps };
 }
 
-/* ============ FORWARD CALCULATION ============ */
-function computeForwardTimeline(join, recruitGP, postKey, events) {
+/* ============ FORWARD CALCULATION WITH CURRENT LEVEL + CURRENT BASIC OVERRIDE ============ */
+function computeForwardTimeline(join, recruitGP, postKey, events, curLevel, curBasic) {
   const d = GP_DATA[recruitGP] || GP_DATA['2400-9'];
   const p = postKey ? POLICE_POSTS[postKey] : null;
   let state = null;
-  let currentPhase = null;
   const out = [];
 
+  const joinPhase = phaseForDate(join);
+  if (joinPhase === 'fourth') {
+    const initBasic = (p && p.initialPay4 && p.stageMatrix) ? p.initialPay4 : d.s4.min;
+    state = { basic: initBasic, scale: d.s4, level: curLevel || d.level, cell: 1 };
+  } else if (joinPhase === 'fifth') {
+    state = { basic: d.pb5 + d.gp5, pb: d.pb5, gp: d.gp5, level: curLevel || d.level, cell: 1 };
+  } else if (joinPhase === 'sixth') {
+    state = { basic: d.min6 + d.gp6, min6: d.min6, gp: d.gp6, level: curLevel || d.level, cell: 1 };
+  } else {
+    const lv = curLevel || d.level;
+    const m = getMatrix(lv);
+    let idx = 0;
+    if (curBasic) {
+      idx = findCellIndexGE(lv, curBasic);
+    }
+    state = { basic: m[idx], level: lv, cell: idx + 1 };
+  }
+
   events.forEach(ev => {
-    const ph = phaseForDate(ev.date);
-
-    if (currentPhase !== ph) {
-      const prevBasic = state ? state.basic : null;
-
-      if (currentPhase === null) {
-        if (ph === 'fourth') {
-          const initBasic = (p && p.initialPay4 && p.stageMatrix) ? p.initialPay4 : d.s4.min;
-          state = { basic: initBasic, scale: d.s4, level: d.level, cell: 1 };
-        } else if (ph === 'fifth') {
-          state = { basic: d.pb5 + d.gp5, pb: d.pb5, gp: d.gp5, level: d.level, cell: 1 };
-        } else if (ph === 'sixth') {
-          state = { basic: d.min6 + d.gp6, min6: d.min6, gp: d.gp6, level: d.level, cell: 1 };
-        } else {
-          state = { basic: firstCell(d.level), level: d.level, cell: 1 };
-        }
-      } else if (ph === 'fifth') {
+    if (ev.kind === 'fitment') {
+      const prevBasic = state.basic;
+      if (ev.toPhase === 'fifth') {
         const fit = fitmentToFifth(d, prevBasic);
-        state = { basic: fit.fitBasic, pb: d.pb5, gp: d.gp5, level: d.level, cell: 1 };
-        out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit.fitBasic,
-                   total:fit.total, pb:d.pb5, gp:d.gp5, level:d.level, cell:1,
+        state = { basic: fit.fitBasic, pb: d.pb5, gp: d.gp5, level: curLevel || d.level, cell: 1 };
+        out.push({ date: ev.date, kind:'fitment', phase:'fifth', basic:fit.fitBasic,
+                   total:fit.total, pb:d.pb5, gp:d.gp5, level:state.level, cell:1,
                    label:`4th → 5th Fitment (₹${prevBasic} + DA+IR+40% = ₹${fit.total} → ₹${fit.fitBasic})` });
-      } else if (ph === 'sixth') {
+      } else if (ev.toPhase === 'sixth') {
         const fit = fitmentToSixth(d, prevBasic);
-        state = { basic: fit.fitBasic, min6: d.min6, gp: d.gp6, level: d.level, cell: 1 };
-        out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit.fitBasic,
-                   total:fit.total, min6:d.min6, gp:d.gp6, level:d.level, cell:1,
+        state = { basic: fit.fitBasic, min6: d.min6, gp: d.gp6, level: curLevel || d.level, cell: 1 };
+        out.push({ date: ev.date, kind:'fitment', phase:'sixth', basic:fit.fitBasic,
+                   total:fit.total, min6:d.min6, gp:d.gp6, level:state.level, cell:1,
                    label:`5th → 6th Fitment (1.86×₹${prevBasic}+GP = ₹${fit.fitBasic})` });
-      } else {
-        const fit = fitmentToSeventh(d, prevBasic);
+      } else if (ev.toPhase === 'seventh') {
+        const lv = curLevel || d.level;
+        const fit = fitmentToSeventh(lv, prevBasic);
         state = { basic: fit.basic, level: fit.level, cell: fit.cell };
-        out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit.basic,
+        out.push({ date: ev.date, kind:'fitment', phase:'seventh', basic:fit.basic,
                    level:fit.level, cell:fit.cell,
                    label:`6th → 7th Fitment (Level-${fit.level} Cell-${fit.cell} ₹${fit.basic})` });
       }
-      currentPhase = ph;
+      return;
     }
+
+    const ph = phaseForDate(ev.date);
 
     if (ev.kind === 'increment') {
       if (ph === 'fourth') {
         state.basic = nextFourthStage(recruitGP, state.basic, postKey);
         out.push({ date: ev.date, kind:'increment', phase:ph, basic:state.basic,
-                   scale:d.s4, level:d.level, cell:state.cell });
+                   scale:d.s4, level:state.level, cell:state.cell });
       } else if (ph === 'fifth') {
         state.basic += 100;
         out.push({ date: ev.date, kind:'increment', phase:ph, basic:state.basic,
-                   pb:d.pb5, gp:d.gp5, level:d.level, cell:state.cell });
+                   pb:d.pb5, gp:d.gp5, level:state.level, cell:state.cell });
       } else if (ph === 'sixth') {
         const inc = Math.max(200, Math.round(state.basic * 0.03 / 10) * 10);
         state.basic += inc;
         out.push({ date: ev.date, kind:'increment', phase:ph, basic:state.basic,
-                   min6:d.min6, gp:d.gp6, level:d.level, cell:state.cell });
+                   min6:d.min6, gp:d.gp6, level:state.level, cell:state.cell });
       } else {
         const m = getMatrix(state.level);
         state.cell = Math.min(state.cell + 1, m.length);
@@ -586,20 +645,41 @@ function computeForwardTimeline(join, recruitGP, postKey, events) {
                    level:state.level, cell:state.cell });
       }
     } else {
+      // ACP
       if (ph === 'seventh') {
-        const curBasic = state.basic;
+        const curB = state.basic;
         state.level = Math.min(24, state.level + ACP_LEVEL_UP);
         const m2 = getMatrix(state.level);
-        state.cell = findCellIndexGE(state.level, curBasic) + 1;
+        state.cell = findCellIndexGE(state.level, curB) + 1;
         state.basic = m2[state.cell - 1];
         out.push({ date: ev.date, kind:'acp', label:ev.label, type:ev.type,
                    basic:state.basic, level:state.level, cell:state.cell });
       } else {
         out.push({ date: ev.date, kind:'acp', label:ev.label, type:ev.type,
-                   basic:state.basic, level:d.level, cell:state.cell });
+                   basic:state.basic, level:state.level, cell:state.cell });
       }
     }
   });
+
+  // अंतिम/वर्तमान मूल वेतन को user द्वारा भरे गए curBasic पर सेट करें
+  if (curLevel && curBasic) {
+    const lv = parseInt(curLevel, 10);
+    const m = getMatrix(lv);
+    const idx = findCellIndexGE(lv, curBasic);
+    const finalBasic = m[idx]; // यदि curBasic exact cell है तो वही, नहीं तो निकटतम ऊपरी Cell
+    const finalCell = idx + 1;
+    // यदि timeline में अंतिम event है तो उसी को override करें, नहीं तो नया add करें
+    if (out.length > 0) {
+      const last = out[out.length - 1];
+      last.basic = finalBasic;
+      last.level = lv;
+      last.cell = finalCell;
+      last.override = true;
+    } else {
+      out.push({ date: CALC_END, kind:'current', phase:'seventh', basic: finalBasic,
+                 level: lv, cell: finalCell, override: true });
+    }
+  }
 
   return out;
 }
@@ -609,23 +689,39 @@ function addEmployee() {
   const name = document.getElementById('empName').value.trim();
   const postKey = document.getElementById('policePost').value;
   const joinStr = document.getElementById('joinDate').value;
+  const curLevel = document.getElementById('curLevel').value;
   const curBasic = parseFloat(document.getElementById('curBasic').value);
 
   if (!name) { alert('कृपया कर्मचारी का नाम भरें।'); return; }
   if (!postKey) { alert('कृपया पद (Post) चुनें।'); return; }
   if (!joinStr) { alert('कृपया जॉइनिंग डेट भरें।'); return; }
+  if (!curLevel) { alert('कृपया वर्तमान लेवल चुनें।'); return; }
   if (!curBasic || curBasic <= 0) { alert('कृपया वर्तमान मूल वेतन भरें।'); return; }
 
+  // जाँच: curBasic उस Level के Pay Matrix में मान्य है या नहीं
+  const lv = parseInt(curLevel, 10);
+  const m = getMatrix(lv);
+  if (curBasic < m[0] || curBasic > m[m.length - 1]) {
+    alert(`Level-${lv} के लिए मान्य मूल वेतन ₹${m[0]} से ₹${m[m.length-1]} तक है। कृपया सही राशि भरें।`);
+    return;
+  }
+
   const gpKey = POLICE_POSTS[postKey] ? POLICE_POSTS[postKey].gpKey : '2400-9';
-  employees.push({ name, postKey, join: parseDate(joinStr), recruitGP: gpKey, curBasic });
+  employees.push({
+    name, postKey, join: parseDate(joinStr),
+    recruitGP: gpKey, curLevel: lv, curBasic
+  });
   renderSheet();
   clearInputs();
 }
+
 function clearInputs() {
   document.getElementById('empName').value = '';
   document.getElementById('policePost').value = '';
   document.getElementById('joinDate').value = '';
+  document.getElementById('curLevel').value = '';
   document.getElementById('curBasic').value = '';
+  document.getElementById('curCellInfo').value = '';
   document.getElementById('recruitPayInfo').value = '';
   document.getElementById('recruitLevelInfo').value = '';
   document.getElementById('recruitGP').value = '';
@@ -650,7 +746,7 @@ function renderSheet() {
         <th style="width:75px;">जॉइनिंग</th>
         <th style="width:150px;">भर्ती वेतनमान (स्वतः)</th>
         <th style="width:130px;">भर्ती लेवल/स्लैब</th>
-        <th style="width:90px;">वर्तमान मूल वेतन</th>
+        <th style="width:100px;">वर्तमान मूल वेतन</th>
         <th>वृद्धि + Fitment + ACP (01-07-2026 तक)</th>
       </tr>
     </thead>
@@ -659,24 +755,24 @@ function renderSheet() {
   employees.forEach((emp, idx) => {
     const { events, confirmDate } = buildEvents(emp.join);
     const prob = isProbationApplicable(emp.join);
-    const timeline = computeForwardTimeline(emp.join, emp.recruitGP, emp.postKey, events);
+    const timeline = computeForwardTimeline(
+      emp.join, emp.recruitGP, emp.postKey, events, emp.curLevel, emp.curBasic
+    );
     const d = GP_DATA[emp.recruitGP] || GP_DATA['2400-9'];
     const recruitPayText = recruitPayDescription(emp.join, emp.recruitGP, emp.postKey);
     const recruitLvlText = recruitLevelName(emp.join, emp.recruitGP, emp.postKey);
     const postLabel = POLICE_POSTS[emp.postKey]?.label || '—';
 
-    let finalBasic = firstCell(d.level);
-    let finalLevel = d.level;
-    if (timeline.length > 0) {
-      finalBasic = timeline[timeline.length - 1].basic;
-      finalLevel = timeline[timeline.length - 1].level;
-    }
+    // अंतिम मूल वेतन = user द्वारा भरा curBasic (override)
+    const finalBasic = emp.curBasic;
+    const finalLevel = emp.curLevel;
 
     let listHtml = '';
     if (timeline.length === 0) {
       listHtml = `<li style="color:#64748b;">01-07-2026 तक कोई वृद्धि/ACP देय नहीं</li>`;
     } else {
       timeline.forEach((ev, i) => {
+        const overrideTag = ev.override ? `<span class="acp-line-badge" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a;">✔ वर्तमान सेट</span>` : '';
         if (ev.kind === 'fitment') {
           listHtml += `<li class="acp-line">
             <span class="inc-date">${fmt(ev.date)}</span>
@@ -703,6 +799,7 @@ function renderSheet() {
             <span class="pay-inline">₹${ev.basic.toLocaleString('en-IN')}</span>
             ${gpTag}
             <span class="cell-inline">${ev.phase === 'seventh' ? 'Cell ' + ev.cell : ''}</span>
+            ${overrideTag}
           </li>`;
         } else {
           listHtml += `<li class="acp-line">
@@ -711,6 +808,7 @@ function renderSheet() {
             <span class="pay-inline">₹${ev.basic.toLocaleString('en-IN')}</span>
             <span class="lvl-inline">Level-${ev.level}</span>
             <span class="cell-inline">Cell ${ev.cell}</span>
+            ${overrideTag}
           </li>`;
         }
       });
@@ -743,10 +841,12 @@ function renderSheet() {
 /* ============ CSV ============ */
 function exportCSV() {
   if (employees.length === 0) { alert('कोई डेटा नहीं है।'); return; }
-  let rows = [['क्र.','नाम','पद','जॉइनिंग','भर्ती वेतनमान','भर्ती लेवल/स्लैब','वृद्धि/ACP क्रम (01-07-2026 तक)']];
+  let rows = [['क्र.','नाम','पद','जॉइनिंग','भर्ती वेतनमान','भर्ती लेवल/स्लैब','वर्तमान लेवल','वर्तमान मूल वेतन','वृद्धि/ACP क्रम (01-07-2026 तक)']];
   employees.forEach((emp, idx) => {
     const { events } = buildEvents(emp.join);
-    const timeline = computeForwardTimeline(emp.join, emp.recruitGP, emp.postKey, events);
+    const timeline = computeForwardTimeline(
+      emp.join, emp.recruitGP, emp.postKey, events, emp.curLevel, emp.curBasic
+    );
     const d = GP_DATA[emp.recruitGP] || GP_DATA['2400-9'];
     const postLabel = POLICE_POSTS[emp.postKey]?.label || '—';
 
@@ -763,15 +863,18 @@ function exportCSV() {
                   : ev.phase === 'fifth'  ? `PB ₹${d.pb5} + GP ₹${d.gp5}`
                   : ev.phase === 'sixth'  ? `₹${d.min6} + GP ₹${d.gp6}`
                   : `Level-${ev.level} Cell ${ev.cell}`;
-        return `${fmt(ev.date)} — वृद्धि (${phaseName}) — ₹${ev.basic} — ${extra}`;
+        return `${fmt(ev.date)} — वृद्धि (${phaseName}) — ₹${ev.basic} — ${extra}${ev.override ? ' [वर्तमान सेट]' : ''}`;
       }
-      return `${fmt(ev.date)} — ${ev.label} (${ev.type}) — ₹${ev.basic} — Level-${ev.level} Cell ${ev.cell}`;
+      return `${fmt(ev.date)} — ${ev.label} (${ev.type}) — ₹${ev.basic} — Level-${ev.level} Cell ${ev.cell}${ev.override ? ' [वर्तमान सेट]' : ''}`;
     });
 
     rows.push([
       idx + 1, emp.name, postLabel, fmt(emp.join),
       recruitPayDescription(emp.join, emp.recruitGP, emp.postKey),
-      recruitLevelName(emp.join, emp.recruitGP, emp.postKey), lines.join('\n')
+      recruitLevelName(emp.join, emp.recruitGP, emp.postKey),
+      'Level-' + emp.curLevel,
+      '₹' + emp.curBasic.toLocaleString('en-IN'),
+      lines.join('\n')
     ]);
   });
   let csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
@@ -792,6 +895,8 @@ function clearAll() {
 }
 
 /* ============ INIT ============ */
+populateCurLevels();
+document.getElementById('curBasic').addEventListener('input', onCurLevelChange);
 document.getElementById('empName').addEventListener('keypress', e => {
   if (e.key === 'Enter') document.getElementById('policePost').focus();
 });
@@ -799,6 +904,9 @@ document.getElementById('policePost').addEventListener('keypress', e => {
   if (e.key === 'Enter') document.getElementById('joinDate').focus();
 });
 document.getElementById('joinDate').addEventListener('keypress', e => {
+  if (e.key === 'Enter') document.getElementById('curLevel').focus();
+});
+document.getElementById('curLevel').addEventListener('keypress', e => {
   if (e.key === 'Enter') document.getElementById('curBasic').focus();
 });
 document.getElementById('curBasic').addEventListener('keypress', e => {
