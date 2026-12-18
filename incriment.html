@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>राजस्थान कर्मचारी — वृद्धि क्रम से नीचे, ACP साथ में</title>
+<title>राजस्थान कर्मचारी — वृद्धि क्रम + ACP (एक वर्ष एक वृद्धि)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -78,9 +78,10 @@
     display: inline-block; font-size: .64rem; padding: 1px 6px;
     border-radius: 999px; margin-left: 5px; font-weight: 700;
   }
-  .phase-pre { background: #ede9fe; color: #5b21b6; }
-  .phase-six { background: #ffedd5; color: #9a3412; }
-  .phase-sev { background: #dbeafe; color: #1e40af; }
+  .phase-fourth { background: #fce7f3; color: #9d174d; }
+  .phase-fifth  { background: #ede9fe; color: #5b21b6; }
+  .phase-six    { background: #ffedd5; color: #9a3412; }
+  .phase-sev    { background: #dbeafe; color: #1e40af; }
 
   .acp-badge {
     display: inline-block; font-size: .66rem; padding: 2px 7px;
@@ -88,13 +89,6 @@
     background: #dcfce7; color: #166534; vertical-align: middle;
   }
   .acp-badge.red { background: #fee2e2; color: #991b1b; }
-
-  .acp-standalone {
-    margin-top: 6px; padding: 5px 7px; background: #f0fdf4;
-    border: 1px dashed #86efac; border-radius: 6px;
-    font-size: .72rem; color: #166534;
-  }
-  .acp-standalone.no { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
 
   .empty-msg { text-align: center; color: #64748b; padding: 26px; font-size: .88rem; }
   .note { font-size: .78rem; color: #64748b; line-height: 1.6; margin-top: 8px; }
@@ -109,7 +103,7 @@
 <body>
 <div class="container">
   <h1>राजस्थान कर्मचारी — वृद्धियाँ क्रम से नीचे, ACP उसी वृद्धि के साथ</h1>
-  <div class="subtitle">जॉइनिंग वर्ष से ही पूरा सेट — हर कर्मचारी के लिए एक ही कॉलम में ऊपर से नीचे सभी वृद्धियाँ; जिस वृद्धि के पास ACP पड़े, उसी जगह ACP का लेबल</div>
+  <div class="subtitle">एक वर्ष में एक ही वृद्धि — 4th (वर्षगाँठ) → 5th (1 जुलाई) → 6th (1 मार्च) → 7th (1 जुलाई)</div>
 
   <!-- INPUT -->
   <div class="card no-print">
@@ -129,7 +123,7 @@
       <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
       <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
     </div>
-    <div class="note">* नाम और जॉइनिंग डेट भरकर "कर्मचारी जोड़ें" दबाएँ — उसकी सभी वृद्धियाँ <b>जॉइनिंग वर्ष से ही</b> एक ही कॉलम में नीचे-नीचे क्रम से आएँगी, और ACP उसी वृद्धि के साथ दिखेगी। गणना 01-07-2026 तक।</div>
+    <div class="note">* नाम और जॉइनिंग डेट भरकर "कर्मचारी जोड़ें" दबाएँ — <b>प्रत्येक वर्ष केवल एक वृद्धि</b> उस वर्ष के आयोग के नियम अनुसार; ACP (9/18/27 वर्ष) उसी वृद्धि के साथ। गणना 01-07-2026 तक।</div>
   </div>
 
   <!-- MAIN SHEET -->
@@ -146,9 +140,10 @@
 
 <script>
 /* ============ FIXED DATES ============ */
-const SIXTH_PAY_START = new Date(2008, 8, 1);   // 01-09-2008
-const SEVENTH_PAY_START = new Date(2017, 6, 1); // 01-07-2017
-const CALC_END = new Date(2026, 6, 1);          // 01-07-2026
+const FOURTH_PAY_START = new Date(1998, 0, 1);  // 01-01-1998
+const FIFTH_PAY_START  = new Date(2008, 8, 1);  // 01-09-2008
+const SIXTH_PAY_START  = new Date(2017, 6, 1);  // 01-07-2017
+const CALC_END         = new Date(2026, 6, 1);  // 01-07-2026
 
 let employees = [];
 
@@ -171,47 +166,51 @@ function addYearsClamped(d, n) {
   const day = Math.min(d.getDate(), daysInMonth(y, m));
   return new Date(y, m, day);
 }
-function firstEligibleFixedDate(join, month, day) {
-  let c = new Date(join.getFullYear(), month - 1, day);
-  if (c <= join) c.setFullYear(c.getFullYear() + 1);
-  const oneYear = addOneYearClamped(join);
-  while (c < oneYear) c.setFullYear(c.getFullYear() + 1);
-  return c;
-}
 function escapeHtml(str) {
   return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* ============ PHASES ============ */
-/* 6वें आयोग से पहले: जॉइनिंग + 1 वर्ष से, हर साल 1 जुलाई (वार्षिक), 01-09-2008 तक */
-function getPreSixthIncrements(join) {
-  let list = [], d = addOneYearClamped(join), i = 1;
-  while (d < SIXTH_PAY_START && i <= 60) {
-    list.push({ date: new Date(d), phase: 'pre' });
-    d = addOneYearClamped(d);
-    i++;
-  }
-  return list;
+/* ============ फेज़ निर्धारण (वर्ष के आधार पर) ============ */
+function phaseForYear(year) {
+  if (year < 1998) return 'fourth';
+  if (year < 2008) return 'fifth';
+  if (year < 2017) return 'sixth';
+  return 'seventh';
 }
 
-/* 6वें आयोग काल: जॉइनिंग वर्ष से ही 1 मार्च, 01-07-2017 तक */
-function getSixthPayIncrements(join) {
-  let list = [], d = firstEligibleFixedDate(join, 3, 1), i = 1;
-  while (d < SEVENTH_PAY_START && i <= 60) {
-    list.push({ date: new Date(d), phase: 'six' });
-    d = new Date(d.getFullYear() + 1, 2, 1);
-    i++;
+/* ============ एक वर्ष की एक वृद्धि (नियम अनुसार) ============ */
+function incrementDateForYear(join, year) {
+  const phase = phaseForYear(year);
+
+  if (phase === 'fourth') {
+    // 4th आयोग: जॉइनिंग की वर्षगाँठ
+    let d = new Date(year, join.getMonth(), Math.min(join.getDate(), daysInMonth(year, join.getMonth())));
+    return d;
   }
-  return list;
+  if (phase === 'fifth') {
+    // 5th आयोग: 1 जुलाई
+    return new Date(year, 6, 1);
+  }
+  if (phase === 'sixth') {
+    // 6th आयोग: 1 मार्च
+    return new Date(year, 2, 1);
+  }
+  // 7th आयोग: 1 जुलाई
+  return new Date(year, 6, 1);
 }
 
-/* 7वें आयोग काल: जॉइनिंग वर्ष से ही 1 जुलाई, 01-07-2026 तक */
-function getSeventhPayIncrements(join) {
-  let list = [], d = firstEligibleFixedDate(join, 7, 1), i = 1;
-  while (d <= CALC_END && i <= 60) {
-    list.push({ date: new Date(d), phase: 'sev' });
-    d = new Date(d.getFullYear() + 1, 6, 1);
-    i++;
+/* ============ सभी वृद्धियाँ (जॉइनिंग वर्ष से 2026 तक, एक वर्ष एक वृद्धि) ============ */
+function getAllIncrements(join) {
+  let list = [];
+  const startYear = join.getFullYear();
+  const endYear = CALC_END.getFullYear();
+
+  for (let y = startYear; y <= endYear; y++) {
+    const d = incrementDateForYear(join, y);
+    // वृद्धि जॉइनिंग के बाद और CALC_END से पहले/बराबर हो
+    if (d > join && d <= CALC_END) {
+      list.push({ date: d, phase: phaseForYear(y), year: y });
+    }
   }
   return list;
 }
@@ -219,29 +218,21 @@ function getSeventhPayIncrements(join) {
 /* ============ ACP DATES ============ */
 function getACPList(join) {
   return [
-    { label: 'ACP-1 (9 वर्ष)', date: addYearsClamped(join, 9) },
-    { label: 'ACP-2 (18 वर्ष)', date: addYearsClamped(join, 18) },
-    { label: 'ACP-3 (27 वर्ष)', date: addYearsClamped(join, 27) }
+    { label: 'ACP-1 (9 वर्ष)', date: addYearsClamped(join, 9), type: 'चयनित वेतनमान' },
+    { label: 'ACP-2 (18 वर्ष)', date: addYearsClamped(join, 18), type: 'पुनरीक्षित वेतनमान' },
+    { label: 'ACP-3 (27 वर्ष)', date: addYearsClamped(join, 27), type: 'पुनरीक्षित वेतनमान' }
   ];
 }
 
-/* ============ MERGE INCREMENTS + ACP SORTED ============ */
+/* ============ MERGE INCREMENTS + ACP ============ */
 function buildTimeline(join) {
-  const pre = getPreSixthIncrements(join);
-  const six = getSixthPayIncrements(join);
-  const sev = getSeventhPayIncrements(join);
-
-  /* सभी को मर्ज करें और तारीख से डुप्लीकेट हटाएँ */
-  const map = new Map();
-  [...pre, ...six, ...sev].forEach(inc => {
-    const key = inc.date.getTime();
-    if (!map.has(key)) map.set(key, { date: inc.date, phase: inc.phase, acps: [] });
-  });
-  const timeline = Array.from(map.values()).sort((a, b) => a.date - b.date);
-
+  const increments = getAllIncrements(join);
   const acps = getACPList(join);
 
-  /* ACP को सबसे नज़दीकी वृद्धि से जोड़ें */
+  const timeline = increments.map(inc => ({
+    date: inc.date, phase: inc.phase, acps: []
+  }));
+
   acps.forEach(a => {
     let bestIdx = -1, bestDiff = Infinity;
     timeline.forEach((t, idx) => {
@@ -255,6 +246,7 @@ function buildTimeline(join) {
     }
   });
 
+  timeline.sort((a, b) => a.date - b.date);
   return { timeline, acps };
 }
 
@@ -290,7 +282,7 @@ function renderSheet() {
         <th style="width:60px;">क्र.</th>
         <th style="width:180px;">कर्मचारी का नाम</th>
         <th style="width:120px;">जॉइनिंग डेट</th>
-        <th>वेतन वृद्धि की तिथियाँ (क्रम से ऊपर से नीचे) + ACP उसी के साथ</th>
+        <th>वेतन वृद्धि (एक वर्ष एक वृद्धि) + ACP उसी के साथ</th>
       </tr>
     </thead>
     <tbody>`;
@@ -304,9 +296,10 @@ function renderSheet() {
     } else {
       timeline.forEach(t => {
         let phaseTag = '';
-        if (t.phase === 'pre') phaseTag = `<span class="phase-tag phase-pre">6वें से पहले</span>`;
-        else if (t.phase === 'six') phaseTag = `<span class="phase-tag phase-six">6वें • 1 मार्च</span>`;
-        else if (t.phase === 'sev') phaseTag = `<span class="phase-tag phase-sev">7वें • 1 जुलाई</span>`;
+        if (t.phase === 'fourth') phaseTag = `<span class="phase-tag phase-fourth">4th • वर्षगाँठ</span>`;
+        else if (t.phase === 'fifth') phaseTag = `<span class="phase-tag phase-fifth">5th • 1 जुलाई</span>`;
+        else if (t.phase === 'sixth') phaseTag = `<span class="phase-tag phase-six">6th • 1 मार्च</span>`;
+        else if (t.phase === 'seventh') phaseTag = `<span class="phase-tag phase-sev">7th • 1 जुलाई</span>`;
 
         let acpLabels = '';
         t.acps.forEach(a => {
@@ -354,7 +347,10 @@ function exportCSV() {
     const { timeline, acps } = buildTimeline(emp.join);
     let lines = [];
     timeline.forEach(t => {
-      let phaseName = t.phase === 'pre' ? '6वें से पहले' : t.phase === 'six' ? '6वें में 1 मार्च' : '7वें में 1 जुलाई';
+      let phaseName = t.phase === 'fourth' ? '4th • वर्षगाँठ'
+                    : t.phase === 'fifth'  ? '5th • 1 जुलाई'
+                    : t.phase === 'sixth'  ? '6th • 1 मार्च'
+                    : '7th • 1 जुलाई';
       let line = fmt(t.date) + ' — ' + phaseName;
       t.acps.forEach(a => {
         line += ' | ' + a.label + ' (' + fmt(a.date) + ')';
@@ -374,7 +370,7 @@ function exportCSV() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'rajasthan_employee_vertical_increments_acp.csv';
+  link.download = 'rajasthan_employee_increments_acp.csv';
   link.click();
   URL.revokeObjectURL(link.href);
 }
