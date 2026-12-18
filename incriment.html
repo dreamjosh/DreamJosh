@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>राजस्थान कर्मचारी — Final Pay Timeline + Dynamic Punishment सिस्टम</title>
+<title>राजस्थान कर्मचारी — Final Pay Timeline + Punishment (ACP प्रभाव सहित)</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family:'Segoe UI','Noto Sans Devanagari',Arial,sans-serif; background:#eef3f9; margin:0; padding:14px; color:#1f2d3d; }
@@ -31,26 +31,16 @@
   .btn-punish-add { background:#f59e0b; color:#fff; }
   .btn-punish-add:hover { background:#b45309; }
 
-  .punish-panel {
-    border:1.5px dashed #a78bfa; border-radius:10px; background:#faf5ff;
-    padding:12px 14px; margin-top:12px; display:none;
-  }
+  .punish-panel { border:1.5px dashed #a78bfa; border-radius:10px; background:#faf5ff; padding:12px 14px; margin-top:12px; display:none; }
   .punish-panel.open { display:block; }
   .punish-panel h4 { margin:0 0 8px; color:#5b21b6; font-size:.82rem; }
-  .punish-row {
-    display:grid; grid-template-columns:1.2fr .9fr .9fr .9fr 1fr auto; gap:7px; align-items:end;
-    margin-bottom:8px; padding:8px; background:#fff; border:1px solid #e9d5ff; border-radius:8px;
-  }
-  .punish-row label { font-size:.62rem; margin-bottom:2px; }
-  .punish-row input,.punish-row select { padding:6px 7px; font-size:.7rem; }
-  .p-field { display:none; } /* डायनामिक फ़ील्ड्स: केवल प्रकार अनुसार दिखेंगे */
+  .punish-row { display:grid; grid-template-columns:1.1fr .85fr .85fr .85fr .85fr 1fr auto; gap:6px; align-items:end; margin-bottom:8px; padding:8px; background:#fff; border:1px solid #e9d5ff; border-radius:8px; }
+  .punish-row label { font-size:.6rem; margin-bottom:2px; }
+  .punish-row input,.punish-row select { padding:6px 7px; font-size:.68rem; }
+  .p-field { display:none; }
   .p-field.show { display:block; }
   .punish-list-preview { margin-top:8px; }
-  .punish-list-preview .pchip {
-    display:inline-flex; align-items:center; gap:6px;
-    background:#ede9fe; border:1px solid #c4b5fd; border-radius:999px;
-    padding:3px 10px; font-size:.6rem; color:#5b21b6; font-weight:600; margin:2px 3px 2px 0;
-  }
+  .punish-list-preview .pchip { display:inline-flex; align-items:center; gap:6px; background:#ede9fe; border:1px solid #c4b5fd; border-radius:999px; padding:3px 10px; font-size:.6rem; color:#5b21b6; font-weight:600; margin:2px 3px 2px 0; }
 
   .sheet-title { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
   .sheet-title h3 { margin:0; color:#0b4f8a; font-size:.9rem; }
@@ -76,6 +66,7 @@
   .penalty-tag { display:inline-block; font-size:.48rem; padding:2px 6px; border-radius:999px; font-weight:700; background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
   .nocash-tag { display:inline-block; font-size:.48rem; padding:2px 6px; border-radius:999px; font-weight:700; background:#f3f4f6; color:#4b5563; border:1px solid #d1d5db; }
   .restore-tag { display:inline-block; font-size:.48rem; padding:2px 6px; border-radius:999px; font-weight:700; background:#e0f2fe; color:#075985; border:1px solid #bae6fd; }
+  .acp-block-tag { display:inline-block; font-size:.48rem; padding:2px 6px; border-radius:999px; font-weight:700; background:#fce7f3; color:#9d174d; border:1px solid #fbcfe8; }
   .pay-inline { display:inline-block; background:#ecfdf5; border:1px solid #bbf7d0; border-radius:6px; padding:1px 6px; font-size:.58rem; color:#166534; font-weight:700; }
   .lvl-inline { display:inline-block; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:6px; padding:1px 6px; font-size:.56rem; color:#5b21b6; font-weight:600; }
   .cell-inline { display:inline-block; background:#fff7ed; border:1px solid #fed7aa; border-radius:6px; padding:1px 5px; font-size:.54rem; color:#9a3412; font-weight:600; }
@@ -91,14 +82,12 @@
 </head>
 <body>
 <div class="container">
-  <h1>राजस्थान कर्मचारी — फाइनल टाइमलाइन + डायनामिक पनिशमेंट (सजा) सिस्टम</h1>
-  <div class="subtitle">4th (1 वर्ष) · 5th/6th/7th (2 वर्ष प्रोबेशन) · ACP 9/18/27 · 2013 विसंगति · पनिशमेंट: भविष्य प्रभाव बंद / वर्षों के लिए बंद + रिस्टोर / परिनिन्दा / अन्य</div>
+  <h1>राजस्थान कर्मचारी — फाइनल टाइमलाइन + पनिशमेंट (ACP प्रभाव सहित)</h1>
+  <div class="subtitle">4th (1 वर्ष) · 5th/6th/7th (2 वर्ष प्रोबेशन) · ACP 9/18/27 (सजा प्रभाव सहित) · 2013 विसंगति</div>
 
   <div class="info-strip">
-    <b>पनिशमेंट पैनल:</b> प्रकार बदलते ही फ़ील्ड बदल जाते हैं —
-    <b>भविष्य प्रभाव से बन्द</b> → "किस वर्ष/तिथि तक बंद" भरें, वह वृद्धि तब तक बंद।
-    <b>बिना भविष्य प्रभाव से बन्द (वर्षों के लिए)</b> → "कितने वर्ष बंद" की संख्या डालें, साथ में **रिस्टोर तिथि** स्वतः/मैन्युअल रूप से भरें।
-    <b>परिनिन्दा</b> → केवल दर्ज। <b>अन्य सजा</b> → आरंभ–अंत तिथि।
+    <b>ACP पर सजा का प्रभाव:</b> हर सजा में "ACP पर प्रभाव?" चुनें — <b>हाँ</b> पर उस अवधि में ACP बंद रहेगा, सजा खत्म होते ही <b>रिस्टोर</b> तिथि पर/अगली पात्रता पर ACP का लाभ मिलेगा।
+    <b>नहीं</b> पर केवल वेतन वृद्धि बंद, ACP सामान्य रूप से लाभ।
   </div>
 
   <div class="card no-print">
@@ -129,7 +118,7 @@
     </div>
 
     <div class="punish-panel" id="punishPanel">
-      <h4>⚖ पनिशमेंट / सजा विवरण जोड़ें (एक से अधिक जोड़ सकते हैं)</h4>
+      <h4>⚖ पनिशमेंट / सजा विवरण (एक से अधिक जोड़ सकते हैं)</h4>
       <div id="punishRows"></div>
       <div class="btn-row" style="margin-top:8px;">
         <button class="btn-punish-add" onclick="addPunishRow()">＋ एक और सजा जोड़ें</button>
@@ -138,7 +127,7 @@
       <div class="punish-list-preview" id="punishPreview"></div>
     </div>
 
-    <div class="note">* सजा में केवल उसी अवधि की वृद्धियाँ बंद; अवधि/वर्ष पूर्ण होने पर रिस्टोर; रिस्टोर की तिथि भी दर्ज करें।</div>
+    <div class="note">* "ACP पर प्रभाव?" = हाँ होने पर सजा अवधि में ACP भी बंद; समाप्ति पर रिस्टोर/लाभ।</div>
   </div>
 
   <div class="card">
@@ -267,21 +256,26 @@ function addPunishRow(){
         <option value="cash">नगद लाभ सहित</option>
       </select>
     </div>
+    <div class="p-field p-acp"><label>ACP पर प्रभाव?</label>
+      <select class="p-acp-input">
+        <option value="no">नहीं — ACP सामान्य मिलेगा</option>
+        <option value="yes">हाँ — ACP भी बंद</option>
+      </select>
+    </div>
     <div><button class="btn-secondary" style="padding:6px 10px;" onclick="removePunishRow(this)">✕</button></div>
   `;
   wrap.appendChild(row);
-  const sel=row.querySelector('.p-type');
-  onPunishTypeChange(sel);
+  onPunishTypeChange(row.querySelector('.p-type'));
 }
 
 function onPunishTypeChange(sel){
   const row=sel.closest('.punish-row');
   const type=sel.value;
-  // पहले सभी p-field छिपाएँ
   row.querySelectorAll('.p-field').forEach(f=>f.classList.remove('show'));
-  // आरंभ तिथि लगभग सभी में (censure को छोड़कर)
-  if(type!=='censure') row.querySelector('.p-start').classList.add('show');
-
+  if(type!=='censure'){
+    row.querySelector('.p-start').classList.add('show');
+    row.querySelector('.p-acp').classList.add('show');
+  }
   if(type==='future_hold'){
     row.querySelector('.p-end').classList.add('show');
     row.querySelector('.p-cash').classList.add('show');
@@ -289,7 +283,6 @@ function onPunishTypeChange(sel){
     row.querySelector('.p-years').classList.add('show');
     row.querySelector('.p-restore').classList.add('show');
     row.querySelector('.p-cash').classList.add('show');
-    // वर्ष बदलने पर रिस्टोर तिथि स्वतः गणना
     const yInput=row.querySelector('.p-years-input');
     const sInput=row.querySelector('.p-start-input');
     const rInput=row.querySelector('.p-restore-input');
@@ -303,8 +296,6 @@ function onPunishTypeChange(sel){
   } else if(type==='other'){
     row.querySelector('.p-end').classList.add('show');
     row.querySelector('.p-cash').classList.add('show');
-  } else if(type==='censure'){
-    // केवल दर्ज — कोई अवधि नहीं
   }
   renderPunishPreview();
 }
@@ -313,7 +304,6 @@ function toDateInputValue(d){
   const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
   return `${y}-${m}-${day}`;
 }
-
 function removePunishRow(btn){
   btn.closest('.punish-row').remove();
   renderPunishPreview();
@@ -330,18 +320,20 @@ function collectPunishmentsFromUI(){
     const restoreStr=row.querySelector('.p-restore-input')?.value||'';
     const nocashSel=row.querySelector('.p-nocash-input');
     const nocash = nocashSel ? nocashSel.value==='nocash' : false;
+    const acpSel=row.querySelector('.p-acp-input');
+    const acpEffect = acpSel ? acpSel.value==='yes' : false;
 
-    if(type!=='censure' && !startStr) return; // आरंभ तिथि जरूरी
+    if(type!=='censure' && !startStr) return;
     const start = startStr ? parseDate(startStr) : null;
     let end=null, years=0, restore=null;
     if(type==='period_hold'){
       years = parseInt(yearsStr||'1',10);
       restore = restoreStr ? parseDate(restoreStr) : (start ? addYearsClamped(start,years) : null);
-      end = restore; // रिस्टोर तिथि ही अवधि का अंत
+      end = restore;
     } else if(type==='future_hold' || type==='other'){
       end = endStr ? parseDate(endStr) : null;
     }
-    list.push({ type, start, end, years, restore, nocash });
+    list.push({ type, start, end, years, restore, nocash, acpEffect });
   });
   return list;
 }
@@ -357,8 +349,9 @@ function renderPunishPreview(){
     else if(p.type==='period_hold') dur=`${p.years||1} वर्ष — रिस्टोर: ${fmt(p.restore)}`;
     else if(p.end) dur=`${fmt(p.start)} से ${fmt(p.end)} तक`;
     else dur=`${fmt(p.start)} से (भविष्य तक)`;
-    const nc = p.nocash && p.type!=='censure' ? ' — बिना नगद लाभ' : '';
-    return `<span class="pchip">${i+1}. ${typ} — ${dur}${nc}</span>`;
+    const nc = p.nocash && p.type!=='censure' ? ' — बिना नगद' : '';
+    const acp = p.acpEffect && p.type!=='censure' ? ' — ACP भी बंद' : '';
+    return `<span class="pchip">${i+1}. ${typ} — ${dur}${nc}${acp}</span>`;
   }).join('');
 }
 
@@ -431,16 +424,16 @@ function buildEvents(join){
   return{events,confirmDate:getFirstIncrementDate(join),increments,acps};
 }
 
-/* ============ PUNISHMENT CHECK ============ */
+/* ============ PUNISHMENT CHECK (सामान्य वेतन वृद्धि हेतु) ============ */
 function checkPunishment(date, punishments){
   if(!punishments || punishments.length===0) return {blocked:false, nocash:false, reason:''};
   let blocked=false, nocash=false, reason='';
   punishments.forEach(p=>{
-    if(p.type==='censure') return; // परिनिन्दा वेतन वृद्धि नहीं रोकती
+    if(p.type==='censure') return;
     let s=p.start || new Date(1900,0,1);
     let e=p.end;
     if(!e && p.type==='period_hold' && p.start){ e=addYearsClamped(p.start, p.years||1); }
-    if(!e && p.type==='future_hold'){ e=new Date(9999,11,31); } // भविष्य प्रभाव — तब तक जब तक अंत तिथि न दी जाए
+    if(!e && p.type==='future_hold'){ e=new Date(9999,11,31); }
     if(e && date >= s && date <= e){
       blocked=true;
       reason = PUNISH_TYPES.find(t=>t.key===p.type)?.label || p.type;
@@ -448,6 +441,27 @@ function checkPunishment(date, punishments){
     }
   });
   return {blocked, nocash, reason};
+}
+
+/* ============ PUNISHMENT CHECK (ACP हेतु — केवल acpEffect वाली सजाएँ रोकें) ============ */
+function checkPunishmentForACP(date, punishments){
+  if(!punishments || punishments.length===0) return {blocked:false, nocash:false, reason:'', restoreDate:null};
+  let blocked=false, nocash=false, reason='', restoreDate=null;
+  punishments.forEach(p=>{
+    if(p.type==='censure') return;
+    if(!p.acpEffect) return; // इस सजा का ACP पर प्रभाव नहीं
+    let s=p.start || new Date(1900,0,1);
+    let e=p.end;
+    if(!e && p.type==='period_hold' && p.start){ e=addYearsClamped(p.start, p.years||1); }
+    if(!e && p.type==='future_hold'){ e=new Date(9999,11,31); }
+    if(e && date >= s && date <= e){
+      blocked=true;
+      reason = PUNISH_TYPES.find(t=>t.key===p.type)?.label || p.type;
+      if(p.nocash) nocash=true;
+      restoreDate = e;
+    }
+  });
+  return {blocked, nocash, reason, restoreDate};
 }
 
 /* ============ FORWARD CALCULATION ============ */
@@ -507,9 +521,9 @@ function computeForwardTimeline(join,recruitGP,postKey,events,curLevel,curBasic,
     }
 
     const ph=phaseForDate(ev.date);
-    const pun=checkPunishment(ev.date, punishments);
 
     if(ev.kind==='increment'){
+      const pun=checkPunishment(ev.date, punishments);
       if(pun.blocked){
         out.push({date:ev.date,kind:'penalty',phase:ph,basic:null,
           label:`वेतन वृद्धि बंद (${pun.reason})`, nocash:pun.nocash});
@@ -532,9 +546,30 @@ function computeForwardTimeline(join,recruitGP,postKey,events,curLevel,curBasic,
         out.push({date:ev.date,kind:'increment',phase:ph,basic:state.basic,level:state.level,cell:state.cell});
       }
     }else{
-      if(pun.blocked){
+      // ACP — अब केवल acpEffect वाली सजाएँ रोकेंगी
+      const punACP=checkPunishmentForACP(ev.date, punishments);
+      if(punACP.blocked){
+        // ACP सजा से बंद — रिस्टोर तिथि पर बाद में लाभ देने के लिए pending रखें
         out.push({date:ev.date,kind:'penalty',phase:ph,basic:null,
-          label:`ACP बंद (${pun.reason})`, nocash:pun.nocash});
+          label:`ACP बंद (${punACP.reason}) — रिस्टोर: ${fmt(punACP.restoreDate)}`, nocash:punACP.nocash});
+        // रिस्टोर तिथि पर ACP लाभ जोड़ें
+        const restoreEv = punACP.restoreDate ? new Date(punACP.restoreDate) : null;
+        if(restoreEv && restoreEv <= CALC_END){
+          const phR=phaseForDate(restoreEv);
+          if(phR==='seventh'){
+            const curB=state.basic;
+            const baseLv=effectiveLevelForACP(recruitGP,state.level);
+            state.level=Math.min(24,Math.max(state.level,baseLv)+ACP_LEVEL_UP);
+            const m2=getMatrix(state.level);
+            state.cell=findCellGE(state.level,curB)+1;
+            state.basic=m2[state.cell-1];
+            out.push({date:restoreEv,kind:'acp',label:`${ev.label} — रिस्टोर (सजा समाप्ति)`,type:ev.type,
+              basic:state.basic,level:state.level,cell:state.cell,nocash:punACP.nocash});
+          }else{
+            out.push({date:restoreEv,kind:'acp',label:`${ev.label} — रिस्टोर (सजा समाप्ति)`,type:ev.type,
+              basic:state.basic,level:state.level,cell:state.cell,nocash:punACP.nocash});
+          }
+        }
         return;
       }
       if(ph==='seventh'){
@@ -551,12 +586,16 @@ function computeForwardTimeline(join,recruitGP,postKey,events,curLevel,curBasic,
     }
   });
 
+  // रिस्टोर हुए ACP event को तिथि अनुसार sort करें
+  out.sort((a,b)=>a.date-b.date);
+
   if(curLevel&&curBasic){
     const lv=curLevel;
     const m=getMatrix(lv);
     const idx=findCellGE(lv,curBasic);
     const finalBasic=m[idx];
     const finalCell=idx+1;
+    // अंतिम वास्तविक/override event चुनें
     if(out.length>0){const last=out[out.length-1];last.basic=finalBasic;last.level=lv;last.cell=finalCell;last.override=true;}
     else out.push({date:CALC_END,kind:'current',phase:'seventh',basic:finalBasic,level:lv,cell:finalCell,override:true});
   }
@@ -574,6 +613,20 @@ function buildSpecialModelTimeline(punishments){
       ev.push({date,kind:'increment',phase,basic,level,cell,label,nocash:pun.nocash});
     }
   };
+  const pushACP=(date,phase,basic,level,cell,label)=>{
+    const punACP=checkPunishmentForACP(date,punishments);
+    if(punACP.blocked){
+      ev.push({date,kind:'penalty',phase,basic:null,label:`${label} बंद (${punACP.reason}) — रिस्टोर: ${fmt(punACP.restoreDate)}`});
+      const restoreEv=punACP.restoreDate?new Date(punACP.restoreDate):null;
+      if(restoreEv && restoreEv<=CALC_END){
+        const lv=level?level+1:null, b=basic?basic+1440:null, c=cell?cell+1:null;
+        ev.push({date:restoreEv,kind:'acp',phase,basic:b,level:lv,cell:c,label:`${label} — रिस्टोर (सजा समाप्ति)`,nocash:punACP.nocash});
+      }
+    }else{
+      ev.push({date,kind:'acp',phase,basic,level,cell,label});
+    }
+  };
+
   pushInc(new Date(1992,11,12),'fourth',870,null,null,'4th वृद्धि (1 वर्ष) — ₹870');
   pushInc(new Date(1993,11,12),'fourth',885,null,null,'4th वृद्धि (2 वर्ष) — ₹885');
   pushInc(new Date(1994,11,12),'fourth',900,null,null,'4th वृद्धि (3 वर्ष) — ₹900');
@@ -584,9 +637,7 @@ function buildSpecialModelTimeline(punishments){
   pushInc(new Date(1998,2,1),'fifth',3090,null,null,'5th वृद्धि (1 मार्च) — ₹3090');
   pushInc(new Date(1999,2,1),'fifth',3190,null,null,'5th वृद्धि (1 मार्च) — ₹3190');
   pushInc(new Date(2000,2,1),'fifth',3290,null,null,'5th वृद्धि (1 मार्च) — ₹3290');
-  const pun1=checkPunishment(new Date(2000,11,12),punishments);
-  if(pun1.blocked)ev.push({date:new Date(2000,11,12),kind:'penalty',phase:'fifth',basic:null,label:`ACP-1 बंद (${pun1.reason})`});
-  else ev.push({date:new Date(2000,11,12),kind:'acp',phase:'fifth',basic:3285,label:'ACP-1 (9 वर्ष) — ₹3285'});
+  pushACP(new Date(2000,11,12),'fifth',3285,null,null,'ACP-1 (9 वर्ष) — ₹3285');
   pushInc(new Date(2001,2,1),'fifth',3385,null,null,'5th वृद्धि (1 मार्च) — ₹3385');
   pushInc(new Date(2002,2,1),'fifth',3485,null,null,'5th वृद्धि (1 मार्च) — ₹3485');
   pushInc(new Date(2003,2,1),'fifth',3585,null,null,'5th वृद्धि (1 मार्च) — ₹3585');
@@ -597,9 +648,7 @@ function buildSpecialModelTimeline(punishments){
   pushInc(new Date(2007,2,1),'sixth',14250,null,null,'6th वृद्धि (1 मार्च) — ₹14250');
   pushInc(new Date(2008,2,1),'sixth',14680,null,null,'6th वृद्धि (1 मार्च) — ₹14680');
   pushInc(new Date(2009,2,1),'sixth',15120,null,null,'6th वृद्धि (1 मार्च) — ₹15120');
-  const pun2=checkPunishment(new Date(2009,11,12),punishments);
-  if(pun2.blocked)ev.push({date:new Date(2009,11,12),kind:'penalty',phase:'sixth',basic:null,label:`ACP-2 बंद (${pun2.reason})`});
-  else ev.push({date:new Date(2009,11,12),kind:'acp',phase:'sixth',basic:15570,label:'ACP-2 (18 वर्ष) — ₹15570'});
+  pushACP(new Date(2009,11,12),'sixth',15570,null,null,'ACP-2 (18 वर्ष) — ₹15570');
   pushInc(new Date(2010,2,1),'sixth',16040,null,null,'6th वृद्धि (1 मार्च) — ₹16040');
   pushInc(new Date(2011,2,1),'sixth',16520,null,null,'6th वृद्धि (1 मार्च) — ₹16520');
   pushInc(new Date(2012,2,1),'sixth',17020,null,null,'6th वृद्धि (1 मार्च) — ₹17020');
@@ -611,9 +660,7 @@ function buildSpecialModelTimeline(punishments){
   pushInc(new Date(2016,6,1),'seventh',46500,11,6,'7th वृद्धि (1 जुलाई) — ₹46500');
   pushInc(new Date(2017,6,1),'seventh',47900,11,7,'7th वृद्धि (1 जुलाई) — ₹47900');
   pushInc(new Date(2018,6,1),'seventh',49300,11,8,'7th वृद्धि (1 जुलाई) — ₹49300');
-  const pun3=checkPunishment(new Date(2018,11,12),punishments);
-  if(pun3.blocked)ev.push({date:new Date(2018,11,12),kind:'penalty',phase:'seventh',basic:null,label:`ACP-3 बंद (${pun3.reason})`});
-  else ev.push({date:new Date(2018,11,12),kind:'acp',phase:'seventh',basic:51400,level:12,cell:3,label:'ACP-3 (27 वर्ष) — Level-12, ₹51400'});
+  pushACP(new Date(2018,11,12),'seventh',51400,12,3,'ACP-3 (27 वर्ष) — Level-12, ₹51400');
   pushInc(new Date(2019,6,1),'seventh',52900,12,4,'7th वृद्धि (1 जुलाई) — ₹52900');
   pushInc(new Date(2020,6,1),'seventh',54500,12,5,'7th वृद्धि (1 जुलाई) — ₹54500');
   pushInc(new Date(2021,6,1),'seventh',56100,12,6,'7th वृद्धि (1 जुलाई) — ₹56100');
@@ -735,7 +782,8 @@ function renderSheet(){
         else if(p.end) dur=`${fmt(p.start)} से ${fmt(p.end)} तक`;
         else dur=`${fmt(p.start)} से (भविष्य तक)`;
         const nc = p.nocash && p.type!=='censure' ? ' — बिना नगद लाभ' : '';
-        return `<div class="p-item"><span class="penalty-tag">${pidx+1}. ${typ}</span> ${dur}${nc}</div>`;
+        const acp = p.acpEffect && p.type!=='censure' ? ' — ACP भी बंद' : ' — ACP सामान्य';
+        return `<div class="p-item"><span class="penalty-tag">${pidx+1}. ${typ}</span> ${dur}${nc}${acp}</div>`;
       }).join('');
       punHtml=`<div class="penalty-cell"><div class="p-title">⚖ कुल सजाएँ: ${emp.punishments.length}</div>${items}</div>`;
     }else{
@@ -792,7 +840,7 @@ function exportCSV(){
       else if(p.type==='period_hold') dur=`${p.years||1} वर्ष — रिस्टोर: ${fmt(p.restore)}`;
       else if(p.end) dur=`${fmt(p.start)} से ${fmt(p.end)} तक`;
       else dur=`${fmt(p.start)} से (भविष्य तक)`;
-      return `${pi+1}. ${typ} — ${dur}${p.nocash?' (बिना नगद)':''}`;
+      return `${pi+1}. ${typ} — ${dur}${p.nocash?' (बिना नगद)':''}${p.acpEffect?' [ACP भी बंद]':' [ACP सामान्य]'}`;
     }).join(' | ')||'—';
     const text=tl.map(ev=>{
       const nc=ev.nocash?' [बिना नगद लाभ]':'';
@@ -803,7 +851,7 @@ function exportCSV(){
   const csv='\uFEFF'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='final_dynamic_punishment.csv';a.click();URL.revokeObjectURL(a.href);
+  a.download='final_punishment_acp_effect.csv';a.click();URL.revokeObjectURL(a.href);
 }
 function clearAll(){if(!employees.length)return;if(confirm('सभी हटाएँ?')){employees=[];renderSheet();}}
 
