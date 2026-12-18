@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>राजस्थान कर्मचारी — Final Pay Timeline + Punishment (भविष्य प्रभाव स्थायी बंद)</title>
+<title>राजस्थान कर्मचारी — Final Pay Timeline + Future Hold (समय पर वृद्धि, पिछले वर्ष के मूल वेतन से आधार)</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family:'Segoe UI','Noto Sans Devanagari',Arial,sans-serif; background:#eef3f9; margin:0; padding:14px; color:#1f2d3d; }
@@ -67,6 +67,7 @@
   .nocash-tag { display:inline-block; font-size:.48rem; padding:2px 6px; border-radius:999px; font-weight:700; background:#f3f4f6; color:#4b5563; border:1px solid #d1d5db; }
   .restore-tag { display:inline-block; font-size:.48rem; padding:2px 6px; border-radius:999px; font-weight:700; background:#e0f2fe; color:#075985; border:1px solid #bae6fd; }
   .year-tag { display:inline-block; font-size:.46rem; padding:1px 6px; border-radius:999px; font-weight:700; background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; }
+  .base-tag { display:inline-block; font-size:.46rem; padding:1px 6px; border-radius:999px; font-weight:700; background:#ede9fe; color:#5b21b6; border:1px solid #ddd6fe; }
   .pay-inline { display:inline-block; background:#ecfdf5; border:1px solid #bbf7d0; border-radius:6px; padding:1px 6px; font-size:.58rem; color:#166534; font-weight:700; }
   .lvl-inline { display:inline-block; background:#f5f3ff; border:1px solid #ddd6fe; border-radius:6px; padding:1px 6px; font-size:.56rem; color:#5b21b6; font-weight:600; }
   .cell-inline { display:inline-block; background:#fff7ed; border:1px solid #fed7aa; border-radius:6px; padding:1px 5px; font-size:.54rem; color:#9a3412; font-weight:600; }
@@ -82,12 +83,13 @@
 </head>
 <body>
 <div class="container">
-  <h1>राजस्थान कर्मचारी — फाइनल टाइमलाइन + पनिशमेंट (भविष्य प्रभाव स्थायी बंद)</h1>
-  <div class="subtitle">4th (1 वर्ष) · 5th/6th/7th (2 वर्ष प्रोबेशन) · ACP 9/18/27 (सजा प्रभाव सहित) · 2013 विसंगति · भविष्य प्रभाव सजा = स्थायी बंद</div>
+  <h1>राजस्थान कर्मचारी — फाइनल टाइमलाइन + फ्यूचर होल्ड (समय पर वृद्धि, पिछले वर्ष के मूल वेतन से आधार)</h1>
+  <div class="subtitle">4th (1 वर्ष) · 5th/6th/7th (2 वर्ष प्रोबेशन) · ACP 9/18/27 (सजा प्रभाव सहित) · 2013 विसंगति · फ्यूचर होल्ड = समय पर वृद्धि, बेस पिछला मूल वेतन</div>
 
   <div class="info-strip">
-    <b>भविष्य प्रभाव से बन्द:</b> आरंभ वर्ष/तिथि डालें — उसके बाद की <b>सभी वृद्धियाँ (और ACP यदि हाँ चुना) स्थायी रूप से बंद</b>; कोई अंत तिथि या रिस्टोर नहीं।
-    <b>बिना भविष्य प्रभाव से बन्द:</b> वर्षों की संख्या + रिस्टोर तिथि; अवधि पूरी होने पर उसी वर्ष की वृद्धि restore।
+    <b>भविष्य प्रभाव से बन्द (Future Hold):</b> आरंभ वर्ष/तिथि डालें। उसके बाद की वृद्धि <b>समय पर ही लगेगी</b>,
+    परंतु उसका <b>मूल वेतन उससे पहले वाले वर्ष (जो बंद होने से पहले मान्य था) से आधारित</b> होगा।
+    कॉलम में केवल <b>आरंभ वर्ष/तिथि</b> — कोई अंत तिथि नहीं। बंद अवधि की पंक्ति पर 🚫 दिखेगा, और लागू होने पर समय-वृद्धि (पिछले मूल वेतन से आधार)।
   </div>
 
   <div class="card no-print">
@@ -127,7 +129,7 @@
       <div class="punish-list-preview" id="punishPreview"></div>
     </div>
 
-    <div class="note">* भविष्य प्रभाव = स्थायी बंद (कोई रिस्टोर नहीं)। बिना भविष्य प्रभाव = वर्षों के लिए बंद, फिर restore (वर्ष remark सहित)।</div>
+    <div class="note">* फ्यूचर होल्ड में समय पर वृद्धि लगेगी, बेस पिछले वर्ष का मूल वेतन; बिना भविष्य प्रभाव में वर्षों बाद restore (वर्ष remark)।</div>
   </div>
 
   <div class="card">
@@ -221,8 +223,8 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 
 /* ============ PUNISHMENT TYPES ============ */
 const PUNISH_TYPES = [
-  { key:'future_hold',  label:'वेतन वृद्धि भविष्य प्रभाव से बन्द (स्थायी बंद)' },
-  { key:'period_hold',  label:'वेतन वृद्धि बिना भविष्य प्रभाव से बन्द (वर्षों के लिए)' },
+  { key:'future_hold',  label:'वेतन वृद्धि भविष्य प्रभाव से बन्द (समय पर वृद्धि, पिछले वर्ष का मूल वेतन आधार)' },
+  { key:'period_hold',  label:'वेतन वृद्धि बिना भविष्य प्रभाव से बन्द (वर्षों के लिए + रिस्टोर)' },
   { key:'censure',      label:'परिनिन्दा (Censure)' },
   { key:'other',        label:'अन्य सजा जिससे वेतन पर प्रभाव पड़े' }
 ];
@@ -277,9 +279,8 @@ function onPunishTypeChange(sel){
     row.querySelector('.p-acp').classList.add('show');
   }
   if(type==='future_hold'){
-    // भविष्य प्रभाव — कोई अंत/रिस्टोर नहीं, केवल आरंभ + नगद विकल्प
+    // भविष्य प्रभाव — कोई अंत/रिस्टोर नहीं; केवल आरंभ + नगद विकल्प
     row.querySelector('.p-cash').classList.add('show');
-    // p-end नहीं दिखेगा
   } else if(type==='period_hold'){
     row.querySelector('.p-years').classList.add('show');
     row.querySelector('.p-restore').classList.add('show');
@@ -332,8 +333,7 @@ function collectPunishmentsFromUI(){
       restore = restoreStr ? parseDate(restoreStr) : (start ? addYearsClamped(start,years) : null);
       end = restore;
     } else if(type==='future_hold'){
-      end = null; // स्थायी बंद
-      restore = null;
+      end = null; restore = null; // स्थायी प्रभाव — कोई अंत नहीं, लेकिन वृद्धि समय पर + बेस पिछला
     } else if(type==='other'){
       end = endStr ? parseDate(endStr) : null;
     }
@@ -350,7 +350,7 @@ function renderPunishPreview(){
     const typ=PUNISH_TYPES.find(t=>t.key===p.type)?.label||p.type;
     let dur='';
     if(p.type==='censure') dur='(केवल दर्ज)';
-    else if(p.type==='future_hold') dur=`${fmt(p.start)} से स्थायी बंद (कोई रिस्टोर नहीं)`;
+    else if(p.type==='future_hold') dur=`${fmt(p.start)} से — समय पर वृद्धि, बेस पिछला मूल वेतन`;
     else if(p.type==='period_hold') dur=`${p.years||1} वर्ष — रिस्टोर: ${fmt(p.restore)}`;
     else if(p.end) dur=`${fmt(p.start)} से ${fmt(p.end)} तक`;
     else dur=`${fmt(p.start)} से`;
@@ -438,16 +438,12 @@ function checkPunishment(date, punishments){
     let s=p.start || new Date(1900,0,1);
     let e=p.end;
     if(p.type==='future_hold'){
-      // भविष्य प्रभाव — स्थायी बंद (कोई अंत नहीं)
-      if(date >= s){ blocked=true; reason = PUNISH_TYPES.find(t=>t.key===p.type)?.label || p.type; if(p.nocash) nocash=true; permanent=true; }
+      if(date >= s){ blocked=true; reason=PUNISH_TYPES.find(t=>t.key===p.type)?.label||p.type; if(p.nocash)nocash=true; permanent=true; }
       return;
     }
     if(!e && p.type==='period_hold' && p.start){ e=addYearsClamped(p.start, p.years||1); }
     if(e && date >= s && date <= e){
-      blocked=true;
-      reason = PUNISH_TYPES.find(t=>t.key===p.type)?.label || p.type;
-      if(p.nocash) nocash=true;
-      restore = e;
+      blocked=true; reason=PUNISH_TYPES.find(t=>t.key===p.type)?.label||p.type; if(p.nocash)nocash=true; restore=e;
     }
   });
   return {blocked, nocash, reason, restore, permanent};
@@ -467,10 +463,7 @@ function checkPunishmentForACP(date, punishments){
     }
     if(!e && p.type==='period_hold' && p.start){ e=addYearsClamped(p.start, p.years||1); }
     if(e && date >= s && date <= e){
-      blocked=true;
-      reason = PUNISH_TYPES.find(t=>t.key===p.type)?.label || p.type;
-      if(p.nocash) nocash=true;
-      restoreDate = e;
+      blocked=true; reason=PUNISH_TYPES.find(t=>t.key===p.type)?.label||p.type; if(p.nocash)nocash=true; restoreDate=e;
     }
   });
   return {blocked, nocash, reason, restoreDate, permanent};
@@ -484,6 +477,7 @@ function computeForwardTimeline(join,recruitGP,postKey,events,curLevel,curBasic,
   const out=[];
   const joinPhase=phaseForDate(join);
   const acpBaseLevel=effectiveLevelForACP(recruitGP,d.level);
+  let lastValidBasicBeforeFutureHold = null; // फ्यूचर होल्ड से पहले का मूल वेतन
 
   if(joinPhase==='fourth'){
     const initBasic=(p&&p.initialPay4&&p.stageMatrix)?p.initialPay4:d.s4.min;
@@ -538,22 +532,44 @@ function computeForwardTimeline(join,recruitGP,postKey,events,curLevel,curBasic,
     if(ev.kind==='increment'){
       const pun=checkPunishment(ev.date, punishments);
       if(pun.blocked){
-        out.push({date:ev.date,kind:'penalty',phase:ph,basic:null,
-          label:`${originalYear} की वृद्धि बंद (${pun.reason})`, nocash:pun.nocash, permanent:pun.permanent});
-        // केवल period_hold / other में restore; future_hold में स्थायी बंद — कोई restore नहीं
-        if(!pun.permanent && pun.restore && pun.restore <= CALC_END){
-          const restoreDate = pun.restore;
-          let rb = state.basic;
-          if(ph==='fourth') rb=nextFourthStage(recruitGP,state.basic,postKey);
-          else if(ph==='fifth') rb=state.basic+100;
-          else if(ph==='sixth'){const inc=Math.max(200,Math.round(state.basic*0.03/10)*10);rb=state.basic+inc;}
+        if(pun.permanent){
+          // भविष्य प्रभाव — यह वृद्धि बंद, लेकिन समय आने पर पिछले वर्ष के मूल वेतन से समय-वृद्धि
+          out.push({date:ev.date,kind:'penalty',phase:ph,basic:null,
+            label:`${originalYear} की वृद्धि बंद (भविष्य प्रभाव से बन्द)`, nocash:pun.nocash, permanent:true});
+          // समय-वृद्धि: पिछले वर्ष के मूल वेतन से बेस (lastValidBasicBeforeFutureHold)
+          const baseForHold = lastValidBasicBeforeFutureHold !== null ? lastValidBasicBeforeFutureHold : state.basic;
+          let rb = baseForHold;
+          if(ph==='fourth') rb=nextFourthStage(recruitGP,baseForHold,postKey);
+          else if(ph==='fifth') rb=baseForHold+100;
+          else if(ph==='sixth'){const inc=Math.max(200,Math.round(baseForHold*0.03/10)*10);rb=baseForHold+inc;}
           else {const m=getMatrix(state.level);const c=Math.min(state.cell+1,m.length);rb=m[c-1];}
-          out.push({date:restoreDate,kind:'restore',phase:ph,basic:rb,level:state.level,cell:state.cell+1,
-            label:`${originalYear} की वृद्धि restore (सजा समाप्ति ${fmt(pun.restore)})`,
-            year:originalYear, nocash:pun.nocash});
+          out.push({date:ev.date,kind:'hold_timed',phase:ph,basic:rb,
+            level:state.level,cell:state.cell+1,
+            label:`${originalYear} की समय-वृद्धि (पिछले वर्ष के मूल वेतन ₹${baseForHold} से आधार)`,
+            baseBasic:baseForHold, year:originalYear, nocash:pun.nocash});
+          // state update नहीं (क्योंकि भविष्य प्रभाव में वृद्धि स्थगित/आधार-पुराना)
+          return;
+        } else {
+          // बिना भविष्य प्रभाव — वर्षों के लिए बंद, फिर restore
+          out.push({date:ev.date,kind:'penalty',phase:ph,basic:null,
+            label:`${originalYear} की वृद्धि बंद (${pun.reason})`, nocash:pun.nocash});
+          if(pun.restore && pun.restore <= CALC_END){
+            const restoreDate=pun.restore;
+            let rb=state.basic;
+            if(ph==='fourth') rb=nextFourthStage(recruitGP,state.basic,postKey);
+            else if(ph==='fifth') rb=state.basic+100;
+            else if(ph==='sixth'){const inc=Math.max(200,Math.round(state.basic*0.03/10)*10);rb=state.basic+inc;}
+            else {const m=getMatrix(state.level);const c=Math.min(state.cell+1,m.length);rb=m[c-1];}
+            out.push({date:restoreDate,kind:'restore',phase:ph,basic:rb,level:state.level,cell:state.cell+1,
+              label:`${originalYear} की वृद्धि restore (सजा समाप्ति ${fmt(pun.restore)})`,
+              year:originalYear, nocash:pun.nocash});
+          }
+          return;
         }
-        return;
       }
+
+      // सामान्य वृद्धि
+      if(lastValidBasicBeforeFutureHold===null) lastValidBasicBeforeFutureHold = state.basic; // बंद से पहले का आधार सुरक्षित
       if(ph==='fourth'){
         state.basic=nextFourthStage(recruitGP,state.basic,postKey);
         out.push({date:ev.date,kind:'increment',phase:ph,basic:state.basic,scale:d.s4,level:state.level,cell:state.cell,year:originalYear});
@@ -624,19 +640,38 @@ function computeForwardTimeline(join,recruitGP,postKey,events,curLevel,curBasic,
 /* ============ विशेष टाइमलाइन (12-12-1991) ============ */
 function buildSpecialModelTimeline(punishments){
   const ev=[];
+  let lastBaseBeforeHold = null;
+
   const pushInc=(date,phase,basic,level,cell,label,year)=>{
     const pun=checkPunishment(date,punishments);
     if(pun.blocked){
-      ev.push({date,kind:'penalty',phase,basic:null,label:`${year||date.getFullYear()} की वृद्धि बंद (${pun.reason})`,nocash:pun.nocash,permanent:pun.permanent});
-      if(!pun.permanent && pun.restore && pun.restore<=CALC_END){
-        ev.push({date:pun.restore,kind:'restore',phase,basic:basic,level:level,cell:cell,
-          label:`${year||date.getFullYear()} की वृद्धि restore (सजा समाप्ति ${fmt(pun.restore)})`,
-          year:year||date.getFullYear(),nocash:pun.nocash});
+      if(pun.permanent){
+        // भविष्य प्रभाव — बंद + समय पर वृद्धि, बेस पिछले वर्ष का मूल वेतन
+        ev.push({date,kind:'penalty',phase,basic:null,label:`${year||date.getFullYear()} की वृद्धि बंद (भविष्य प्रभाव से बन्द)`,nocash:pun.nocash,permanent:true});
+        const baseForHold = lastBaseBeforeHold !== null ? lastBaseBeforeHold : (basic || 0);
+        let rb = baseForHold;
+        if(phase==='fourth') rb = baseForHold + 25;
+        else if(phase==='fifth') rb = baseForHold + 100;
+        else if(phase==='sixth') rb = baseForHold + Math.max(200, Math.round(baseForHold*0.03/10)*10);
+        else rb = baseForHold; // 7th में सेल आधारित; नीचे adjust
+        ev.push({date,kind:'hold_timed',phase,basic:rb,level,cell,
+          label:`${year||date.getFullYear()} की समय-वृद्धि (पिछले वर्ष के मूल वेतन ₹${baseForHold} से आधार)`,
+          baseBasic:baseForHold, year:year||date.getFullYear(), nocash:pun.nocash});
+        return;
+      } else {
+        ev.push({date,kind:'penalty',phase,basic:null,label:`${year||date.getFullYear()} की वृद्धि बंद (${pun.reason})`,nocash:pun.nocash});
+        if(pun.restore && pun.restore<=CALC_END){
+          ev.push({date:pun.restore,kind:'restore',phase,basic,level,cell,
+            label:`${year||date.getFullYear()} की वृद्धि restore (सजा समाप्ति ${fmt(pun.restore)})`,
+            year:year||date.getFullYear(),nocash:pun.nocash});
+        }
+        return;
       }
-    }else{
-      ev.push({date,kind:'increment',phase,basic,level,cell,label,year:year||date.getFullYear(),nocash:pun.nocash});
     }
+    if(lastBaseBeforeHold===null) lastBaseBeforeHold = basic || 0;
+    ev.push({date,kind:'increment',phase,basic,level,cell,label,year:year||date.getFullYear(),nocash:pun.nocash});
   };
+
   const pushACP=(date,phase,basic,level,cell,label,year)=>{
     const punACP=checkPunishmentForACP(date,punishments);
     if(punACP.blocked){
@@ -795,14 +830,14 @@ function renderSheet(){
       tl=computeForwardTimeline(emp.join,emp.recruitGP,emp.postKey,events,emp.curLevel,emp.curBasic,emp.punishments||[]);
     }
 
-    // पनिशमेंट कॉलम — केवल बंद वर्ष/आरंभ वर्ष, "किस तिथि तक बंद" नहीं
+    // पनिशमेंट कॉलम — फ्यूचर होल्ड में केवल आरंभ वर्ष/तिथि, कोई अंत तिथि नहीं
     let punHtml='';
     if(emp.punishments && emp.punishments.length>0){
       const items=emp.punishments.map((p,pidx)=>{
         const typ=PUNISH_TYPES.find(t=>t.key===p.type)?.label||p.type;
         let dur='';
         if(p.type==='censure') dur='(केवल दर्ज)';
-        else if(p.type==='future_hold') dur=`${fmt(p.start)} से स्थायी बंद`;
+        else if(p.type==='future_hold') dur=`${fmt(p.start)} से — समय पर वृद्धि, बेस पिछला मूल वेतन`;
         else if(p.type==='period_hold') dur=`${p.years||1} वर्ष — रिस्टोर: ${fmt(p.restore)}`;
         else if(p.end) dur=`${fmt(p.start)} से ${fmt(p.end)} तक`;
         else dur=`${fmt(p.start)} से`;
@@ -821,9 +856,16 @@ function renderSheet(){
       const lvl=ev.level?`Level-${ev.level}${ev.cell?' / Cell-'+ev.cell:''}`:'';
       const ncTag=ev.nocash?`<span class="nocash-tag">बिना नगद लाभ</span>`:'';
       const yrRemark = ev.year ? `<span class="year-tag">${ev.year} की</span>` : '';
+      const baseTag = ev.baseBasic ? `<span class="base-tag">बेस ₹${ev.baseBasic.toLocaleString('en-IN')}</span>` : '';
 
       if(ev.kind==='penalty'){
         list+=`<li style="background:#fff5f5;border-left:3px solid #dc2626;padding-left:6px;"><span class="inc-date">${fmt(ev.date)}</span><span class="penalty-tag">🚫 ${ev.label}</span>${ev.nocash?ncTag:''}</li>`;
+      }else if(ev.kind==='hold_timed'){
+        list+=`<li style="background:#fefce8;border-left:3px solid #ca8a04;padding-left:6px;">
+          <span class="inc-date">${fmt(ev.date)}</span>
+          <span class="restore-tag">⏱ ${ev.label}</span>
+          <span class="pay-inline">${pay}</span>${lvl?`<span class="lvl-inline">${lvl}</span>`:''}${baseTag}${ncTag}
+        </li>`;
       }else if(ev.kind==='restore'){
         list+=`<li style="background:#eff6ff;border-left:3px solid #2563eb;padding-left:6px;"><span class="inc-date">${fmt(ev.date)}</span><span class="restore-tag">↩ ${ev.label}</span><span class="pay-inline">${pay}</span>${lvl?`<span class="lvl-inline">${lvl}</span>`:''}${ncTag}</li>`;
       }else if(ev.kind==='acp'){
@@ -866,7 +908,7 @@ function exportCSV(){
       const typ=PUNISH_TYPES.find(t=>t.key===p.type)?.label||p.type;
       let dur='';
       if(p.type==='censure') dur='(केवल दर्ज)';
-      else if(p.type==='future_hold') dur=`${fmt(p.start)} से स्थायी बंद`;
+      else if(p.type==='future_hold') dur=`${fmt(p.start)} से — समय पर वृद्धि, बेस पिछला`;
       else if(p.type==='period_hold') dur=`${p.years||1} वर्ष — रिस्टोर: ${fmt(p.restore)}`;
       else if(p.end) dur=`${fmt(p.start)} से ${fmt(p.end)} तक`;
       else dur=`${fmt(p.start)} से`;
@@ -875,14 +917,15 @@ function exportCSV(){
     const text=tl.map(ev=>{
       const nc=ev.nocash?' [बिना नगद लाभ]':'';
       const yr=ev.year?` [${ev.year} की]`:'';
-      return `${fmt(ev.date)} — ${ev.label||'वृद्धि'} — ₹${ev.basic||'—'} ${ev.level?'L'+ev.level:''}${ev.cell?' C'+ev.cell:''}${yr}${nc}`;
+      const bs=ev.baseBasic?` [बेस ₹${ev.baseBasic}]`:'';
+      return `${fmt(ev.date)} — ${ev.label||'वृद्धि'} — ₹${ev.basic||'—'} ${ev.level?'L'+ev.level:''}${ev.cell?' C'+ev.cell:''}${yr}${bs}${nc}`;
     }).join('\n');
     rows.push([i+1,emp.name,POLICE_POSTS[emp.postKey]?.label||'',fmt(emp.join),'L'+emp.curLevel,'₹'+emp.curBasic,pText,text]);
   });
   const csv='\uFEFF'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
   const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='final_permanent_future_hold.csv';a.click();URL.revokeObjectURL(a.href);
+  a.download='final_future_hold_timed_increment.csv';a.click();URL.revokeObjectURL(a.href);
 }
 function clearAll(){if(!employees.length)return;if(confirm('सभी हटाएँ?')){employees=[];renderSheet();}}
 
