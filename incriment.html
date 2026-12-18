@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>राजस्थान कर्मचारी — वृद्धि क्रम से नीचे, ACP साथ में</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
+    background: #eef3f9; margin: 0; padding: 14px; color: #1f2d3d;
+  }
+  .container { max-width: 1200px; margin: auto; }
+  h1 { text-align: center; color: #0b4f8a; font-size: 1.4rem; margin: 0 0 4px; }
+  .subtitle { text-align: center; color: #5a6b7c; font-size: .86rem; margin-bottom: 14px; }
+  .card {
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.07);
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+  }
+  label { display: block; font-weight: 600; font-size: .82rem; margin-bottom: 4px; color: #243b53; }
+  input {
+    width: 100%; padding: 8px 10px;
+    border: 1.5px solid #cbd6e2; border-radius: 7px;
+    font-size: .9rem; background: #fbfdff;
+  }
+  input:focus {
+    outline: none; border-color: #0b4f8a;
+    box-shadow: 0 0 0 3px rgba(11,79,138,.12);
+  }
+  .btn-row { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 12px; }
+  button {
+    padding: 9px 18px; border: none; border-radius: 7px;
+    font-size: .88rem; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary { background: #0b4f8a; color: #fff; }
+  .btn-primary:hover { background: #093c69; }
+  .btn-green { background: #15803d; color: #fff; }
+  .btn-green:hover { background: #116530; }
+  .btn-secondary { background: #e2e8f0; color: #243b53; }
+  .btn-secondary:hover { background: #cfd9e4; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+
+  .sheet-title {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+  }
+  .sheet-title h3 { margin: 0; color: #0b4f8a; font-size: 1.05rem; }
+  .count-badge {
+    background: #dbeafe; color: #1e40af;
+    padding: 3px 11px; border-radius: 999px;
+    font-size: .78rem; font-weight: 700;
+  }
+
+  table.vsheet { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  table.vsheet th, table.vsheet td {
+    border: 1px solid #dbe4ee; padding: 7px 9px; vertical-align: top;
+  }
+  table.vsheet thead th {
+    background: #0b4f8a; color: #fff; font-weight: 700; font-size: .8rem;
+    text-align: center; position: sticky; top: 0; z-index: 3;
+  }
+  .emp-block-head { background: #f0f7ff; font-weight: 700; color: #0b4f8a; font-size: .88rem; }
+  .inc-list { list-style: none; margin: 0; padding: 0; }
+  .inc-list li {
+    padding: 4px 0; border-bottom: 1px dashed #e2e8f0;
+    font-size: .8rem; white-space: nowrap;
+  }
+  .inc-list li:last-child { border-bottom: none; }
+  .inc-date { font-weight: 600; color: #1f2d3d; }
+  .phase-tag {
+    display: inline-block; font-size: .64rem; padding: 1px 6px;
+    border-radius: 999px; margin-left: 5px; font-weight: 700;
+  }
+  .phase-pre { background: #ede9fe; color: #5b21b6; }
+  .phase-six { background: #ffedd5; color: #9a3412; }
+  .phase-sev { background: #dbeafe; color: #1e40af; }
+
+  .acp-badge {
+    display: inline-block; font-size: .66rem; padding: 2px 7px;
+    border-radius: 999px; font-weight: 700; margin-left: 6px;
+    background: #dcfce7; color: #166534; vertical-align: middle;
+  }
+  .acp-badge.red { background: #fee2e2; color: #991b1b; }
+
+  .acp-standalone {
+    margin-top: 6px; padding: 5px 7px; background: #f0fdf4;
+    border: 1px dashed #86efac; border-radius: 6px;
+    font-size: .72rem; color: #166534;
+  }
+  .acp-standalone.no { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+  .empty-msg { text-align: center; color: #64748b; padding: 26px; font-size: .88rem; }
+  .note { font-size: .78rem; color: #64748b; line-height: 1.6; margin-top: 8px; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+    .no-print { display: none !important; }
+    button { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>राजस्थान कर्मचारी — वृद्धियाँ क्रम से नीचे, ACP उसी वृद्धि के साथ</h1>
+  <div class="subtitle">जॉइनिंग वर्ष से ही पूरा सेट — हर कर्मचारी के लिए एक ही कॉलम में ऊपर से नीचे सभी वृद्धियाँ; जिस वृद्धि के पास ACP पड़े, उसी जगह ACP का लेबल</div>
+
+  <!-- INPUT -->
+  <div class="card no-print">
+    <div class="form-grid">
+      <div>
+        <label for="empName">कर्मचारी का नाम *</label>
+        <input type="text" id="empName" placeholder="जैसे: रामलाल शर्मा">
+      </div>
+      <div>
+        <label for="joinDate">जॉइनिंग डेट *</label>
+        <input type="date" id="joinDate">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary" onclick="addEmployee()">＋ कर्मचारी जोड़ें</button>
+      <button class="btn-green" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
+      <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
+    </div>
+    <div class="note">* नाम और जॉइनिंग डेट भरकर "कर्मचारी जोड़ें" दबाएँ — उसकी सभी वृद्धियाँ <b>जॉइनिंग वर्ष से ही</b> एक ही कॉलम में नीचे-नीचे क्रम से आएँगी, और ACP उसी वृद्धि के साथ दिखेगी। गणना 01-07-2026 तक।</div>
+  </div>
+
+  <!-- MAIN SHEET -->
+  <div class="card">
+    <div class="sheet-title">
+      <h3>📋 मुख्य शीट — वृद्धि क्रम + ACP</h3>
+      <span class="count-badge" id="countBadge">कुल कर्मचारी: 0</span>
+    </div>
+    <div id="sheetWrap">
+      <p class="empty-msg">अभी कोई कर्मचारी नहीं जोड़ा गया। ऊपर नाम और जॉइनिंग डेट भरकर "कर्मचारी जोड़ें" दबाएँ।</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ FIXED DATES ============ */
+const SIXTH_PAY_START = new Date(2008, 8, 1);   // 01-09-2008
+const SEVENTH_PAY_START = new Date(2017, 6, 1); // 01-07-2017
+const CALC_END = new Date(2026, 6, 1);          // 01-07-2026
+
+let employees = [];
+
+/* ---------- HELPERS ---------- */
+function fmt(date) {
+  if (!date) return '—';
+  const d = new Date(date);
+  return d.toLocaleDateString('hi-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+function parseDate(str) { return str ? new Date(str + 'T00:00:00') : null; }
+function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0); }
+function daysInMonth(y, m) { return [31, isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m]; }
+function addOneYearClamped(d) {
+  const y = d.getFullYear() + 1, m = d.getMonth();
+  const day = Math.min(d.getDate(), daysInMonth(y, m));
+  return new Date(y, m, day);
+}
+function addYearsClamped(d, n) {
+  const y = d.getFullYear() + n, m = d.getMonth();
+  const day = Math.min(d.getDate(), daysInMonth(y, m));
+  return new Date(y, m, day);
+}
+function firstEligibleFixedDate(join, month, day) {
+  let c = new Date(join.getFullYear(), month - 1, day);
+  if (c <= join) c.setFullYear(c.getFullYear() + 1);
+  const oneYear = addOneYearClamped(join);
+  while (c < oneYear) c.setFullYear(c.getFullYear() + 1);
+  return c;
+}
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ PHASES ============ */
+/* 6वें आयोग से पहले: जॉइनिंग + 1 वर्ष से, हर साल 1 जुलाई (वार्षिक), 01-09-2008 तक */
+function getPreSixthIncrements(join) {
+  let list = [], d = addOneYearClamped(join), i = 1;
+  while (d < SIXTH_PAY_START && i <= 60) {
+    list.push({ date: new Date(d), phase: 'pre' });
+    d = addOneYearClamped(d);
+    i++;
+  }
+  return list;
+}
+
+/* 6वें आयोग काल: जॉइनिंग वर्ष से ही 1 मार्च, 01-07-2017 तक */
+function getSixthPayIncrements(join) {
+  let list = [], d = firstEligibleFixedDate(join, 3, 1), i = 1;
+  while (d < SEVENTH_PAY_START && i <= 60) {
+    list.push({ date: new Date(d), phase: 'six' });
+    d = new Date(d.getFullYear() + 1, 2, 1);
+    i++;
+  }
+  return list;
+}
+
+/* 7वें आयोग काल: जॉइनिंग वर्ष से ही 1 जुलाई, 01-07-2026 तक */
+function getSeventhPayIncrements(join) {
+  let list = [], d = firstEligibleFixedDate(join, 7, 1), i = 1;
+  while (d <= CALC_END && i <= 60) {
+    list.push({ date: new Date(d), phase: 'sev' });
+    d = new Date(d.getFullYear() + 1, 6, 1);
+    i++;
+  }
+  return list;
+}
+
+/* ============ ACP DATES ============ */
+function getACPList(join) {
+  return [
+    { label: 'ACP-1 (9 वर्ष)', date: addYearsClamped(join, 9) },
+    { label: 'ACP-2 (18 वर्ष)', date: addYearsClamped(join, 18) },
+    { label: 'ACP-3 (27 वर्ष)', date: addYearsClamped(join, 27) }
+  ];
+}
+
+/* ============ MERGE INCREMENTS + ACP SORTED ============ */
+function buildTimeline(join) {
+  const pre = getPreSixthIncrements(join);
+  const six = getSixthPayIncrements(join);
+  const sev = getSeventhPayIncrements(join);
+
+  /* सभी को मर्ज करें और तारीख से डुप्लीकेट हटाएँ */
+  const map = new Map();
+  [...pre, ...six, ...sev].forEach(inc => {
+    const key = inc.date.getTime();
+    if (!map.has(key)) map.set(key, { date: inc.date, phase: inc.phase, acps: [] });
+  });
+  const timeline = Array.from(map.values()).sort((a, b) => a.date - b.date);
+
+  const acps = getACPList(join);
+
+  /* ACP को सबसे नज़दीकी वृद्धि से जोड़ें */
+  acps.forEach(a => {
+    let bestIdx = -1, bestDiff = Infinity;
+    timeline.forEach((t, idx) => {
+      const diff = Math.abs(t.date - a.date);
+      if (diff < bestDiff) { bestDiff = diff; bestIdx = idx; }
+    });
+    if (bestIdx >= 0) {
+      timeline[bestIdx].acps.push({
+        label: a.label, date: a.date, eligible: a.date <= CALC_END
+      });
+    }
+  });
+
+  return { timeline, acps };
+}
+
+/* ============ ADD ============ */
+function addEmployee() {
+  const name = document.getElementById('empName').value.trim();
+  const joinStr = document.getElementById('joinDate').value;
+  if (!name) { alert('कृपया कर्मचारी का नाम भरें।'); return; }
+  if (!joinStr) { alert('कृपया जॉइनिंग डेट भरें।'); return; }
+
+  employees.push({ name, join: parseDate(joinStr) });
+  renderSheet();
+  clearInputs();
+}
+function clearInputs() {
+  document.getElementById('empName').value = '';
+  document.getElementById('joinDate').value = '';
+  document.getElementById('empName').focus();
+}
+
+/* ============ RENDER ============ */
+function renderSheet() {
+  const wrap = document.getElementById('sheetWrap');
+  if (employees.length === 0) {
+    wrap.innerHTML = `<p class="empty-msg">अभी कोई कर्मचारी नहीं जोड़ा गया। ऊपर नाम और जॉइनिंग डेट भरकर "कर्मचारी जोड़ें" दबाएँ।</p>`;
+    document.getElementById('countBadge').textContent = 'कुल कर्मचारी: 0';
+    return;
+  }
+
+  let html = `<table class="vsheet">
+    <thead>
+      <tr>
+        <th style="width:60px;">क्र.</th>
+        <th style="width:180px;">कर्मचारी का नाम</th>
+        <th style="width:120px;">जॉइनिंग डेट</th>
+        <th>वेतन वृद्धि की तिथियाँ (क्रम से ऊपर से नीचे) + ACP उसी के साथ</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  employees.forEach((emp, idx) => {
+    const { timeline, acps } = buildTimeline(emp.join);
+
+    let listHtml = '';
+    if (timeline.length === 0) {
+      listHtml = `<li style="color:#64748b;">कोई वृद्धि देय नहीं</li>`;
+    } else {
+      timeline.forEach(t => {
+        let phaseTag = '';
+        if (t.phase === 'pre') phaseTag = `<span class="phase-tag phase-pre">6वें से पहले</span>`;
+        else if (t.phase === 'six') phaseTag = `<span class="phase-tag phase-six">6वें • 1 मार्च</span>`;
+        else if (t.phase === 'sev') phaseTag = `<span class="phase-tag phase-sev">7वें • 1 जुलाई</span>`;
+
+        let acpLabels = '';
+        t.acps.forEach(a => {
+          acpLabels += `<span class="acp-badge ${a.eligible ? '' : 'red'}">⚡ ${a.label} — ${fmt(a.date)}</span>`;
+        });
+
+        listHtml += `<li>
+          <span class="inc-date">${fmt(t.date)}</span> ${phaseTag} ${acpLabels}
+        </li>`;
+      });
+    }
+
+    const attachedACPLabels = new Set();
+    timeline.forEach(t => t.acps.forEach(a => attachedACPLabels.add(a.label)));
+    let standalone = '';
+    acps.forEach(a => {
+      if (!attachedACPLabels.has(a.label)) {
+        standalone += `<div class="acp-standalone ${a.date <= CALC_END ? '' : 'no'}">
+          ⚡ ${a.label} — ${fmt(a.date)} (${a.date <= CALC_END ? 'पात्र' : 'अभी नहीं'})
+        </div>`;
+      }
+    });
+
+    html += `<tr>
+      <td style="text-align:center;">${idx + 1}</td>
+      <td class="emp-block-head">${escapeHtml(emp.name)}</td>
+      <td style="text-align:center;">${fmt(emp.join)}</td>
+      <td>
+        <ul class="inc-list">${listHtml}</ul>
+        ${standalone}
+      </td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+  document.getElementById('countBadge').textContent = 'कुल कर्मचारी: ' + employees.length;
+}
+
+/* ============ CSV ============ */
+function exportCSV() {
+  if (employees.length === 0) { alert('कोई डेटा नहीं है।'); return; }
+  let rows = [['क्र.','नाम','जॉइनिंग डेट','वृद्धि/ACP क्रम (तिथि — विवरण)']];
+  employees.forEach((emp, idx) => {
+    const { timeline, acps } = buildTimeline(emp.join);
+    let lines = [];
+    timeline.forEach(t => {
+      let phaseName = t.phase === 'pre' ? '6वें से पहले' : t.phase === 'six' ? '6वें में 1 मार्च' : '7वें में 1 जुलाई';
+      let line = fmt(t.date) + ' — ' + phaseName;
+      t.acps.forEach(a => {
+        line += ' | ' + a.label + ' (' + fmt(a.date) + ')';
+      });
+      lines.push(line);
+    });
+    const attached = new Set();
+    timeline.forEach(t => t.acps.forEach(a => attached.add(a.label)));
+    acps.forEach(a => {
+      if (!attached.has(a.label)) {
+        lines.push(a.label + ' — ' + fmt(a.date));
+      }
+    });
+    rows.push([idx + 1, emp.name, fmt(emp.join), lines.join('\n')]);
+  });
+  let csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'rajasthan_employee_vertical_increments_acp.csv';
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+/* ============ CLEAR ============ */
+function clearAll() {
+  if (employees.length === 0) return;
+  if (!confirm('सभी कर्मचारियों का डेटा हटाना चाहते हैं?')) return;
+  employees = [];
+  renderSheet();
+}
+
+/* ============ INIT ============ */
+document.getElementById('empName').addEventListener('keypress', e => {
+  if (e.key === 'Enter') document.getElementById('joinDate').focus();
+});
+document.getElementById('joinDate').addEventListener('keypress', e => {
+  if (e.key === 'Enter') addEmployee();
+});
+</script>
+</body>
+</html>
