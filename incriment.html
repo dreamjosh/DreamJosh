@@ -120,11 +120,6 @@
     border-radius: 6px; padding: 1px 5px; font-size: .54rem;
     color: #9d174d; font-weight: 600;
   }
-  .highlight-pay {
-    background: #fef9c3; border: 1px dashed #eab308;
-    padding: 2px 6px; border-radius: 6px; font-size: .64rem;
-    color: #854d0e; font-weight: 700;
-  }
 
   .empty-msg { text-align: center; color: #64748b; padding: 26px; font-size: .88rem; }
   .note { font-size: .68rem; color: #64748b; line-height: 1.6; margin-top: 8px; }
@@ -147,11 +142,10 @@
   <div class="subtitle">4th w.e.f. 01-09-1988 · 5th w.e.f. 01-09-1996 · 6th w.e.f. 01-01-2006 · 7th w.e.f. 01-01-2016</div>
 
   <div class="info-strip">
-    <b>Fitment लाभ (चरण-परिवर्तन):</b>
-    <b>4th → 5th (01-09-1996):</b> पुराना वेतन + DA(148%) + IR(200) + 40% Fixation Benefit → निकटतम ऊपरी स्टेज (जैसे ₹920 → ₹2890/2910)।
-    <b>5th → 6th (01-01-2006):</b> 1.86 गुणक + 6th GP, न्यूनतम 6th से कम नहीं।
-    <b>6th → 7th (01-01-2016):</b> 7th Pay Matrix में समान/अगला Cell।
-    <b>ACP:</b> 9/18/27 वर्ष पर चयनित वेतनमान (7th में Level+1)।
+    <b>कांस्टेबल का 7th Fitment:</b> 01-01-2016 को <b>Level-5, Cell-1 ₹20,800</b>।
+    <b>7th वृद्धि:</b> 1 जुलाई को अगला Cell (20,800 → 21,400 → 22,000 → ... → 24,800 तक 01-07-2026)।
+    <b>ACP:</b> 9/18/27 वर्ष पर Level+1 (Pay Matrix में समान/अगला Cell)।
+    <b>4th → 5th:</b> ₹920 → (920+DA+IR+40% = ₹2850) → <b>₹2910</b>।
   </div>
 
   <!-- INPUT -->
@@ -198,7 +192,7 @@
       <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
       <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
     </div>
-    <div class="note">* पद में केवल नाम; पूरा 4th/5th/6th/7th डेटा जॉइनिंग डेट अनुसार स्वतः। Fitment, वृद्धि और ACP सभी चरणों में लागू।</div>
+    <div class="note">* कांस्टेबल का 7th Pay Level-5 (GP 2400) है। 01-01-2016 को Fitment Level-5 Cell-1 ₹20,800।</div>
   </div>
 
   <!-- MAIN SHEET -->
@@ -288,21 +282,29 @@ const GP_DATA = {
 /* ============ राजस्थान पुलिस अधीनस्थ सेवा — पद ============ */
 const POLICE_POSTS = {
   'constable': {
-    label: 'कांस्टेबल', gpKey: '2000-5',
+    label: 'कांस्टेबल',
+    gpKey: '2400-9',                         // Level-5 → 7th Cell-1 ₹20,800
     fourthScale: '825-1350 (760-1350 पुराना, GP No. 4)',
-    initialPay4: 855, stageMatrix: FOURTH_CONSTABLE_STAGES
+    initialPay4: 855,
+    stageMatrix: FOURTH_CONSTABLE_STAGES
   },
   'head_constable': {
-    label: 'हेड कांस्टेबल', gpKey: '2400-9',
-    fourthScale: '880-1680 / 950-1680 (GP No. 6)', initialPay4: 950
+    label: 'हेड कांस्टेबल',
+    gpKey: '2400-9',                          // GP 2400 → Level-5 (880-1680/950-1680)
+    fourthScale: '880-1680 / 950-1680 (GP No. 6)',
+    initialPay4: 950
   },
   'platoon_cmd': {
-    label: 'प्लाटून कमाण्डर', gpKey: '4200-12',
-    fourthScale: '1160-2360 / 1400-2360 (GP No. 11)', initialPay4: 1400
+    label: 'प्लाटून कमाण्डर',
+    gpKey: '4200-12',
+    fourthScale: '1160-2360 / 1400-2360 (GP No. 11)',
+    initialPay4: 1400
   },
   'company_cmd': {
-    label: 'कम्पनी कमाण्डर', gpKey: '5400-15',
-    fourthScale: '1490-3050 / 2000-3200 (GP No. 14)', initialPay4: 2000
+    label: 'कम्पनी कमाण्डर',
+    gpKey: '5400-15',
+    fourthScale: '1490-3050 / 2000-3200 (GP No. 14)',
+    initialPay4: 2000
   }
 };
 
@@ -363,18 +365,13 @@ function phaseForDate(date) {
   return 'seventh';
 }
 
-/* ============ Fitment: 4th → 5th (सूत्र: मूल + DA148% + IR200 + 40% Benefit, निकटतम ऊपरी स्टेज) ============ */
+/* ============ Fitment: 4th → 5th ============ */
 function fitmentToFifth(d, prevBasic) {
-  // गणना: prevBasic + (prevBasic*1.48) + 100 + 100 + (prevBasic*0.40)
   const da = Math.round(prevBasic * 1.48);
-  const ir1 = 100;
-  const ir2 = 100;
+  const ir1 = 100, ir2 = 100;
   const benefit = Math.round(prevBasic * 0.40);
   const total = prevBasic + da + ir1 + ir2 + benefit;
-
-  // 5th Pay के स्टेज में निकटतम ऊपरी स्टेज (PB+GP आधारित सरल स्टेज: min से 100 के अंतराल पर)
   const minFifth = d.pb5 + d.gp5;
-  // निकटतम ₹50/₹10 के गुणक में ऊपर (उदा. 920 → total 2850 → 2890/2910)
   const rounded = Math.ceil(total / 50) * 50 + 10;
   return { total, fitBasic: Math.max(minFifth, rounded) };
 }
@@ -386,7 +383,7 @@ function fitmentToSixth(d, prevBasic) {
   return { total: multiplied, fitBasic: Math.max(minSixth, multiplied) };
 }
 
-/* ============ Fitment: 6th → 7th ============ */
+/* ============ Fitment: 6th → 7th (Level-5 Cell-1 ₹20,800) ============ */
 function fitmentToSeventh(d, prevBasic) {
   const m = getMatrix(d.level);
   const idx = findCellIndexGE(d.level, prevBasic);
@@ -516,7 +513,7 @@ function buildEvents(join) {
   return { events, confirmDate: getConfirmationDate(join), increments, acps };
 }
 
-/* ============ FORWARD CALCULATION (Fitment + Increment + ACP) ============ */
+/* ============ FORWARD CALCULATION ============ */
 function computeForwardTimeline(join, recruitGP, postKey, events) {
   const d = GP_DATA[recruitGP] || GP_DATA['2400-9'];
   const p = postKey ? POLICE_POSTS[postKey] : null;
@@ -546,7 +543,7 @@ function computeForwardTimeline(join, recruitGP, postKey, events) {
         state = { basic: fit.fitBasic, pb: d.pb5, gp: d.gp5, level: d.level, cell: 1 };
         out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit.fitBasic,
                    total:fit.total, pb:d.pb5, gp:d.gp5, level:d.level, cell:1,
-                   label:`4th → 5th Fitment (पुराना ₹${prevBasic} + DA+IR+40% = ₹${fit.total} → ₹${fit.fitBasic})` });
+                   label:`4th → 5th Fitment (₹${prevBasic} + DA+IR+40% = ₹${fit.total} → ₹${fit.fitBasic})` });
       } else if (ph === 'sixth') {
         const fit = fitmentToSixth(d, prevBasic);
         state = { basic: fit.fitBasic, min6: d.min6, gp: d.gp6, level: d.level, cell: 1 };
@@ -558,7 +555,7 @@ function computeForwardTimeline(join, recruitGP, postKey, events) {
         state = { basic: fit.basic, level: fit.level, cell: fit.cell };
         out.push({ date: ev.date, kind:'fitment', phase:ph, basic:fit.basic,
                    level:fit.level, cell:fit.cell,
-                   label:`6th → 7th Fitment (Pay Matrix L-${fit.level} Cell-${fit.cell} ₹${fit.basic})` });
+                   label:`6th → 7th Fitment (Level-${fit.level} Cell-${fit.cell} ₹${fit.basic})` });
       }
       currentPhase = ph;
     }
