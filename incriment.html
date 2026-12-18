@@ -145,6 +145,7 @@
     <b>कांस्टेबल का 7th Fitment:</b> 01-01-2016 को <b>Level-5, Cell-1 ₹20,800</b>।
     <b>7th वृद्धि:</b> 1 जुलाई को अगला Cell (20,800 → 21,400 → 22,000 → ... → 24,800 तक 01-07-2026)।
     <b>ACP:</b> 9/18/27 वर्ष पर Level+1 (Pay Matrix में समान/अगला Cell)।
+    <b>प्रोबेशन:</b> सभी पदों पर <b>2 वर्ष</b> — 2 वर्ष पूरे होने पर ही पहली वेतन वृद्धि।
     <b>4th → 5th:</b> ₹920 → (920+DA+IR+40% = ₹2850) → <b>₹2910</b>।
   </div>
 
@@ -192,7 +193,7 @@
       <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
       <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
     </div>
-    <div class="note">* कांस्टेबल का 7th Pay Level-5 (GP 2400) है। 01-01-2016 को Fitment Level-5 Cell-1 ₹20,800।</div>
+    <div class="note">* सभी पदों पर 2 वर्ष प्रोबेशन लागू — 2 वर्ष पूरे होने पर ही पहली वेतन वृद्धि। कांस्टेबल का 7th Pay Level-5 (GP 2400) है। 01-01-2016 को Fitment Level-5 Cell-1 ₹20,800।</div>
   </div>
 
   <!-- MAIN SHEET -->
@@ -214,7 +215,8 @@ const FOURTH_PAY_START = new Date(1988, 8, 1);    // 01-09-1988
 const FIFTH_PAY_START  = new Date(1996, 8, 1);    // 01-09-1996
 const SIXTH_PAY_START  = new Date(2006, 0, 1);    // 01-01-2006
 const SEVENTH_PAY_START= new Date(2016, 0, 1);    // 01-01-2016
-const PROBATION_RULE_START = new Date(2006, 0, 20);
+
+/* ============ प्रोबेशन — सभी के लिए 2 वर्ष ============ */
 const PROBATION_YEARS = 2;
 
 /* ============ 7th Pay Matrix (Schedule-I Part-B) ============ */
@@ -462,12 +464,13 @@ function updateRecruitInfo() {
   document.getElementById('recruitGP').value = recruitGPName(join, gpKey, postKey);
 }
 
-/* ============ प्रोबेशन / वृद्धि ============ */
-function isProbationApplicable(join) { return join >= PROBATION_RULE_START; }
+/* ============ प्रोबेशन — सभी के लिए 2 वर्ष ============ */
+function isProbationApplicable(join) { return true; }
+
 function getConfirmationDate(join) {
-  if (isProbationApplicable(join)) return addYearsClamped(join, PROBATION_YEARS);
-  return addOneYearClamped(join);
+  return addYearsClamped(join, PROBATION_YEARS);
 }
+
 function incrementDateForYear(join, year) {
   const phase = phaseForDate(new Date(year, 0, 1));
   if (phase === 'fourth') {
@@ -477,9 +480,10 @@ function incrementDateForYear(join, year) {
   if (phase === 'sixth') return new Date(year, 2, 1);
   return new Date(year, 6, 1);
 }
+
 function getAllIncrements(join) {
   let list = [];
-  const firstEligible = getConfirmationDate(join);
+  const firstEligible = getConfirmationDate(join); // 2 वर्ष बाद
   const startYear = firstEligible.getFullYear();
   const endYear = CALC_END.getFullYear();
   for (let y = startYear; y <= endYear; y++) {
