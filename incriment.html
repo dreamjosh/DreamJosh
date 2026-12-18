@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>राजस्थान कर्मचारी — Pay Matrix 7th Pay (01-07-2026 तक फाइनल)</title>
+<title>राजस्थान कर्मचारी — Pay Matrix (01-07-2026 तक, ACP केवल लागू होने पर)</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -94,7 +94,6 @@
     border-radius: 999px; font-weight: 700;
     background: #dcfce7; color: #166534;
   }
-  .acp-line-badge.red { background: #fee2e2; color: #991b1b; }
 
   .pay-inline {
     display: inline-block; background: #ecfdf5; border: 1px solid #bbf7d0;
@@ -134,14 +133,11 @@
 </head>
 <body>
 <div class="container">
-  <h1>राजस्थान कर्मचारी — Pay Matrix 7th Pay (01-07-2026 तक फाइनल)</h1>
-  <div class="subtitle">GP 2400 (GP No. 9) → Level-5: प्रारंभिक ₹20,800 → 01-07-2021 ₹21,400 → 01-07-2022 ₹22,000 → ... → 01-07-2026 ₹24,800</div>
+  <h1>राजस्थान कर्मचारी — Pay Matrix 7th Pay (01-07-2026 तक)</h1>
+  <div class="subtitle">ACP केवल तभी दिखेगा जब वह 01-07-2026 तक लागू हो। वृद्धि 01-07-2026 तक ही।</div>
 
   <div class="info-strip">
-    <b>Pay Matrix (Level-5) क्रम:</b>
-    Cell 1 = <b>₹20,800</b> → Cell 2 = <b>₹21,400</b> (01-07-2021) → Cell 3 = <b>₹22,000</b> (01-07-2022) →
-    Cell 4 = <b>₹22,700</b> (01-07-2023) → Cell 5 = <b>₹23,400</b> (01-07-2024) → Cell 6 = <b>₹24,100</b> (01-07-2025) →
-    Cell 7 = <b>₹24,800</b> (01-07-2026)। <b>इसके बाद कोई वृद्धि नहीं।</b>
+    <b>नियम:</b> 01-07-2026 तक जिस कर्मचारी का <b>ACP (9/18/27 वर्ष) लागू नहीं होता</b>, उसकी ACP पंक्ति नहीं दिखाई जाएगी। वृद्धियाँ Pay Matrix के अनुसार सही क्रम में।
   </div>
 
   <!-- INPUT -->
@@ -203,13 +199,13 @@
       <button class="btn-secondary" onclick="window.print()">🖨 प्रिंट</button>
       <button class="btn-danger" onclick="clearAll()">🗑 सभी हटाएँ</button>
     </div>
-    <div class="note">* सभी वृद्धियाँ <b>01-07-2026 तक</b> ही दिखेंगी। वृद्धि में लेवल वही रहेगा, केवल Cell बढ़ेगा। ACP पर लेवल ऊपर जाएगा।</div>
+    <div class="note">* 01-07-2026 तक की वृद्धियाँ व ACP ही दिखेंगे। ACP 01-07-2026 के बाद हो तो पूरी तरह छिपा रहेगा।</div>
   </div>
 
   <!-- MAIN SHEET -->
   <div class="card">
     <div class="sheet-title">
-      <h3>📋 मुख्य शीट — 01-07-2026 तक वृद्धि + ACP (सही क्रम)</h3>
+      <h3>📋 मुख्य शीट — 01-07-2026 तक वृद्धि + ACP (लागू होने पर ही)</h3>
       <span class="count-badge" id="countBadge">कुल कर्मचारी: 0</span>
     </div>
     <div id="sheetWrap">
@@ -220,7 +216,7 @@
 
 <script>
 /* ============ FIXED DATES ============ */
-const CALC_END = new Date(2026, 6, 1); // 01-07-2026 — इसके बाद कोई वृद्धि नहीं
+const CALC_END = new Date(2026, 6, 1); // 01-07-2026 — अंतिम सीमा
 const PROBATION_RULE_START = new Date(2006, 0, 20);
 const PROBATION_YEARS = 2;
 
@@ -367,32 +363,33 @@ function getAllIncrements(join) {
   return list;
 }
 
-/* ============ ACP ============ */
+/* ============ ACP (केवल 01-07-2026 तक लागू होने पर) ============ */
 function getACPList(join) {
-  return [
+  const all = [
     { label: 'ACP-1 (9 वर्ष)', date: addYearsClamped(join, 9), type: 'चयनित वेतनमान' },
     { label: 'ACP-2 (18 वर्ष)', date: addYearsClamped(join, 18), type: 'पुनरीक्षित वेतनमान' },
     { label: 'ACP-3 (27 वर्ष)', date: addYearsClamped(join, 27), type: 'पुनरीक्षित वेतनमान' }
   ];
+  // केवल वही ACP जो 01-07-2026 तक लागू हो
+  return all.filter(a => a.date <= CALC_END);
 }
 
-/* ============ EVENTS ============ */
+/* ============ EVENTS (वृद्धि + केवल लागू ACP) ============ */
 function buildEvents(join) {
   const increments = getAllIncrements(join).map(i => ({
     kind: 'increment', date: i.date, phase: i.phase
   }));
   const acps = getACPList(join).map(a => ({
-    kind: 'acp', date: a.date, label: a.label, type: a.type,
-    eligible: a.date <= CALC_END
+    kind: 'acp', date: a.date, label: a.label, type: a.type, eligible: true
   }));
   const events = [...increments, ...acps].sort((a, b) => a.date - b.date);
   return { events, confirmDate: getConfirmationDate(join), increments, acps };
 }
 
-/* ============ FORWARD CALCULATION (सही तरीका) ============ */
+/* ============ FORWARD CALCULATION ============ */
 function computeForwardTimeline(join, recruitGP, events) {
   let level = GP_TO_LEVEL[recruitGP] || 5;
-  let cellIdx = 0; // Cell 1 (index 0) — प्रारंभिक वेतन
+  let cellIdx = 0;
   const out = [];
 
   events.forEach(ev => {
@@ -410,7 +407,6 @@ function computeForwardTimeline(join, recruitGP, events) {
       cellIdx = findCellIndexGE(level, curBasic);
       out.push({
         date: ev.date, kind: 'acp', label: ev.label, type: ev.type,
-        eligible: ev.eligible,
         basic: m2[cellIdx], level: level, cell: cellIdx + 1
       });
     }
@@ -461,7 +457,7 @@ function renderSheet() {
         <th style="width:115px;">भर्ती वेतनमान (स्वतः)</th>
         <th style="width:72px;">भर्ती लेवल</th>
         <th style="width:88px;">वर्तमान मूल वेतन (01-07-2026)</th>
-        <th>वृद्धि + ACP (01-07-2026 तक)</th>
+        <th>वृद्धि + ACP (01-07-2026 तक, ACP केवल लागू होने पर)</th>
       </tr>
     </thead>
     <tbody>`;
@@ -473,7 +469,6 @@ function renderSheet() {
     const recruitLvl = GP_TO_LEVEL[emp.recruitGP] || 5;
     const recruitPayText = recruitPayDescription(emp.join, emp.recruitGP);
 
-    // 01-07-2026 तक के आखिरी increment/ACP के बाद का वेतन (या प्रारंभिक अगर कोई event नहीं)
     let finalBasic = firstCell(recruitLvl);
     let finalLevel = recruitLvl;
     if (timeline.length > 0) {
@@ -481,7 +476,6 @@ function renderSheet() {
       finalLevel = timeline[timeline.length - 1].level;
     }
 
-    // पहली व दूसरी वृद्धि की पहचान
     let firstIncIdx = -1, secondIncIdx = -1, count = 0;
     timeline.forEach((ev, i) => {
       if (ev.kind === 'increment') {
@@ -518,7 +512,7 @@ function renderSheet() {
         } else {
           listHtml += `<li class="acp-line">
             <span class="inc-date">${fmt(ev.date)}</span>
-            <span class="acp-line-badge ${ev.eligible ? '' : 'red'}">⚡ ${ev.label} — ${ev.type}</span>
+            <span class="acp-line-badge">⚡ ${ev.label} — ${ev.type}</span>
             <span class="pay-inline">₹${ev.basic.toLocaleString('en-IN')}</span>
             <span class="lvl-inline">${lvlInfo}</span>
             <span class="cell-inline">Cell ${ev.cell}</span>
@@ -579,7 +573,7 @@ function exportCSV() {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
-  link.download = 'rajasthan_employee_final_2026.csv';
+  link.download = 'rajasthan_employee_final_2026_acp_only_if_applicable.csv';
   link.click();
   URL.revokeObjectURL(link.href);
 }
