@@ -6,7 +6,6 @@
 <title>Dream Josh Video Editor 🎬</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;900&family=Poppins:wght@300;400;600;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
 <style>
 :root{--bg:#0f172a;--surface:#1e293b;--surface-2:#0b1220;--border:#334155;--primary:#6d28d9;--primary-2:#ec4899;--text:#f1f5f9;--muted:#94a3b8;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins','Inter','Tiro Devanagari Hindi',sans-serif;}
@@ -73,11 +72,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 .filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
 .filter-opt{padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:.66rem;font-weight:600;cursor:pointer;text-align:center;}
 .filter-opt:hover,.filter-opt.active{background:var(--primary);color:#fff;border-color:var(--primary);}
-
-.clip-list{display:flex;flex-direction:column;gap:6px;}
-.clip-item{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:.74rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
-.clip-item.active{border-color:var(--primary);background:rgba(109,40,217,.15);}
-.clip-item .clip-meta{color:var(--muted);font-size:.66rem;}
 
 .layer-list{display:flex;flex-direction:column;gap:4px;}
 .layer-item{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:.72rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
@@ -150,7 +144,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <button class="side-tab" onclick="switchSideTab('layers', this)"><i class="fa-solid fa-layer-group"></i> Layers</button>
     </div>
 
-    <!-- MEDIA -->
     <div class="side-pane active" id="pane-media">
       <div class="upload-box" onclick="document.getElementById('videoInput').click()">
         <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -166,7 +159,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <div class="form-group"><label>Video Position Y</label><input type="range" id="videoY" min="-50" max="50" value="0" oninput="applyVideoTransform()"></div>
     </div>
 
-    <!-- TEXT -->
     <div class="side-pane" id="pane-text">
       <div class="form-group"><label>Text Content</label><input type="text" id="textInput" placeholder="यहाँ टेक्स्ट लिखें..."></div>
       <div class="form-group"><label>Font</label>
@@ -187,7 +179,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <div id="overlayTextList" style="margin-top:10px;"></div>
     </div>
 
-    <!-- STICKER -->
     <div class="side-pane" id="pane-sticker">
       <div class="form-group"><label>Emoji Stickers</label></div>
       <div class="emoji-grid" id="veEmojiGrid"></div>
@@ -201,7 +192,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <div id="overlayStickerList" style="margin-top:10px;"></div>
     </div>
 
-    <!-- FILTER -->
     <div class="side-pane" id="pane-filter">
       <div class="form-group"><label>Video Filter</label></div>
       <div class="filter-grid" id="filterGrid"></div>
@@ -211,7 +201,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <div class="form-group"><label>Saturation</label><input type="range" id="saturation" min="0" max="2" step="0.05" value="1" oninput="applyFilter()"></div>
     </div>
 
-    <!-- SPEED -->
     <div class="side-pane" id="pane-speed">
       <div class="form-group"><label>Playback Speed</label>
         <select id="speedSelect" onchange="applySpeed()">
@@ -225,7 +214,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       </div>
     </div>
 
-    <!-- AUDIO -->
     <div class="side-pane" id="pane-audio">
       <div class="upload-box" onclick="document.getElementById('audioInput').click()">
         <i class="fa-solid fa-music"></i>
@@ -238,7 +226,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <button class="btn btn-secondary" onclick="removeAudio()"><i class="fa-solid fa-trash"></i> Remove Music</button>
     </div>
 
-    <!-- LAYERS -->
     <div class="side-pane" id="pane-layers">
       <div class="form-group"><label>Overlay Layers</label></div>
       <div class="layer-list" id="veLayerList"></div>
@@ -256,52 +243,61 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 
 <script>
 /* ================= STATE ================= */
-let video = null, audio = null;
-let overlays = []; // {id, type:'text'|'sticker', content, x, y, fontSize, color, font, pos}
+let overlays = [];
 let currentFilter = 'none';
 let mediaRecorder = null, recordedChunks = [];
 let isExporting = false;
 let trimStart = 0, trimEnd = 0;
-let videoFile = null, audioFile = null;
+let audioFile = null;
+let audioEl = null;
+let currentEmoji = '😀';
+let rafId = null;
 
 const overlayCanvas = document.getElementById('overlayCanvas');
 const ctx = overlayCanvas.getContext('2d');
 const videoPreview = document.getElementById('videoPreview');
+const previewWrap = document.getElementById('previewWrap');
 
-function toast(msg){ const t = document.getElementById('veToast'); t.innerText = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2500); }
+function toast(msg){ const t=document.getElementById('veToast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
 
 /* ================= SIDE TABS ================= */
 function switchSideTab(tab, btn){
   document.querySelectorAll('.side-tab').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
   document.querySelectorAll('.side-pane').forEach(p=>p.classList.remove('active'));
-  const p = document.getElementById('pane-'+tab); if(p) p.classList.add('active');
+  const p=document.getElementById('pane-'+tab); if(p) p.classList.add('active');
 }
 
 /* ================= VIDEO UPLOAD ================= */
 function handleVideoUpload(e){
-  const file = e.target.files[0]; if(!file) return;
-  videoFile = file;
-  const url = URL.createObjectURL(file);
-  videoPreview.src = url;
+  const file=e.target.files[0]; if(!file) return;
+  const url=URL.createObjectURL(file);
+  videoPreview.src=url;
   videoPreview.classList.remove('hidden');
-  document.getElementById('stageEmpty').style.display = 'none';
-  videoPreview.onloadedmetadata = ()=>{
-    trimStart = 0; trimEnd = videoPreview.duration;
-    document.getElementById('trimStart').value = 0;
-    document.getElementById('trimEnd').value = videoPreview.duration.toFixed(1);
-    overlayCanvas.width = videoPreview.videoWidth;
-    overlayCanvas.height = videoPreview.videoHeight;
+  document.getElementById('stageEmpty').style.display='none';
+  videoPreview.onloadedmetadata=()=>{
+    trimStart=0; trimEnd=videoPreview.duration;
+    document.getElementById('trimStart').value=0;
+    document.getElementById('trimEnd').value=videoPreview.duration.toFixed(1);
+    overlayCanvas.width=videoPreview.videoWidth;
+    overlayCanvas.height=videoPreview.videoHeight;
     resizeOverlayCanvas();
     updateTimeDisplay();
+    renderAll();
     toast('✅ वीडियो लोड हो गया!');
   };
-  videoPreview.onerror = ()=> toast('❌ वीडियो लोड नहीं हुआ');
+  videoPreview.onerror=()=>toast('❌ वीडियो लोड नहीं हुआ');
+  videoPreview.addEventListener('timeupdate', ()=>{
+    updateTimeDisplay();
+    if(trimEnd && videoPreview.currentTime>=trimEnd){ videoPreview.pause(); videoPreview.currentTime=trimEnd; }
+    if(audioEl && !audioEl.paused){ audioEl.currentTime=videoPreview.currentTime; }
+  });
+  videoPreview.addEventListener('play', ()=>{ document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-pause"></i>'; if(audioEl) audioEl.play().catch(()=>{}); animateOverlays(); });
+  videoPreview.addEventListener('pause',()=>{ document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-play"></i>'; if(audioEl) audioEl.pause(); });
+  videoPreview.addEventListener('ended',()=>{ document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-play"></i>'; });
 }
 
 function resizeOverlayCanvas(){
-  const wrap = document.getElementById('previewWrap');
-  const rect = videoPreview.getBoundingClientRect();
-  const wrapRect = wrap.getBoundingClientRect();
-  overlayCanvas.style.left = (rect.left - wrapRect.left) + 'px';
-  overlayCanvas.style.top = (rect
+  const rect=videoPreview.getBoundingClientRect();
+  const wrapRect=previewWrap.getBoundingClientRect();
+  overlayCanvas.style.left=(rect.left-wrapRec
