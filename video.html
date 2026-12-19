@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Josh Video Editor 🎬</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;900&family=Poppins:wght@300;400;600;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<style>
+:root{--bg:#0f172a;--surface:#1e293b;--surface-2:#0b1220;--border:#334155;--primary:#6d28d9;--primary-2:#ec4899;--text:#f1f5f9;--muted:#94a3b8;--success:#10b981;--danger:#ef4444;--warning:#f59e0b;}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins','Inter','Tiro Devanagari Hindi',sans-serif;}
+body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;}
+
+.ve-header{height:52px;background:linear-gradient(135deg,#1e1b4b,#4c1d95,#831843);display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 4px 20px rgba(0,0,0,.3);}
+.ve-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:.95rem;}
+.ve-logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#ef4444,#f59e0b);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.ve-actions{display:flex;gap:6px;}
+.ve-btn{background:rgba(255,255,255,.15);border:none;color:#fff;padding:7px 12px;border-radius:9px;cursor:pointer;font-weight:600;font-size:.76rem;display:flex;align-items:center;gap:5px;}
+.ve-btn:hover{background:rgba(255,255,255,.25);}
+.ve-btn.primary{background:linear-gradient(135deg,#10b981,#059669);}
+.ve-btn.danger{background:linear-gradient(135deg,#ef4444,#dc2626);}
+
+.ve-body{display:grid;grid-template-columns:1fr 320px;height:calc(100vh - 52px);}
+@media(max-width:900px){.ve-body{grid-template-columns:1fr;}}
+
+.ve-stage{background:#000;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+.ve-preview-wrap{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+#videoPreview{max-width:100%;max-height:100%;background:#000;border-radius:8px;}
+#videoPreview.hidden{display:none;}
+#overlayCanvas{position:absolute;pointer-events:none;}
+.stage-empty{text-align:center;color:var(--muted);padding:40px;}
+.stage-empty i{font-size:3rem;margin-bottom:12px;color:var(--primary);}
+
+.ve-controls{background:var(--surface);padding:10px 14px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);}
+.ctrl-btn{background:var(--surface-2);border:1px solid var(--border);color:var(--text);width:38px;height:38px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;}
+.ctrl-btn:hover{background:var(--primary);border-color:var(--primary);}
+.ctrl-btn.play{background:linear-gradient(135deg,#10b981,#059669);border:none;color:#fff;width:44px;height:44px;font-size:1.05rem;}
+.time-display{font-size:.78rem;color:var(--muted);font-family:monospace;min-width:90px;}
+.timeline{flex:1;height:8px;background:var(--surface-2);border-radius:4px;position:relative;cursor:pointer;}
+.timeline-fill{height:100%;background:linear-gradient(90deg,#6d28d9,#ec4899);border-radius:4px;width:0%;}
+.timeline-handle{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+
+.ve-side{background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;padding:12px;}
+.side-tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px;overflow-x:auto;}
+.side-tab{padding:6px 9px;border-radius:7px;border:none;background:var(--surface-2);color:var(--text);font-weight:600;font-size:.68rem;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:4px;}
+.side-tab.active{background:linear-gradient(135deg,#6d28d9,#ec4899);color:#fff;}
+.side-pane{display:none;}
+.side-pane.active{display:block;}
+
+.upload-box{border:2px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;transition:.2s;margin-bottom:10px;}
+.upload-box:hover{border-color:var(--primary);background:rgba(109,40,217,.05);}
+.upload-box i{font-size:1.8rem;color:var(--primary);margin-bottom:8px;}
+.upload-box p{font-size:.74rem;color:var(--muted);}
+.upload-box input{display:none;}
+
+.form-group{margin-bottom:9px;}
+.form-group label{display:block;font-size:.7rem;font-weight:600;color:var(--muted);margin-bottom:3px;}
+.form-group input[type="text"],.form-group input[type="number"],.form-group select,.form-group textarea{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:8px;font-size:.78rem;outline:none;background:var(--surface-2);color:var(--text);}
+input[type="color"]{width:100%;height:30px;border:none;border-radius:8px;cursor:pointer;background:none;}
+input[type="range"]{width:100%;accent-color:var(--primary);}
+
+.btn{width:100%;padding:9px;border:none;border-radius:9px;font-weight:600;font-size:.8rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:6px;}
+.btn-primary{background:linear-gradient(135deg,#6d28d9,#ec4899);color:#fff;}
+.btn-success{background:linear-gradient(135deg,#10b981,#059669);color:#fff;}
+.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.btn-danger{background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;}
+
+.emoji-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;max-height:150px;overflow-y:auto;padding:4px;border:1px solid var(--border);border-radius:8px;}
+.emoji-grid button{font-size:1.1rem;background:none;border:none;cursor:pointer;padding:4px;border-radius:6px;}
+.emoji-grid button:hover{background:var(--surface-2);}
+
+.filter-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.filter-opt{padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:.66rem;font-weight:600;cursor:pointer;text-align:center;}
+.filter-opt:hover,.filter-opt.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+
+.clip-list{display:flex;flex-direction:column;gap:6px;}
+.clip-item{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:.74rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.clip-item.active{border-color:var(--primary);background:rgba(109,40,217,.15);}
+.clip-item .clip-meta{color:var(--muted);font-size:.66rem;}
+
+.layer-list{display:flex;flex-direction:column;gap:4px;}
+.layer-item{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:.72rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.layer-item.active{border-color:var(--primary);}
+.layer-item button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:.78rem;}
+
+#exportOverlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+#exportOverlay.show{display:flex;}
+.spinner{width:60px;height:60px;border:5px solid rgba(255,255,255,.2);border-top-color:#ec4899;border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+#exportText{color:#fff;font-size:.9rem;font-weight:600;}
+#exportProgress{width:300px;height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden;}
+#exportProgressFill{height:100%;background:linear-gradient(90deg,#6d28d9,#ec4899);width:0%;transition:width .3s;}
+
+#veToast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;color:#fff;padding:10px 18px;border-radius:30px;font-size:.8rem;z-index:999;opacity:0;pointer-events:none;transition:.3s;}
+#veToast.show{opacity:1;}
+
+.overlay-text-box{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:6px;}
+.overlay-text-box .otb-row{display:flex;gap:4px;margin-bottom:4px;}
+.overlay-text-box .otb-row input[type="text"]{flex:1;}
+.overlay-text-box .otb-row button{background:var(--danger);border:none;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer;font-size:.7rem;}
+</style>
+</head>
+<body>
+
+<div class="ve-header">
+  <div class="ve-brand">
+    <div class="ve-logo"><i class="fa-solid fa-video"></i></div>
+    <div>Dream Josh Video Editor 🎬</div>
+  </div>
+  <div class="ve-actions">
+    <button class="ve-btn" onclick="window.close()"><i class="fa-solid fa-xmark"></i> Close</button>
+    <button class="ve-btn danger" onclick="resetEditor()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+    <button class="ve-btn primary" onclick="exportVideo()"><i class="fa-solid fa-download"></i> Export WebM</button>
+  </div>
+</div>
+
+<div class="ve-body">
+  <div class="ve-stage">
+    <div class="ve-preview-wrap" id="previewWrap">
+      <div class="stage-empty" id="stageEmpty">
+        <i class="fa-solid fa-film"></i>
+        <h3>वीडियो अपलोड करें</h3>
+        <p style="font-size:.78rem;margin-top:6px;">अपने वीडियो को यहाँ डालें या Upload पर क्लिक करें</p>
+      </div>
+      <video id="videoPreview" class="hidden" playsinline></video>
+      <canvas id="overlayCanvas"></canvas>
+    </div>
+    <div class="ve-controls">
+      <button class="ctrl-btn" onclick="seekRelative(-5)" title="-5s"><i class="fa-solid fa-backward"></i></button>
+      <button class="ctrl-btn play" onclick="togglePlay()" id="playBtn"><i class="fa-solid fa-play"></i></button>
+      <button class="ctrl-btn" onclick="seekRelative(5)" title="+5s"><i class="fa-solid fa-forward"></i></button>
+      <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
+      <div class="timeline" id="timeline" onclick="seekTo(event)">
+        <div class="timeline-fill" id="timelineFill"></div>
+        <div class="timeline-handle" id="timelineHandle" style="left:0%"></div>
+      </div>
+      <button class="ctrl-btn" onclick="toggleMute()" id="muteBtn" title="Mute"><i class="fa-solid fa-volume-high"></i></button>
+    </div>
+  </div>
+
+  <div class="ve-side">
+    <div class="side-tabs">
+      <button class="side-tab active" onclick="switchSideTab('media', this)"><i class="fa-solid fa-film"></i> Media</button>
+      <button class="side-tab" onclick="switchSideTab('text', this)"><i class="fa-solid fa-font"></i> Text</button>
+      <button class="side-tab" onclick="switchSideTab('sticker', this)"><i class="fa-solid fa-face-smile"></i> Sticker</button>
+      <button class="side-tab" onclick="switchSideTab('filter', this)"><i class="fa-solid fa-wand-sparkles"></i> Filter</button>
+      <button class="side-tab" onclick="switchSideTab('speed', this)"><i class="fa-solid fa-gauge-high"></i> Speed</button>
+      <button class="side-tab" onclick="switchSideTab('audio', this)"><i class="fa-solid fa-music"></i> Audio</button>
+      <button class="side-tab" onclick="switchSideTab('layers', this)"><i class="fa-solid fa-layer-group"></i> Layers</button>
+    </div>
+
+    <!-- MEDIA -->
+    <div class="side-pane active" id="pane-media">
+      <div class="upload-box" onclick="document.getElementById('videoInput').click()">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <p>वीडियो अपलोड करें<br><small>MP4, WebM, MOV</small></p>
+        <input type="file" id="videoInput" accept="video/*" onchange="handleVideoUpload(event)">
+      </div>
+      <div class="form-group"><label>Trim Start (sec)</label><input type="number" id="trimStart" value="0" min="0" step="0.1" onchange="applyTrim()"></div>
+      <div class="form-group"><label>Trim End (sec)</label><input type="number" id="trimEnd" value="0" min="0" step="0.1" onchange="applyTrim()"></div>
+      <button class="btn btn-secondary" onclick="applyTrim()"><i class="fa-solid fa-scissors"></i> Apply Trim</button>
+      <button class="btn btn-secondary" onclick="setTrimFromCurrent()"><i class="fa-solid fa-location-crosshairs"></i> Set Trim to Current</button>
+      <div class="form-group" style="margin-top:10px;"><label>Video Scale</label><input type="range" id="videoScale" min="0.5" max="2" step="0.05" value="1" oninput="applyVideoScale()"></div>
+      <div class="form-group"><label>Video Position X</label><input type="range" id="videoX" min="-50" max="50" value="0" oninput="applyVideoTransform()"></div>
+      <div class="form-group"><label>Video Position Y</label><input type="range" id="videoY" min="-50" max="50" value="0" oninput="applyVideoTransform()"></div>
+    </div>
+
+    <!-- TEXT -->
+    <div class="side-pane" id="pane-text">
+      <div class="form-group"><label>Text Content</label><input type="text" id="textInput" placeholder="यहाँ टेक्स्ट लिखें..."></div>
+      <div class="form-group"><label>Font</label>
+        <select id="textFont">
+          <option value="Poppins">Poppins</option><option value="Montserrat">Montserrat</option><option value="Impact">Impact</option><option value="Georgia">Georgia</option><option value="Tiro Devanagari Hindi">Tiro Devanagari Hindi</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div class="form-group"><label>Size</label><input type="number" id="textSize" value="48" min="12" max="200"></div>
+        <div class="form-group"><label>Color</label><input type="color" id="textColor" value="#ffffff"></div>
+      </div>
+      <div class="form-group"><label>Position</label>
+        <select id="textPos">
+          <option value="bottom">Bottom</option><option value="top">Top</option><option value="center">Center</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="addOverlayText()"><i class="fa-solid fa-plus"></i> Add Text</button>
+      <div id="overlayTextList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- STICKER -->
+    <div class="side-pane" id="pane-sticker">
+      <div class="form-group"><label>Emoji Stickers</label></div>
+      <div class="emoji-grid" id="veEmojiGrid"></div>
+      <div class="form-group" style="margin-top:8px;"><label>Sticker Size</label><input type="range" id="stickerSize" min="20" max="150" value="60" oninput="updateStickerSize()"></div>
+      <div class="form-group"><label>Sticker Position</label>
+        <select id="stickerPos">
+          <option value="top-left">Top Left</option><option value="top-right">Top Right</option><option value="bottom-left">Bottom Left</option><option value="bottom-right">Bottom Right</option><option value="center">Center</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="addOverlaySticker()"><i class="fa-solid fa-plus"></i> Add Sticker</button>
+      <div id="overlayStickerList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="side-pane" id="pane-filter">
+      <div class="form-group"><label>Video Filter</label></div>
+      <div class="filter-grid" id="filterGrid"></div>
+      <div class="form-group" style="margin-top:8px;"><label>Filter Intensity</label><input type="range" id="filterIntensity" min="0" max="1" step="0.05" value="1" oninput="applyFilter()"></div>
+      <div class="form-group"><label>Brightness</label><input type="range" id="brightness" min="0.5" max="1.5" step="0.05" value="1" oninput="applyFilter()"></div>
+      <div class="form-group"><label>Contrast</label><input type="range" id="contrast" min="0.5" max="1.5" step="0.05" value="1" oninput="applyFilter()"></div>
+      <div class="form-group"><label>Saturation</label><input type="range" id="saturation" min="0" max="2" step="0.05" value="1" oninput="applyFilter()"></div>
+    </div>
+
+    <!-- SPEED -->
+    <div class="side-pane" id="pane-speed">
+      <div class="form-group"><label>Playback Speed</label>
+        <select id="speedSelect" onchange="applySpeed()">
+          <option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x (Normal)</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Loop</label>
+        <select id="loopSelect" onchange="applyLoop()">
+          <option value="none">No Loop</option><option value="loop">Loop</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- AUDIO -->
+    <div class="side-pane" id="pane-audio">
+      <div class="upload-box" onclick="document.getElementById('audioInput').click()">
+        <i class="fa-solid fa-music"></i>
+        <p>Background Music अपलोड करें<br><small>MP3, WAV</small></p>
+        <input type="file" id="audioInput" accept="audio/*" onchange="handleAudioUpload(event)">
+      </div>
+      <div id="audioInfo" style="font-size:.74rem;color:var(--muted);margin-bottom:8px;">कोई music नहीं</div>
+      <div class="form-group"><label>Music Volume</label><input type="range" id="musicVolume" min="0" max="1" step="0.05" value="0.6" oninput="applyMusicVolume()"></div>
+      <div class="form-group"><label>Video Volume</label><input type="range" id="videoVolume" min="0" max="1" step="0.05" value="1" oninput="applyVideoVolume()"></div>
+      <button class="btn btn-secondary" onclick="removeAudio()"><i class="fa-solid fa-trash"></i> Remove Music</button>
+    </div>
+
+    <!-- LAYERS -->
+    <div class="side-pane" id="pane-layers">
+      <div class="form-group"><label>Overlay Layers</label></div>
+      <div class="layer-list" id="veLayerList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="exportOverlay">
+  <div class="spinner"></div>
+  <div id="exportText">वीडियो रेंडर हो रहा है...</div>
+  <div id="exportProgress"><div id="exportProgressFill"></div></div>
+</div>
+
+<div id="veToast"></div>
+
+<script>
+/* ================= STATE ================= */
+let video = null, audio = null;
+let overlays = []; // {id, type:'text'|'sticker', content, x, y, fontSize, color, font, pos}
+let currentFilter = 'none';
+let mediaRecorder = null, recordedChunks = [];
+let isExporting = false;
+let trimStart = 0, trimEnd = 0;
+let videoFile = null, audioFile = null;
+
+const overlayCanvas = document.getElementById('overlayCanvas');
+const ctx = overlayCanvas.getContext('2d');
+const videoPreview = document.getElementById('videoPreview');
+
+function toast(msg){ const t = document.getElementById('veToast'); t.innerText = msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2500); }
+
+/* ================= SIDE TABS ================= */
+function switchSideTab(tab, btn){
+  document.querySelectorAll('.side-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.side-pane').forEach(p=>p.classList.remove('active'));
+  const p = document.getElementById('pane-'+tab); if(p) p.classList.add('active');
+}
+
+/* ================= VIDEO UPLOAD ================= */
+function handleVideoUpload(e){
+  const file = e.target.files[0]; if(!file) return;
+  videoFile = file;
+  const url = URL.createObjectURL(file);
+  videoPreview.src = url;
+  videoPreview.classList.remove('hidden');
+  document.getElementById('stageEmpty').style.display = 'none';
+  videoPreview.onloadedmetadata = ()=>{
+    trimStart = 0; trimEnd = videoPreview.duration;
+    document.getElementById('trimStart').value = 0;
+    document.getElementById('trimEnd').value = videoPreview.duration.toFixed(1);
+    overlayCanvas.width = videoPreview.videoWidth;
+    overlayCanvas.height = videoPreview.videoHeight;
+    resizeOverlayCanvas();
+    updateTimeDisplay();
+    toast('✅ वीडियो लोड हो गया!');
+  };
+  videoPreview.onerror = ()=> toast('❌ वीडियो लोड नहीं हुआ');
+}
+
+function resizeOverlayCanvas(){
+  const wrap = document.getElementById('previewWrap');
+  const rect = videoPreview.getBoundingClientRect();
+  const wrapRect = wrap.getBoundingClientRect();
+  overlayCanvas.style.left = (rect.left - wrapRect.left) + 'px';
+  overlayCanvas.style.top = (rect
