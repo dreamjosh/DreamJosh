@@ -268,13 +268,13 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
         </div>
         <div class="form-group"><label>Format</label>
           <select id="exportFormat">
-            <option value="mp4">MP4 (ffmpeg.wasm — compatible)</option>
-            <option value="webm">WebM (fast, no ffmpeg)</option>
+            <option value="mp4">MP4 (ffmpeg.wasm — audio सहित)</option>
+            <option value="webm">WebM (fast, बिना ffmpeg)</option>
           </select>
         </div>
         <div id="exportInfo" style="font-size:.72rem;color:var(--muted);margin-bottom:10px;"></div>
         <button class="btn btn-success" onclick="exportVideo()"><i class="fa-solid fa-download"></i> Export Video</button>
-        <div style="font-size:.66rem;color:var(--muted);margin-top:8px;">MP4 पहली बार ffmpeg.wasm load करेगा (~30MB), फिर काम करेगा।</div>
+        <div style="font-size:.66rem;color:var(--muted);margin-top:8px;">MP4 में audio (मूल + music) ffmpeg से मिक्स होगा। पहली बार ~30MB डाउनलोड।</div>
       </div>
       <div class="side-pane" id="pane-layers">
         <div class="form-group"><label>Overlay Layers</label></div>
@@ -292,6 +292,7 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 <div id="veToast"></div>
 <script type="module">
 let overlays=[],currentFilter='none',recordedChunks=[],isExporting=false,trimStart=0,trimEnd=0,audioEl=null,audioFile=null,currentEmoji='😀',rafId=null,activeOverlayId=null,isDragging=false,dragStartX=0,dragStartY=0,dragOrigX=0,dragOrigY=0,currentPreset='reels',videoReady=false;
+let videoFile=null;
 let FFmpeg=null,fetchFile=null,toBlobURL=null,ffmpegInstance=null,ffmpegLoaded=false,ffmpegLoading=false;
 const overlayCanvas=document.getElementById('overlayCanvas'),ctx=overlayCanvas.getContext('2d'),videoPreview=document.getElementById('videoPreview'),previewWrap=document.getElementById('previewWrap'),dragLayer=document.getElementById('dragLayer');
 const PRESETS={
@@ -306,10 +307,10 @@ const PRESETS={
 function toast(m){const t=document.getElementById('veToast');t.innerText=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
 window.openEditor=function(){document.getElementById('homePage').classList.add('hide');document.getElementById('editorApp').classList.add('show');setTimeout(()=>{document.getElementById('homePage').style.display='none';resizeOverlayCanvas();},450);checkFFmpegSupport();};
 window.goHome=function(){document.getElementById('homePage').style.display='flex';setTimeout(()=>{document.getElementById('homePage').classList.remove('hide');document.getElementById('editorApp').classList.remove('show');},20);};
-function checkFFmpegSupport(){const s=document.getElementById('ffmpegStatus');if(!window.SharedArrayBuffer){s.innerHTML='<div class="warn-banner">⚠️ <b>SharedArrayBuffer उपलब्ध नहीं।</b> MP4 के लिए local server (COOP/COEP headers) से खोलें, या WebM चुनें।</div>';}else{s.innerHTML='<div class="ok-banner">✅ MP4 export उपलब्ध है।</div>';}}
+function checkFFmpegSupport(){const s=document.getElementById('ffmpegStatus');if(!window.SharedArrayBuffer){s.innerHTML='<div class="warn-banner">⚠️ <b>SharedArrayBuffer उपलब्ध नहीं।</b> MP4 (audio सहित) के लिए local server से खोलें। तब तक WebM चुनें।</div>';}else{s.innerHTML='<div class="ok-banner">✅ MP4 export (audio सहित) उपलब्ध है।</div>';}}
 async function loadFFmpeg(){if(ffmpegLoaded)return ffmpegInstance;if(ffmpegLoading)throw new Error('ffmpeg load हो रहा है');if(!window.SharedArrayBuffer)throw new Error('SharedArrayBuffer नहीं — local server + COOP/COEP चाहिए');ffmpegLoading=true;document.getElementById('exportSub').textContent='ffmpeg.wasm लोड हो रहा है (~30MB)...';try{const fm=await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');const um=await import('https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js');FFmpeg=fm.FFmpeg;fetchFile=um.fetchFile;toBlobURL=um.toBlobURL;const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';const ff=new FFmpeg();await ff.load({coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,'text/javascript'),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,'application/wasm')});ffmpegInstance=ff;ffmpegLoaded=true;ffmpegLoading=false;toast('✅ ffmpeg.wasm तैयार');return ff;}catch(e){ffmpegLoading=false;console.error(e);throw e;}}
 window.switchSideTab=function(tab,btn){document.querySelectorAll('.side-tab').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');document.querySelectorAll('.side-pane').forEach(p=>p.classList.remove('active'));const p=document.getElementById('pane-'+tab);if(p)p.classList.add('active');};
-window.handleVideoUpload=function(e){const f=e.target.files[0];if(!f)return;videoPreview.src=URL.createObjectURL(f);videoPreview.classList.remove('hidden');document.getElementById('stageEmpty').style.display='none';videoPreview.onloadedmetadata=()=>{videoReady=true;trimStart=0;trimEnd=videoPreview.duration;document.getElementById('trimStart').value=0;document.getElementById('trimEnd').value=videoPreview.duration.toFixed(1);overlayCanvas.width=videoPreview.videoWidth;overlayCanvas.height=videoPreview.videoHeight;resizeOverlayCanvas();updateTrimMarkers();updateTimeDisplay();updateExportInfo();renderAll();toast('✅ वीडियो लोड हुआ');};videoPreview.onerror=()=>toast('❌ वीडियो लोड नहीं हुआ');videoPreview.ontimeupdate=()=>{updateTimeDisplay();if(trimEnd>0&&videoPreview.currentTime>=trimEnd){videoPreview.pause();videoPreview.currentTime=trimEnd;}if(audioEl&&!audioEl.paused&&Math.abs(audioEl.currentTime-videoPreview.currentTime)>0.3)audioEl.currentTime=videoPreview.currentTime;};videoPreview.onplay=()=>{document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-pause"></i>';if(audioEl)audioEl.play().catch(()=>{});animateOverlays();};videoPreview.onpause=()=>{document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-play"></i>';if(audioEl)audioEl.pause();};};
+window.handleVideoUpload=function(e){const f=e.target.files[0];if(!f)return;videoFile=f;videoPreview.src=URL.createObjectURL(f);videoPreview.classList.remove('hidden');document.getElementById('stageEmpty').style.display='none';videoPreview.onloadedmetadata=()=>{videoReady=true;trimStart=0;trimEnd=videoPreview.duration;document.getElementById('trimStart').value=0;document.getElementById('trimEnd').value=videoPreview.duration.toFixed(1);overlayCanvas.width=videoPreview.videoWidth;overlayCanvas.height=videoPreview.videoHeight;resizeOverlayCanvas();updateTrimMarkers();updateTimeDisplay();updateExportInfo();renderAll();toast('✅ वीडियो लोड हुआ');};videoPreview.onerror=()=>toast('❌ वीडियो लोड नहीं हुआ');videoPreview.ontimeupdate=()=>{updateTimeDisplay();if(trimEnd>0&&videoPreview.currentTime>=trimEnd){videoPreview.pause();videoPreview.currentTime=trimEnd;}if(audioEl&&!audioEl.paused&&Math.abs(audioEl.currentTime-videoPreview.currentTime)>0.3)audioEl.currentTime=videoPreview.currentTime;};videoPreview.onplay=()=>{document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-pause"></i>';if(audioEl)audioEl.play().catch(()=>{});animateOverlays();};videoPreview.onpause=()=>{document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-play"></i>';if(audioEl)audioEl.pause();};};
 function resizeOverlayCanvas(){if(!videoReady)return;const r=videoPreview.getBoundingClientRect(),w=previewWrap.getBoundingClientRect();if(!r.width||!r.height)return;overlayCanvas.style.left=(r.left-w.left)+'px';overlayCanvas.style.top=(r.top-w.top)+'px';overlayCanvas.style.width=r.width+'px';overlayCanvas.style.height=r.height+'px';dragLayer.style.left=(r.left-w.left)+'px';dragLayer.style.top=(r.top-w.top)+'px';dragLayer.style.width=r.width+'px';dragLayer.style.height=r.height+'px';buildDragHandles();}
 window.addEventListener('resize',()=>{resizeOverlayCanvas();drawOverlays();});
 window.togglePlay=function(){if(!videoReady){toast('पहले वीडियो अपलोड करें');return;}if(videoPreview.paused)videoPreview.play();else videoPreview.pause();};
@@ -352,12 +353,90 @@ function renderAll(){renderTextList();renderStickerList();renderLayers();drawOve
 function initPresetGrid(){const g=document.getElementById('presetGrid');g.innerHTML='';Object.keys(PRESETS).forEach(k=>{const p=PRESETS[k],c=document.createElement('div');c.className='preset-card'+(k===currentPreset?' active':'');c.innerHTML=`<i class="fa-solid ${p.icon}"></i><div class="p-name">${p.label}</div><div class="p-dim">${p.dim}</div>`;c.onclick=()=>{currentPreset=k;document.querySelectorAll('.preset-card').forEach(x=>x.classList.remove('active'));c.classList.add('active');updateExportInfo();};g.appendChild(c);});}
 function getExportDimensions(){const p=PRESETS[currentPreset],r=document.getElementById('exportRes').value;if(r!=='auto'){const[w,h]=r.split('x').map(Number);return{w,h};}if(p&&p.w&&p.h)return{w:p.w,h:p.h};return{w:videoPreview.videoWidth||1080,h:videoPreview.videoHeight||1920};}
 window.updateExportInfo=function(){const{w,h}=getExportDimensions(),fit=document.getElementById('fitMode').value,fmt=document.getElementById('exportFormat').value,dur=(trimEnd>trimStart)?(trimEnd-trimStart):(videoPreview.duration||0);document.getElementById('exportInfo').innerHTML=`📐 Output: <b>${w}×${h}</b> (${(w/h).toFixed(2)}:1)<br>🎬 Fit: <b>${fit}</b><br>🎞️ Format: <b>${fmt.toUpperCase()}</b><br>⏱️ Duration: <b>${dur.toFixed(1)}s</b>`;};
-window.resetEditor=function(){if(!confirm('सब कुछ reset करें?'))return;videoPreview.pause();videoPreview.removeAttribute('src');videoPreview.load();videoPreview.classList.add('hidden');videoPreview.style.transform='';videoPreview.style.filter='';videoReady=false;document.getElementById('stageEmpty').style.display='block';overlays=[];currentFilter='none';activeOverlayId=null;trimStart=0;trimEnd=0;removeAudio();document.getElementById('textInput').value='';document.getElementById('trimStart').value=0;document.getElementById('trimEnd').value=0;resetTransform();resetFilter();renderAll();toast('🔄 Reset हो गया');};
+window.resetEditor=function(){if(!confirm('सब कुछ reset करें?'))return;videoPreview.pause();videoPreview.removeAttribute('src');videoPreview.load();videoPreview.classList.add('hidden');videoPreview.style.transform='';videoPreview.style.filter='';videoReady=false;videoFile=null;document.getElementById('stageEmpty').style.display='block';overlays=[];currentFilter='none';activeOverlayId=null;trimStart=0;trimEnd=0;removeAudio();document.getElementById('textInput').value='';document.getElementById('trimStart').value=0;document.getElementById('trimEnd').value=0;resetTransform();resetFilter();renderAll();toast('🔄 Reset हो गया');};
 function showExportOverlay(t,s){document.getElementById('exportOverlay').classList.add('show');document.getElementById('exportText').textContent=t||'Export...';document.getElementById('exportSub').textContent=s||'';document.getElementById('exportProgressFill').style.width='0%';}
 function hideExportOverlay(){document.getElementById('exportOverlay').classList.remove('show');}
 function setExportProgress(p){document.getElementById('exportProgressFill').style.width=Math.min(100,Math.max(0,p))+'%';}
-async function recordWebM(W,H,fit,startT,endT){
-  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const cctx=canvas.getContext('2d');const stream=canvas.captureStream(30);
+
+/* ===== NEW: canvas पर सिर्फ वीडियो+overlay record करो, बिना audio ===== */
+async function recordVideoOnly(W,H,fit,startT,endT){
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const cctx=canvas.getContext('2d');
+  const stream=canvas.captureStream(30);
+  let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm;codecs=vp8';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
+  const rec=new MediaRecorder(stream,{mimeType:mime});recordedChunks=[];
+  rec.ondataavailable=e=>{if(e.data.size>0)recordedChunks.push(e.data);};
+  const done=new Promise((res,rej)=>{rec.onstop=()=>res(new Blob(recordedChunks,{type:'video/webm'}));rec.onerror=e=>rej(e);});
+  await new Promise(res=>{videoPreview.currentTime=startT;const onS=()=>{videoPreview.removeEventListener('seeked',onS);res();};videoPreview.addEventListener('seeked',onS);setTimeout(res,800);});
+  videoPreview.play();rec.start();
+  const sc=parseFloat(document.getElementById('videoScale').value)||1,tx=parseFloat(document.getElementById('videoX').value)||0,ty=parseFloat(document.getElementById('videoY').value)||0;
+  const draw=()=>{
+    cctx.fillStyle='#000';cctx.fillRect(0,0,W,H);
+    const vw=videoPreview.videoWidth,vh=videoPreview.videoHeight;let dw,dh,dx,dy;
+    if(fit==='cover'){const s=Math.max(W/vw,H/vh);dw=vw*s;dh=vh*s;dx=(W-dw)/2;dy=(H-dh)/2;}else{const s=Math.min(W/vw,H/vh);dw=vw*s;dh=vh*s;dx=(W-dw)/2;dy=(H-dh)/2;}
+    cctx.save();cctx.translate(W/2+tx,H/2+ty);cctx.scale(sc,sc);cctx.translate(-W/2,-H/2);cctx.filter=videoPreview.style.filter||'none';cctx.drawImage(videoPreview,dx,dy,dw,dh);cctx.restore();cctx.filter='none';
+    const ox=overlayCanvas.width,oy=overlayCanvas.height,sx=W/ox,sy=H/oy,sf=Math.min(sx,sy);
+    overlays.forEach(o=>{if(o.type==='text'){cctx.font=`700 ${o.fontSize*sf}px ${o.font}`;cctx.fillStyle=o.color;cctx.textAlign='center';cctx.textBaseline='middle';cctx.shadowColor='rgba(0,0,0,.8)';cctx.shadowBlur=8;cctx.fillText(o.content,o.x*sx,o.y*sy);cctx.shadowBlur=0;}else{cctx.font=`${o.size*sf}px sans-serif`;cctx.textAlign='center';cctx.textBaseline='middle';cctx.fillText(o.content,o.x*sx,o.y*sy);}});
+    const p=Math.min(100,((videoPreview.currentTime-startT)/(endT-startT))*100);setExportProgress(p*0.5);
+    if(videoPreview.currentTime<endT&&!videoPreview.ended){requestAnimationFrame(draw);}else{videoPreview.pause();try{rec.stop();}catch(e){}}
+  };
+  draw();return done;
+}
+
+/* ===== NEW: ffmpeg से video + मूल audio + music मिक्स ===== */
+async function ffmpegMixAndExport(webmBlob,W,H,fit,startT,endT){
+  document.getElementById('exportSub').textContent='ffmpeg.wasm लोड हो रहा है...';
+  const ff=await loadFFmpeg();
+  document.getElementById('exportSub').textContent='audio मिक्स हो रहा है...';
+  setExportProgress(60);
+
+  // 1) webm (बिना audio) लिखो
+  await ff.writeFile('video.webm',await fetchFile(webmBlob));
+
+  // 2) मूल वीडियो फ़ाइल लिखो (audio निकालने के लिए)
+  await ff.writeFile('orig.mp4',await fetchFile(videoFile));
+
+  // 3) music फ़ाइल लिखो अगर है
+  let hasMusic=false;
+  if(audioFile){await ff.writeFile('music.mp3',await fetchFile(audioFile));hasMusic=true;}
+
+  // 4) ffmpeg कमांड बनाओ
+  const dur=(endT-startT);
+  const args=['-y','-i','video.webm','-ss',startT.toString(),'-t',dur.toString(),'-i','orig.mp4'];
+  if(hasMusic){args.push('-i','music.mp3');}
+
+  // ऑडियो फ़िल्टर: मूल audio का volume + music का volume, फिर amix
+  let audioFilter='';
+  if(hasMusic){
+    const ov=parseFloat(document.getElementById('videoVolume').value)||1;
+    const mv=parseFloat(document.getElementById('musicVolume').value)||0.5;
+    audioFilter=`[1:a]volume=${ov}[a1];[2:a]volume=${mv}[a2];[a1][a2]amix=inputs=2:duration=first:dropout_transition=2[aout]`;
+  } else {
+    audioFilter=`[1:a]anull[aout]`;
+  }
+
+  // वीडियो वेबम से, ऑडियो orig से (trim के साथ), फिर मिक्स
+  const cmd=['-i','video.webm','-i','orig.mp4'];
+  if(hasMusic)cmd.push('-i','music.mp3');
+  cmd.push('-filter_complex',audioFilter,'-map','0:v','-map','[aout]','-c:v','libx264','-preset','veryfast','-crf','26','-c:a','aac','-b:a','128k','-shortest','-movflags','+faststart','output.mp4');
+  // ध्यान: orig.mp4 को trim करने के लिए -ss/-t उसके इनपुट पर लगाना चाहिए; सरलता के लिए हम audio को atrim से trim करेंगे
+  const audioFilter2=hasMusic
+    ? `[1:a]atrim=start=${startT}:duration=${dur},asetpts=PTS-STARTPTS,volume=${parseFloat(document.getElementById('videoVolume').value)||1}[a1];[2:a]atrim=start=0:duration=${dur},asetpts=PTS-STARTPTS,volume=${parseFloat(document.getElementById('musicVolume').value)||0.5}[a2];[a1][a2]amix=inputs=2:duration=first:dropout_transition=2[aout]`
+    : `[1:a]atrim=start=${startT}:duration=${dur},asetpts=PTS-STARTPTS[aout]`;
+  const finalCmd=['-i','video.webm','-i','orig.mp4'];
+  if(hasMusic)finalCmd.push('-i','music.mp3');
+  finalCmd.push('-filter_complex',audioFilter2,'-map','0:v','-map','[aout]','-c:v','libx264','-preset','veryfast','-crf','26','-c:a','aac','-b:a','128k','-shortest','-movflags','+faststart','output.mp4');
+
+  await ff.exec(finalCmd);
+  setExportProgress(95);
+  const data=await ff.readFile('output.mp4');
+  return new Blob([data.buffer],{type:'video/mp4'});
+}
+
+/* ===== WebM fallback: बिना ffmpeg, canvas + audio (जितना ब्राउज़र दे) ===== */
+async function recordWebMWithAudio(W,H,fit,startT,endT){
+  const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const cctx=canvas.getContext('2d');
+  const stream=canvas.captureStream(30);
+  // audio try: video + music
   try{if(videoPreview.captureStream){const vs=videoPreview.captureStream();vs.getAudioTracks().forEach(t=>stream.addTrack(t));}}catch(e){}
   if(audioEl&&audioEl.captureStream){try{const ms=audioEl.captureStream();ms.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(e){}}
   let mime='video/webm;codecs=vp9,opus';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm;codecs=vp8,opus';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
@@ -379,21 +458,35 @@ async function recordWebM(W,H,fit,startT,endT){
   };
   draw();return done;
 }
-async function webmToMp4(webmBlob){document.getElementById('exportSub').textContent='ffmpeg.wasm load हो रहा है...';const ff=await loadFFmpeg();document.getElementById('exportSub').textContent='MP4 में convert हो रहा है...';setExportProgress(75);await ff.writeFile('input.webm',await fetchFile(webmBlob));await ff.exec(['-i','input.webm','-c:v','libx264','-preset','veryfast','-crf','28','-c:a','aac','-b:a','128k','-movflags','+faststart','output.mp4']);const d=await ff.readFile('output.mp4');setExportProgress(98);return new Blob([d.buffer],{type:'video/mp4'});}
+
 function downloadBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);}
 window.exportVideo=async function(){
-  if(!videoReady){toast('पहले वीडियो अपलोड करें');return;}if(isExporting)return;if(!window.MediaRecorder){toast('❌ MediaRecorder नहीं');return;}
+  if(!videoReady){toast('पहले वीडियो अपलोड करें');return;}
+  if(isExporting)return;
+  if(!window.MediaRecorder){toast('❌ MediaRecorder नहीं');return;}
   const fmtSel=document.getElementById('exportFormat').value,{w:W,h:H}=getExportDimensions(),fit=document.getElementById('fitMode').value,startT=trimStart||0,endT=(trimEnd>trimStart)?trimEnd:videoPreview.duration;
-  if(fmtSel==='mp4'&&!window.SharedArrayBuffer){toast('❌ MP4 के लिए SharedArrayBuffer चाहिए। WebM चुनें या local server से खोलें।');return;}
+  if(fmtSel==='mp4'&&!window.SharedArrayBuffer){toast('❌ MP4 (audio सहित) के लिए SharedArrayBuffer चाहिए। WebM चुनें या local server से खोलें।');return;}
   isExporting=true;showExportOverlay('वीडियो record हो रहा है...',`${W}×${H} • ${(endT-startT).toFixed(1)}s`);
   try{
-    const webm=await recordWebM(W,H,fit,startT,endT);let finalBlob=webm,finalExt='webm';
-    if(fmtSel==='mp4'){showExportOverlay('MP4 में convert हो रहा है...','ffmpeg.wasm (धीरे चलेगा)');finalBlob=await webmToMp4(webm);finalExt='mp4';}
-    const label=PRESETS[currentPreset]?.label.replace(/\s+/g,'-').toLowerCase()||'export',filename=`dream-josh-${label}-${W}x${H}.${finalExt}`;
+    let finalBlob,finalExt;
+    if(fmtSel==='mp4'){
+      // Step 1: बिना audio वीडियो record
+      const webm=await recordVideoOnly(W,H,fit,startT,endT);
+      // Step 2: ffmpeg से audio मिक्स + MP4
+      showExportOverlay('Audio मिक्स और MP4 बन रहा है...','ffmpeg.wasm (धीरे चलेगा)');
+      finalBlob=await ffmpegMixAndExport(webm,W,H,fit,startT,endT);
+      finalExt='mp4';
+    } else {
+      finalBlob=await recordWebMWithAudio(W,H,fit,startT,endT);
+      finalExt='webm';
+    }
+    const label=PRESETS[currentPreset]?.label.replace(/\s+/g,'-').toLowerCase()||'export';
+    const filename=`dream-josh-${label}-${W}x${H}.${finalExt}`;
     downloadBlob(finalBlob,filename);setExportProgress(100);setTimeout(hideExportOverlay,600);toast('✅ Export हो गया: '+filename);
   }catch(err){console.error(err);hideExportOverlay();toast('❌ Export fail: '+(err.message||err));}
   finally{isExporting=false;}
 };
+
 const EMOJIS=['😀','😁','😂','🤣','😊','😍','🥰','😎','🤩','😭','😡','🤔','👍','👎','👏','🙏','💪','🔥','✨','💯','🎉','🎬','🎵','❤️','💔','⭐','🌈','☀️','🌙','⚡','🍕','🍔','☕','🚀','🏆','💎','🎯','📌','✅','❌','💡','🎁','🥳','😴','🤯','🥺'];
 function initEmojiGrid(){const g=document.getElementById('veEmojiGrid');g.innerHTML='';EMOJIS.forEach(em=>{const b=document.createElement('button');b.textContent=em;b.onclick=()=>{currentEmoji=em;toast('चुना: '+em);};g.appendChild(b);});}
 initEmojiGrid();initFilterGrid();initPresetGrid();renderLayers();updateExportInfo();
