@@ -1,278 +1,169 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dream Josh Pro – Instagram Post & Caption Studio</title>
+  <title>Dream Josh Pro – 4K Cinematic Master Studio</title>
   <link rel="manifest" href='data:application/manifest+json,{"name":"Dream Josh Pro","short_name":"DreamJosh","start_url":".","display":"standalone","background_color":"#1e1b4b","theme_color":"#6d28d9"}'>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;900&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;900&family=Poppins:wght@300;400;600;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
 
   <style>
     :root {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --primary: #6d28d9;
-      --primary-2: #ec4899;
-      --text: #1e293b;
-      --muted: #64748b;
-      --success: #10b981;
-      --danger: #ef4444;
-      --radius: 14px;
-      --shadow: 0 6px 22px rgba(30,27,75,0.08);
+      --bg:#f4f6fb; --surface:#fff; --surface-2:#f8fafc; --border:#e2e8f0;
+      --primary:#6d28d9; --primary-2:#ec4899; --text:#1e293b; --muted:#64748b;
+      --success:#10b981; --danger:#ef4444; --radius:14px; --shadow:0 6px 22px rgba(30,27,75,.08);
     }
-    body.dark {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
-      --border: #334155;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', 'Inter', sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 60px; transition: background .3s; }
+    body.dark { --bg:#0f172a; --surface:#1e293b; --surface-2:#0b1220; --border:#334155; --text:#f1f5f9; --muted:#94a3b8; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:'Poppins','Inter','Tiro Devanagari Hindi',sans-serif; }
+    body { background:var(--bg); color:var(--text); padding-bottom:70px; transition:background .3s; }
 
-    /* Header */
     .dj-header {
-      position: sticky; top: 0; z-index: 200;
-      background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #831843 100%);
-      color: #fff; padding: 10px 16px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 4px 20px rgba(30,27,75,0.25);
+      position:sticky; top:0; z-index:200;
+      background:linear-gradient(135deg,#1e1b4b 0%,#4c1d95 55%,#831843 100%);
+      color:#fff; padding:10px 16px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+      box-shadow:0 4px 20px rgba(30,27,75,.25);
     }
-    .dj-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
-    .logo-icon {
-      width: 36px; height: 36px; border-radius: 11px;
-      background: linear-gradient(135deg, #fde047, #ec4899);
-      color: #1e1b4b; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
-    }
-    .search-bar {
-      flex: 1; max-width: 500px; background: #fff; border-radius: 50px;
-      padding: 5px 7px 5px 14px; display: flex; align-items: center; gap: 8px;
-    }
-    .search-bar input { border: none; outline: none; flex: 1; font-size: .84rem; color: #1e293b; }
-    .ai-gen-btn {
-      background: linear-gradient(135deg, #6d28d9, #ec4899); color: #fff; border: none;
-      padding: 8px 14px; border-radius: 40px; font-weight: 600; font-size: .78rem;
-      cursor: pointer; display: flex; align-items: center; gap: 6px;
-    }
-    .header-actions { display: flex; gap: 6px; align-items: center; }
-    .icon-btn {
-      background: rgba(255,255,255,.15); border: none; color: #fff;
-      width: 34px; height: 34px; border-radius: 9px; cursor: pointer; font-size: .92rem;
-    }
-    .pro-badge {
-      background: linear-gradient(135deg,#f59e0b,#ec4899); color:#fff;
-      font-size: .6rem; font-weight: 700; padding: 2px 7px; border-radius: 20px;
-    }
+    .dj-brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.05rem; }
+    .logo-icon { width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#fde047,#ec4899);color:#1e1b4b;display:flex;align-items:center;justify-content:center;font-size:1.15rem; }
+    .search-bar { flex:1; max-width:460px; background:#fff; border-radius:50px; padding:5px 7px 5px 14px; display:flex; align-items:center; gap:8px; }
+    .search-bar input { border:none; outline:none; flex:1; font-size:.82rem; color:#1e293b; }
+    .ai-gen-btn { background:linear-gradient(135deg,#6d28d9,#ec4899); color:#fff; border:none; padding:8px 13px; border-radius:40px; font-weight:600; font-size:.76rem; cursor:pointer; display:flex; align-items:center; gap:6px; }
+    .header-actions { display:flex; gap:6px; align-items:center; }
+    .icon-btn { background:rgba(255,255,255,.15); border:none; color:#fff; width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:.92rem; }
+    .pro-badge { background:linear-gradient(135deg,#f59e0b,#ec4899); color:#fff; font-size:.6rem; font-weight:700; padding:2px 7px; border-radius:20px; }
 
-    /* Layout */
-    .main-container { max-width: 1400px; margin: 14px auto; padding: 0 14px; }
-
+    .main-container { max-width:1500px; margin:14px auto; padding:0 14px; }
     .trending-banner {
-      background: linear-gradient(90deg, #4c1d95, #831843, #4c1d95);
-      color: #fff; padding: 8px 14px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 12px; font-size: .8rem;
+      background:linear-gradient(90deg,#4c1d95,#831843,#4c1d95);
+      color:#fff; padding:8px 14px; border-radius:12px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      margin-bottom:12px; font-size:.78rem;
     }
     .live-dot { width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block;margin-right:6px;animation:pulse 1.2s infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
-    .refresh-btn {
-      background: rgba(255,255,255,.2); border: none; color: #fff;
-      padding: 5px 12px; border-radius: 20px; font-size: .75rem; font-weight: 600; cursor: pointer;
-    }
+    .refresh-btn { background:rgba(255,255,255,.2); border:none; color:#fff; padding:5px 12px; border-radius:20px; font-size:.74rem; font-weight:600; cursor:pointer; }
 
-    /* Workspace */
-    .workspace { display: grid; grid-template-columns: 210px 1fr; gap: 16px; }
-    @media(max-width: 900px){ .workspace { grid-template-columns: 1fr; } }
+    .workspace { display:grid; grid-template-columns:230px 1fr; gap:16px; }
+    @media(max-width:980px){ .workspace { grid-template-columns:1fr; } }
 
-    .sidebar {
-      background: var(--surface); border-radius: var(--radius); padding: 14px;
-      box-shadow: var(--shadow); border: 1px solid var(--border); height: fit-content;
-      position: sticky; top: 74px;
-    }
-    .sidebar h4 { font-size: .8rem; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .6px; }
-    .side-btn {
-      width: 100%; text-align: left; padding: 9px 10px; border-radius: 9px;
-      border: none; background: transparent; color: var(--text);
-      font-weight: 600; font-size: .82rem; cursor: pointer; margin-bottom: 4px;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .side-btn:hover { background: var(--surface-2); }
-    .side-btn.active { background: linear-gradient(135deg,#6d28d9,#ec4899); color: #fff; }
+    .sidebar { background:var(--surface); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow); border:1px solid var(--border); height:fit-content; position:sticky; top:74px; }
+    .sidebar h4 { font-size:.74rem; color:var(--muted); margin:10px 0 6px; text-transform:uppercase; letter-spacing:.6px; }
+    .side-btn { width:100%; text-align:left; padding:8px 10px; border-radius:9px; border:none; background:transparent; color:var(--text); font-weight:600; font-size:.78rem; cursor:pointer; margin-bottom:3px; display:flex; align-items:center; gap:8px; }
+    .side-btn:hover { background:var(--surface-2); }
+    .side-btn.active { background:linear-gradient(135deg,#6d28d9,#ec4899); color:#fff; }
 
-    .category-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-    .cat-btn {
-      padding: 7px 13px; border-radius: 30px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); font-weight: 600; font-size: .76rem;
-      cursor: pointer; white-space: nowrap;
-    }
-    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .category-bar { display:flex; gap:8px; overflow-x:auto; padding-bottom:8px; margin-bottom:12px; }
+    .cat-btn { padding:7px 13px; border-radius:30px; border:1px solid var(--border); background:var(--surface); color:var(--text); font-weight:600; font-size:.74rem; cursor:pointer; white-space:nowrap; }
+    .cat-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
 
-    .masonry-grid { columns: 2 240px; column-gap: 14px; }
+    .masonry-grid { columns:2 240px; column-gap:14px; }
     .poster-card {
-      break-inside: avoid; margin-bottom: 14px; border-radius: 16px; overflow: hidden;
-      position: relative; cursor: pointer; box-shadow: var(--shadow);
-      transition: .2s; background: var(--surface); border: 1px solid var(--border);
+      break-inside:avoid; margin-bottom:14px; border-radius:16px; overflow:hidden;
+      position:relative; cursor:pointer; box-shadow:var(--shadow);
+      transition:.2s; background:var(--surface); border:1px solid var(--border);
     }
-    .poster-card:hover { transform: translateY(-4px); }
+    .poster-card:hover { transform:translateY(-4px); }
     .poster-card .edit-badge {
-      position: absolute; inset: 0; background: rgba(30,27,75,.55);
-      display: flex; align-items: center; justify-content: center; opacity: 0;
-      transition: .2s; color: #fff; font-weight: 600; font-size: .85rem; gap: 6px; z-index: 5;
+      position:absolute; inset:0; background:rgba(30,27,75,.55);
+      display:flex; align-items:center; justify-content:center; opacity:0;
+      transition:.2s; color:#fff; font-weight:600; font-size:.8rem; gap:6px; z-index:5;
     }
-    .poster-card:hover .edit-badge { opacity: 1; }
-    .platform-tag {
-      position: absolute; top: 8px; left: 8px; background: rgba(30,27,75,.78);
-      color: #fde047; font-size: .62rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; z-index: 4;
-    }
-    .trending-badge {
-      position: absolute; top: 8px; right: 8px; background: linear-gradient(135deg,#ef4444,#f59e0b);
-      color:#fff; font-size:.6rem; font-weight:700; padding:3px 8px; border-radius:20px; z-index:4;
-    }
+    .poster-card:hover .edit-badge { opacity:1; }
+    .platform-tag { position:absolute; top:8px; left:8px; background:rgba(30,27,75,.82); color:#fde047; font-size:.58rem; font-weight:600; padding:3px 8px; border-radius:20px; z-index:4; }
+    .trending-badge { position:absolute; top:8px; right:8px; background:linear-gradient(135deg,#ef4444,#f59e0b); color:#fff; font-size:.56rem; font-weight:700; padding:3px 8px; border-radius:20px; z-index:4; }
 
-    .template-canvas {
-      width: 100%; position: relative; overflow: hidden;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 18px;
-    }
-    .ratio-yt { aspect-ratio: 16/9; min-height: 175px; padding: 12px; }
-    .ratio-square { aspect-ratio: 1/1; min-height: 250px; }
-    .ratio-story { aspect-ratio: 9/16; min-height: 380px; }
-    .ratio-fb { aspect-ratio: 4/3; min-height: 225px; }
-    .ratio-poster { aspect-ratio: 3/4; min-height: 310px; }
+    .template-canvas { width:100%; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:16px; }
+    .ratio-yt { aspect-ratio:16/9; min-height:170px; padding:10px; }
+    .ratio-square { aspect-ratio:1/1; min-height:240px; }
+    .ratio-story { aspect-ratio:9/16; min-height:370px; }
+    .ratio-fb { aspect-ratio:4/3; min-height:220px; }
+    .ratio-poster { aspect-ratio:3/4; min-height:300px; }
 
-    .tpl-yt-gaming { background: linear-gradient(135deg,#0f172a,#581c87,#be123c); color:#fff; text-align:center; justify-content:center; align-items:center; }
-    .tpl-yt-gaming .yt-title { font-family:'Montserrat'; font-weight:900; font-size:1.45rem; color:#fde047; }
-    .tpl-ig-fashion { background: linear-gradient(135deg,#fdf2f8,#fbcfe8); color:#831843; }
-    .tpl-ig-fashion .fashion-title { font-family:'Montserrat'; font-weight:900; font-size:1.9rem; color:#9d174d; }
-    .tpl-story-sale { background: radial-gradient(circle at 50% 30%,#facc15,#dc2626 65%,#450a0a); color:#fff; text-align:center; align-items:center; }
-    .tpl-story-sale .sale-big { font-weight:900; font-size:2.5rem; }
+    /* Cinematic Gradients & Themes */
+    .tpl-political { background:radial-gradient(circle at 50% 30%,#b45309,#7c2d12 55%,#1c1917 100%); color:#fff; text-align:center; align-items:center; justify-content:space-between; position:relative; }
+    .tpl-political::before { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.55)); z-index:1; }
+    .tpl-political > * { position:relative; z-index:2; }
+    .tpl-political .pol-title { font-family:'Montserrat'; font-weight:900; font-size:1.4rem; color:#fde047; line-height:1.15; text-shadow:0 3px 10px rgba(0,0,0,.6); }
+    .tpl-political.saffron { background:radial-gradient(circle at 50% 30%,#f97316,#c2410c 60%,#431407 100%); }
+    .tpl-political.green { background:radial-gradient(circle at 50% 30%,#16a34a,#166534 60%,#052e16 100%); }
+    .tpl-political.blue { background:radial-gradient(circle at 50% 30%,#2563eb,#1e3a8a 60%,#0b1120 100%); }
+
+    .tpl-congrats { background:radial-gradient(circle at 50% 25%,#fde68a,#d97706 45%,#7c2d12 100%); color:#fff; text-align:center; align-items:center; justify-content:space-between; }
+    .tpl-congrats.birthday { background:radial-gradient(circle at 50% 30%,#ec4899,#7e22ce 60%,#1e1b4b 100%); }
+    .tpl-congrats .cong-title { font-family:'Montserrat'; font-weight:900; font-size:1.45rem; color:#fff; text-shadow:0 3px 12px rgba(0,0,0,.45); }
+
+    .tpl-motivation { background:radial-gradient(circle at 50% 20%,#38bdf8,#1e3a8a 55%,#020617 100%); color:#fff; text-align:center; align-items:center; justify-content:space-between; }
+    .tpl-motivation.sunset { background:radial-gradient(circle at 50% 20%,#fb7185,#be123c 55%,#1f0a12 100%); }
+    .tpl-motivation.forest { background:radial-gradient(circle at 50% 20%,#4ade80,#166534 55%,#052e16 100%); }
+    .tpl-motivation .mot-title { font-family:'Montserrat'; font-weight:900; font-size:1.4rem; color:#fef08a; line-height:1.2; text-shadow:0 3px 10px rgba(0,0,0,.55); }
+
+    .tpl-yt-gaming { background:linear-gradient(135deg,#0f172a,#581c87,#be123c); color:#fff; text-align:center; justify-content:center; align-items:center; }
+    .tpl-yt-gaming .yt-title { font-family:'Montserrat'; font-weight:900; font-size:1.4rem; color:#fde047; }
+    .tpl-ig-fashion { background:linear-gradient(135deg,#fdf2f8,#fbcfe8); color:#831843; }
+    .tpl-ig-fashion .fashion-title { font-family:'Montserrat'; font-weight:900; font-size:1.8rem; color:#9d174d; }
+    .tpl-story-sale { background:radial-gradient(circle at 50% 30%,#facc15,#dc2626 65%,#450a0a); color:#fff; text-align:center; align-items:center; }
+    .tpl-story-sale .sale-big { font-weight:900; font-size:2.35rem; }
     .tpl-fb-offer { background:#1e3a8a; color:#fff; text-align:center; align-items:center; justify-content:center; gap:8px; }
-    .tpl-ai-custom { background: linear-gradient(135deg,#1e1b4b,#312e81,#831843); color:#fff; text-align:center; align-items:center; background-size:cover; background-position:center; position:relative; }
-    .tpl-ai-custom::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,.36); z-index:1; }
+    .tpl-ai-custom { background:linear-gradient(135deg,#1e1b4b,#312e81,#831843); color:#fff; text-align:center; align-items:center; background-size:cover; background-position:center; position:relative; }
+    .tpl-ai-custom::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,.38); z-index:1; }
     .tpl-ai-custom > * { position:relative; z-index:2; }
 
-    /* Pro Editor Panel */
-    .editor-panel {
-      position: fixed; top: 0; right: -480px; width: 440px; max-width: 96vw;
-      height: 100vh; background: var(--surface); z-index: 600; padding: 16px;
-      box-shadow: -8px 0 30px rgba(30,27,75,.25);
-      border-left: 1px solid var(--border); overflow-y: auto;
-      transition: right .35s cubic-bezier(.4,0,.2,1);
-    }
-    .editor-panel.open { right: 0; }
-    .editor-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 550; display:none; }
-    .editor-overlay.open { display: block; }
+    /* Editor */
+    .editor-panel { position:fixed; top:0; right:-490px; width:450px; max-width:96vw; height:100vh; background:var(--surface); z-index:600; padding:16px; box-shadow:-8px 0 30px rgba(30,27,75,.25); border-left:1px solid var(--border); overflow-y:auto; transition:right .35s cubic-bezier(.4,0,.2,1); }
+    .editor-panel.open { right:0; }
+    .editor-overlay { position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:550; display:none; }
+    .editor-overlay.open { display:block; }
     .editor-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
     .editor-header h2 { font-size:1rem; color:var(--primary); display:flex; gap:6px; align-items:center; }
     .editor-close { border:none; background:var(--surface-2); color:var(--text); width:32px;height:32px;border-radius:9px;cursor:pointer; }
 
-    #fabricCanvasWrap {
-      width: 100%; display: flex; justify-content: center; margin-bottom: 10px;
-      background: #0f172a; border-radius: 12px; padding: 8px; overflow: auto;
-    }
-    #fabricCanvas { border-radius: 8px; max-width: 100%; }
+    #fabricCanvasWrap { width:100%; display:flex; justify-content:center; margin-bottom:10px; background:#0f172a; border-radius:12px; padding:8px; overflow:auto; }
+    #fabricCanvas { border-radius:8px; max-width:100%; }
 
-    .form-group { margin-bottom: 9px; }
+    .form-group { margin-bottom:9px; }
     .form-group label { display:block; font-size:.72rem; font-weight:600; color:var(--muted); margin-bottom:4px; }
-    .form-group input[type="text"], .form-group input[type="file"],
-    .form-group select, .form-group textarea {
-      width:100%; padding:7px 10px; border:1px solid var(--border);
-      border-radius:8px; font-size:.8rem; outline:none; background:var(--surface); color:var(--text);
-    }
-    .color-row { display:flex; gap:8px; }
-    .color-row > div { flex:1; }
+    .form-group input[type="text"], .form-group input[type="file"], .form-group select, .form-group textarea { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:8px; font-size:.8rem; outline:none; background:var(--surface); color:var(--text); }
+    .color-row { display:flex; gap:8px; } .color-row > div { flex:1; }
     input[type="color"] { width:100%; height:32px; border:none; border-radius:8px; cursor:pointer; background:none; }
-    .btn-download {
-      background: linear-gradient(135deg,#10b981,#059669); color:#fff; width:100%;
-      margin-top:6px; padding:10px; border:none; border-radius:10px;
-      font-weight:600; font-size:.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;
-    }
-    .btn-secondary {
-      background: var(--surface-2); color: var(--primary); border:1px solid var(--border);
-      width:100%; margin-top:6px; padding:9px; border-radius:10px;
-      font-weight:600; font-size:.8rem; cursor:pointer;
-    }
-    .status-msg {
-      font-size:.74rem; color:#6d28d9; background:#f3e8ff;
-      padding:7px 10px; border-radius:8px; margin-top:6px; display:none;
-    }
 
-    /* ========== INSTAGRAM CAPTION + HASHTAG PANEL (NEW) ========== */
-    .caption-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 18px;
-      box-shadow: var(--shadow);
-      display: none;
-    }
-    .caption-panel.show { display: block; }
-    .caption-panel h3 {
-      font-size: 0.95rem;
-      color: var(--primary);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .caption-panel textarea {
-      width: 100%;
-      min-height: 120px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      background: var(--surface-2);
-      color: var(--text);
-      resize: vertical;
-      outline: none;
-    }
-    .caption-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .cap-btn {
-      padding: 8px 14px;
-      border-radius: 9px;
-      border: none;
-      font-weight: 600;
-      font-size: 0.78rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .cap-btn.copy { background: var(--primary); color: #fff; }
-    .cap-btn.regen { background: var(--surface-2); color: var(--primary); border: 1px solid var(--border); }
-    .cap-btn.share { background: #25D366; color: #fff; }
+    .btn-download { background:linear-gradient(135deg,#10b981,#059669); color:#fff; width:100%; margin-top:6px; padding:10px; border:none; border-radius:10px; font-weight:600; font-size:.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+    .btn-secondary { background:var(--surface-2); color:var(--primary); border:1px solid var(--border); width:100%; margin-top:6px; padding:9px; border-radius:10px; font-weight:600; font-size:.8rem; cursor:pointer; }
+    .status-msg { font-size:.74rem; color:#6d28d9; background:#f3e8ff; padding:7px 10px; border-radius:8px; margin-top:6px; display:none; }
 
-    /* Modals */
-    .modal-overlay {
-      position:fixed; inset:0; background:rgba(15,23,42,.65);
-      display:none; align-items:center; justify-content:center; z-index:700; padding:16px;
-    }
+    /* Export format grid */
+    .export-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+    .export-btn { padding:8px 6px; border-radius:9px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-weight:700; font-size:.76rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:5px; }
+    .export-btn:hover { background:#eef2ff; border-color:var(--primary); }
+
+    .caption-panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-top:18px; box-shadow:var(--shadow); display:none; }
+    .caption-panel.show { display:block; }
+    .caption-panel h3 { font-size:.95rem; color:var(--primary); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+    .caption-panel textarea { width:100%; min-height:120px; padding:10px; border:1px solid var(--border); border-radius:10px; font-size:.82rem; line-height:1.5; background:var(--surface-2); color:var(--text); resize:vertical; outline:none; }
+    .caption-actions { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .cap-btn { padding:8px 14px; border-radius:9px; border:none; font-weight:600; font-size:.78rem; cursor:pointer; display:flex; align-items:center; gap:6px; }
+    .cap-btn.copy { background:var(--primary); color:#fff; }
+    .cap-btn.regen { background:var(--surface-2); color:var(--primary); border:1px solid var(--border); }
+    .cap-btn.share { background:#25D366; color:#fff; }
+
+    .reg-section { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; margin-top:18px; box-shadow:var(--shadow); }
+    .reg-section h3 { font-size:.98rem; color:var(--primary); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+    .reg-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media(max-width:600px){ .reg-grid { grid-template-columns:1fr; } }
+    .reg-grid input, .reg-grid select, .reg-grid textarea { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font-size:.8rem; outline:none; background:var(--surface-2); color:var(--text); }
+    .reg-full { grid-column:1/-1; }
+
+    .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,.65); display:none; align-items:center; justify-content:center; z-index:700; padding:16px; }
     .modal-box { background:var(--surface); border-radius:18px; padding:20px; max-width:460px; width:100%; max-height:85vh; overflow-y:auto; }
     .modal-box h3 { margin-bottom:10px; color:var(--primary); display:flex; justify-content:space-between; align-items:center; }
     .close-modal { border:none; background:var(--surface-2); width:28px;height:28px;border-radius:8px;cursor:pointer; color:var(--text); }
 
-    /* Toast */
-    #toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #1e1b4b; color: #fff; padding: 10px 18px; border-radius: 30px;
-      font-size: 0.82rem; z-index: 999; opacity: 0; pointer-events: none; transition: 0.3s;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
-    }
-    #toast.show { opacity: 1; }
+    #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#1e1b4b; color:#fff; padding:10px 18px; border-radius:30px; font-size:.8rem; z-index:999; opacity:0; pointer-events:none; transition:.3s; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+    #toast.show { opacity:1; }
   </style>
 </head>
 <body>
@@ -280,11 +171,11 @@
 <header class="dj-header">
   <div class="dj-brand">
     <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
-    <div>Dream Josh <span class="pro-badge">PRO</span></div>
+    <div>Dream Josh <span class="pro-badge">4K</span></div>
   </div>
   <div class="search-bar">
     <i class="fa-solid fa-wand-magic-sparkles" style="color:#6d28d9;"></i>
-    <input type="text" id="aiPromptInput" placeholder="AI से किसी भी साइज का पोस्टर बनाएं...">
+    <input type="text" id="aiPromptInput" placeholder="AI से चुनाव, मोटिवेशन, बधाई या कोई भी 4K डिज़ाइन बनाएं...">
     <button class="ai-gen-btn" onclick="generateAIPoster()"><i class="fa-solid fa-bolt"></i> Generate</button>
   </div>
   <div class="header-actions">
@@ -304,29 +195,35 @@
 
   <div class="workspace">
     <aside class="sidebar">
-      <h4>Categories</h4>
-      <button class="side-btn active" onclick="filterCategory('all', this)"><i class="fa-solid fa-border-all"></i> All</button>
-      <button class="side-btn" onclick="filterCategory('instagram-post', this)"><i class="fa-brands fa-instagram"></i> Instagram Post</button>
-      <button class="side-btn" onclick="filterCategory('instagram-story', this)"><i class="fa-brands fa-instagram"></i> Story/Reel</button>
-      <button class="side-btn" onclick="filterCategory('youtube', this)"><i class="fa-brands fa-youtube"></i> YouTube</button>
-      <button class="side-btn" onclick="filterCategory('facebook', this)"><i class="fa-brands fa-facebook"></i> Facebook</button>
-      <button class="side-btn" onclick="filterCategory('poster', this)"><i class="fa-solid fa-calendar-star"></i> Festival</button>
-      <h4 style="margin-top:12px;">Tools</h4>
+      <h4>Categories (50×Each)</h4>
+      <button class="side-btn active" onclick="filterCategory('all', this)"><i class="fa-solid fa-border-all"></i> All (350+)</button>
+      <button class="side-btn" onclick="filterCategory('political', this)"><i class="fa-solid fa-landmark"></i> चुनाव / Political (50)</button>
+      <button class="side-btn" onclick="filterCategory('congrats', this)"><i class="fa-solid fa-award"></i> बधाई संदेश (50)</button>
+      <button class="side-btn" onclick="filterCategory('motivation', this)"><i class="fa-solid fa-fire"></i> मोटिवेशन (50)</button>
+      <button class="side-btn" onclick="filterCategory('youtube', this)"><i class="fa-brands fa-youtube"></i> YouTube (50)</button>
+      <button class="side-btn" onclick="filterCategory('instagram-post', this)"><i class="fa-brands fa-instagram"></i> Insta Post (50)</button>
+      <button class="side-btn" onclick="filterCategory('instagram-story', this)"><i class="fa-brands fa-instagram"></i> Story/Reel (50)</button>
+      <button class="side-btn" onclick="filterCategory('facebook', this)"><i class="fa-brands fa-facebook"></i> Facebook (50)</button>
+      <h4>Tools</h4>
       <button class="side-btn" onclick="openProCanvas()"><i class="fa-solid fa-pen-ruler"></i> Pro Canvas</button>
+      <button class="side-btn" onclick="scrollToReg()"><i class="fa-solid fa-id-card"></i> Registration</button>
     </aside>
 
     <section>
       <div class="category-bar">
         <button class="cat-btn active" onclick="filterCategory('all', this)">All</button>
+        <button class="cat-btn" onclick="filterCategory('political', this)">चुनाव / Political</button>
+        <button class="cat-btn" onclick="filterCategory('congrats', this)">बधाई</button>
+        <button class="cat-btn" onclick="filterCategory('motivation', this)">मोटिवेशन</button>
+        <button class="cat-btn" onclick="filterCategory('youtube', this)">YouTube</button>
         <button class="cat-btn" onclick="filterCategory('instagram-post', this)">Insta Post</button>
         <button class="cat-btn" onclick="filterCategory('instagram-story', this)">Story</button>
-        <button class="cat-btn" onclick="filterCategory('youtube', this)">YouTube</button>
         <button class="cat-btn" onclick="filterCategory('facebook', this)">Facebook</button>
       </div>
 
       <div class="masonry-grid" id="posterGrid"></div>
 
-      <!-- ====== NEW: CAPTION + HASHTAGS PANEL BELOW POST ====== -->
+      <!-- CAPTION PANEL -->
       <div class="caption-panel" id="captionPanel">
         <h3><i class="fa-brands fa-instagram"></i> Post Caption & Hashtags</h3>
         <textarea id="postCaptionBox" placeholder="यहाँ आपकी पोस्ट का कैप्शन और हैशटैग आएगा..."></textarea>
@@ -336,15 +233,34 @@
           <button class="cap-btn share" onclick="shareInstagramCaption()"><i class="fa-brands fa-whatsapp"></i> Share</button>
         </div>
       </div>
+
+      <!-- REGISTRATION -->
+      <div class="reg-section" id="regSection">
+        <h3><i class="fa-solid fa-id-card"></i> रजिस्ट्रेशन फॉर्म (पार्टी / चुनाव / इवेंट)</h3>
+        <div class="reg-grid">
+          <input type="text" id="regName" placeholder="पूरा नाम">
+          <input type="text" id="regPhone" placeholder="मोबाइल नंबर">
+          <input type="text" id="regWard" placeholder="वार्ड / बूथ नंबर">
+          <select id="regType">
+            <option value="Political Party">राजनीतिक पार्टी सदस्यता</option>
+            <option value="Election Campaign">चुनाव प्रचार स्वयंसेवक</option>
+            <option value="Event">इवेंट रजिस्ट्रेशन</option>
+            <option value="Congrats">बधाई संदेश / शुभकामनाएं</option>
+          </select>
+          <textarea id="regMsg" class="reg-full" rows="2" placeholder="अपना संदेश / पता लिखें..."></textarea>
+          <button class="btn-download reg-full" onclick="submitRegistration()"><i class="fa-solid fa-paper-plane"></i> रजिस्ट्रेशन करें</button>
+        </div>
+        <div id="regList" style="margin-top:12px; font-size:.78rem;"></div>
+      </div>
     </section>
   </div>
 </main>
 
-<!-- EDITOR PANEL -->
+<!-- EDITOR -->
 <div class="editor-overlay" id="editorOverlay" onclick="closeEditor()"></div>
 <aside class="editor-panel" id="editorPanel">
   <div class="editor-header">
-    <h2><i class="fa-solid fa-sliders"></i> Dream Josh Pro Editor</h2>
+    <h2><i class="fa-solid fa-sliders"></i> Dream Josh 4K Editor</h2>
     <button class="editor-close" onclick="closeEditor()">✕</button>
   </div>
 
@@ -356,6 +272,7 @@
     <button class="btn-secondary" style="width:auto;padding:6px 10px;" onclick="addFabricText()">➕ Text</button>
     <button class="btn-secondary" style="width:auto;padding:6px 10px;" onclick="document.getElementById('fabricImgInput').click()">🖼️ Image</button>
     <input type="file" id="fabricImgInput" accept="image/*" style="display:none;" onchange="addFabricImage(event)">
+    <button class="btn-secondary" style="width:auto;padding:6px 10px;" onclick="addFabricEmoji('🔥')">🔥 Emoji</button>
     <button class="btn-secondary" style="width:auto;padding:6px 10px;" onclick="addFabricShape()">⬛ Shape</button>
     <button class="btn-secondary" style="width:auto;padding:6px 10px;" onclick="deleteFabricSelected()">🗑️ Delete</button>
     <button class="btn-secondary" style="width:auto;padding:6px 10px;" onclick="duplicateFabricSelected()">📄 Duplicate</button>
@@ -367,8 +284,17 @@
   </div>
 
   <div id="statusMsg" class="status-msg"></div>
-  <button class="btn-download" onclick="downloadFabric('png')"><i class="fa-solid fa-download"></i> Download PNG (HD)</button>
-  <button class="btn-secondary" onclick="downloadFabric('pdf')"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+
+  <!-- 4 FORMAT EXPORT BUTTONS -->
+  <div class="export-grid">
+    <button class="export-btn" onclick="downloadFabric('png', 1)">🖼️ PNG</button>
+    <button class="export-btn" onclick="downloadFabric('jpg', 1)">📷 JPG</button>
+    <button class="export-btn" onclick="downloadFabric('pdf', 1)">📄 PDF</button>
+    <button class="export-btn" onclick="downloadFabric('gif', 1)">🎞️ GIF</button>
+    <button class="export-btn" onclick="downloadFabric('png', 4)">🔍 4K PNG</button>
+    <button class="export-btn" onclick="downloadFabric('jpg', 4)">🔍 4K JPG</button>
+  </div>
+
   <button class="btn-secondary" onclick="downloadAllSizes()"><i class="fa-solid fa-layer-group"></i> Multi-Size Export</button>
   <button class="btn-secondary" onclick="saveCurrentDesign()"><i class="fa-solid fa-floppy-disk"></i> Save to My Designs</button>
 </aside>
@@ -397,7 +323,7 @@
 <div class="modal-overlay" id="proModal">
   <div class="modal-box">
     <h3>Dream Josh Pro <button class="close-modal" onclick="closeModal('proModal')">✕</button></h3>
-    <p style="font-size:.82rem;color:var(--muted);margin-bottom:10px;">✅ No Watermark • HD 4K • Unlimited AI • All Templates</p>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:10px;">✅ No Watermark • 4K Export • GIF/PDF/JPG • Unlimited AI • All 350+ Templates</p>
     <div style="background:var(--surface-2);padding:12px;border-radius:10px;text-align:center;margin-bottom:10px;">
       <strong style="font-size:1.3rem;color:var(--primary);">₹99 / month</strong>
     </div>
@@ -408,7 +334,6 @@
 <div id="toast"></div>
 
 <script>
-/* ================= STATE ================= */
 let isPro = localStorage.getItem('dj_pro') === 'true';
 let brandKit = JSON.parse(localStorage.getItem('dj_brand') || '{"name":"Dream Josh","color":"#6d28d9"}');
 let stats = JSON.parse(localStorage.getItem('dj_stats') || '{"generated":0,"downloaded":0,"saved":0}');
@@ -416,60 +341,160 @@ let fabricCanvas = null;
 let currentTemplateId = null;
 let currentPostTitle = 'Dream Josh Special';
 let currentPostDesc = '';
+let currentCategory = 'all';
 
-/* ================= TOAST ================= */
 function toast(msg){
   const t = document.getElementById('toast');
   t.innerText = msg; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2600);
+  setTimeout(()=>t.classList.remove('show'), 2500);
 }
 
-/* ================= TRENDING ================= */
-const trendingPool = [
-  { title:'DIWALI DHAMAKA SALE', sub:'Flat 50% Off', cat:'poster', ratio:'ratio-poster', prompt:'diwali glowing diyas fireworks purple gold' },
-  { title:'INSTA REEL VIRAL', sub:'Trending Now', cat:'instagram-story', ratio:'ratio-story', prompt:'trendy neon party vertical' },
-  { title:'YOUTUBE VIRAL', sub:'Must Watch', cat:'youtube', ratio:'ratio-yt', prompt:'gaming thumbnail explosive colorful' },
-  { title:'MEGA SALE', sub:'Buy 1 Get 1', cat:'facebook', ratio:'ratio-fb', prompt:'sale offer glowing blue banner' },
-  { title:'BIRTHDAY WISHES', sub:'Party Time', cat:'instagram-post', ratio:'ratio-square', prompt:'birthday balloons cake colorful' },
-  { title:'FASHION NEW ARRIVAL', sub:'Shop Now', cat:'instagram-post', ratio:'ratio-square', prompt:'fashion product showcase pink luxury' },
-  { title:'FOOD COMBO OFFER', sub:'Weekend Special', cat:'instagram-post', ratio:'ratio-square', prompt:'delicious food pizza burger warm' }
+/* ================= 50×50 TEMPLATE GENERATOR ================= */
+const politicalThemes = [
+  {t:'वोट दें, देश बदलें', s:'आपका वोट आपका भविष्य', theme:''},
+  {t:'पार्टी सदस्यता अभियान', s:'जुड़िए हमारे साथ', theme:'saffron'},
+  {t:'युवा नेता चुनाव', s:'विकास की नई सोच', theme:'green'},
+  {t:'जनसंपर्क अभियान', s:'गाँव-गाँव शहर-शहर', theme:'blue'},
+  {t:'चुनावी सभा', s:'बदलाव की बयार', theme:'saffron'},
+  {t:'मतदान करें', s:'लोकतंत्र का महापर्व', theme:''},
+  {t:'विकास का वादा', s:'सबका साथ सबका विकास', theme:'green'},
+  {t:'नारी शक्ति अभियान', s:'महिला सशक्तिकरण', theme:'blue'},
+  {t:'किसान सम्मान', s:'अन्नदाता का सम्मान', theme:'green'},
+  {t:'रोजगार अभियान', s:'युवाओं के लिए नए अवसर', theme:'blue'}
 ];
-let trendingIndex = 0;
+const congratsThemes = [
+  {t:'बधाई हो!', s:'शानदार सफलता पर हार्दिक बधाई', theme:''},
+  {t:'जन्मदिन की शुभकामनाएं', s:'खुशियों से भरा रहे जीवन', theme:'birthday'},
+  {t:'सफलता की बधाई', s:'मेहनत का फल हमेशा मीठा होता है', theme:''},
+  {t:'नववर्ष की शुभकामनाएं', s:'नया साल हो खुशियों भरा', theme:'birthday'},
+  {t:'शुभ विवाह', s:'नवदंपत्ति को हार्दिक शुभकामनाएं', theme:''},
+  {t:'उत्तीर्ण होने की बधाई', s:'उज्ज्वल भविष्य की शुभकामनाएं', theme:'birthday'},
+  {t:'पदोन्नति की बधाई', s:'आपकी मेहनत लाएगी नई ऊँचाइयाँ', theme:''},
+  {t:'वर्षगांठ की शुभकामनाएं', s:'साथ जीवन भर का वादा', theme:'birthday'},
+  {t:'नन्हे मेहमान का स्वागत', s:'नवजात शिशु को बधाई', theme:''},
+  {t:'विजय दिवस की बधाई', s:'जीत की हार्दिक शुभकामनाएं', theme:'birthday'}
+];
+const motivationThemes = [
+  {t:'सपने वो नहीं जो सोते वक्त देखें', s:'सपने वो हैं जो आपको सोने न दें', theme:''},
+  {t:'मंजिल मिलेगी जरूर', s:'बस लगे रहो अपने लक्ष्य पर', theme:'sunset'},
+  {t:'सफलता की कोई शॉर्टकट नहीं', s:'मेहनत ही असली कुंजी है', theme:'forest'},
+  {t:'गिरना जरूरी है उठने के लिए', s:'हर असफलता एक नया सबक', theme:''},
+  {t:'कल का इंतजार मत करो', s:'आज से शुरुआत करो', theme:'sunset'},
+  {t:'अपने आप पर विश्वास रखो', s:'तुम अकेले ही काफी हो', theme:'forest'},
+  {t:'बड़े सपने देखो', s:'बड़ी मेहनत करो', theme:''},
+  {t:'समय की कद्र करो', s:'हर पल एक नया मौका', theme:'sunset'},
+  {t:'कभी हार मत मानो', s:'जीत उन्हीं की होती है जो डटे रहते हैं', theme:'forest'},
+  {t:'डिसिप्लिन ही शक्ति है', s:'अनुशासन से बड़ी सफलता', theme:''}
+];
+const ytThemes = [
+  {t:'INSANE WIN!!', s:'Epic Gameplay Episode 01'},{t:'TOP 5 AI TOOLS!', s:'Tech Review 2026'},
+  {t:'VIRAL GAMEPLAY!', s:'Don\'t Miss This'},{t:'NEW UPDATE!', s:'Full Review'},{t:'UNBOXING NEW PHONE', s:'First Look'},
+  {t:'BEST MOMENTS', s:'Compilation'},{t:'CHALLENGE ACCEPTED', s:'24 Hour Challenge'},{t:'SECRET REVEALED', s:'Must Watch'},
+  {t:'HUGE GIVEAWAY', s:'Subscribe to Win'},{t:'TUTORIAL HINDI', s:'Step by Step'}
+];
+const igPostThemes = [
+  {t:'Winter Elegance', s:'New Collection'},{t:'Weekend Combo', s:'Food Offer 30% Off'},
+  {t:'New Arrival', s:'Shop Now'},{t:'Travel Diaries', s:'Explore the World'},
+  {t:'Coffee Time', s:'Relax & Refresh'},{t:'Fitness Goals', s:'Start Today'},
+  {t:'Book Lover', s:'New Releases'},{t:'Art & Craft', s:'Handmade Collection'},
+  {t:'Music Vibes', s:'New Playlist'},{t:'Fashion Style', s:'Trend Alert'}
+];
+const storyThemes = [
+  {t:'70% OFF', s:'Mega Flash Sale'},{t:'Happy New Year!', s:'Dream Josh Wishes'},
+  {t:'SWIPE UP', s:'New Collection'},{t:'LIVE NOW', s:'Join the Session'},
+  {t:'Today Only', s:'Limited Offer'},{t:'New Video Out', s:'Watch Now'},
+  {t:'Travel Story', s:'Beach Vibes'},{t:'Party Night', s:'Celebrate with Us'},
+  {t:'Quick Recipe', s:'Easy & Tasty'},{t:'Morning Motivation', s:'Start Your Day'}
+];
+const fbThemes = [
+  {t:'Christmas Party', s:'24 Dec • 7PM'},{t:'BUY 1 GET 1', s:'Limited Offer'},
+  {t:'Event Invite', s:'You Are Invited'},{t:'Weekend Sale', s:'Up to 50% Off'},
+  {t:'Grand Opening', s:'New Store Launch'},{t:'Festival Offer', s:'Special Discount'},
+  {t:'Contest Alert', s:'Win Prizes'},{t:'Job Opening', s:'Apply Now'},
+  {t:'Announcement', s:'Important Update'},{t:'Community Meet', s:'Join Us'}
+];
+
+function buildTemplates(){
+  const list = [];
+  // 50 Political
+  for(let i=0;i<50;i++){
+    const th = politicalThemes[i % politicalThemes.length];
+    const ratio = ['ratio-poster','ratio-story','ratio-square','ratio-yt'][i % 4];
+    const cat = ['political','political','political','political'][i%4];
+    list.push({ title:`${th.t} ${i+1}`, sub:th.s, cat:'political', ratio, cls:'tpl-political '+(th.theme||''), prompt:'indian election political campaign '+th.t+' saffron rally crowd' });
+  }
+  // 50 Congrats
+  for(let i=0;i<50;i++){
+    const th = congratsThemes[i % congratsThemes.length];
+    const ratio = ['ratio-square','ratio-story','ratio-fb','ratio-poster'][i % 4];
+    list.push({ title:`${th.t} ${i+1}`, sub:th.s, cat:'congrats', ratio, cls:'tpl-congrats '+(th.theme||''), prompt:'congratulations celebration golden '+th.t });
+  }
+  // 50 Motivation
+  for(let i=0;i<50;i++){
+    const th = motivationThemes[i % motivationThemes.length];
+    const ratio = ['ratio-square','ratio-story','ratio-poster','ratio-fb'][i % 4];
+    list.push({ title:`${th.t} ${i+1}`, sub:th.s, cat:'motivation', ratio, cls:'tpl-motivation '+(th.theme||''), prompt:'motivational quote cinematic sunrise mountains '+th.t });
+  }
+  // 50 YouTube
+  for(let i=0;i<50;i++){
+    const th = ytThemes[i % ytThemes.length];
+    list.push({ title:`${th.t} ${i+1}`, sub:th.s, cat:'youtube', ratio:'ratio-yt', cls:'tpl-yt-gaming', prompt:'youtube gaming thumbnail '+th.t });
+  }
+  // 50 Insta Post
+  for(let i=0;i<50;i++){
+    const th = igPostThemes[i % igPostThemes.length];
+    list.push({ title:`${th.t} ${i+1}`, sub:th.s, cat:'instagram-post', ratio:'ratio-square', cls:'tpl-ig-fashion', prompt:'instagram fashion post '+th.t });
+  }
+  // 50 Story
+  for(let i=0;i<50;i++){
+    const th = storyThemes[i % storyThemes.length];
+    list.push({ title:`${th.t} ${i+1}`, sub:th.s, cat:'instagram-story', ratio:'ratio-story', cls:'tpl-story-sale', prompt:'instagram story vertical '+th.t });
+  }
+  // 50 Facebook
+  for(let i=0;i<50;i++){
+    const th = fbThemes[i % fbThemes.length];
+    list.push({ title:`${th.t} ${i+1}`, sub:th.s, cat:'facebook', ratio:'ratio-fb', cls:'tpl-fb-offer', prompt:'facebook post offer '+th.t });
+  }
+  return list;
+}
+const templatePool = buildTemplates();
+
+function renderCard(item, isTrending=false){
+  const id = (isTrending?'trend-':'tpl-') + Date.now() + '-' + Math.floor(Math.random()*100000);
+  const useBg = item.prompt && (item.cat==='political'||item.cat==='motivation'||item.cat==='congrats') && (Math.random() < 0.35);
+  const bgUrl = useBg ? `https://image.pollinations.ai/prompt/${encodeURIComponent('Dream Josh cinematic 4k poster, '+item.prompt+', dramatic lighting, no text')}?width=800&height=1000&nologo=true` : '';
+  const card = document.createElement('div');
+  card.className = 'poster-card' + (isTrending?' auto-trending-card':'');
+  card.setAttribute('data-category', item.cat + (isTrending?' trending':''));
+  card.onclick = ()=>openTemplateInFabric(id, item);
+  card.innerHTML = `
+    <div class="platform-tag">${item.cat}</div>
+    ${isTrending?'<div class="trending-badge">🔥 Trending</div>':''}
+    <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit 4K</div>
+    <div class="template-canvas ${item.ratio} ${item.cls}" id="card-${id}" ${bgUrl?`style="background-image:url('${bgUrl}');background-size:cover;background-position:center;"`:''}>
+      <div class="editable-title" style="font-family:'Montserrat';font-weight:900;font-size:1.25rem;">${item.title}</div>
+      <div class="editable-subtitle" style="font-size:.78rem;font-weight:600;">${item.sub}</div>
+      <div class="editable-footer" style="font-size:.62rem;">${brandKit.name}</div>
+    </div>`;
+  document.getElementById('posterGrid').prepend(card);
+  return id;
+}
 
 function fetchTrendingTemplates(manual=false){
-  const grid = document.getElementById('posterGrid');
   const ticker = document.getElementById('trendingTickerText');
   if(manual) document.querySelectorAll('.auto-trending-card').forEach(el=>el.remove());
-
   const picks = [];
-  for(let i=0;i<2;i++){ picks.push(trendingPool[trendingIndex % trendingPool.length]); trendingIndex++; }
-
-  picks.forEach(item=>{
-    const id = 'trend-' + Date.now() + '-' + Math.floor(Math.random()*1000);
-    const bgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent('Dream Josh poster, ' + item.prompt + ', high quality, no text')}?width=600&height=800&nologo=true`;
-    const card = document.createElement('div');
-    card.className = 'poster-card auto-trending-card';
-    card.setAttribute('data-category', item.cat + ' trending');
-    card.onclick = ()=>openTemplateInFabric(id, item);
-    card.innerHTML = `
-      <div class="platform-tag">${item.cat}</div>
-      <div class="trending-badge">🔥 Trending</div>
-      <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit</div>
-      <div class="template-canvas ${item.ratio} tpl-ai-custom" id="card-${id}" style="background-image:url('${bgUrl}');">
-        <div style="font-size:.65rem;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:20px;">✨ AUTO TRENDING</div>
-        <div class="editable-title" style="font-family:'Montserrat';font-weight:900;font-size:1.35rem;color:#fde047;">${item.title}</div>
-        <div class="editable-subtitle" style="font-size:.78rem;color:#fde68a;">${item.sub}</div>
-        <div class="editable-footer" style="font-size:.62rem;color:#fde68a;">${brandKit.name}</div>
-      </div>`;
-    grid.prepend(card);
-  });
+  for(let i=0;i<2;i++){
+    picks.push(templatePool[Math.floor(Math.random()*templatePool.length)]);
+  }
+  picks.forEach(p=>renderCard(p, true));
   ticker.innerText = `${picks.map(p=>p.title).join(' • ')} • Auto-update every 5 min`;
 }
 setInterval(()=>fetchTrendingTemplates(false), 5*60*1000);
 
-/* ================= FABRIC CANVAS ================= */
+/* ================= FABRIC ================= */
 function initFabric(){
-  fabricCanvas = new fabric.Canvas('fabricCanvas', { backgroundColor: '#4c1d95', preserveObjectStacking: true });
+  fabricCanvas = new fabric.Canvas('fabricCanvas', { backgroundColor:'#4c1d95', preserveObjectStacking:true });
   fabricCanvas.setWidth(320); fabricCanvas.setHeight(400);
 }
 function openProCanvas(){
@@ -479,28 +504,35 @@ function openProCanvas(){
 function openTemplateInFabric(id, item){
   currentTemplateId = id;
   currentPostTitle = item?.title || 'Dream Josh Special';
-  currentPostDesc = item?.sub || item?.prompt || '';
+  currentPostDesc = item?.sub || '';
+  currentCategory = item?.cat || '';
   openEditor();
   if(!fabricCanvas) initFabric();
   fabricCanvas.clear();
-  fabricCanvas.setBackgroundColor('#1e1b4b', fabricCanvas.renderAll.bind(fabricCanvas));
+
+  const bgMap = {
+    'political':'#7c2d12','congrats':'#b45309','motivation':'#1e3a8a',
+    'youtube':'#581c87','instagram-post':'#fbcfe8','instagram-story':'#dc2626','facebook':'#1e3a8a'
+  };
+  fabricCanvas.setBackgroundColor(bgMap[currentCategory] || '#4c1d95', fabricCanvas.renderAll.bind(fabricCanvas));
 
   const title = new fabric.Text(currentPostTitle, {
-    left: 20, top: 130, fontSize: 24, fill: '#fde047', fontWeight: '900', fontFamily: 'Montserrat'
+    left:20, top:130, fontSize:20, fill:'#fde047', fontWeight:'900', fontFamily:'Montserrat', textAlign:'center', originX:'center', left:160
   });
   const sub = new fabric.Text(currentPostDesc, {
-    left: 20, top: 180, fontSize: 14, fill: '#ffffff', fontFamily: 'Poppins'
+    left:160, top:170, fontSize:13, fill:'#ffffff', fontFamily:'Poppins', originX:'center'
   });
-  fabricCanvas.add(title, sub);
+  const brand = new fabric.Text(brandKit.name, {
+    left:160, top:360, fontSize:11, fill:'#fde68a', fontFamily:'Poppins', originX:'center'
+  });
+  fabricCanvas.add(title, sub, brand);
   fabricCanvas.setActiveObject(title);
-
-  // ===== SHOW CAPTION + HASHTAG PANEL BELOW =====
-  showCaptionPanel(currentPostTitle, currentPostDesc);
+  showCaptionPanel(currentPostTitle, currentPostDesc, currentCategory);
 }
 
 function addFabricText(){
   if(!fabricCanvas) initFabric();
-  const t = new fabric.IText('New Text', { left: 30, top: 60, fontSize: 22, fill: '#ffffff', fontFamily: 'Poppins', fontWeight: '700' });
+  const t = new fabric.IText('New Text', { left:30, top:60, fontSize:22, fill:'#ffffff', fontFamily:'Poppins', fontWeight:'700' });
   fabricCanvas.add(t).setActiveObject(t);
 }
 function addFabricImage(e){
@@ -509,104 +541,131 @@ function addFabricImage(e){
   reader.onload = ev => {
     fabric.Image.fromURL(ev.target.result, img => {
       img.scaleToWidth(160);
-      img.set({ left: 40, top: 80 });
+      img.set({ left:40, top:80 });
       fabricCanvas.add(img).setActiveObject(img);
     });
   };
   reader.readAsDataURL(file);
 }
+function addFabricEmoji(emoji){
+  if(!fabricCanvas) initFabric();
+  const t = new fabric.Text(emoji, { left:120, top:100, fontSize:44 });
+  fabricCanvas.add(t).setActiveObject(t);
+}
 function addFabricShape(){
-  const rect = new fabric.Rect({ left: 60, top: 100, width: 120, height: 70, fill: '#ec4899', rx: 10, ry: 10 });
+  const rect = new fabric.Rect({ left:60, top:100, width:120, height:70, fill:'#ec4899', rx:10, ry:10 });
   fabricCanvas.add(rect).setActiveObject(rect);
 }
-function deleteFabricSelected(){
-  const obj = fabricCanvas?.getActiveObject();
-  if(obj) fabricCanvas.remove(obj);
-}
+function deleteFabricSelected(){ const o = fabricCanvas?.getActiveObject(); if(o) fabricCanvas.remove(o); }
 function duplicateFabricSelected(){
-  const obj = fabricCanvas?.getActiveObject();
-  if(!obj) return;
-  obj.clone(clone => {
-    clone.set({ left: obj.left + 20, top: obj.top + 20 });
-    fabricCanvas.add(clone).setActiveObject(clone);
-  });
+  const o = fabricCanvas?.getActiveObject(); if(!o) return;
+  o.clone(c=>{ c.set({ left:o.left+20, top:o.top+20 }); fabricCanvas.add(c).setActiveObject(c); });
 }
-function setCanvasBg(color){
-  if(fabricCanvas) fabricCanvas.setBackgroundColor(color, fabricCanvas.renderAll.bind(fabricCanvas));
-}
+function setCanvasBg(color){ if(fabricCanvas) fabricCanvas.setBackgroundColor(color, fabricCanvas.renderAll.bind(fabricCanvas)); }
 
-/* ================= CAPTION + HASHTAG PANEL ================= */
-function showCaptionPanel(title, desc){
-  const panel = document.getElementById('captionPanel');
-  panel.classList.add('show');
-  generateCaptionForPost(title, desc);
+/* ================= CAPTION + HASHTAGS ================= */
+function showCaptionPanel(title, desc, cat=''){
+  document.getElementById('captionPanel').classList.add('show');
+  generateCaptionForPost(title, desc, cat);
 }
-
-function generateCaptionForPost(title, desc){
+function generateCaptionForPost(title, desc, cat=''){
   const box = document.getElementById('postCaptionBox');
-  const caption = `🔥 ${title}\n\n${desc ? desc + '\n\n' : ''}✨ Created with ${brandKit.name} AI Studio!\n👉 Follow @DreamJosh for daily updates.\n\n#DreamJosh #AIStudio #InstagramPost #Trending #ViralPost #PosterDesign #SocialMedia #InstaReel #DigitalMarketing #India`;
+  let tags = '#DreamJosh #AIStudio #Trending #ViralPost #PosterDesign #SocialMedia #India';
+  if(cat.includes('political')) tags = '#चुनाव2026 #जनता #वोट #राजनीति #चुनावप्रचार #DreamJosh #PoliticalPoster #IndiaElection';
+  if(cat.includes('congrats')) tags = '#बधाई #शुभकामनाएं #Congratulations #BestWishes #Success #DreamJosh #CongratsPost';
+  if(cat.includes('motivation')) tags = '#Motivation #सफलता #Inspiration #DreamBig #PositiveVibes #DreamJosh #MotivationalQuotes';
+  const caption = `🔥 ${title}\n\n${desc ? desc + '\n\n' : ''}✨ Created with ${brandKit.name} AI Studio!\n👉 Follow @DreamJosh for daily updates.\n\n${tags}`;
   box.value = caption;
 }
-
 function generateCaptionAndHashtags(){
-  generateCaptionForPost(currentPostTitle || 'Dream Josh Special', currentPostDesc || '');
+  generateCaptionForPost(currentPostTitle || 'Dream Josh Special', currentPostDesc || '', currentCategory);
   toast('✨ Caption + Hashtags फिर से बन गए!');
 }
-
 function copyCaption(){
   const box = document.getElementById('postCaptionBox');
   if(!box.value) return toast('पहले कोई पोस्ट खोलें!');
-  navigator.clipboard.writeText(box.value).then(()=>{
-    toast('✅ Caption + Hashtags कॉपी हो गए!');
-  });
+  navigator.clipboard.writeText(box.value).then(()=>toast('✅ Caption + Hashtags कॉपी हो गए!'));
 }
-
 function shareInstagramCaption(){
   const text = document.getElementById('postCaptionBox').value || 'Dream Josh Post';
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
 }
 
-/* ================= EXPORT ================= */
-function downloadFabric(type){
+/* ================= EXPORT: PNG/JPG/PDF/GIF + 4K ================= */
+function downloadFabric(type, scale=1){
   if(!fabricCanvas) return toast('पहले कोई डिज़ाइन खोलें!');
-  const dataURL = fabricCanvas.toDataURL({ format: 'png', multiplier: 2 });
-  if(type === 'png'){
-    const a = document.createElement('a');
-    a.download = `dreamjosh-${Date.now()}${isPro?'-HD':''}.png`;
-    a.href = dataURL; a.click();
-  } else {
+  const multiplier = scale === 4 ? 4 : 2;
+  const isJpg = type === 'jpg';
+  const mime = isJpg ? 'image/jpeg' : 'image/png';
+  const ext = isJpg ? 'jpg' : (type === 'pdf' ? 'pdf' : (type === 'gif' ? 'gif' : 'png'));
+  const quality = isJpg ? 0.92 : 1;
+
+  if(type === 'pdf'){
+    const dataURL = fabricCanvas.toDataURL({ format:'png', multiplier });
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [320, 400] });
-    pdf.addImage(dataURL, 'PNG', 0, 0, 320, 400);
+    const w = fabricCanvas.getWidth(), h = fabricCanvas.getHeight();
+    const pdf = new jsPDF({ orientation: w>h?'landscape':'portrait', unit:'px', format:[w,h] });
+    pdf.addImage(dataURL, 'PNG', 0, 0, w, h);
     pdf.save(`dreamjosh-${Date.now()}.pdf`);
+    stats.downloaded++; saveStats(); toast('📄 PDF Downloaded!'); return;
   }
+
+  if(type === 'gif'){
+    // Simple animated GIF: 3 frames with slight zoom/color shift
+    try {
+      const gif = new GIF({ workers: 2, quality: 10, width: fabricCanvas.getWidth(), height: fabricCanvas.getHeight() });
+      const frames = 3;
+      for(let i=0;i<frames;i++){
+        fabricCanvas.setZoom(1 + i*0.03);
+        fabricCanvas.renderAll();
+        const dataURL = fabricCanvas.toDataURL({ format:'png' });
+        gif.addFrame(dataURL, { delay: 500, copy: true });
+      }
+      fabricCanvas.setZoom(1); fabricCanvas.renderAll();
+      gif.on('finished', blob => {
+        const a = document.createElement('a');
+        a.download = `dreamjosh-${Date.now()}.gif`;
+        a.href = URL.createObjectURL(blob); a.click();
+        stats.downloaded++; saveStats(); toast('🎞️ GIF Downloaded!');
+      });
+      gif.render();
+    } catch(e){ toast('GIF export fail — PNG try करें'); }
+    return;
+  }
+
+  // PNG / JPG
+  const dataURL = fabricCanvas.toDataURL({ format: isJpg ? 'jpeg' : 'png', multiplier, quality });
+  const a = document.createElement('a');
+  a.download = `dreamjosh-${scale===4?'4K-':''}${Date.now()}${isPro?'-HD':''}.${ext}`;
+  a.href = dataURL; a.click();
   stats.downloaded++; saveStats();
-  toast('✅ Downloaded!');
+  toast(`✅ ${scale===4?'4K ':''}${ext.toUpperCase()} Downloaded!`);
 }
 
 function downloadAllSizes(){
   if(!fabricCanvas) return toast('पहले कोई डिज़ाइन खोलें!');
   const sizes = [
-    {name:'youtube-16x9', w:1280, h:720},
-    {name:'insta-1x1', w:1080, h:1080},
-    {name:'story-9x16', w:1080, h:1920},
-    {name:'fb-4x3', w:1200, h:900}
+    {name:'youtube-16x9', w:3840, h:2160},
+    {name:'insta-1x1', w:2160, h:2160},
+    {name:'story-9x16', w:2160, h:3840},
+    {name:'fb-4x3', w:2400, h:1800}
   ];
+  const origW = fabricCanvas.getWidth(), origH = fabricCanvas.getHeight();
   sizes.forEach((s,i)=>{
     setTimeout(()=>{
-      fabricCanvas.setDimensions({ width: s.w, height: s.h });
+      fabricCanvas.setDimensions({ width:s.w, height:s.h });
       fabricCanvas.renderAll();
-      const url = fabricCanvas.toDataURL({ format:'png', multiplier: 1 });
+      const url = fabricCanvas.toDataURL({ format:'png', multiplier:1 });
       const a = document.createElement('a');
-      a.download = `dreamjosh-${s.name}.png`;
+      a.download = `dreamjosh-4K-${s.name}.png`;
       a.href = url; a.click();
       if(i === sizes.length-1){
-        fabricCanvas.setDimensions({ width: 320, height: 400 });
+        fabricCanvas.setDimensions({ width:origW, height:origH });
         fabricCanvas.renderAll();
       }
-    }, i*700);
+    }, i*800);
   });
-  toast('📦 Multi-size export शुरू...');
+  toast('📦 4K Multi-Size Export शुरू...');
 }
 
 /* ================= AI POSTER ================= */
@@ -614,33 +673,21 @@ function generateAIPoster(){
   const prompt = document.getElementById('aiPromptInput').value.trim();
   if(!prompt) return toast('कृपया AI Prompt लिखें!');
   const p = prompt.toLowerCase();
-  let ratio='ratio-poster', cat='poster';
-  if(p.includes('youtube')||p.includes('thumbnail')){ ratio='ratio-yt'; cat='youtube'; }
-  else if(p.includes('story')||p.includes('reel')){ ratio='ratio-story'; cat='instagram-story'; }
-  else if(p.includes('instagram')||p.includes('insta')){ ratio='ratio-square'; cat='instagram-post'; }
-  else if(p.includes('facebook')||p.includes('fb')){ ratio='ratio-fb'; cat='facebook'; }
+  let item = { title:prompt.split(' ').slice(0,4).join(' ').toUpperCase(), sub:prompt, cat:'motivation', ratio:'ratio-poster', cls:'tpl-motivation', prompt };
+  if(p.includes('चुनाव')||p.includes('election')||p.includes('political')||p.includes('party')||p.includes('vote')){
+    item.cat='political'; item.cls='tpl-political';
+  } else if(p.includes('बधाई')||p.includes('congrats')||p.includes('birthday')||p.includes('wish')||p.includes('शुभकामनाएं')){
+    item.cat='congrats'; item.cls='tpl-congrats';
+  } else if(p.includes('motivation')||p.includes('मोटिवेशन')||p.includes('सपने')||p.includes('inspire')){
+    item.cat='motivation'; item.cls='tpl-motivation';
+  } else if(p.includes('youtube')||p.includes('thumbnail')){ item.ratio='ratio-yt'; item.cat='youtube'; item.cls='tpl-yt-gaming'; }
+  else if(p.includes('story')||p.includes('reel')){ item.ratio='ratio-story'; item.cat='instagram-story'; item.cls='tpl-story-sale'; }
+  else if(p.includes('instagram')||p.includes('insta')){ item.ratio='ratio-square'; item.cat='instagram-post'; item.cls='tpl-ig-fashion'; }
+  else if(p.includes('facebook')||p.includes('fb')){ item.ratio='ratio-fb'; item.cat='facebook'; item.cls='tpl-fb-offer'; }
 
-  const title = prompt.split(' ').slice(0,4).join(' ').toUpperCase();
-  const bgUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent('Dream Josh poster, '+prompt+', high quality, no text')}?width=600&height=800&nologo=true`;
-
-  const item = { title, sub: prompt, cat, ratio, prompt };
-  const id = 'ai-'+Date.now();
-  const card = document.createElement('div');
-  card.className = 'poster-card';
-  card.setAttribute('data-category', cat);
-  card.onclick = ()=>openTemplateInFabric(id, item);
-  card.innerHTML = `
-    <div class="platform-tag">${cat}</div>
-    <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit</div>
-    <div class="template-canvas ${ratio} tpl-ai-custom" id="card-${id}" style="background-image:url('${bgUrl}');">
-      <div style="font-size:.65rem;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:20px;">✨ AI GENERATED</div>
-      <div class="editable-title" style="font-family:'Montserrat';font-weight:900;font-size:1.35rem;color:#fde047;">${title}</div>
-      <div class="editable-subtitle" style="font-size:.78rem;color:#fde68a;">${prompt}</div>
-      <div class="editable-footer" style="font-size:.62rem;color:#fde68a;">${brandKit.name}</div>
-    </div>`;
-  document.getElementById('posterGrid').prepend(card);
+  const id = renderCard(item, false);
   stats.generated++; saveStats();
-  toast('✨ AI Poster तैयार!');
+  toast('✨ AI 4K Poster तैयार!');
   openTemplateInFabric(id, item);
 }
 
@@ -662,17 +709,45 @@ function openModal(id){
 }
 function closeModal(id){ document.getElementById(id).style.display = 'none'; }
 function toggleDark(){ document.body.classList.toggle('dark'); }
+function scrollToReg(){ document.getElementById('regSection').scrollIntoView({ behavior:'smooth' }); }
 
-/* ================= SAVE / DESIGN ================= */
+/* ================= REGISTRATION ================= */
+function submitRegistration(){
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const type = document.getElementById('regType').value;
+  const msg = document.getElementById('regMsg').value.trim();
+  if(!name || !phone) return toast('नाम और मोबाइल नंबर ज़रूरी है!');
+  const regs = JSON.parse(localStorage.getItem('dj_regs') || '[]');
+  regs.unshift({ id:Date.now(), name, phone, type, msg, date:new Date().toLocaleString() });
+  localStorage.setItem('dj_regs', JSON.stringify(regs.slice(0,50)));
+  renderRegList();
+  toast('✅ रजिस्ट्रेशन सफल!');
+  document.getElementById('regName').value = '';
+  document.getElementById('regPhone').value = '';
+  document.getElementById('regMsg').value = '';
+}
+function renderRegList(){
+  const list = document.getElementById('regList');
+  const regs = JSON.parse(localStorage.getItem('dj_regs') || '[]');
+  if(!regs.length){ list.innerHTML = '<p style="color:var(--muted);">अभी कोई रजिस्ट्रेशन नहीं है।</p>'; return; }
+  list.innerHTML = regs.map(r=>`
+    <div style="border-bottom:1px solid var(--border);padding:6px 0;">
+      <strong>${r.name}</strong> (${r.type}) — ${r.phone}<br>
+      <small style="color:var(--muted);">${r.msg || ''} • ${r.date}</small>
+    </div>`).join('');
+}
+
+/* ================= SAVE DESIGN ================= */
 function saveCurrentDesign(){
   if(!fabricCanvas) return toast('पहले डिज़ाइन खोलें!');
   const designs = JSON.parse(localStorage.getItem('dj_designs') || '[]');
   designs.unshift({
-    id: Date.now(),
-    title: currentPostTitle || 'Dream Josh Design',
-    json: JSON.stringify(fabricCanvas.toJSON()),
-    caption: document.getElementById('postCaptionBox').value,
-    date: new Date().toLocaleString()
+    id:Date.now(),
+    title:currentPostTitle || 'Dream Josh Design',
+    json:JSON.stringify(fabricCanvas.toJSON()),
+    caption:document.getElementById('postCaptionBox').value,
+    date:new Date().toLocaleString()
   });
   localStorage.setItem('dj_designs', JSON.stringify(designs.slice(0,20)));
   stats.saved++; saveStats();
@@ -699,15 +774,13 @@ function loadDesign(id){
   toast('✅ Design Loaded!');
 }
 
-/* ================= BRAND ================= */
+/* ================= BRAND / STATS / PRO ================= */
 function saveBrandKit(){
   brandKit.name = document.getElementById('brandNameInput').value || 'Dream Josh';
   brandKit.color = document.getElementById('brandColorInput').value;
   localStorage.setItem('dj_brand', JSON.stringify(brandKit));
   toast('✅ Brand Kit Saved!'); closeModal('brandModal');
 }
-
-/* ================= STATS ================= */
 function saveStats(){ localStorage.setItem('dj_stats', JSON.stringify(stats)); updateAnalytics(); }
 function updateAnalytics(){
   const el = document.getElementById('analyticsContent');
@@ -716,36 +789,32 @@ function updateAnalytics(){
       <p>🎨 <strong>AI Posters Generated:</strong> ${stats.generated}</p>
       <p>⬇️ <strong>Downloads:</strong> ${stats.downloaded}</p>
       <p>💾 <strong>Saved Designs:</strong> ${stats.saved}</p>
+      <p>📚 <strong>Total Templates:</strong> ${templatePool.length}</p>
       <p>👑 <strong>Plan:</strong> ${isPro ? 'PRO' : 'Free'}</p>`;
   }
 }
 function activatePro(){
-  isPro = true;
-  localStorage.setItem('dj_pro','true');
-  closeModal('proModal');
-  toast('👑 Dream Josh Pro Activated!');
+  isPro = true; localStorage.setItem('dj_pro','true');
+  closeModal('proModal'); toast('👑 Dream Josh Pro Activated!');
 }
 
 /* ================= BOOT ================= */
 window.onload = ()=>{
+  // Render first 60 templates for performance, rest on scroll/filter
+  const grid = document.getElementById('posterGrid');
+  templatePool.slice(0, 80).forEach(item=>renderCard(item, false));
   fetchTrendingTemplates(false);
-  setTimeout(()=>fetchTrendingTemplates(false), 1000);
+  renderRegList();
   updateAnalytics();
-
-  // Static seed Instagram Post card
-  const seed = document.createElement('div');
-  seed.className = 'poster-card';
-  seed.setAttribute('data-category','instagram-post');
-  seed.onclick = ()=>openTemplateInFabric('seed-ig', { title:'WINTER ELEGANCE', sub:'New Collection • Use Code DREAM20', cat:'instagram-post', ratio:'ratio-square' });
-  seed.innerHTML = `
-    <div class="platform-tag">Insta 1:1</div>
-    <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit</div>
-    <div class="template-canvas ratio-square tpl-ig-fashion">
-      <div class="editable-subtitle" style="font-size:.73rem;font-weight:700;">DREAM JOSH COLLECTION</div>
-      <div class="fashion-title editable-title">Winter Elegance</div>
-      <div class="editable-footer" style="font-size:.68rem;font-weight:600;">Use Code: DREAM20</div>
-    </div>`;
-  document.getElementById('posterGrid').appendChild(seed);
+  // Lazy load remaining when user scrolls
+  let loadedMore = false;
+  window.addEventListener('scroll', ()=>{
+    if(loadedMore) return;
+    if(window.innerHeight + window.scrollY >= document.body.offsetHeight - 600){
+      templatePool.slice(80).forEach(item=>renderCard(item, false));
+      loadedMore = true;
+    }
+  });
 };
 </script>
 </body>
