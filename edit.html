@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dream Josh Pro - Auto Trending AI Poster Studio</title>
+  <link rel="manifest" href='data:application/manifest+json,{"name":"Dream Josh Pro","short_name":"DreamJosh","start_url":".","display":"standalone","background_color":"#1e1b4b","theme_color":"#6d28d9"}'>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Great+Vibes&family=Montserrat:wght@400;700;900&family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --bg-light: #f4f6fb;
+      --card-bg: #ffffff;
+      --dj-primary: #6d28d9;
+      --dj-secondary: #ec4899;
+      --dj-dark: #1e1b4b;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --border-radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: var(--bg-light); color: var(--text-dark); padding-bottom: 60px; }
+
+    /* Header */
+    .dj-header {
+      position: sticky; top: 0; z-index: 200;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 55%, #831843 100%);
+      color: #fff; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 4px 20px rgba(30,27,75,0.25);
+    }
+    .dj-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.1rem; }
+    .dj-brand .logo-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, #fde047, #ec4899);
+      color: #1e1b4b; display: flex; align-items: center; justify-content: center; font-size: 1.15rem;
+    }
+    .search-bar {
+      flex: 1; max-width: 520px; background: #fff; border-radius: 50px;
+      padding: 5px 7px 5px 14px; display: flex; align-items: center; gap: 8px;
+    }
+    .search-bar input { border: none; outline: none; flex: 1; font-size: 0.84rem; color: #1e293b; }
+    .ai-gen-btn {
+      background: linear-gradient(135deg, #6d28d9, #ec4899); color: #fff; border: none;
+      padding: 8px 14px; border-radius: 40px; font-weight: 600; font-size: 0.78rem;
+      cursor: pointer; display: flex; align-items: center; gap: 6px;
+    }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      background: rgba(255,255,255,0.15); border: none; color: #fff;
+      width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 0.95rem;
+    }
+
+    /* Layout */
+    .main-container {
+      max-width: 1360px; margin: 16px auto; padding: 0 14px;
+      display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start;
+    }
+
+    /* Trending Ticker */
+    .trending-banner {
+      background: linear-gradient(90deg, #4c1d95, #831843, #4c1d95);
+      color: #fff; padding: 8px 14px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; font-size: 0.8rem;
+      box-shadow: 0 4px 14px rgba(131,24,67,0.25);
+    }
+    .trending-banner .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #22c55e;
+      display: inline-block; margin-right: 6px; animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .refresh-btn {
+      background: rgba(255,255,255,0.2); border: none; color: #fff;
+      padding: 5px 12px; border-radius: 20px; font-size: 0.75rem;
+      font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    }
+
+    /* Category Bar */
+    .category-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .cat-btn {
+      padding: 8px 14px; border-radius: 30px; border: 1px solid #cbd5e1;
+      background: #fff; color: #1e293b; font-weight: 600; font-size: 0.78rem;
+      cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    }
+    .cat-btn.active { background: var(--dj-primary); color: #fff; border-color: var(--dj-primary); }
+
+    /* Masonry */
+    .masonry-grid { columns: 2 250px; column-gap: 14px; }
+    .poster-card {
+      break-inside: avoid; margin-bottom: 14px; border-radius: 16px; overflow: hidden;
+      position: relative; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      transition: 0.2s; background: #fff;
+    }
+    .poster-card:hover { transform: translateY(-4px); }
+    .poster-card .edit-badge {
+      position: absolute; inset: 0; background: rgba(30,27,75,0.55);
+      display: flex; align-items: center; justify-content: center; opacity: 0;
+      transition: 0.2s; color: #fff; font-weight: 600; font-size: 0.85rem; gap: 6px; z-index: 5;
+    }
+    .poster-card:hover .edit-badge { opacity: 1; }
+    .platform-tag {
+      position: absolute; top: 8px; left: 8px; background: rgba(30,27,75,0.78);
+      color: #fde047; font-size: 0.62rem; font-weight: 600; padding: 3px 8px;
+      border-radius: 20px; z-index: 4;
+    }
+    .trending-badge {
+      position: absolute; top: 8px; right: 8px; background: linear-gradient(135deg,#ef4444,#f59e0b);
+      color: #fff; font-size: 0.6rem; font-weight: 700; padding: 3px 8px;
+      border-radius: 20px; z-index: 4;
+    }
+
+    /* Template Canvas */
+    .template-canvas {
+      width: 100%; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 18px;
+    }
+    .ratio-yt { aspect-ratio: 16/9; min-height: 175px; padding: 12px; }
+    .ratio-square { aspect-ratio: 1/1; min-height: 250px; }
+    .ratio-story { aspect-ratio: 9/16; min-height: 380px; }
+    .ratio-fb { aspect-ratio: 4/3; min-height: 225px; }
+    .ratio-poster { aspect-ratio: 3/4; min-height: 310px; }
+
+    .tpl-yt-gaming { background: linear-gradient(135deg,#0f172a,#581c87,#be123c); color:#fff; text-align:center; justify-content:center; align-items:center; }
+    .tpl-yt-gaming .yt-title { font-family:'Montserrat'; font-weight:900; font-size:1.45rem; color:#fde047; text-shadow:0 3px 0 #000; }
+    .tpl-ig-fashion { background: linear-gradient(135deg,#fdf2f8,#fbcfe8); color:#831843; }
+    .tpl-ig-fashion .fashion-title { font-family:'Great Vibes',cursive; font-size:2.1rem; color:#9d174d; }
+    .tpl-story-sale { background: radial-gradient(circle at 50% 30%,#facc15,#dc2626 65%,#450a0a); color:#fff; text-align:center; align-items:center; }
+    .tpl-story-sale .sale-big { font-weight:900; font-size:2.5rem; }
+    .tpl-fb-offer { background:#1e3a8a; color:#fff; text-align:center; align-items:center; justify-content:center; gap:8px; }
+    .tpl-ai-custom { background: linear-gradient(135deg,#1e1b4b,#312e81,#831843); color:#fff; text-align:center; align-items:center; background-size:cover; background-position:center; position:relative; }
+    .tpl-ai-custom::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.36); z-index:1; }
+    .tpl-ai-custom > * { position:relative; z-index:2; }
+
+    /* Free Canvas */
+    .free-canvas {
+      position: relative; width: 100%; min-height: 420px;
+      background: linear-gradient(135deg,#1e1b4b,#4c1d95,#831843);
+      border-radius: 16px; overflow: hidden; user-select: none;
+    }
+    .canvas-element {
+      position: absolute; cursor: move; padding: 6px 10px;
+      border: 1px dashed transparent; border-radius: 6px;
+    }
+    .canvas-element.selected { border-color: #fde047; background: rgba(255,255,255,0.08); }
+    .element-controls {
+      position: absolute; top: -28px; right: 0; display: none; gap: 4px; background: #1e1b4b;
+      padding: 3px 6px; border-radius: 6px;
+    }
+    .canvas-element.selected .element-controls { display: flex; }
+    .element-controls button {
+      border: none; background: #4f46e5; color: #fff; font-size: 0.65rem;
+      padding: 2px 6px; border-radius: 4px; cursor: pointer;
+    }
+    .canvas-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tool-btn {
+      padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+
+    /* ========== EDITOR PANEL (HIDDEN BY DEFAULT) ========== */
+    .editor-panel {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 410px;
+      max-width: 95vw;
+      height: 100vh;
+      background: #fff;
+      z-index: 600;
+      padding: 18px;
+      box-shadow: -8px 0 30px rgba(30,27,75,0.25);
+      border-left: 1px solid #e2e8f0;
+      overflow-y: auto;
+      transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .editor-panel.open { right: 0; }
+
+    .editor-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+      z-index: 550; display: none;
+    }
+    .editor-overlay.open { display: block; }
+
+    .editor-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f1f5f9;
+    }
+    .editor-header h2 {
+      font-size: 1.05rem; color: var(--dj-primary);
+      display: flex; align-items: center; gap: 7px;
+    }
+    .editor-close {
+      border: none; background: #f1f5f9; color: #1e293b;
+      width: 34px; height: 34px; border-radius: 10px; cursor: pointer;
+      font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    }
+
+    .preview-container {
+      width: 100%; max-width: 280px; margin: 0 auto 14px;
+      border-radius: 12px; overflow: hidden; border: 2px solid #e2e8f0;
+      display: flex; justify-content: center; background: #0f172a;
+    }
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display:block; font-size:0.73rem; font-weight:600; color:#64748b; margin-bottom:4px; }
+    .form-group input[type="text"], .form-group input[type="file"],
+    .form-group select, .form-group textarea {
+      width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.8rem; outline: none;
+    }
+    .color-row { display: flex; gap: 8px; }
+    .color-row > div { flex: 1; }
+    input[type="color"] { width: 100%; height: 34px; border: none; border-radius: 8px; cursor: pointer; background: none; }
+    .btn-download {
+      background: linear-gradient(135deg,#10b981,#059669); color:#fff; width:100%;
+      margin-top: 6px; padding: 11px; border: none; border-radius: 10px;
+      font-weight: 600; font-size: 0.88rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .btn-secondary {
+      background: #eef2ff; color: #4f46e5; border: 1px solid #c7d2fe;
+      width: 100%; margin-top: 6px; padding: 9px; border-radius: 10px;
+      font-weight: 600; font-size: 0.82rem; cursor: pointer;
+    }
+    .status-msg {
+      font-size: 0.75rem; color: #6d28d9; background: #f3e8ff;
+      padding: 7px 10px; border-radius: 8px; margin-top: 7px; display: none;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+      display: none; align-items: center; justify-content: center; z-index: 700; padding: 16px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 18px; padding: 20px;
+      max-width: 440px; width: 100%; max-height: 85vh; overflow-y: auto;
+    }
+    .modal-box h3 { margin-bottom: 10px; color: var(--dj-primary); display:flex; justify-content:space-between; align-items:center; }
+    .close-modal { border: none; background: #f1f5f9; width: 28px; height: 28px; border-radius: 8px; cursor: pointer; }
+    .pro-badge {
+      background: linear-gradient(135deg,#f59e0b,#ec4899); color:#fff;
+      font-size: 0.62rem; font-weight: 700; padding: 2px 7px; border-radius: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="dj-header">
+    <div class="dj-brand">
+      <div class="logo-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div>Dream Josh <span class="pro-badge">PRO</span></div>
+    </div>
+    <div class="search-bar">
+      <i class="fa-solid fa-wand-magic-sparkles" style="color:#6d28d9;"></i>
+      <input type="text" id="aiPromptInput" placeholder="Dream Josh AI से पोस्टर बनाएं...">
+      <button class="ai-gen-btn" onclick="generateAIPoster()"><i class="fa-solid fa-bolt"></i> AI Generate</button>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" title="My Designs" onclick="openModal('myDesignsModal')"><i class="fa-solid fa-folder-open"></i></button>
+      <button class="icon-btn" title="Brand Kit" onclick="openModal('brandModal')"><i class="fa-solid fa-palette"></i></button>
+      <button class="icon-btn" title="Analytics" onclick="openModal('analyticsModal')"><i class="fa-solid fa-chart-simple"></i></button>
+      <button class="icon-btn" title="Pro Plan" onclick="openModal('proModal')"><i class="fa-solid fa-crown"></i></button>
+      <button class="icon-btn" title="Language" onclick="toggleLang()"><i class="fa-solid fa-language"></i></button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section>
+      <div class="trending-banner">
+        <div>
+          <span class="live-dot"></span>
+          <strong>LIVE TRENDING:</strong> <span id="trendingTickerText">Auto-loading trending designs...</span>
+        </div>
+        <button class="refresh-btn" onclick="fetchTrendingTemplates(true)">
+          <i class="fa-solid fa-rotate"></i> Refresh
+        </button>
+      </div>
+
+      <div class="category-bar">
+        <button class="cat-btn active" data-cat="all" onclick="filterCategory('all', this)">सभी</button>
+        <button class="cat-btn" data-cat="trending" onclick="filterCategory('trending', this)">🔥 Trending</button>
+        <button class="cat-btn" data-cat="youtube" onclick="filterCategory('youtube', this)">YouTube</button>
+        <button class="cat-btn" data-cat="instagram-post" onclick="filterCategory('instagram-post', this)">Insta Post</button>
+        <button class="cat-btn" data-cat="instagram-story" onclick="filterCategory('instagram-story', this)">Story/Reel</button>
+        <button class="cat-btn" data-cat="facebook" onclick="filterCategory('facebook', this)">Facebook</button>
+        <button class="cat-btn" data-cat="poster" onclick="filterCategory('poster', this)">Festival Poster</button>
+        <button class="cat-btn" data-cat="custom" onclick="switchCustomMode(this)">Free Canvas</button>
+      </div>
+
+      <div class="masonry-grid" id="posterGrid">
+        <div class="poster-card" data-category="youtube" onclick="selectTemplate('yt-gaming')">
+          <div class="platform-tag">YouTube 16:9</div>
+          <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit</div>
+          <div class="template-canvas ratio-yt tpl-yt-gaming" id="card-yt-gaming">
+            <div class="editable-subtitle" style="font-size:0.68rem;color:#f472b6;font-weight:700;">🔥 DREAM JOSH GAMING EP 01</div>
+            <div class="yt-title editable-title">INSANE WIN!!</div>
+            <div class="editable-footer" style="font-size:0.62rem;color:#e2e8f0;">Subscribe Dream Josh</div>
+          </div>
+        </div>
+        <div class="poster-card" data-category="instagram-post" onclick="selectTemplate('ig-fashion')">
+          <div class="platform-tag">Insta 1:1</div>
+          <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit</div>
+          <div class="template-canvas ratio-square tpl-ig-fashion" id="card-ig-fashion">
+            <div class="editable-subtitle" style="font-size:0.73rem;font-weight:700;">DREAM JOSH COLLECTION</div>
+            <div class="fashion-title editable-title">Winter Elegance</div>
+            <div class="editable-footer" style="font-size:0.68rem;font-weight:600;">Use Code: DREAM20</div>
+          </div>
+        </div>
+        <div class="poster-card" data-category="instagram-story" onclick="selectTemplate('story-sale')">
+          <div class="platform-tag">Story 9:16</div>
+          <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit</div>
+          <div class="template-canvas ratio-story tpl-story-sale" id="card-story-sale">
+            <div class="editable-subtitle" style="font-size:0.82rem;font-weight:700;">DREAM JOSH FLASH SALE</div>
+            <div class="sale-big editable-title">70% OFF</div>
+            <div class="editable-desc" style="font-size:0.78rem;">Today Only • Swipe Up</div>
+            <div class="editable-footer" style="font-size:0.7rem;text-decoration:underline;">dreamjosh.site</div>
+          </div>
+        </div>
+        <div class="poster-card" data-category="facebook" onclick="selectTemplate('fb-offer')">
+          <div class="platform-tag">Facebook 4:3</div>
+          <div class="edit-badge"><i class="fa-solid fa-pen-to-square"></i> Edit</div>
+          <div class="template-canvas ratio-fb tpl-fb-offer" id="card-fb-offer">
+            <div class="editable-subtitle" style="font-size:0.78rem;color:#fde047;">DREAM JOSH OFFER</div>
+            <div class="editable-title" style="font-weight:900;font-size:1.7rem;">BUY 1 GET 1</div>
+            <div class="editable-footer" style="font-size:0.7rem;">Visit Dream Josh!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FREE CANVAS -->
+      <div id="freeCanvasSection" style="display:none;">
+        <div class="canvas-toolbar">
+          <button class="tool-btn" onclick="addCanvasText()">➕ Add Text</button>
+          <button class="tool-btn" onclick="document.getElementById('canvasImgInput').click()">🖼️ Add Image</button>
+          <input type="file" id="canvasImgInput" accept="image/*" style="display:none;" onchange="addCanvasImage(event)">
+          <button class="tool-btn" onclick="addCanvasSticker('⭐')">⭐ Sticker</button>
+          <button class="tool-btn" onclick="deleteSelectedElement()">🗑️ Delete Selected</button>
+          <button class="tool-btn" onclick="downloadFreeCanvas()">⬇️ Download Canvas</button>
+        </div>
+        <div class="free-canvas" id="freeCanvas">
+          <div class="canvas-element editable-title" style="top:80px; left:30px; color:#fde047; font-weight:900; font-size:1.6rem;" onclick="selectCanvasElement(this)">
+            <div class="element-controls">
+              <button onclick="event.stopPropagation(); resizeElement(this,-0.1)">A-</button>
+              <button onclick="event.stopPropagation(); resizeElement(this,0.1)">A+</button>
+              <button onclick="event.stopPropagation(); deleteElement(this)">✕</button>
+            </div>
+            DREAM JOSH
+          </div>
+          <div class="canvas-element editable-subtitle" style="top:140px; left:30px; color:#fff; font-size:1rem;" onclick="selectCanvasElement(this)">
+            <div class="element-controls">
+              <button onclick="event.stopPropagation(); resizeElement(this,-0.1)">A-</button>
+              <button onclick="event.stopPropagation(); resizeElement(this,0.1)">A+</button>
+              <button onclick="event.stopPropagation(); deleteElement(this)">✕</button>
+            </div>
+            Drag & Drop Custom Poster
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- EDITOR OVERLAY + SLIDE-IN PANEL -->
+  <div class="editor-overlay" id="editorOverlay" onclick="closeEditor()"></div>
+
+  <aside class="editor-panel" id="editorPanel">
+    <div class="editor-header">
+      <h2><i class="fa-solid fa-sliders"></i> Dream Josh Editor</h2>
+      <button class="editor-close" onclick="closeEditor()" title="Close Editor">✕</button>
+    </div>
+
+    <div class="preview-container" id="livePreviewWrapper"></div>
+
+    <div class="form-group">
+      <label>Template</label>
+      <select id="templateSelector" onchange="selectTemplate(this.value)">
+        <option value="yt-gaming">YouTube Gaming</option>
+        <option value="ig-fashion">Insta Fashion</option>
+        <option value="story-sale">Story Sale</option>
+      
