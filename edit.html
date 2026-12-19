@@ -557,7 +557,7 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
   <div id="page-admin" class="page-view">
     <div class="admin-wrap">
       <h1><i class="fas fa-user-shield"></i> Admin Panel</h1>
-      <p>पूरी website को update / edit / delete करने की power सिर्फ़ Admin के पास है — Logo, Brand Name, Colors, Templates, Links, Public/Private mode.</p>
+      <p>पूरी website को update / edit / delete करने की power सिर्फ़ Admin के पास है — Logo, Favicon, Brand Name, Colors, Templates, Links, Public/Private mode.</p>
 
       <!-- LOGIN -->
       <div class="admin-login" id="adminLogin">
@@ -582,12 +582,41 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
         <!-- BRAND TAB -->
         <div class="admin-pane active" id="pane-brand">
           <div class="admin-card">
-            <h3><i class="fas fa-image"></i> Website Logo</h3>
+            <h3><i class="fas fa-image"></i> Website Logo & Favicon</h3>
+
             <div class="admin-logo-preview" id="adminLogoPreview"><i class="fas fa-crown"></i></div>
-            <label class="admin-btn gold" for="adminLogoInput" style="display:inline-flex;"><i class="fas fa-upload"></i> Upload Logo</label>
+
+            <label class="admin-btn gold" for="adminLogoInput" style="display:inline-flex;">
+              <i class="fas fa-upload"></i> Upload Logo
+            </label>
             <input type="file" id="adminLogoInput" accept="image/*" style="display:none" onchange="adminLogoUpload(event)">
-            <button class="admin-btn danger" onclick="adminRemoveLogo()" style="margin-left:6px;"><i class="fas fa-trash"></i> Remove</button>
-            <p style="font-size:.7rem;opacity:.65;margin-top:10px;">Logo header में और browser tab (favicon) में दिखेगा।</p>
+            <button class="admin-btn ghost" onclick="adminEditLogo()" style="margin-left:6px;">
+              <i class="fas fa-pen"></i> Edit Logo
+            </button>
+            <button class="admin-btn danger" onclick="adminRemoveLogo()" style="margin-left:6px;">
+              <i class="fas fa-trash"></i> Remove
+            </button>
+
+            <hr style="border-color:rgba(255,255,255,.15);margin:14px 0;">
+
+            <h3><i class="fas fa-star"></i> Browser Favicon</h3>
+            <div class="admin-logo-preview" id="adminFaviconPreview" style="width:48px;height:48px;">
+              <i class="fas fa-crown"></i>
+            </div>
+            <label class="admin-btn gold" for="adminFaviconInput" style="display:inline-flex;">
+              <i class="fas fa-upload"></i> Upload Favicon
+            </label>
+            <input type="file" id="adminFaviconInput" accept="image/*" style="display:none" onchange="adminFaviconUpload(event)">
+            <button class="admin-btn ghost" onclick="adminEditFavicon()" style="margin-left:6px;">
+              <i class="fas fa-pen"></i> Edit Favicon
+            </button>
+            <button class="admin-btn danger" onclick="adminRemoveFavicon()" style="margin-left:6px;">
+              <i class="fas fa-trash"></i> Remove
+            </button>
+
+            <p style="font-size:.7rem;opacity:.65;margin-top:10px;">
+              Logo header में दिखेगा, Favicon browser tab में। अपलोड करते ही तुरंत लागू हो जाएगा।
+            </p>
           </div>
 
           <div class="admin-card">
@@ -815,6 +844,7 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 <script>
 /* ================= KEYS ================= */
 const LOGO_KEY='dj-custom-logo';
+const FAVICON_KEY='dj-custom-favicon';
 const BRAND_KEY='dj-brand-name';
 const DEFAULT_BRAND='Dream Josh';
 const SITE_MODE_KEY='dj-site-mode';
@@ -846,29 +876,48 @@ function toggleDark(){
 }
 if(localStorage.getItem('dj-dark')==='true') document.body.classList.add('dark');
 
-/* ================= LOGO + BRAND ================= */
+/* ================= LOGO + FAVICON + BRAND ================= */
 function loadLogo(){
+  // Header logo
   const data=localStorage.getItem(LOGO_KEY);
   const box=document.getElementById('headerLogo');
   const prev=document.getElementById('adminLogoPreview');
   if(data){
     box.innerHTML=`<img src="${data}" alt="logo">`;
     if(prev) prev.innerHTML=`<img src="${data}" alt="logo">`;
-    setFavicon(data);
   }else{
     box.innerHTML='<i class="fas fa-crown"></i>';
     if(prev) prev.innerHTML='<i class="fas fa-crown"></i>';
-    setFavicon(null);
+  }
+
+  // Favicon (अलग key से; अगर नहीं है तो logo को favicon बनाएं)
+  const fav=localStorage.getItem(FAVICON_KEY);
+  const favPrev=document.getElementById('adminFaviconPreview');
+  if(fav){
+    setFavicon(fav);
+    if(favPrev) favPrev.innerHTML=`<img src="${fav}" alt="favicon">`;
+  }else{
+    setFavicon(data);
+    if(favPrev) favPrev.innerHTML = data
+      ? `<img src="${data}" alt="favicon">`
+      : '<i class="fas fa-crown"></i>';
   }
 }
+
 function setFavicon(dataUrl){
-  const link=document.getElementById('faviconLink');
-  if(dataUrl){ link.href=dataUrl; link.type='image/png'; }
-  else{
-    link.href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236d28d9'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23fde047'>👑</text></svg>";
-    link.type='image/svg+xml';
-  }
+  const old=document.getElementById('faviconLink');
+  const base = dataUrl
+    ? dataUrl
+    : "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%236d28d9'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='%23fde047'>👑</text></svg>";
+  const fresh=document.createElement('link');
+  fresh.rel='icon';
+  fresh.id='faviconLink';
+  fresh.type=dataUrl?'image/png':'image/svg+xml';
+  fresh.href=base;
+  if(old && old.parentNode) old.parentNode.replaceChild(fresh, old);
+  else document.head.appendChild(fresh);
 }
+
 function loadBrand(){
   const name=localStorage.getItem(BRAND_KEY) || DEFAULT_BRAND;
   document.getElementById('headerBrandName').textContent=name;
@@ -913,7 +962,6 @@ function applyColors(c){
 function loadColors(){
   const c=getColors();
   applyColors(c);
-  // Fill admin inputs
   const map={
     'col-primary':c.primary, 'col-primary2':c.primary2, 'col-gold':c.gold, 'col-gold2':c.gold2,
     'col-bg':c.bg, 'col-surface':c.surface, 'col-text':c.text, 'col-muted':c.muted, 'col-border':c.border,
@@ -1054,11 +1102,39 @@ function adminLogoUpload(e){
   reader.onload=function(ev){
     localStorage.setItem(LOGO_KEY, ev.target.result);
     loadLogo();
+    alert('✅ Logo अपलोड हो गया और तुरंत लागू हो गया!');
   };
   reader.readAsDataURL(file);
+  e.target.value='';
+}
+function adminEditLogo(){
+  document.getElementById('adminLogoInput').click();
 }
 function adminRemoveLogo(){
+  if(!confirm('Logo हटाना है?')) return;
   localStorage.removeItem(LOGO_KEY);
+  loadLogo();
+}
+
+/* ================= ADMIN: FAVICON ================= */
+function adminFaviconUpload(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    localStorage.setItem(FAVICON_KEY, ev.target.result);
+    loadLogo();
+    alert('✅ Favicon अपलोड हो गया और तुरंत लागू हो गया!');
+  };
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+function adminEditFavicon(){
+  document.getElementById('adminFaviconInput').click();
+}
+function adminRemoveFavicon(){
+  if(!confirm('Favicon हटाना है?')) return;
+  localStorage.removeItem(FAVICON_KEY);
   loadLogo();
 }
 
@@ -1251,7 +1327,6 @@ function renderLinksPage(){
   `).join('');
 }
 
-/* Quick links on home also use links (first 5) */
 function renderQuickLinks(){
   const grid=document.getElementById('quickLinksGrid');
   if(!grid) return;
