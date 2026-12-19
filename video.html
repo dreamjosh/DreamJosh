@@ -11,7 +11,6 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins','Inter','Tiro Devanagari Hindi',sans-serif;}
 body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;}
 
-/* ============ HOME ============ */
 #homePage{position:fixed;inset:0;z-index:2000;background:radial-gradient(circle at 20% 20%,#1e1b4b 0%,#0f172a 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;overflow-y:auto;transition:opacity .4s,transform .4s;}
 #homePage.hide{opacity:0;transform:scale(1.05);pointer-events:none;}
 .home-hero{max-width:820px;}
@@ -29,7 +28,6 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;}
 .home-cta:hover{transform:translateY(-3px);box-shadow:0 16px 50px rgba(236,72,153,.55);}
 .home-foot{margin-top:30px;font-size:.72rem;color:var(--muted);}
 
-/* ============ EDITOR ============ */
 #editorApp{display:none;height:100vh;flex-direction:column;}
 #editorApp.show{display:flex;}
 .ve-header{height:52px;background:linear-gradient(135deg,#1e1b4b,#4c1d95,#831843);display:flex;align-items:center;justify-content:space-between;padding:0 14px;box-shadow:0 4px 20px rgba(0,0,0,.3);flex-shrink:0;}
@@ -128,7 +126,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 </head>
 <body>
 
-<!-- ================= HOME ================= -->
 <div id="homePage">
   <div class="home-hero">
     <div class="home-logo"><i class="fa-solid fa-video"></i></div>
@@ -147,7 +144,6 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
   </div>
 </div>
 
-<!-- ================= EDITOR ================= -->
 <div id="editorApp">
   <div class="ve-header">
     <div class="ve-brand" onclick="goHome()" title="Home">
@@ -329,7 +325,7 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 /* ================= STATE ================= */
 let overlays = [];
 let currentFilter = 'none';
-let mediaRecorder = null, recordedChunks = [];
+let recordedChunks = [];
 let isExporting = false;
 let trimStart = 0, trimEnd = 0;
 let audioEl = null, audioFile = null;
@@ -340,7 +336,6 @@ let isDragging = false, dragStartX = 0, dragStartY = 0, dragOrigX = 0, dragOrigY
 let currentPreset = 'reels';
 let videoReady = false;
 
-// ffmpeg state
 let FFmpeg = null, fetchFile = null, toBlobURL = null;
 let ffmpegInstance = null;
 let ffmpegLoaded = false;
@@ -396,7 +391,6 @@ async function loadFFmpeg(){
   document.getElementById('exportSub').textContent='ffmpeg.wasm लोड हो रहा है (~30MB)...';
 
   try{
-    // Dynamic import from CDN
     const ffmpegMod = await import('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
     const utilMod = await import('https://unpkg.com/@ffmpeg/util@0.12.1/dist/esm/index.js');
     FFmpeg = ffmpegMod.FFmpeg;
@@ -405,7 +399,6 @@ async function loadFFmpeg(){
 
     const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd';
     const ff = new FFmpeg();
-    ff.on('log', ({ message })=>{ /* console.log(message) */ });
     await ff.load({
       coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
       wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
@@ -413,7 +406,6 @@ async function loadFFmpeg(){
     ffmpegInstance = ff;
     ffmpegLoaded = true;
     ffmpegLoading = false;
-    document.getElementById('exportSub').textContent='ffmpeg.wasm तैयार है';
     toast('✅ ffmpeg.wasm लोड हो गया');
     return ff;
   }catch(err){
@@ -471,9 +463,6 @@ window.handleVideoUpload = function(e){
   videoPreview.onpause=()=>{
     document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-play"></i>';
     if(audioEl) audioEl.pause();
-  };
-  videoPreview.onended=()=>{
-    document.getElementById('playBtn').innerHTML='<i class="fa-solid fa-play"></i>';
   };
 };
 
@@ -822,6 +811,7 @@ window.resetEditor = function(){
   if(!confirm('सब कुछ reset करें?')) return;
   videoPreview.pause();
   videoPreview.removeAttribute('src');
+  videoPreview.load();
   videoPreview.classList.add('hidden');
   videoPreview.style.transform='';
   videoPreview.style.filter='';
@@ -859,14 +849,14 @@ async function recordWebM(W, H, fit, startT, endT){
   const cctx=canvas.getContext('2d');
   const stream=canvas.captureStream(30);
 
-  // Audio tracks: video + music (browser-dependent)
+  // Audio: try to capture video audio + music audio
   try{
     if(videoPreview.captureStream){
       const vStream=videoPreview.captureStream();
       vStream.getAudioTracks().forEach(t=>stream.addTrack(t));
     }
   }catch(e){ console.warn('video captureStream audio failed', e); }
-  if(audioFile && audioEl && audioEl.captureStream){
+  if(audioEl && audioEl.captureStream){
     try{
       const mStream=audioEl.captureStream();
       mStream.getAudioTracks().forEach(t=>stream.addTrack(t));
@@ -886,7 +876,6 @@ async function recordWebM(W, H, fit, startT, endT){
     rec.onerror=(e)=> reject(e);
   });
 
-  // Seek then play
   await new Promise(res=>{
     videoPreview.currentTime=startT;
     const onSeek=()=>{ videoPreview.removeEventListener('seeked', onSeek); res(); };
@@ -898,22 +887,33 @@ async function recordWebM(W, H, fit, startT, endT){
   if(audioEl){ audioEl.currentTime=startT; audioEl.play().catch(()=>{}); }
   rec.start();
 
+  // Apply transform/scale from sliders into export canvas
+  const scale=parseFloat(document.getElementById('videoScale').value)||1;
+  const tx=parseFloat(document.getElementById('videoX').value)||0;
+  const ty=parseFloat(document.getElementById('videoY').value)||0;
+
   const draw=()=>{
     cctx.fillStyle='#000';
     cctx.fillRect(0,0,W,H);
     const vw=videoPreview.videoWidth, vh=videoPreview.videoHeight;
     let dw, dh, dx, dy;
     if(fit==='cover'){
-      const scale=Math.max(W/vw, H/vh);
-      dw=vw*scale; dh=vh*scale;
+      const sc=Math.max(W/vw, H/vh);
+      dw=vw*sc; dh=vh*sc;
       dx=(W-dw)/2; dy=(H-dh)/2;
     } else {
-      const scale=Math.min(W/vw, H/vh);
-      dw=vw*scale; dh=vh*scale;
+      const sc=Math.min(W/vw, H/vh);
+      dw=vw*sc; dh=vh*sc;
       dx=(W-dw)/2; dy=(H-dh)/2;
     }
+    // apply user transform
+    cctx.save();
+    cctx.translate(W/2 + tx, H/2 + ty);
+    cctx.scale(scale, scale);
+    cctx.translate(-W/2, -H/2);
     cctx.filter = videoPreview.style.filter || 'none';
     cctx.drawImage(videoPreview, dx, dy, dw, dh);
+    cctx.restore();
     cctx.filter='none';
 
     const ox=overlayCanvas.width, oy=overlayCanvas.height;
@@ -935,7 +935,7 @@ async function recordWebM(W, H, fit, startT, endT){
     });
 
     const pct=Math.min(100, ((videoPreview.currentTime-startT)/(endT-startT))*100);
-    setExportProgress(pct*0.7); // 70% for recording
+    setExportProgress(pct*0.7);
     if(videoPreview.currentTime < endT && !videoPreview.ended){
       requestAnimationFrame(draw);
     } else {
