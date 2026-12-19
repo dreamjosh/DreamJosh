@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dream Josh Video Editor 🎬 — Pro</title>
+<title>Dream Josh Video Editor 🎬 — Pro + Social Presets</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Montserrat:wght@700;900&family=Poppins:wght@300;400;600;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;}
 .ve-btn.primary{background:linear-gradient(135deg,#10b981,#059669);}
 .ve-btn.danger{background:linear-gradient(135deg,#ef4444,#dc2626);}
 
-.ve-body{display:grid;grid-template-columns:1fr 320px;height:calc(100vh - 52px);}
+.ve-body{display:grid;grid-template-columns:1fr 330px;height:calc(100vh - 52px);}
 @media(max-width:900px){.ve-body{grid-template-columns:1fr;}}
 
 .ve-stage{background:#000;display:flex;flex-direction:column;position:relative;overflow:hidden;}
@@ -29,7 +29,7 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;}
 #videoPreview.hidden{display:none;}
 #overlayCanvas{position:absolute;pointer-events:none;left:0;top:0;}
 #dragLayer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;}
-.overlay-hit{position:absolute;pointer-events:auto;cursor:move;border:2px dashed transparent;border-radius:6px;display:flex;align-items:center;justify-content:center;user-select:none;}
+.overlay-hit{position:absolute;pointer-events:auto;cursor:move;border:2px dashed transparent;border-radius:6px;user-select:none;}
 .overlay-hit:hover,.overlay-hit.active{border-color:#ec4899;background:rgba(236,72,153,.08);}
 .stage-empty{text-align:center;color:var(--muted);padding:40px;}
 .stage-empty i{font-size:3rem;margin-bottom:12px;color:var(--primary);}
@@ -43,8 +43,6 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;}
 .timeline-fill{height:100%;background:linear-gradient(90deg,#6d28d9,#ec4899);border-radius:4px;width:0%;}
 .timeline-handle{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;background:#fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;}
 .trim-marker{position:absolute;top:-4px;width:2px;height:16px;background:#f59e0b;pointer-events:none;}
-.trim-marker.start{left:0;}
-.trim-marker.end{left:100%;}
 
 .ve-side{background:var(--surface);border-left:1px solid var(--border);overflow-y:auto;padding:12px;}
 .side-tabs{display:flex;gap:4px;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:6px;overflow-x:auto;}
@@ -79,12 +77,20 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 .filter-opt{padding:8px 4px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:.66rem;font-weight:600;cursor:pointer;text-align:center;}
 .filter-opt:hover,.filter-opt.active{background:var(--primary);color:#fff;border-color:var(--primary);}
 
+.preset-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;}
+.preset-card{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 8px;cursor:pointer;text-align:center;transition:.2s;}
+.preset-card:hover{border-color:var(--primary);}
+.preset-card.active{background:rgba(109,40,217,.25);border-color:var(--primary);}
+.preset-card i{font-size:1.2rem;color:var(--primary-2);display:block;margin-bottom:4px;}
+.preset-card .p-name{font-size:.72rem;font-weight:700;}
+.preset-card .p-dim{font-size:.62rem;color:var(--muted);}
+
 .layer-list{display:flex;flex-direction:column;gap:4px;}
 .layer-item{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:.72rem;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
 .layer-item.active{border-color:var(--primary);}
 .layer-item button{background:none;border:none;color:var(--danger);cursor:pointer;font-size:.78rem;}
 
-#exportOverlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
+#exportOverlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px;}
 #exportOverlay.show{display:flex;}
 .spinner{width:60px;height:60px;border:5px solid rgba(255,255,255,.2);border-top-color:#ec4899;border-radius:50%;animation:spin 1s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -129,8 +135,8 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <span class="time-display" id="timeDisplay">0:00 / 0:00</span>
       <div class="timeline" id="timeline" onclick="seekTo(event)">
         <div class="timeline-fill" id="timelineFill"></div>
-        <div class="trim-marker start" id="trimStartMarker"></div>
-        <div class="trim-marker end" id="trimEndMarker"></div>
+        <div class="trim-marker" id="trimStartMarker" style="left:0%"></div>
+        <div class="trim-marker" id="trimEndMarker" style="left:100%"></div>
         <div class="timeline-handle" id="timelineHandle"></div>
       </div>
       <button class="ctrl-btn" onclick="toggleMute()" id="muteBtn" title="Mute"><i class="fa-solid fa-volume-high"></i></button>
@@ -145,6 +151,7 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <button class="side-tab" onclick="switchSideTab('filter', this)"><i class="fa-solid fa-wand-sparkles"></i> Filter</button>
       <button class="side-tab" onclick="switchSideTab('speed', this)"><i class="fa-solid fa-gauge-high"></i> Speed</button>
       <button class="side-tab" onclick="switchSideTab('audio', this)"><i class="fa-solid fa-music"></i> Audio</button>
+      <button class="side-tab" onclick="switchSideTab('export', this)"><i class="fa-solid fa-share-nodes"></i> Export</button>
       <button class="side-tab" onclick="switchSideTab('layers', this)"><i class="fa-solid fa-layer-group"></i> Layers</button>
     </div>
 
@@ -233,6 +240,33 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
       <button class="btn btn-secondary" onclick="removeAudio()"><i class="fa-solid fa-trash"></i> Remove Music</button>
     </div>
 
+    <!-- EXPORT / SOCIAL PRESETS -->
+    <div class="side-pane" id="pane-export">
+      <div class="form-group"><label>Social Media Preset</label></div>
+      <div class="preset-grid" id="presetGrid"></div>
+      <div class="form-group"><label>Output Resolution</label>
+        <select id="exportRes" onchange="updateExportInfo()">
+          <option value="auto">Auto (Preset)</option>
+          <option value="1080x1920">1080×1920 (Reels/Story 9:16)</option>
+          <option value="1080x1080">1080×1080 (Insta Square 1:1)</option>
+          <option value="1080x1350">1080×1350 (Insta Post 4:5)</option>
+          <option value="1920x1080">1920×1080 (YouTube 16:9)</option>
+          <option value="720x1280">720×1280 (Status 9:16)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Fit Mode</label>
+        <select id="fitMode" onchange="updateExportInfo()">
+          <option value="contain">Contain (पूरा video, letterbox)</option>
+          <option value="cover">Cover (crop करके भरना)</option>
+        </select>
+      </div>
+      <div id="exportInfo" style="font-size:.72rem;color:var(--muted);margin-bottom:10px;"></div>
+      <button class="btn btn-success" onclick="exportVideo()"><i class="fa-solid fa-download"></i> Export Video (WebM)</button>
+      <div style="font-size:.66rem;color:var(--muted);margin-top:8px;">
+        ⚠️ Audio (video + music) export में mix होगा। WebM format ही export होगा।
+      </div>
+    </div>
+
     <div class="side-pane" id="pane-layers">
       <div class="form-group"><label>Overlay Layers (drag on preview)</label></div>
       <div class="layer-list" id="veLayerList"></div>
@@ -243,57 +277,4 @@ input[type="range"]{width:100%;accent-color:var(--primary);}
 <div id="exportOverlay">
   <div class="spinner"></div>
   <div id="exportText">वीडियो रेंडर हो रहा है...</div>
-  <div id="exportProgress"><div id="exportProgressFill"></div></div>
-</div>
-
-<div id="veToast"></div>
-
-<script>
-/* ================= STATE ================= */
-let overlays = [];            // {id, type, content, x, y, fontSize, size, color, font}
-let currentFilter = 'none';
-let mediaRecorder = null, recordedChunks = [];
-let isExporting = false;
-let trimStart = 0, trimEnd = 0;
-let audioEl = null;
-let currentEmoji = '😀';
-let rafId = null;
-let activeOverlayId = null;
-let isDragging = false, dragStartX = 0, dragStartY = 0, dragOrigX = 0, dragOrigY = 0;
-
-const overlayCanvas = document.getElementById('overlayCanvas');
-const ctx = overlayCanvas.getContext('2d');
-const videoPreview = document.getElementById('videoPreview');
-const previewWrap = document.getElementById('previewWrap');
-const dragLayer = document.getElementById('dragLayer');
-
-function toast(msg){ const t=document.getElementById('veToast'); t.innerText=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
-
-/* ================= SIDE TABS ================= */
-function switchSideTab(tab, btn){
-  document.querySelectorAll('.side-tab').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  document.querySelectorAll('.side-pane').forEach(p=>p.classList.remove('active'));
-  const p=document.getElementById('pane-'+tab); if(p) p.classList.add('active');
-}
-
-/* ================= VIDEO UPLOAD ================= */
-function handleVideoUpload(e){
-  const file=e.target.files[0]; if(!file) return;
-  const url=URL.createObjectURL(file);
-  videoPreview.src=url;
-  videoPreview.classList.remove('hidden');
-  document.getElementById('stageEmpty').style.display='none';
-  videoPreview.onloadedmetadata=()=>{
-    trimStart=0; trimEnd=videoPreview.duration;
-    document.getElementById('trimStart').value=0;
-    document.getElementById('trimEnd').value=videoPreview.duration.toFixed(1);
-    overlayCanvas.width=videoPreview.videoWidth;
-    overlayCanvas.height=videoPreview.videoHeight;
-    resizeOverlayCanvas();
-    updateTrimMarkers();
-    updateTimeDisplay();
-    renderAll();
-    toast('✅ वीडियो लोड हो गया!');
-  };
-  videoPreview.onerror=()=
+  <div id="exportProgress"><div id="exportProgressFill"></div>
