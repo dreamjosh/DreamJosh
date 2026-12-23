@@ -4,8 +4,10 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Dream Josh – Admin Panel</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#eef5ff;--card:#fff;--text:#172033;--muted:#6c757d;--primary:#123c9b;--secondary:#1976d2;--gold:#ffd700;--border:#dce5f0;--success:#16a34a;--danger:#d62839;}
+:root{--bg:#eef5ff;--card:#fff;--text:#172033;--muted:#6c757d;--primary:#123c9b;--secondary:#1976d2;--gold:#ffd700;--border:#dce5f0;--success:#16a34a;--danger:#d62839;--warn:#f59e0b;}
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
 .login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;}
@@ -47,18 +49,24 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 .admin-section.active{display:block;}
 .admin-card{background:var(--card);border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 10px rgba(0,0,0,.08);padding:18px;margin-bottom:14px;}
 .admin-card h3{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--primary);}
-.link-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;}
-.link-card{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:13px;text-decoration:none;color:var(--text);display:flex;flex-direction:column;gap:5px;transition:.2s;}
-.link-card:hover{border-color:var(--secondary);box-shadow:0 4px 14px rgba(25,118,210,.15);transform:translateY(-2px);}
-.link-card .icon{font-size:20px;}
-.link-card .title{font-size:12.5px;font-weight:700;}
-.link-card .url{font-size:10.5px;color:var(--muted);word-break:break-all;}
+.admin-card p.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;}
+.link-row{display:flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;flex-wrap:wrap;}
+.link-row input{flex:1;min-width:120px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--text);font-family:inherit;}
+.link-row input:focus{border-color:var(--primary);outline:none;}
+.link-row .lbl{width:150px;}
+.link-row .url{flex:2;}
+.link-row button{padding:6px 10px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;}
+.btn-del{background:var(--danger);color:#fff;}
+.btn-edit{background:var(--warn);color:#fff;}
+.btn-add-row{padding:8px 14px;background:var(--success);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:6px;}
+.btn-save{padding:9px 18px;background:var(--success);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:10px;}
+.btn-primary{padding:8px 14px;background:var(--secondary);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;}
 .setting-row{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;margin-bottom:9px;}
 .setting-row label{font-size:12.5px;font-weight:600;}
 .setting-row input,.setting-row textarea{width:100%;padding:8px 11px;border:2px solid var(--border);border-radius:8px;font-size:12.5px;background:var(--bg);color:var(--text);font-family:inherit;}
 .setting-row input:focus,.setting-row textarea:focus{border-color:var(--primary);outline:none;}
-.btn-save{padding:9px 18px;background:var(--success);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:6px;}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:10px;color:#fff;font-size:12.5px;font-weight:600;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,.3);transition:opacity .3s;}
+.setting-row textarea{min-height:70px;resize:vertical;}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:10px;color:#fff;font-size:12.5px;font-weight:600;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,.3);}
 .toast.success{background:var(--success);}
 .toast.error{background:var(--danger);}
 .toast.info{background:var(--secondary);}
@@ -67,6 +75,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
   .admin-sidebar.open{transform:translateX(0);}
   .admin-content{padding:14px;}
   .setting-row{grid-template-columns:1fr;}
+  .link-row .lbl{width:100%;}
 }
 </style>
 </head>
@@ -92,7 +101,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
     <div class="admin-logo">🚀 <span>Dream</span>Josh</div>
     <ul class="admin-menu">
       <li><a data-page="dashboard" onclick="showPage('dashboard')">📊 Dashboard</a></li>
-      <li><a data-page="pages" onclick="showPage('pages')">📂 All Pages</a></li>
+      <li><a data-page="nav" onclick="showPage('nav')">🧭 Navigation Links</a></li>
+      <li><a data-page="pages" onclick="showPage('pages')">📄 Pages (Add/Edit)</a></li>
+      <li><a data-page="updates" onclick="showPage('updates')">📢 Latest Updates</a></li>
+      <li><a data-page="tools" onclick="showPage('tools')">🧰 All Tools & Pages</a></li>
+      <li><a data-page="policy" onclick="showPage('policy')">📜 Policies & Contact</a></li>
       <li><a data-page="settings" onclick="showPage('settings')">⚙️ Settings</a></li>
     </ul>
     <div class="admin-footer">
@@ -109,51 +122,82 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
       </div>
     </div>
 
+    <!-- DASHBOARD -->
     <section id="page-dashboard" class="admin-section active">
       <div class="admin-card">
         <h3>📊 Dashboard</h3>
-        <p style="font-size:12.5px;color:var(--muted);line-height:1.6;">Dream Josh Admin Panel में आपका स्वागत है। यहाँ से सभी पेजों को एक्सेस करें और सेटिंग्स बदलें।</p>
-      </div>
-      <div class="admin-card">
-        <h3>⚡ Quick Actions</h3>
-        <div class="link-grid">
-          <a href="./index.html" class="link-card"><div class="icon">🏠</div><div class="title">Home Page</div><div class="url">./index.html</div></a>
-          <a href="./jobs.html" class="link-card"><div class="icon">💼</div><div class="title">Jobs</div><div class="url">./jobs.html</div></a>
-          <a href="./sarkarijob.html" class="link-card"><div class="icon">📋</div><div class="title">Sarkari Job</div><div class="url">./sarkarijob.html</div></a>
-          <a href="./pdftools.html" class="link-card"><div class="icon">📄</div><div class="title">PDF Tools</div><div class="url">./pdftools.html</div></a>
-          <a href="./farmer.html" class="link-card"><div class="icon">🌾</div><div class="title">Farmer</div><div class="url">./farmer.html</div></a>
-        </div>
+        <p class="hint">Dream Josh Admin Panel में आपका स्वागत है। यहाँ से नेविगेशन लिंक, पेज, अपडेट, टूल्स, पॉलिसी और सेटिंग्स सब कुछ मैनेज करें।</p>
       </div>
     </section>
 
+    <!-- NAVIGATION LINKS -->
+    <section id="page-nav" class="admin-section">
+      <div class="admin-card">
+        <h3>🧭 Navigation Links (Home Header)</h3>
+        <p class="hint">होमपेज के हेडर में दिखने वाले सभी नेविगेशन लिंक यहाँ से जोड़ें/एडिट/डिलीट करें। Label और URL भरें।</p>
+        <div id="navLinksEditor"></div>
+        <button class="btn-add-row" onclick="addNavLinkRow()">➕ Add Navigation Link</button>
+        <button class="btn-save" onclick="saveNavLinks()">💾 Save Navigation Links</button>
+      </div>
+    </section>
+
+    <!-- PAGES -->
     <section id="page-pages" class="admin-section">
       <div class="admin-card">
-        <h3>📂 सभी पेजों के लिंक</h3>
-        <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">किसी भी पेज पर क्लिक करें — वह साइट पर खुलेगा। वहाँ से "← Back to Home" से वापस होमपेज पर आ सकते हैं।</p>
-        <div class="link-grid">
-          <a href="./index.html" class="link-card"><div class="icon">🏠</div><div class="title">Home</div><div class="url">./index.html</div></a>
-          <a href="./jobs.html" class="link-card"><div class="icon">💼</div><div class="title">Jobs</div><div class="url">./jobs.html</div></a>
-          <a href="./sarkarijob.html" class="link-card"><div class="icon">📋</div><div class="title">Sarkari Job</div><div class="url">./sarkarijob.html</div></a>
-          <a href="./career.html" class="link-card"><div class="icon">🎯</div><div class="title">Career</div><div class="url">./career.html</div></a>
-          <a href="./services.html" class="link-card"><div class="icon">🛠️</div><div class="title">Services</div><div class="url">./services.html</div></a>
-          <a href="./blog.html" class="link-card"><div class="icon">📝</div><div class="title">Blog</div><div class="url">./blog.html</div></a>
-          <a href="./rsr.html" class="link-card"><div class="icon">📜</div><div class="title">RSR</div><div class="url">./rsr.html</div></a>
-          <a href="./tools.html" class="link-card"><div class="icon">🧰</div><div class="title">Tools</div><div class="url">./tools.html</div></a>
-          <a href="./pdftools.html" class="link-card"><div class="icon">📄</div><div class="title">PDF Tools</div><div class="url">./pdftools.html</div></a>
-          <a href="./farmer.html" class="link-card"><div class="icon">🌾</div><div class="title">Farmer</div><div class="url">./farmer.html</div></a>
-          <a href="./more.html" class="link-card"><div class="icon">📚</div><div class="title">More</div><div class="url">./more.html</div></a>
-        </div>
+        <h3>📄 Pages — Add / Edit / Delete</h3>
+        <p class="hint">नया पेज जोड़ें, नाम बदलें, लिंक अपडेट करें या पेज डिलीट करें। ये लिंक होमपेज के "Other Pages" बॉक्स और नेविगेशन में दिखेंगे।</p>
+        <div id="pagesEditor"></div>
+        <button class="btn-add-row" onclick="addPageRow()">➕ Add New Page</button>
+        <button class="btn-save" onclick="savePages()">💾 Save Pages</button>
       </div>
     </section>
 
+    <!-- LATEST UPDATES -->
+    <section id="page-updates" class="admin-section">
+      <div class="admin-card">
+        <h3>📢 Latest Updates (Home Sidebar)</h3>
+        <p class="hint">होमपेज के "Latest Updates" बॉक्स में दिखने वाले अपडेट यहाँ से जोड़ें/हटाएँ। हर अपडेट में टेक्स्ट और वैकल्पिक लिंक दे सकते हैं।</p>
+        <div id="updatesEditor"></div>
+        <button class="btn-add-row" onclick="addUpdateRow()">➕ Add Update</button>
+        <button class="btn-save" onclick="saveUpdates()">💾 Save Updates</button>
+      </div>
+    </section>
+
+    <!-- ALL TOOLS & PAGES -->
+    <section id="page-tools" class="admin-section">
+      <div class="admin-card">
+        <h3>🧰 All Tools & Pages (Home Boxes)</h3>
+        <p class="hint">होमपेज के "Other Pages" बॉक्स में दिखने वाले सभी टूल्स/पेजों के लिंक यहाँ से अपडेट करें।</p>
+        <div id="toolsEditor"></div>
+        <button class="btn-add-row" onclick="addToolRow()">➕ Add Tool/Page</button>
+        <button class="btn-save" onclick="saveTools()">💾 Save Tools & Pages</button>
+      </div>
+    </section>
+
+    <!-- POLICIES & CONTACT -->
+    <section id="page-policy" class="admin-section">
+      <div class="admin-card">
+        <h3>📜 Policies, Contact & Footer</h3>
+        <p class="hint">Privacy Policy, Terms of Service, Disclaimer, Contact और "Made in" टेक्स्ट यहाँ से एडिट करें। होमपेज पर अपने आप अपडेट हो जाएगा।</p>
+        <div class="setting-row"><label>Privacy Policy</label><textarea id="polPrivacy" rows="5"></textarea></div>
+        <div class="setting-row"><label>Terms of Service</label><textarea id="polTerms" rows="5"></textarea></div>
+        <div class="setting-row"><label>Disclaimer</label><textarea id="polDisclaimer" rows="5"></textarea></div>
+        <div class="setting-row"><label>Contact Email</label><input type="email" id="polEmail"></div>
+        <div class="setting-row"><label>Contact Phone</label><input type="tel" id="polPhone"></div>
+        <div class="setting-row"><label>WhatsApp</label><input type="tel" id="polWhatsapp"></div>
+        <div class="setting-row"><label>Address</label><input type="text" id="polAddress"></div>
+        <div class="setting-row"><label>Made in Text</label><input type="text" id="polMadeIn" placeholder="Made with ❤️ in India"></div>
+        <button class="btn-save" onclick="savePolicy()">💾 Save Policies & Contact</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
     <section id="page-settings" class="admin-section">
       <div class="admin-card">
         <h3>⚙️ Settings</h3>
         <div class="setting-row"><label>Site Name</label><input type="text" id="setSiteName" value="Dream Josh"></div>
         <div class="setting-row"><label>Tagline</label><input type="text" id="setTagline" value="Career & Study Platform"></div>
         <div class="setting-row"><label>Description</label><textarea id="setSiteDesc" rows="2">Central & Rajasthan Govt Jobs, Study Notes, Career Guidance.</textarea></div>
-        <div class="setting-row"><label>Email</label><input type="email" id="setEmail" value="info@dreamjosh.com"></div>
-        <div class="setting-row"><label>Phone</label><input type="tel" id="setPhone" value="+91 99999 99999"></div>
         <button class="btn-save" onclick="saveSettings()">💾 Save Settings</button>
       </div>
     </section>
@@ -163,18 +207,154 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 <div class="toast" id="toast" style="display:none;"></div>
 
 <script>
+// ============================================================
+// FIREBASE
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyBlI0IgzkgvoPaTntxfnU8q5CYRwc4sIHM",
+  authDomain: "dreamjosh-7d9ee.firebaseapp.com",
+  projectId: "dreamjosh-7d9ee",
+  storageBucket: "dreamjosh-7d9ee.firebasestorage.app",
+  messagingSenderId: "461367857074",
+  appId: "1:461367857074:web:6cb1e1ffafaf60309c5eab"
+};
+let firebaseApp, firebaseDB;
+try { firebaseApp = firebase.initializeApp(firebaseConfig); firebaseDB = firebase.firestore(); } catch(e){ console.error(e); }
+
 const DEFAULT_ADMIN = { username: 'Admin', password: 'Admin@123' };
 const SESSION_KEY = 'dreamjosh_admin_session';
 const SETTINGS_KEY = 'dreamjosh_settings';
+const NAV_KEY = 'dreamjosh_nav_links';
+const PAGES_KEY = 'dreamjosh_pages_links';
+const UPDATES_KEY = 'dreamjosh_latest_updates';
+const TOOLS_KEY = 'dreamjosh_tools_links';
+const POLICY_KEY = 'dreamjosh_policy';
 
+// ============================================================
+// AUTH
+// ============================================================
 function getCreds(){try{const s=localStorage.getItem('dreamjosh_admin_creds');if(s){const p=JSON.parse(s);if(p.username&&p.password)return p;}}catch(e){}return{...DEFAULT_ADMIN};}
 function isLoggedIn(){try{const s=localStorage.getItem(SESSION_KEY);if(!s)return false;const x=JSON.parse(s);return x.loggedIn&&(Date.now()-x.loginTime<8*60*60*1000);}catch(e){return false;}}
 function handleLogin(e){e.preventDefault();const u=document.getElementById('loginUsername').value.trim();const p=document.getElementById('loginPassword').value;const err=document.getElementById('loginError');if(!u||!p){err.textContent='⚠️ Enter username and password';err.classList.add('show');return;}const c=getCreds();if(u===c.username&&p===c.password){localStorage.setItem(SESSION_KEY,JSON.stringify({loggedIn:true,username:u,loginTime:Date.now()}));err.classList.remove('show');showAdmin();}else{err.textContent='❌ Invalid credentials. Try: Admin / Admin@123';err.classList.add('show');}}
 function handleLogout(){if(!confirm('Logout?'))return;localStorage.removeItem(SESSION_KEY);document.getElementById('loginScreen').style.display='flex';document.getElementById('adminWrapper').classList.remove('active');document.getElementById('loginUsername').value='';document.getElementById('loginPassword').value='';showToast('👋 Logged out','info');}
 function showAdmin(){document.getElementById('loginScreen').style.display='none';document.getElementById('adminWrapper').classList.add('active');showPage('dashboard');}
-function showPage(page){document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));document.getElementById('page-'+page)?.classList.add('active');document.querySelectorAll('.admin-menu a').forEach(a=>a.classList.remove('active'));document.querySelector(`.admin-menu a[data-page="${page}"]`)?.classList.add('active');const t={dashboard:'📊 <span>Dashboard</span>',pages:'📂 <span>All Pages</span>',settings:'⚙️ <span>Settings</span>'};document.getElementById('pageTitle').innerHTML=t[page]||'📄 <span>Page</span>';}
-function saveSettings(){const s={siteName:document.getElementById('setSiteName').value,tagline:document.getElementById('setTagline').value,siteDesc:document.getElementById('setSiteDesc').value,email:document.getElementById('setEmail').value,phone:document.getElementById('setPhone').value};localStorage.setItem(SETTINGS_KEY,JSON.stringify(s));showToast('✅ Settings saved!','success');}
+function showPage(page){document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));document.getElementById('page-'+page)?.classList.add('active');document.querySelectorAll('.admin-menu a').forEach(a=>a.classList.remove('active'));document.querySelector(`.admin-menu a[data-page="${page}"]`)?.classList.add('active');const t={dashboard:'📊 <span>Dashboard</span>',nav:'🧭 <span>Navigation Links</span>',pages:'📄 <span>Pages</span>',updates:'📢 <span>Latest Updates</span>',tools:'🧰 <span>Tools & Pages</span>',policy:'📜 <span>Policies & Contact</span>',settings:'⚙️ <span>Settings</span>'};document.getElementById('pageTitle').innerHTML=t[page]||'📄 <span>Page</span>';if(page==='nav')renderNavEditor();if(page==='pages')renderPagesEditor();if(page==='updates')renderUpdatesEditor();if(page==='tools')renderToolsEditor();if(page==='policy')loadPolicyForm();}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function showToast(m,t){const el=document.getElementById('toast');el.textContent=m;el.className='toast '+(t||'info');el.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(()=>{el.style.display='none';},2500);}
+function saveToFirestore(doc,data){if(!firebaseDB)return;firebaseDB.collection('dreamjosh').doc(doc).set(data,{merge:true}).catch(()=>{});}
+function loadFromStorage(key,fallback){try{const s=localStorage.getItem(key);if(s)return JSON.parse(s);}catch(e){}return fallback;}
+
+// ============================================================
+// NAV LINKS EDITOR
+// ============================================================
+const DEFAULT_NAV = [
+  {label:'🏠 Home',url:'index.html'},
+  {label:'💼 Jobs',url:'jobs.html'},
+  {label:'📋 Sarkari Job',url:'sarkarijob.html'},
+  {label:'📄 PDF Tools',url:'pdftools.html'},
+  {label:'🌾 Farmer',url:'farmer.html'},
+  {label:'🎯 Career',url:'career.html'},
+  {label:'🛠️ Services',url:'services.html'},
+  {label:'📝 Blog',url:'blog.html'},
+  {label:'📜 RSR',url:'rsr.html'},
+  {label:'🧰 Tools',url:'tools.html'},
+  {label:'⚙️ More',url:'more.html'},
+  {label:'🔐 Admin',url:'admin.html'}
+];
+let navLinks = loadFromStorage(NAV_KEY, JSON.parse(JSON.stringify(DEFAULT_NAV)));
+function renderNavEditor(){const c=document.getElementById('navLinksEditor');if(!c)return;c.innerHTML=navLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Label" onchange="navLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL" onchange="navLinks[${i}].url=this.value"><button class="btn-del" onclick="navLinks.splice(${i},1);renderNavEditor()">🗑️</button></div>`).join('');}
+function addNavLinkRow(){navLinks.push({label:'',url:''});renderNavEditor();}
+function saveNavLinks(){navLinks=navLinks.filter(l=>l.label||l.url);localStorage.setItem(NAV_KEY,JSON.stringify(navLinks));saveToFirestore('navLinks',{links:navLinks});showToast('✅ Navigation links saved!','success');}
+
+// ============================================================
+// PAGES EDITOR
+// ============================================================
+const DEFAULT_PAGES = [
+  {label:'💼 Jobs',url:'jobs.html'},
+  {label:'📋 Sarkari Job',url:'sarkarijob.html'},
+  {label:'🎯 Career',url:'career.html'},
+  {label:'🛠️ Services',url:'services.html'},
+  {label:'📝 Blog',url:'blog.html'},
+  {label:'📜 RSR',url:'rsr.html'},
+  {label:'🧰 Tools',url:'tools.html'},
+  {label:'📄 PDF Tools',url:'pdftools.html'},
+  {label:'🌾 Farmer',url:'farmer.html'},
+  {label:'⚙️ More',url:'more.html'}
+];
+let pagesLinks = loadFromStorage(PAGES_KEY, JSON.parse(JSON.stringify(DEFAULT_PAGES)));
+function renderPagesEditor(){const c=document.getElementById('pagesEditor');if(!c)return;c.innerHTML=pagesLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Page Name" onchange="pagesLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL / Link" onchange="pagesLinks[${i}].url=this.value"><button class="btn-del" onclick="pagesLinks.splice(${i},1);renderPagesEditor()">🗑️</button></div>`).join('');}
+function addPageRow(){pagesLinks.push({label:'',url:''});renderPagesEditor();}
+function savePages(){pagesLinks=pagesLinks.filter(l=>l.label||l.url);localStorage.setItem(PAGES_KEY,JSON.stringify(pagesLinks));saveToFirestore('pagesLinks',{links:pagesLinks});showToast('✅ Pages saved!','success');}
+
+// ============================================================
+// UPDATES EDITOR
+// ============================================================
+const DEFAULT_UPDATES = [
+  {text:'🔴 SSC CGL 2026 Notification जल्दी आ रही है',url:'jobs.html'},
+  {text:'🟢 RPSC RAS 2026 की तैयारी शुरू करें',url:'jobs.html'},
+  {text:'🔵 REET 2026 के लिए आवेदन प्रक्रिया शुरू',url:'sarkarijob.html'},
+  {text:'🟠 Google India में 500+ नई भर्तियाँ',url:'jobs.html'},
+  {text:'🟣 UPSC 2026 का नोटिफिकेशन जारी',url:'jobs.html'},
+  {text:'🟡 Railway RRB NTPC की तैयारी करें',url:'jobs.html'},
+  {text:'🟤 SBI PO 2026 की भर्ती शुरू',url:'jobs.html'},
+  {text:'⚫ Rajasthan Police Constable भर्ती',url:'sarkarijob.html'},
+  {text:'⚪ IBPS Clerk 2026 Notification',url:'jobs.html'},
+  {text:'🔶 State PSC Exams की तैयारी करें',url:'jobs.html'}
+];
+let updatesLinks = loadFromStorage(UPDATES_KEY, JSON.parse(JSON.stringify(DEFAULT_UPDATES)));
+function renderUpdatesEditor(){const c=document.getElementById('updatesEditor');if(!c)return;c.innerHTML=updatesLinks.map((u,i)=>`<div class="link-row"><input class="lbl" style="flex:2" value="${escapeHtml(u.text)}" placeholder="Update Text" onchange="updatesLinks[${i}].text=this.value"><input class="url" value="${escapeHtml(u.url||'')}" placeholder="Link (optional)" onchange="updatesLinks[${i}].url=this.value"><button class="btn-del" onclick="updatesLinks.splice(${i},1);renderUpdatesEditor()">🗑️</button></div>`).join('');}
+function addUpdateRow(){updatesLinks.push({text:'',url:''});renderUpdatesEditor();}
+function saveUpdates(){updatesLinks=updatesLinks.filter(u=>u.text);localStorage.setItem(UPDATES_KEY,JSON.stringify(updatesLinks));saveToFirestore('latestUpdates',{updates:updatesLinks});showToast('✅ Latest updates saved!','success');}
+
+// ============================================================
+// TOOLS EDITOR
+// ============================================================
+const DEFAULT_TOOLS = [
+  {label:'💼 Jobs',url:'jobs.html'},
+  {label:'📋 Sarkari Job',url:'sarkarijob.html'},
+  {label:'📄 PDF Tools',url:'pdftools.html'},
+  {label:'🌾 Farmer',url:'farmer.html'},
+  {label:'🎯 Career',url:'career.html'},
+  {label:'🛠️ Services',url:'services.html'},
+  {label:'📝 Blog',url:'blog.html'},
+  {label:'📜 RSR',url:'rsr.html'},
+  {label:'🧰 Tools',url:'tools.html'},
+  {label:'⚙️ More',url:'more.html'}
+];
+let toolsLinks = loadFromStorage(TOOLS_KEY, JSON.parse(JSON.stringify(DEFAULT_TOOLS)));
+function renderToolsEditor(){const c=document.getElementById('toolsEditor');if(!c)return;c.innerHTML=toolsLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Tool / Page Name" onchange="toolsLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL / Link" onchange="toolsLinks[${i}].url=this.value"><button class="btn-del" onclick="toolsLinks.splice(${i},1);renderToolsEditor()">🗑️</button></div>`).join('');}
+function addToolRow(){toolsLinks.push({label:'',url:''});renderToolsEditor();}
+function saveTools(){toolsLinks=toolsLinks.filter(l=>l.label||l.url);localStorage.setItem(TOOLS_KEY,JSON.stringify(toolsLinks));saveToFirestore('toolsLinks',{links:toolsLinks});showToast('✅ Tools & pages saved!','success');}
+
+// ============================================================
+// POLICY & CONTACT
+// ============================================================
+const DEFAULT_POLICY = {
+  privacy:'Dream Josh aapki privacy ko respect karta hai. Hum aapki personal information ko secure rakhte hain aur kisi third party ko nahi bechte.',
+  terms:'Dream Josh use karne se pehle in terms ko padhein. Website use karne ka matlab hai ki aap in terms se agree karte hain.',
+  disclaimer:'Dream Josh ek educational aur career guidance platform hai. Saari job information official website par verify karein.',
+  email:'info@dreamjosh.com',
+  phone:'+91 99999 99999',
+  whatsapp:'+91 99999 99999',
+  address:'Jaipur, Rajasthan',
+  madeIn:'Made with ❤️ in India'
+};
+let policyData = loadFromStorage(POLICY_KEY, {...DEFAULT_POLICY});
+function loadPolicyForm(){const p=policyData;document.getElementById('polPrivacy').value=p.privacy||'';document.getElementById('polTerms').value=p.terms||'';document.getElementById('polDisclaimer').value=p.disclaimer||'';document.getElementById('polEmail').value=p.email||'';document.getElementById('polPhone').value=p.phone||'';document.getElementById('polWhatsapp').value=p.whatsapp||'';document.getElementById('polAddress').value=p.address||'';document.getElementById('polMadeIn').value=p.madeIn||'';}
+function savePolicy(){policyData={privacy:document.getElementById('polPrivacy').value,terms:document.getElementById('polTerms').value,disclaimer:document.getElementById('polDisclaimer').value,email:document.getElementById('polEmail').value,phone:document.getElementById('polPhone').value,whatsapp:document.getElementById('polWhatsapp').value,address:document.getElementById('polAddress').value,madeIn:document.getElementById('polMadeIn').value};localStorage.setItem(POLICY_KEY,JSON.stringify(policyData));saveToFirestore('policy',policyData);showToast('✅ Policies & contact saved!','success');}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function saveSettings(){const s={siteName:document.getElementById('setSiteName').value,tagline:document.getElementById('setTagline').value,siteDesc:document.getElementById('setSiteDesc').value};localStorage.setItem(SETTINGS_KEY,JSON.stringify(s));saveToFirestore('settings',s);showToast('✅ Settings saved!','success');}
+
+// ============================================================
+// INIT
+// ============================================================
 if(isLoggedIn()){document.getElementById('loginScreen').style.display='none';document.getElementById('adminWrapper').classList.add('active');showPage('dashboard');}else{document.getElementById('loginScreen').style.display='flex';}
 </script>
 </body>
