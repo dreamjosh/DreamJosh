@@ -15,7 +15,6 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
-    <!-- SEO AUTO LOADER -->
     <script>
         (function () {
             const PAGE_ID = 'index';
@@ -109,16 +108,6 @@
         .net-status { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; padding: 3px 8px; border-radius: 10px; background: rgba(255,255,255,0.15); color: #fff; }
         .net-status.online { background: rgba(22, 163, 74, 0.85); }
         .net-status.offline { background: rgba(214, 40, 57, 0.85); }
-        .dropdown-wrapper { position: relative; display: inline-block; }
-        .dropdown-wrapper .dropdown-btn { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; padding: 5px 12px; border-radius: 18px; cursor: pointer; font-size: 12px; font-weight: 600; transition: 0.3s; white-space: nowrap; }
-        .dropdown-wrapper .dropdown-btn:hover { background: var(--gold); color: #0a0e1a; }
-        .dropdown-wrapper .dropdown-btn .arrow { font-size: 10px; margin-left: 3px; }
-        .dropdown-wrapper:hover .dropdown-content, .dropdown-wrapper .dropdown-content.show { display: block; animation: dropdownFade 0.25s ease; }
-        .dropdown-wrapper .dropdown-content { display: none; position: absolute; top: 100%; right: 0; left: auto; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 8px 30px var(--shadow-color); min-width: 260px; z-index: 1001; padding: 6px 0; max-height: 70vh; overflow-y: auto; }
-        @keyframes dropdownFade { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-        .dropdown-wrapper .dropdown-content a { display: block; width: 100%; padding: 10px 20px; background: transparent; border: none; text-align: left; font-size: 13px; font-weight: 600; color: var(--text-color); cursor: pointer; transition: 0.2s; text-decoration: none; }
-        .dropdown-wrapper .dropdown-content a:hover { background: var(--card-hover); }
-        .dropdown-wrapper .dropdown-content .dropdown-label { padding: 8px 20px; font-size: 11px; text-transform: uppercase; color: var(--text-color); opacity: 0.4; font-weight: 700; }
         .main-scroll-area { padding: 16px; }
         .section-container { max-width: 1200px; margin: 0 auto; }
         .home-original { background: var(--bg-color); color: var(--text-color); border-radius: 16px; overflow: hidden; }
@@ -211,10 +200,6 @@
         .modal-box .modal-close { background: var(--bg-color); border: 1px solid var(--border-color); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; color: var(--text-color); display: flex; align-items: center; justify-content: center; transition: 0.2s; }
         .modal-box .modal-close:hover { background: var(--warning-red); color: #fff; }
         .modal-box .modal-content { font-size: 13.5px; line-height: 1.8; color: var(--text-color); }
-        .modal-box .modal-content h4 { color: var(--primary-blue); margin: 16px 0 8px; font-size: 15px; }
-        .modal-box .modal-content p { margin-bottom: 10px; }
-        .modal-box .modal-content ul { padding-left: 24px; margin-bottom: 10px; }
-        .modal-box .modal-content li { margin-bottom: 4px; }
         .toast { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 12px; color: white; font-size: 14px; font-weight: 600; z-index: 99999; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3); max-width: 90%; text-align: center; transition: opacity 0.3s ease; }
         .toast.success { background: #16a34a; }
         .toast.error { background: #dc3545; }
@@ -350,9 +335,6 @@
     </div>
 
     <script>
-        // ============================================================
-        // FIREBASE
-        // ============================================================
         const firebaseConfig = {
             apiKey: "AIzaSyBlI0IgzkgvoPaTntxfnU8q5CYRwc4sIHM",
             authDomain: "dreamjosh-7d9ee.firebaseapp.com",
@@ -364,13 +346,6 @@
         let firebaseApp, firebaseDB;
         try { firebaseApp = firebase.initializeApp(firebaseConfig); firebaseDB = firebase.firestore(); } catch (err) { console.error(err); }
 
-        // ============================================================
-        // STORAGE HELPERS
-        // ============================================================
-        function loadFromStorage(key, fallback) {
-            try { const s = localStorage.getItem(key); if (s) return JSON.parse(s); } catch (e) {}
-            return fallback;
-        }
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -381,9 +356,6 @@
                 .filter(l => l.label && l.url);
         }
 
-        // ============================================================
-        // DEFAULTS
-        // ============================================================
         let jobsData = [];
         const DEFAULT_SIDEBAR_LINKS = [
             { label: '💼 Jobs', url: 'jobs.html' },
@@ -438,9 +410,6 @@
             address: 'Jaipur, Rajasthan', madeIn: 'Made with ❤️ in India'
         };
 
-        // ============================================================
-        // NETWORK STATUS
-        // ============================================================
         function updateOnlineStatus() {
             const banner = document.getElementById('offlineBanner');
             const nav = document.getElementById('dynamicNav');
@@ -457,15 +426,12 @@
         window.addEventListener('online', () => { updateOnlineStatus(); showToast('✅ इंटरनेट वापस आ गया', 'success'); });
         window.addEventListener('offline', () => { updateOnlineStatus(); showToast('⚠️ इंटरनेट बंद — ऑफ़लाइन मोड', 'info'); });
 
-        // ============================================================
-        // HEADER NAV (ADMIN-DRIVEN)
-        // ============================================================
-        function renderNav() {
+        function renderNav(links) {
             const nav = document.getElementById('dynamicNav');
             if (!nav) return;
-            const links = loadFromStorage('dreamjosh_nav_links', DEFAULT_NAV_LINKS);
+            const arr = (Array.isArray(links) && links.length) ? links : DEFAULT_NAV_LINKS;
             let html = '';
-            links.forEach((l, idx) => {
+            arr.forEach((l, idx) => {
                 const cls = (l.url === 'index.html' || idx === 0) ? 'nav-btn active' : (l.url === 'admin.html' ? 'nav-btn admin-btn' : 'nav-btn');
                 html += `<a href="${escapeHtml(l.url)}" class="${cls}">${escapeHtml(l.label)}</a>`;
             });
@@ -473,9 +439,6 @@
             updateOnlineStatus();
         }
 
-        // ============================================================
-        // LATEST UPDATES (ADMIN-DRIVEN)
-        // ============================================================
         function renderLatestUpdates(updates) {
             const list = document.getElementById('latestUpdatesList');
             if (!list) return;
@@ -487,14 +450,7 @@
                 return u.url ? `<li><a href="${escapeHtml(u.url)}">${txt}</a></li>` : `<li>${txt}</li>`;
             }).join('');
         }
-        function initLatestUpdates() {
-            const local = loadFromStorage('dreamjosh_latest_updates', null);
-            renderLatestUpdates(local || DEFAULT_UPDATES.map(t => ({ text: t, url: '' })));
-        }
 
-        // ============================================================
-        // CONTACT RENDERING (ADMIN-DRIVEN)
-        // ============================================================
         function renderContactInfo(contact) {
             const grid = document.getElementById('contactGrid');
             if (!grid) return;
@@ -516,78 +472,20 @@
             if (footerContact && c.email) footerContact.href = `mailto:${c.email}`;
         }
 
-        // ============================================================
-        // IMPORTANT FORMS
-        // ============================================================
         function renderImportantForms(links) {
             const box = document.getElementById('impFormsContainer');
             if (!box) return;
             const list = normalizeLinks(links);
-            if (!list.length) { box.innerHTML = '<div class="empty-hint">No links yet. Add them in Admin → Settings → 📋 Important Forms.</div>'; return; }
+            if (!list.length) { box.innerHTML = '<div class="empty-hint">No links yet.</div>'; return; }
             box.innerHTML = list.map(l => { const safeUrl = (l.url || '#').replace(/^javascript:/i, '#'); return `<a href="${escapeHtml(safeUrl)}">${escapeHtml(l.label)}</a>`; }).join('');
         }
 
-        // ============================================================
-        // SETTINGS-DRIVEN BOXES (ADMIN-DRIVEN)
-        // ============================================================
-        async function initSettingsDrivenBoxes() {
-            // Important forms
-            const localSettings = loadFromStorage('dreamjosh_settings', {}) || {};
-            renderImportantForms(localSettings.importantForms || DEFAULT_IMPORTANT_FORMS);
-
-            // Pages / Tools → "Other Pages" box
-            const pagesLinks = loadFromStorage('dreamjosh_pages_links', null);
-            const toolsLinks = loadFromStorage('dreamjosh_tools_links', null);
-            let combined = [];
-            if (Array.isArray(pagesLinks) && pagesLinks.length) combined = combined.concat(pagesLinks);
-            if (Array.isArray(toolsLinks) && toolsLinks.length) combined = combined.concat(toolsLinks);
-            if (!combined.length) combined = DEFAULT_SIDEBAR_LINKS;
-            // remove duplicates by url
-            const seen = new Set();
-            combined = combined.filter(l => { const k = (l.url || '') + '|' + (l.label || ''); if (seen.has(k)) return false; seen.add(k); return true; });
-            renderOps(combined);
-
-            // Latest updates
-            initLatestUpdates();
-
-            // Contact + Policy
-            const localPolicy = loadFromStorage('dreamjosh_policy', null);
-            if (localPolicy) {
-                renderContactInfo({ phone: localPolicy.phone, email: localPolicy.email, whatsapp: localPolicy.whatsapp, address: localPolicy.address });
-            } else {
-                renderContactInfo(DEFAULT_CONTACT);
-            }
-
-            // Footer made-in
-            renderFooterMadeIn();
-
-            // If online, try Firestore for latest data
-            if (navigator.onLine && firebaseDB) {
-                try {
-                    const settingsDoc = await firebaseDB.collection('dreamjosh').doc('settings').get();
-                    if (settingsDoc.exists) {
-                        const data = settingsDoc.data() || {};
-                        try { localStorage.setItem('dreamjosh_settings', JSON.stringify(data)); } catch (e) {}
-                        if (Array.isArray(data.importantForms)) renderImportantForms(data.importantForms);
-                        if (Array.isArray(data.sidebarLinks)) { /* sidebar links legacy */ }
-                    }
-                } catch (e) { console.warn('settings fetch failed', e); }
-            }
-        }
-
-        // ============================================================
-        // FOOTER MADE-IN
-        // ============================================================
         function renderFooterMadeIn() {
-            const policy = loadFromStorage('dreamjosh_policy', {}) || {};
-            const madeIn = policy.madeIn || 'Made with ❤️ in India';
+            const madeIn = (window.__policy && window.__policy.madeIn) || 'Made with ❤️ in India';
             const el = document.getElementById('footerCopy');
             if (el) el.innerHTML = `© 2026 <span>Dream Josh</span> • ${escapeHtml(madeIn)}`;
         }
 
-        // ============================================================
-        // OTHER PAGES SLIDER
-        // ============================================================
         const ops = { track: null, box: null, prevBtn: null, nextBtn: null, items: [], index: 0, pages: 0, perPage: 1, rowHeight: 0, autoTimer: null, autoDelay: 3500, dragging: false, dragStartY: 0, dragStartTranslate: 0 };
         function getOpsEls() { ops.track = document.getElementById('opsTrack'); ops.box = document.getElementById('otherPagesBox'); ops.prevBtn = document.getElementById('opsPrev'); ops.nextBtn = document.getElementById('opsNext'); }
         function renderOps(links) {
@@ -639,9 +537,6 @@
             ops.track.addEventListener('touchstart', (e) => { if (!e.touches || e.touches.length !== 1) return; onDown(e.touches[0].clientY); }, { passive: true });
             ops.track.addEventListener('touchmove', (e) => { if (!ops.dragging || !e.touches || e.touches.length !== 1) return; onMove(e.touches[0].clientY, e); }, { passive: false });
             ops.track.addEventListener('touchend', (e) => { if (!ops.dragging) return; const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : ops.dragStartY; onUp(t); });
-            ops.track.addEventListener('click', (e) => { const a = e.target.closest('.ops-link'); if (!a) return; if (Math.abs(ops._lastDragDy || 0) > 6) e.preventDefault(); });
-            ops.track.addEventListener('mouseup', (e) => { ops._lastDragDy = Math.abs(e.clientY - ops.dragStartY); setTimeout(() => { ops._lastDragDy = 0; }, 300); });
-            ops.track.addEventListener('touchend', (e) => { const t = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : ops.dragStartY; ops._lastDragDy = Math.abs(t - ops.dragStartY); setTimeout(() => { ops._lastDragDy = 0; }, 300); });
             ops.prevBtn?.addEventListener('click', () => { prevOps(); restartOpsAuto(); });
             ops.nextBtn?.addEventListener('click', () => { nextOps(); restartOpsAuto(); });
             ops.box?.addEventListener('mouseenter', stopOpsAuto);
@@ -651,9 +546,6 @@
             window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { measureOps(); goToOps(Math.min(ops.index, ops.pages - 1)); restartOpsAuto(); }, 150); });
         }
 
-        // ============================================================
-        // MAIN SLIDES CAROUSEL
-        // ============================================================
         let slideIndex = 0;
         let slideInterval = null;
         const SLIDES = [
@@ -686,11 +578,8 @@
         function changeSlide(dir) { slideIndex += dir; updateSlidePosition(); }
         function startSlideAutoPlay() { if (slideInterval) clearInterval(slideInterval); slideInterval = setInterval(() => { slideIndex++; updateSlidePosition(); }, 5000); }
 
-        // ============================================================
-        // POLICY MODAL (ADMIN-DRIVEN)
-        // ============================================================
         function openPolicyModal(type) {
-            const policy = loadFromStorage('dreamjosh_policy', {}) || {};
+            const policy = window.__policy || DEFAULT_POLICY;
             const titles = { privacy: '📜 Privacy Policy', terms: '📄 Terms of Service', disclaimer: '⚠️ Disclaimer' };
             document.getElementById('policyTitle').textContent = titles[type] || 'Policy';
             const text = policy[type] || DEFAULT_POLICY[type] || '';
@@ -699,22 +588,13 @@
         }
         function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-        // ============================================================
-        // PWA INSTALL
-        // ============================================================
         let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; setTimeout(() => document.getElementById('pwaInstallBtn').classList.add('show'), 3000); });
         function installPWA() { if (!deferredPrompt) { showToast('Aapka browser install support nahi karta', 'info'); return; } deferredPrompt.prompt(); deferredPrompt.userChoice.then(choice => { if (choice.outcome === 'accepted') { showToast('✅ App install ho gaya!', 'success'); document.getElementById('pwaInstallBtn').classList.remove('show'); } deferredPrompt = null; }); }
 
-        // ============================================================
-        // BACK TO TOP / TOAST
-        // ============================================================
         window.addEventListener('scroll', () => { const btn = document.getElementById('backToTop'); if (window.scrollY > 400) btn.classList.add('show'); else btn.classList.remove('show'); });
         function showToast(msg, type = 'info') { const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg; document.body.appendChild(t); setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2500); }
 
-        // ============================================================
-        // FIREBASE JOBS
-        // ============================================================
         async function loadJobsFromFirebase() {
             const tj = document.getElementById('totalJobsSidebar');
             try { const cached = localStorage.getItem('dreamjosh_jobs_cache'); if (cached) { jobsData = JSON.parse(cached); if (tj) tj.textContent = jobsData.filter(j => j.visibility !== 'private').length + '+'; } } catch (e) {}
@@ -723,37 +603,76 @@
                 const doc = await firebaseDB.collection('dreamjosh').doc('jobsData').get();
                 if (doc.exists && doc.data().jobs) { jobsData = doc.data().jobs; try { localStorage.setItem('dreamjosh_jobs_cache', JSON.stringify(jobsData)); } catch (e) {} if (tj) tj.textContent = jobsData.filter(j => j.visibility !== 'private').length + '+'; }
                 else { if (tj) tj.textContent = '150+'; }
-            } catch (err) { console.warn('Jobs fetch failed (offline?):', err); if (tj && !jobsData.length) tj.textContent = '150+'; }
+            } catch (err) { console.warn('Jobs fetch failed:', err); if (tj && !jobsData.length) tj.textContent = '150+'; }
         }
 
-        // ============================================================
-        // SERVICE WORKER
-        // ============================================================
+        let SITE_DATA = null;
+
+        async function loadSiteData() {
+            try {
+                const c = localStorage.getItem('dreamjosh_siteData');
+                if (c) { SITE_DATA = JSON.parse(c); applySiteData(SITE_DATA); }
+            } catch(e){}
+            if (firebaseDB && navigator.onLine) {
+                try {
+                    const doc = await firebaseDB.collection('dreamjosh').doc('siteData').get();
+                    if (doc.exists) {
+                        SITE_DATA = doc.data();
+                        try { localStorage.setItem('dreamjosh_siteData', JSON.stringify(SITE_DATA)); } catch(e){}
+                        applySiteData(SITE_DATA);
+                    }
+                } catch(e){ console.warn('siteData fetch failed', e); }
+            }
+            if (!SITE_DATA) applySiteData({});
+        }
+
+        function applySiteData(data) {
+            const navLinks = (Array.isArray(data.navLinks) && data.navLinks.length) ? data.navLinks : DEFAULT_NAV_LINKS;
+            renderNav(navLinks);
+
+            const updates = (Array.isArray(data.latestUpdates) && data.latestUpdates.length)
+                ? data.latestUpdates
+                : DEFAULT_UPDATES.map(t => ({ text: t, url: '' }));
+            renderLatestUpdates(updates);
+
+            const forms = (Array.isArray(data.importantForms) && data.importantForms.length)
+                ? data.importantForms
+                : DEFAULT_IMPORTANT_FORMS;
+            renderImportantForms(forms);
+
+            let combined = [];
+            if (Array.isArray(data.pagesLinks) && data.pagesLinks.length) combined = combined.concat(data.pagesLinks);
+            if (Array.isArray(data.toolsLinks) && data.toolsLinks.length) combined = combined.concat(data.toolsLinks);
+            if (!combined.length) combined = DEFAULT_SIDEBAR_LINKS;
+            const seen = new Set();
+            combined = combined.filter(l => { const k = (l.url||'')+'|'+(l.label||''); if (seen.has(k)) return false; seen.add(k); return true; });
+            renderOps(combined);
+
+            const policy = data.policy || {};
+            renderContactInfo({
+                phone: policy.phone || DEFAULT_CONTACT.phone,
+                email: policy.email || DEFAULT_CONTACT.email,
+                whatsapp: policy.whatsapp || DEFAULT_CONTACT.whatsapp,
+                address: policy.address || DEFAULT_CONTACT.address
+            });
+            window.__policy = { ...DEFAULT_POLICY, ...policy };
+            renderFooterMadeIn();
+        }
+
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js', { scope: '/' }).then(registration => {
-                    registration.addEventListener('updatefound', () => {
-                        const newWorker = registration.installing;
-                        newWorker.addEventListener('statechange', () => { if (newWorker.state === 'installed' && navigator.serviceWorker.controller) showToast('नया अपडेट उपलब्ध है, पेज रिफ्रेश करें', 'info'); });
-                    });
-                }).catch(err => { console.error('SW registration failed:', err); });
-                let refreshing = false;
-                navigator.serviceWorker.addEventListener('controllerchange', () => { if (!refreshing) { refreshing = true; window.location.reload(); } });
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => { console.log('SW registration skipped:', err.message); });
             });
         }
 
-        // ============================================================
-        // INIT
-        // ============================================================
         document.addEventListener('DOMContentLoaded', async () => {
             updateOnlineStatus();
-            renderNav();
             renderSlidesCarousel();
             getOpsEls();
             bindOpsDrag();
-            await initSettingsDrivenBoxes();
+            await loadSiteData();
             await loadJobsFromFirebase();
-            console.log('✅ Home page ready (admin-driven)');
+            console.log('✅ Home page ready');
         });
 
         window.changeSlide = changeSlide;
