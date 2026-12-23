@@ -301,9 +301,9 @@
                 </div>
             </section>
 
-            <section class="section-block">
+            <section class="section-block" id="socialSection">
                 <div class="section-header"><h2><i class="fas fa-share-alt"></i> Follow Us</h2></div>
-                <div class="social-grid">
+                <div class="social-grid" id="socialGrid">
                     <a href="https://wa.me/919999999999" target="_blank" class="social-card whatsapp"><i class="fab fa-whatsapp"></i><div class="social-info"><span class="social-name">WhatsApp</span><span class="social-sub">Join Channel</span></div></a>
                     <a href="https://t.me/dreamjosh" target="_blank" class="social-card telegram"><i class="fab fa-telegram"></i><div class="social-info"><span class="social-name">Telegram</span><span class="social-sub">Join Group</span></div></a>
                     <a href="https://youtube.com/@dreamjosh" target="_blank" class="social-card youtube"><i class="fab fa-youtube"></i><div class="social-info"><span class="social-name">YouTube</span><span class="social-sub">Subscribe</span></div></a>
@@ -375,7 +375,13 @@
             { label: '🗳️ Voter ID', url: '#' },
             { label: '🛂 Passport', url: '#' }
         ];
-        const DEFAULT_CONTACT = { phone: '+919999999999', email: 'info@dreamjosh.com', whatsapp: '919999999999', address: 'Jaipur, Rajasthan' };
+        const DEFAULT_SOCIAL = [
+            { name: 'WhatsApp', subtitle: 'Join Channel', icon: 'whatsapp', url: 'https://wa.me/919999999999' },
+            { name: 'Telegram', subtitle: 'Join Group', icon: 'telegram', url: 'https://t.me/dreamjosh' },
+            { name: 'YouTube', subtitle: 'Subscribe', icon: 'youtube', url: 'https://youtube.com/@dreamjosh' },
+            { name: 'Instagram', subtitle: 'Follow', icon: 'instagram', url: 'https://instagram.com/dreamjosh' }
+        ];
+        const DEFAULT_CONTACT = { phone: '+919999999999', email: 'info@dreamjosh.com', whatsapp: '919999999999', address: 'Jaipur, Rajasthan', whatsappUrl: '' };
         const DEFAULT_NAV_LINKS = [
             { label: '🏠 Home', url: 'index.html' },
             { label: '💼 Jobs', url: 'jobs.html' },
@@ -457,7 +463,7 @@
             const c = { ...DEFAULT_CONTACT, ...(contact || {}) };
             const phoneDigits = (c.phone || '').replace(/\D/g, '');
             const whatsappDigits = (c.whatsapp || c.phone || '').replace(/\D/g, '');
-            const waLink = whatsappDigits ? `https://wa.me/${whatsappDigits}` : '#';
+            const waLink = c.whatsappUrl || (whatsappDigits ? `https://wa.me/${whatsappDigits}` : '#');
             const telLink = phoneDigits ? `tel:+${phoneDigits}` : '#';
             const mailLink = c.email ? `mailto:${c.email}` : '#';
             grid.innerHTML = `
@@ -472,12 +478,26 @@
             if (footerContact && c.email) footerContact.href = `mailto:${c.email}`;
         }
 
+        function renderSocialCards(social) {
+            const grid = document.getElementById('socialGrid');
+            if (!grid) return;
+            const list = (Array.isArray(social) && social.length) ? social : DEFAULT_SOCIAL;
+            const iconMap = { whatsapp: 'fa-whatsapp', telegram: 'fa-telegram', youtube: 'fa-youtube', instagram: 'fa-instagram', other: 'fa-link' };
+            const clsMap  = { whatsapp: 'whatsapp', telegram: 'telegram', youtube: 'youtube', instagram: 'instagram', other: 'whatsapp' };
+            grid.innerHTML = list.map(s => {
+                const fa = iconMap[s.icon] || 'fa-link';
+                const cls = clsMap[s.icon] || 'whatsapp';
+                const url = (s.url || '#').replace(/^javascript:/i, '#');
+                return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="social-card ${cls}"><i class="fab ${fa}"></i><div class="social-info"><span class="social-name">${escapeHtml(s.name)}</span><span class="social-sub">${escapeHtml(s.subtitle || '')}</span></div></a>`;
+            }).join('');
+        }
+
         function renderImportantForms(links) {
             const box = document.getElementById('impFormsContainer');
             if (!box) return;
             const list = normalizeLinks(links);
             if (!list.length) { box.innerHTML = '<div class="empty-hint">No links yet.</div>'; return; }
-            box.innerHTML = list.map(l => { const safeUrl = (l.url || '#').replace(/^javascript:/i, '#'); return `<a href="${escapeHtml(safeUrl)}">${escapeHtml(l.label)}</a>`; }).join('');
+            box.innerHTML = list.map(l => { const safeUrl = (l.url || '#').replace(/^javascript:/i, '#'); const isExt = /^https?:\/\//i.test(safeUrl); return `<a href="${escapeHtml(safeUrl)}" ${isExt ? 'target="_blank" rel="noopener"' : ''}>${escapeHtml(l.label)}</a>`; }).join('');
         }
 
         function renderFooterMadeIn() {
@@ -495,7 +515,11 @@
             ops.items = list;
             stopOpsAuto();
             if (!list.length) { ops.track.innerHTML = '<a class="ops-link ops-empty" href="#">No links yet</a>'; ops.pages = 0; ops.index = 0; updateOpsControls(); return; }
-            ops.track.innerHTML = list.map(l => { const safeUrl = (l.url || '#').replace(/^javascript:/i, '#'); return `<a class="ops-link" href="${escapeHtml(safeUrl)}" title="${escapeHtml(l.label)}">${escapeHtml(l.label)}</a>`; }).join('');
+            ops.track.innerHTML = list.map(l => {
+                const safeUrl = (l.url || '#').replace(/^javascript:/i, '#');
+                const isExternal = /^https?:\/\//i.test(safeUrl);
+                return `<a class="ops-link" href="${escapeHtml(safeUrl)}" ${isExternal ? 'target="_blank" rel="noopener"' : ''} title="${escapeHtml(l.label)}">${escapeHtml(l.label)}</a>`;
+            }).join('');
             ops.index = 0;
             ops.track.style.transform = 'translateY(0px)';
             ops.track.classList.remove('dragging');
@@ -640,28 +664,31 @@
                 : DEFAULT_IMPORTANT_FORMS;
             renderImportantForms(forms);
 
-            let combined = [];
-            if (Array.isArray(data.pagesLinks) && data.pagesLinks.length) combined = combined.concat(data.pagesLinks);
-            if (Array.isArray(data.toolsLinks) && data.toolsLinks.length) combined = combined.concat(data.toolsLinks);
-            if (!combined.length) combined = DEFAULT_SIDEBAR_LINKS;
+            const pages = (Array.isArray(data.pagesLinks) && data.pagesLinks.length)
+                ? data.pagesLinks
+                : DEFAULT_SIDEBAR_LINKS;
             const seen = new Set();
-            combined = combined.filter(l => { const k = (l.url||'')+'|'+(l.label||''); if (seen.has(k)) return false; seen.add(k); return true; });
+            const combined = pages.filter(l => { const k = (l.url||'')+'|'+(l.label||''); if (seen.has(k)) return false; seen.add(k); return true; });
             renderOps(combined);
 
-            const policy = data.policy || {};
+            renderSocialCards(data.socialLinks);
+
+            const c = data.contact || {};
             renderContactInfo({
-                phone: policy.phone || DEFAULT_CONTACT.phone,
-                email: policy.email || DEFAULT_CONTACT.email,
-                whatsapp: policy.whatsapp || DEFAULT_CONTACT.whatsapp,
-                address: policy.address || DEFAULT_CONTACT.address
+                phone: c.phone || DEFAULT_CONTACT.phone,
+                email: c.email || DEFAULT_CONTACT.email,
+                whatsapp: c.whatsapp || DEFAULT_CONTACT.whatsapp,
+                address: c.address || DEFAULT_CONTACT.address,
+                whatsappUrl: c.whatsappUrl || ''
             });
-            window.__policy = { ...DEFAULT_POLICY, ...policy };
+
+            window.__policy = { ...DEFAULT_POLICY, ...(data.policy || {}) };
             renderFooterMadeIn();
         }
 
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => { console.log('SW registration skipped:', err.message); });
+                navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(err => { console.log('SW skipped:', err.message); });
             });
         }
 
