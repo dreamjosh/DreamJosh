@@ -4,81 +4,169 @@
 <meta charset="utf-8" />
 <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 <title>Dream Josh – Admin Panel</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
 <style>
-:root{--bg:#eef5ff;--card:#fff;--text:#172033;--muted:#6c757d;--primary:#123c9b;--secondary:#1976d2;--gold:#ffd700;--border:#dce5f0;--success:#16a34a;--danger:#d62839;--warn:#f59e0b;}
-*{margin:0;padding:0;box-sizing:border-box;}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-.login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9999;}
-.login-box{background:var(--card);border-radius:16px;padding:34px 28px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.15);border:1px solid var(--border);}
-.login-box h1{font-size:22px;font-weight:800;text-align:center;margin-bottom:6px;}
-.login-box h1 span{color:var(--gold);}
-.login-box .badge{display:block;text-align:center;font-size:11px;color:var(--success);font-weight:700;margin-bottom:16px;}
-.login-box h2{font-size:15px;text-align:center;margin-bottom:18px;color:var(--muted);}
-.form-group{margin-bottom:12px;}
-.form-group label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;}
-.form-group input{width:100%;padding:10px 12px;border:2px solid var(--border);border-radius:8px;font-size:13px;background:var(--bg);color:var(--text);font-family:inherit;}
-.form-group input:focus{border-color:var(--primary);outline:none;}
-.login-btn{width:100%;padding:12px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;}
-.login-btn:hover{background:var(--secondary);}
-.login-error{background:#fee2e2;color:#dc2626;padding:9px;border-radius:8px;font-size:12px;font-weight:600;margin-bottom:10px;display:none;}
-.login-error.show{display:block;}
-.admin-wrapper{display:none;min-height:100vh;}
-.admin-wrapper.active{display:flex;}
-.admin-sidebar{width:250px;background:var(--primary);color:#fff;padding:18px 0;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0;}
-.admin-logo{padding:0 18px 14px;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:12px;font-size:19px;font-weight:800;}
-.admin-logo span{color:var(--gold);}
-.admin-menu{list-style:none;padding:0 8px;}
-.admin-menu li{margin-bottom:2px;}
-.admin-menu a{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;color:rgba(255,255,255,.8);text-decoration:none;font-size:12.5px;font-weight:500;cursor:pointer;transition:.2s;}
-.admin-menu a:hover{background:rgba(255,255,255,.1);color:#fff;}
-.admin-menu a.active{background:rgba(255,215,0,.2);color:var(--gold);}
-.admin-footer{padding:12px 8px;border-top:1px solid rgba(255,255,255,.15);margin-top:12px;}
-.admin-footer a{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:8px;color:rgba(255,255,255,.7);text-decoration:none;font-size:12.5px;cursor:pointer;}
-.admin-footer a:hover{background:rgba(255,255,255,.1);color:#fff;}
-.admin-content{flex:1;padding:20px 26px;overflow-y:auto;}
-.admin-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--border);margin-bottom:18px;flex-wrap:wrap;gap:10px;}
-.admin-top h2{font-size:18px;font-weight:700;}
-.admin-top h2 span{color:var(--primary);}
-.admin-actions{display:flex;gap:7px;flex-wrap:wrap;}
-.admin-actions a,.admin-actions button{padding:7px 12px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px;}
-.btn-home{background:var(--success);color:#fff;}
-.btn-logout{background:var(--danger);color:#fff;}
-.admin-section{display:none;}
-.admin-section.active{display:block;}
-.admin-card{background:var(--card);border-radius:12px;border:1px solid var(--border);box-shadow:0 2px 10px rgba(0,0,0,.08);padding:18px;margin-bottom:14px;}
-.admin-card h3{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--primary);}
-.admin-card p.hint{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;}
-.link-row{display:flex;gap:6px;align-items:center;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:8px;flex-wrap:wrap;}
-.link-row input,.link-row select{flex:1;min-width:120px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--text);font-family:inherit;}
-.link-row input:focus,.link-row select:focus{border-color:var(--primary);outline:none;}
-.link-row .lbl{width:150px;}
-.link-row .url{flex:2;}
-.link-row button{padding:6px 10px;border:none;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;}
-.btn-del{background:var(--danger);color:#fff;}
-.btn-add-row{padding:8px 14px;background:var(--success);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;margin-top:6px;}
-.btn-save{padding:9px 18px;background:var(--success);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;margin-top:10px;}
-.setting-row{display:grid;grid-template-columns:180px 1fr;gap:10px;align-items:center;margin-bottom:9px;}
-.setting-row label{font-size:12.5px;font-weight:600;}
-.setting-row input,.setting-row textarea{width:100%;padding:8px 11px;border:2px solid var(--border);border-radius:8px;font-size:12.5px;background:var(--bg);color:var(--text);font-family:inherit;}
-.setting-row input:focus,.setting-row textarea:focus{border-color:var(--primary);outline:none;}
-.setting-row textarea{min-height:70px;resize:vertical;}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 20px;border-radius:10px;color:#fff;font-size:12.5px;font-weight:600;z-index:99999;box-shadow:0 4px 20px rgba(0,0,0,.3);}
-.toast.success{background:var(--success);}
-.toast.error{background:var(--danger);}
-.toast.info{background:var(--secondary);}
-@media(max-width:768px){
-  .admin-sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:999;transition:.3s;}
-  .admin-sidebar.open{transform:translateX(0);}
-  .admin-content{padding:14px;}
-  .setting-row{grid-template-columns:1fr;}
-  .link-row .lbl{width:100%;}
+:root {
+  --bg:#eef5ff; --card:#ffffff; --text:#172033; --muted:#6c757d;
+  --primary:#123c9b; --secondary:#1976d2; --gold:#ffd700;
+  --border:#dce5f0; --success:#16a34a; --danger:#d62839; --warn:#f59e0b;
+  --sidebar-bg:#123c9b; --input-bg:#eef5ff;
+}
+.dark-mode {
+  --bg:#0a0e1a; --card:#141428; --text:#e8e8e8; --muted:#a0a0b8;
+  --primary:#2a5ac8; --secondary:#1976d2; --gold:#ffd700;
+  --border:#2a2a4a; --success:#22c55e; --danger:#ef4444; --warn:#f59e0b;
+  --sidebar-bg:#0d1b3e; --input-bg:#1a1a2e;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; transition:background .3s,color .3s; }
+
+/* LOGIN */
+.login-screen { position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:20px; z-index:9999; }
+.login-box { background:var(--card); border-radius:16px; padding:34px 28px; max-width:400px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.2); border:1px solid var(--border); }
+.login-box h1 { font-size:22px; font-weight:800; text-align:center; margin-bottom:6px; }
+.login-box h1 span { color:var(--gold); }
+.login-box .badge { display:block; text-align:center; font-size:11px; color:var(--success); font-weight:700; margin-bottom:16px; }
+.login-box h2 { font-size:15px; text-align:center; margin-bottom:18px; color:var(--muted); }
+.form-group { margin-bottom:12px; }
+.form-group label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px; }
+.form-group input, .form-group select { width:100%; padding:10px 12px; border:2px solid var(--border); border-radius:8px; font-size:13px; background:var(--input-bg); color:var(--text); font-family:inherit; }
+.form-group input:focus, .form-group select:focus { border-color:var(--primary); outline:none; }
+.login-btn { width:100%; padding:12px; background:var(--primary); color:#fff; border:none; border-radius:8px; font-size:14px; font-weight:700; cursor:pointer; margin-top:6px; }
+.login-btn:hover { background:var(--secondary); }
+.login-error { background:#fee2e2; color:#dc2626; padding:9px; border-radius:8px; font-size:12px; font-weight:600; margin-bottom:10px; display:none; }
+.login-error.show { display:block; }
+
+/* LAYOUT */
+.admin-wrapper { display:none; min-height:100vh; }
+.admin-wrapper.active { display:flex; }
+.admin-sidebar { width:260px; background:var(--sidebar-bg); color:#fff; padding:18px 0; position:sticky; top:0; height:100vh; overflow-y:auto; flex-shrink:0; z-index:100; transition:transform .3s; }
+.admin-logo { padding:0 18px 14px; border-bottom:1px solid rgba(255,255,255,.15); margin-bottom:12px; font-size:19px; font-weight:800; display:flex; align-items:center; gap:6px; }
+.admin-logo span { color:var(--gold); }
+.admin-logo img { width:28px; height:28px; border-radius:6px; object-fit:cover; }
+.admin-menu { list-style:none; padding:0 8px; }
+.admin-menu li { margin-bottom:3px; }
+.admin-menu a { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px; color:rgba(255,255,255,.82); text-decoration:none; font-size:12.5px; font-weight:500; cursor:pointer; transition:.2s; }
+.admin-menu a:hover { background:rgba(255,255,255,.12); color:#fff; }
+.admin-menu a.active { background:rgba(255,215,0,.22); color:var(--gold); font-weight:700; }
+.admin-footer { padding:12px 8px; border-top:1px solid rgba(255,255,255,.15); margin-top:12px; }
+.admin-footer a { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:8px; color:rgba(255,255,255,.75); text-decoration:none; font-size:12.5px; cursor:pointer; }
+.admin-footer a:hover { background:rgba(255,255,255,.1); color:#fff; }
+
+.admin-content { flex:1; padding:20px 26px; overflow-y:auto; max-width:100%; }
+.admin-top { display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:18px; flex-wrap:wrap; gap:10px; }
+.admin-top h2 { font-size:18px; font-weight:700; }
+.admin-top h2 span { color:var(--primary); }
+.admin-actions { display:flex; gap:7px; flex-wrap:wrap; align-items:center; }
+.admin-actions a, .admin-actions button { padding:7px 12px; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:5px; transition:.2s; }
+.btn-home { background:var(--success); color:#fff; }
+.btn-logout { background:var(--danger); color:#fff; }
+.btn-dark { background:#374151; color:#fff; }
+.btn-preview { background:var(--secondary); color:#fff; }
+.btn-backup { background:#6d28d9; color:#fff; }
+.menu-toggle-btn { display:none; background:var(--primary); color:#fff; border:none; padding:7px 11px; border-radius:8px; font-size:14px; cursor:pointer; }
+
+/* SECTIONS & CARDS */
+.admin-section { display:none; }
+.admin-section.active { display:block; animation:fadeIn .25s ease; }
+@keyframes fadeIn { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+.admin-card { background:var(--card); border-radius:12px; border:1px solid var(--border); box-shadow:0 2px 10px rgba(0,0,0,.06); padding:18px; margin-bottom:14px; }
+.admin-card h3 { font-size:15px; font-weight:700; margin-bottom:10px; color:var(--primary); display:flex; align-items:center; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+.admin-card p.hint { font-size:12px; color:var(--muted); line-height:1.5; margin-bottom:12px; }
+
+/* STATS */
+.stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-bottom:16px; }
+.stat-box { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; }
+.stat-box .num { font-size:22px; font-weight:800; color:var(--primary); }
+.stat-box .lbl { font-size:11px; color:var(--muted); font-weight:600; margin-top:2px; }
+
+/* LINK ROWS (DRAG & DROP) */
+.link-row { display:flex; gap:6px; align-items:center; background:var(--input-bg); border:1px solid var(--border); border-radius:8px; padding:8px; margin-bottom:8px; flex-wrap:wrap; transition:.2s; }
+.link-row.dragging { opacity:.4; border:2px dashed var(--primary); }
+.link-row .drag-handle { cursor:grab; color:var(--muted); padding:4px 6px; font-size:14px; user-select:none; }
+.link-row input, .link-row select { flex:1; min-width:110px; padding:7px 10px; border:1px solid var(--border); border-radius:6px; font-size:12px; background:var(--card); color:var(--text); font-family:inherit; }
+.link-row input:focus, .link-row select:focus { border-color:var(--primary); outline:none; }
+.link-row .lbl { flex:1.2; min-width:130px; }
+.link-row .url { flex:2; min-width:160px; }
+.link-row button { padding:6px 10px; border:none; border-radius:6px; font-size:11px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+.btn-del { background:var(--danger); color:#fff; }
+.btn-add-row { padding:8px 14px; background:var(--success); color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; margin-top:6px; margin-right:6px; }
+.btn-save { padding:9px 18px; background:var(--success); color:#fff; border:none; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; margin-top:10px; margin-right:6px; }
+.btn-preview-sec { padding:9px 16px; background:var(--secondary); color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; margin-top:10px; }
+.btn-import { padding:9px 16px; background:#7c3aed; color:#fff; border:none; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; margin-top:10px; }
+
+/* SETTING ROWS */
+.setting-row { display:grid; grid-template-columns:180px 1fr; gap:10px; align-items:center; margin-bottom:10px; }
+.setting-row label { font-size:12.5px; font-weight:600; }
+.setting-row input, .setting-row textarea, .setting-row select { width:100%; padding:8px 11px; border:2px solid var(--border); border-radius:8px; font-size:12.5px; background:var(--input-bg); color:var(--text); font-family:inherit; }
+.setting-row input:focus, .setting-row textarea:focus { border-color:var(--primary); outline:none; }
+.setting-row textarea { min-height:70px; resize:vertical; }
+
+/* PAGES / STATUS BADGES */
+.page-table { display:flex; flex-direction:column; gap:8px; }
+.page-item { display:flex; align-items:center; gap:10px; background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; flex-wrap:wrap; }
+.page-item .p-name { font-weight:700; font-size:13px; flex:1; min-width:140px; }
+.page-item .p-url { font-size:11.5px; color:var(--muted); font-family:monospace; }
+.badge { padding:3px 9px; border-radius:20px; font-size:10px; font-weight:700; display:inline-flex; align-items:center; gap:4px; }
+.badge.public { background:rgba(22,163,74,.15); color:var(--success); }
+.badge.private { background:rgba(214,40,57,.15); color:var(--danger); }
+.badge.soon { background:rgba(245,158,11,.15); color:var(--warn); }
+.p-status-sel { padding:6px 8px; border-radius:6px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:11.5px; font-weight:600; }
+
+/* SEO PREVIEW */
+.seo-box { background:var(--input-bg); border:1px solid var(--border); border-radius:10px; padding:12px 14px; margin-top:10px; }
+.seo-box .s-url { font-size:12px; color:#1a0dab; }
+.seo-box .s-title { font-size:17px; color:#1a0dab; font-weight:600; margin:2px 0; }
+.seo-box .s-desc { font-size:12.5px; color:var(--muted); line-height:1.4; }
+
+/* ACTIVITY LOG */
+.log-item { padding:8px 10px; border-bottom:1px solid var(--border); font-size:12px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.log-item:last-child { border-bottom:none; }
+.log-time { color:var(--muted); font-size:11px; }
+
+/* MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:10000; backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:16px; }
+.modal-overlay.active { display:flex; }
+.modal-box { background:var(--card); color:var(--text); border-radius:14px; max-width:850px; width:100%; max-height:88vh; overflow-y:auto; padding:20px 24px; border:1px solid var(--border); box-shadow:0 20px 60px rgba(0,0,0,.4); }
+.modal-header { display:flex; justify-content:space-between; align-items:center; padding-bottom:10px; margin-bottom:14px; border-bottom:2px solid var(--border); }
+.modal-header h3 { font-size:17px; color:var(--primary); }
+.modal-close { background:var(--input-bg); border:1px solid var(--border); width:32px; height:32px; border-radius:50%; cursor:pointer; font-size:16px; color:var(--text); }
+
+/* PREVIEW FRAME */
+.preview-frame { width:100%; height:420px; border:2px solid var(--border); border-radius:10px; background:#fff; }
+
+/* TOAST */
+.toast { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); padding:11px 20px; border-radius:10px; color:#fff; font-size:12.5px; font-weight:600; z-index:99999; box-shadow:0 4px 20px rgba(0,0,0,.35); max-width:90%; text-align:center; }
+.toast.success { background:var(--success); }
+.toast.error { background:var(--danger); }
+.toast.info { background:var(--secondary); }
+
+/* SEARCH BAR */
+.search-input-wrap { position:relative; margin-bottom:12px; }
+.search-input-wrap input { width:100%; padding:9px 12px 9px 36px; border:2px solid var(--border); border-radius:8px; background:var(--input-bg); color:var(--text); font-size:12.5px; }
+.search-input-wrap i { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:12px; }
+
+/* ROLE TABS */
+.role-tabs { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+.role-tab { padding:6px 14px; border-radius:20px; border:1px solid var(--border); background:var(--input-bg); color:var(--text); font-size:11.5px; font-weight:700; cursor:pointer; }
+.role-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+@media(max-width:850px) {
+  .admin-sidebar { position:fixed; left:0; top:0; bottom:0; transform:translateX(-100%); }
+  .admin-sidebar.open { transform:translateX(0); }
+  .menu-toggle-btn { display:inline-flex; }
+  .admin-content { padding:14px; }
+  .setting-row { grid-template-columns:1fr; gap:4px; }
 }
 </style>
 </head>
 <body>
 
+<!-- LOGIN SCREEN -->
 <div class="login-screen" id="loginScreen">
   <div class="login-box">
     <h1>🚀 <span>Dream</span>Josh</h1>
@@ -86,139 +174,317 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
     <h2>Login to Continue</h2>
     <div class="login-error" id="loginError">❌ Invalid credentials</div>
     <form onsubmit="handleLogin(event)">
-      <div class="form-group"><label>👤 Username</label><input type="text" id="loginUsername" placeholder="Enter username" autocomplete="username"></div>
-      <div class="form-group"><label>🔒 Password</label><input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password"></div>
+      <div class="form-group">
+        <label>👤 Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>🔒 Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password">
+      </div>
+      <div class="form-group">
+        <label>🎭 Login As (Role)</label>
+        <select id="loginRole">
+          <option value="admin">👑 Super Admin (Full Access)</option>
+          <option value="editor">✏️ Editor (Content Only)</option>
+        </select>
+      </div>
       <button type="submit" class="login-btn" id="loginBtn">🔐 Login</button>
     </form>
-    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">Default: <b>Admin</b> / <b>Admin@123</b></p>
+    <p style="text-align:center;font-size:11px;color:var(--muted);margin-top:12px;">
+      Default Admin: <b>Admin</b> / <b>Admin@123</b><br>
+      Default Editor: <b>Editor</b> / <b>Editor@123</b>
+    </p>
   </div>
 </div>
 
+<!-- ADMIN WRAPPER -->
 <div class="admin-wrapper" id="adminWrapper">
   <aside class="admin-sidebar" id="adminSidebar">
-    <div class="admin-logo">🚀 <span>Dream</span>Josh</div>
+    <div class="admin-logo" id="sidebarLogo">
+      🚀 <span>Dream</span>Josh
+    </div>
     <ul class="admin-menu">
       <li><a data-page="dashboard" onclick="showPage('dashboard')">📊 Dashboard</a></li>
       <li><a data-page="nav" onclick="showPage('nav')">🧭 Navigation Links</a></li>
       <li><a data-page="pages" onclick="showPage('pages')">📄 Pages (URL-based)</a></li>
+      <li><a data-page="sitePages" onclick="showPage('sitePages')">🌐 All Website Pages (Auto)</a></li>
       <li><a data-page="updates" onclick="showPage('updates')">📢 Latest Updates</a></li>
       <li><a data-page="forms" onclick="showPage('forms')">📋 Important Forms</a></li>
       <li><a data-page="social" onclick="showPage('social')">📱 Follow Us (Social)</a></li>
       <li><a data-page="contact" onclick="showPage('contact')">📞 Contact Us</a></li>
       <li><a data-page="policy" onclick="showPage('policy')">📜 Policies</a></li>
+      <li><a data-page="seo" onclick="showPage('seo')">🔍 SEO Settings</a></li>
+      <li><a data-page="branding" onclick="showPage('branding')">🖼️ Logo & Banner</a></li>
+      <li><a data-page="roles" onclick="showPage('roles')">🔐 Roles & Access</a></li>
+      <li><a data-page="logs" onclick="showPage('logs')">📜 Activity Log</a></li>
       <li><a data-page="settings" onclick="showPage('settings')">⚙️ Settings</a></li>
     </ul>
     <div class="admin-footer">
-      <a href="./index.html">🏠 Back to Home</a>
+      <a href="./index.html" target="_blank">🏠 Open Home Page</a>
       <a onclick="handleLogout()">🚪 Logout</a>
     </div>
   </aside>
+
   <main class="admin-content">
     <div class="admin-top">
-      <h2 id="pageTitle">📊 <span>Dashboard</span></h2>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button class="menu-toggle-btn" onclick="document.getElementById('adminSidebar').classList.toggle('open')"><i class="fas fa-bars"></i></button>
+        <h2 id="pageTitle">📊 <span>Dashboard</span></h2>
+      </div>
       <div class="admin-actions">
-        <a href="./index.html" class="btn-home">🏠 Back to Home</a>
-        <button class="btn-logout" onclick="handleLogout()">🚪 Logout</button>
+        <button class="btn-preview" onclick="openLivePreview('index.html')"><i class="fas fa-eye"></i> Live Preview</button>
+        <button class="btn-backup" onclick="exportAllData()"><i class="fas fa-download"></i> Backup JSON</button>
+        <button class="btn-import" onclick="document.getElementById('importFileInput').click()"><i class="fas fa-upload"></i> Import JSON</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importAllData(event)">
+        <button class="btn-dark" onclick="toggleAdminDarkMode()"><i class="fas fa-moon"></i> Dark</button>
+        <a href="./index.html" class="btn-home" target="_blank"><i class="fas fa-home"></i> Home</a>
+        <button class="btn-logout" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
       </div>
     </div>
 
+    <!-- 1. DASHBOARD -->
     <section id="page-dashboard" class="admin-section active">
+      <div class="stats-grid">
+        <div class="stat-box"><div class="num" id="stNav">0</div><div class="lbl">Nav Links</div></div>
+        <div class="stat-box"><div class="num" id="stPages">0</div><div class="lbl">Other Pages</div></div>
+        <div class="stat-box"><div class="num" id="stSitePages">0</div><div class="lbl">Website Pages</div></div>
+        <div class="stat-box"><div class="num" id="stUpdates">0</div><div class="lbl">Updates</div></div>
+        <div class="stat-box"><div class="num" id="stForms">0</div><div class="lbl">Forms</div></div>
+        <div class="stat-box"><div class="num" id="stSocial">0</div><div class="lbl">Social Links</div></div>
+      </div>
       <div class="admin-card">
-        <h3>📊 Dashboard</h3>
-        <p class="hint">Dream Josh Admin Panel में आपका स्वागत है। यहाँ से navigation, pages, updates, forms, social, contact, policies सब कुछ मैनेज करें। सब कुछ Firestore में save होता है और Home page पर अपने आप दिखता है।</p>
+        <h3>📊 Welcome to Dream Josh Admin</h3>
+        <p class="hint">Yahan se aap Home page ke Navigation, Pages, Updates, Forms, Social, Contact, Policies, SEO, Logo/Banner, Roles aur Activity Log sab manage kar sakte hain. Koi bhi change save karne par Home page par turant update ho jata hai.</p>
       </div>
     </section>
 
+    <!-- 2. NAVIGATION LINKS -->
     <section id="page-nav" class="admin-section">
       <div class="admin-card">
-        <h3>🧭 Navigation Links (Home Header)</h3>
-        <p class="hint">होमपेज के हेडर में दिखने वाले नेविगेशन लिंक। <b>Label</b> और <b>URL</b> दोनों भरें (e.g. <code>jobs.html</code> या <code>https://example.com/page</code>)।</p>
+        <h3>
+          <span>🧭 Navigation Links (Home Header)</span>
+          <span>
+            <button class="btn-preview-sec" onclick="openLivePreview('index.html')"><i class="fas fa-eye"></i> Preview</button>
+          </span>
+        </h3>
+        <p class="hint">Home header ke nav links. Drag handle (⋮⋮) se order change karein. Status bhi choose kar sakte hain.</p>
         <div id="navLinksEditor"></div>
         <button class="btn-add-row" onclick="addNavLinkRow()">➕ Add Navigation Link</button>
         <button class="btn-save" onclick="saveNavLinks()">💾 Save Navigation Links</button>
       </div>
     </section>
 
+    <!-- 3. PAGES (URL-based / OTHER PAGES) -->
     <section id="page-pages" class="admin-section">
       <div class="admin-card">
-        <h3>📄 Pages — URL-based (Home "Other Pages" box में दिखेंगे)</h3>
-        <p class="hint">नया page add करें — <b>Label</b> और <b>URL</b> दोनों भरें। Home page के "Other Pages" box में अपने आप दिखेगा और click पर काम करेगा।</p>
+        <h3>
+          <span>📄 Pages (URL-based) — Home "Other Pages"</span>
+          <span>
+            <button class="btn-preview-sec" onclick="openLivePreview('index.html')"><i class="fas fa-eye"></i> Preview</button>
+          </span>
+        </h3>
+        <p class="hint">Naya page add karein — Label + URL. Ismein <b>Public / Private / Coming Soon</b> status bhi set kar sakte hain. Home "Other Pages" box mein saare pages dikhenge.</p>
+        <div class="search-input-wrap">
+          <i class="fas fa-search"></i>
+          <input type="text" id="pagesSearch" placeholder="Search pages..." oninput="renderPagesEditor()">
+        </div>
         <div id="pagesEditor"></div>
         <button class="btn-add-row" onclick="addPageRow()">➕ Add New Page</button>
         <button class="btn-save" onclick="savePages()">💾 Save Pages</button>
       </div>
     </section>
 
+    <!-- 4. ALL WEBSITE PAGES (AUTO-DETECTED) -->
+    <section id="page-sitePages" class="admin-section">
+      <div class="admin-card">
+        <h3>🌐 All Website Pages (Auto-Detected + Status)</h3>
+        <p class="hint">Website par jitne bhi <code>.html</code> pages hain, wo yahan automatically list hote hain. Aap kisi bhi page ko <b>Public / Private / Coming Soon</b> set kar sakte hain. Private page Home par hide ho jayega.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input type="text" id="newSitePageName" placeholder="Page file name (e.g. newpage.html)" style="flex:1;padding:8px 12px;border:2px solid var(--border);border-radius:8px;background:var(--input-bg);color:var(--text);">
+          <button class="btn-add-row" onclick="registerNewSitePage()" style="margin:0;">➕ Register Page</button>
+          <button class="btn-save" onclick="saveSitePagesStatus()" style="margin:0;">💾 Save Status</button>
+        </div>
+        <div id="sitePagesList" class="page-table"></div>
+      </div>
+    </section>
+
+    <!-- 5. LATEST UPDATES -->
     <section id="page-updates" class="admin-section">
       <div class="admin-card">
-        <h3>📢 Latest Updates (Home Sidebar)</h3>
-        <p class="hint">"Latest Updates" box में दिखने वाले अपडेट। Text + optional URL (click पर खुलेगा)।</p>
+        <h3>
+          <span>📢 Latest Updates</span>
+          <span><button class="btn-preview-sec" onclick="openLivePreview('index.html')"><i class="fas fa-eye"></i> Preview</button></span>
+        </h3>
         <div id="updatesEditor"></div>
         <button class="btn-add-row" onclick="addUpdateRow()">➕ Add Update</button>
         <button class="btn-save" onclick="saveUpdates()">💾 Save Updates</button>
       </div>
     </section>
 
+    <!-- 6. IMPORTANT FORMS -->
     <section id="page-forms" class="admin-section">
       <div class="admin-card">
-        <h3>📋 Important Forms (Home Sidebar)</h3>
-        <p class="hint">"Important Forms" box में दिखने वाले links। Label और URL दोनों भरें।</p>
+        <h3>
+          <span>📋 Important Forms</span>
+          <span><button class="btn-preview-sec" onclick="openLivePreview('index.html')"><i class="fas fa-eye"></i> Preview</button></span>
+        </h3>
         <div id="formsEditor"></div>
         <button class="btn-add-row" onclick="addFormRow()">➕ Add Form Link</button>
         <button class="btn-save" onclick="saveForms()">💾 Save Forms</button>
       </div>
     </section>
 
+    <!-- 7. FOLLOW US (SOCIAL) -->
     <section id="page-social" class="admin-section">
       <div class="admin-card">
-        <h3>📱 Follow Us — Social Links</h3>
-        <p class="hint">Home page के "Follow Us" section में दिखने वाले social links। हर एक के लिए: <b>Name</b>, <b>Subtitle</b>, <b>Icon</b>, और <b>URL</b> दें।</p>
+        <h3>
+          <span>📱 Follow Us (Social Links)</span>
+          <span><button class="btn-preview-sec" onclick="openLivePreview('index.html')"><i class="fas fa-eye"></i> Preview</button></span>
+        </h3>
         <div id="socialEditor"></div>
         <button class="btn-add-row" onclick="addSocialRow()">➕ Add Social Link</button>
         <button class="btn-save" onclick="saveSocial()">💾 Save Social Links</button>
       </div>
     </section>
 
+    <!-- 8. CONTACT US -->
     <section id="page-contact" class="admin-section">
       <div class="admin-card">
-        <h3>📞 Contact Us — Details</h3>
-        <p class="hint">Home page के "Contact Us" section में दिखने वाला data।</p>
+        <h3>
+          <span>📞 Contact Us Details</span>
+          <span><button class="btn-preview-sec" onclick="openLivePreview('index.html')"><i class="fas fa-eye"></i> Preview</button></span>
+        </h3>
         <div class="setting-row"><label>📞 Phone</label><input type="tel" id="ctPhone" placeholder="+91 99999 99999"></div>
         <div class="setting-row"><label>📧 Email</label><input type="email" id="ctEmail" placeholder="info@dreamjosh.com"></div>
         <div class="setting-row"><label>💬 WhatsApp</label><input type="tel" id="ctWhatsapp" placeholder="919999999999"></div>
         <div class="setting-row"><label>📍 Address</label><input type="text" id="ctAddress" placeholder="Jaipur, Rajasthan"></div>
-        <div class="setting-row"><label>🔗 WhatsApp URL (optional)</label><input type="url" id="ctWhatsappUrl" placeholder="https://wa.me/919999999999"></div>
+        <div class="setting-row"><label>🔗 WhatsApp URL</label><input type="url" id="ctWhatsappUrl" placeholder="https://wa.me/919999999999"></div>
         <button class="btn-save" onclick="saveContact()">💾 Save Contact</button>
       </div>
     </section>
 
+    <!-- 9. POLICIES -->
     <section id="page-policy" class="admin-section">
       <div class="admin-card">
         <h3>📜 Policies</h3>
-        <p class="hint">Privacy Policy, Terms of Service, Disclaimer — Home footer modal में दिखेंगे।</p>
-        <div class="setting-row"><label>Privacy Policy</label><textarea id="polPrivacy" rows="5"></textarea></div>
-        <div class="setting-row"><label>Terms of Service</label><textarea id="polTerms" rows="5"></textarea></div>
-        <div class="setting-row"><label>Disclaimer</label><textarea id="polDisclaimer" rows="5"></textarea></div>
+        <div class="setting-row"><label>Privacy Policy</label><textarea id="polPrivacy" rows="4"></textarea></div>
+        <div class="setting-row"><label>Terms of Service</label><textarea id="polTerms" rows="4"></textarea></div>
+        <div class="setting-row"><label>Disclaimer</label><textarea id="polDisclaimer" rows="4"></textarea></div>
         <div class="setting-row"><label>Made in Text</label><input type="text" id="polMadeIn" placeholder="Made with ❤️ in India"></div>
         <button class="btn-save" onclick="savePolicy()">💾 Save Policies</button>
       </div>
     </section>
 
+    <!-- 10. SEO SETTINGS -->
+    <section id="page-seo" class="admin-section">
+      <div class="admin-card">
+        <h3>🔍 SEO Settings (Per Page)</h3>
+        <div class="setting-row"><label>Select Page</label>
+          <select id="seoPageSelect" onchange="loadSeoFormForPage()">
+            <option value="index">🏠 Home (index.html)</option>
+            <option value="jobs">💼 Jobs (jobs.html)</option>
+            <option value="career">🎯 Career (career.html)</option>
+            <option value="services">🛠️ Services (services.html)</option>
+            <option value="blog">📝 Blog (blog.html)</option>
+            <option value="rsr">📜 RSR (rsr.html)</option>
+            <option value="tools">🧰 Tools (tools.html)</option>
+            <option value="more">📚 More (more.html)</option>
+          </select>
+        </div>
+        <div class="setting-row"><label>Page Title</label><input type="text" id="seoTitle" maxlength="120"></div>
+        <div class="setting-row"><label>Meta Description</label><textarea id="seoDesc" rows="3" maxlength="320"></textarea></div>
+        <div class="setting-row"><label>Meta Keywords</label><input type="text" id="seoKeywords"></div>
+        <div class="setting-row"><label>Canonical URL</label><input type="url" id="seoCanonical"></div>
+        <button class="btn-save" onclick="saveSeoForCurrentPage()">💾 Save SEO</button>
+        <button class="btn-add-row" onclick="fillSeoDefaultsForCurrent()">✨ Fill Defaults</button>
+        <div class="seo-box">
+          <div class="s-url" id="seoPrevUrl">https://dreamjosh.com/</div>
+          <div class="s-title" id="seoPrevTitle">Page Title Preview</div>
+          <div class="s-desc" id="seoPrevDesc">Page description preview...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. BRANDING (LOGO / BANNER UPLOAD) -->
+    <section id="page-branding" class="admin-section">
+      <div class="admin-card">
+        <h3>🖼️ Logo & Banner Upload (Firebase Storage)</h3>
+        <div class="setting-row"><label>Site Logo URL</label><input type="url" id="brandLogoUrl" placeholder="Upload or paste logo URL"></div>
+        <div class="setting-row"><label>Upload Logo</label><input type="file" id="logoFileInput" accept="image/*" onchange="uploadBrandingImage('logo')"></div>
+        <div class="setting-row"><label>Favicon URL</label><input type="url" id="brandFaviconUrl" placeholder="Upload or paste favicon URL"></div>
+        <div class="setting-row"><label>Upload Favicon</label><input type="file" id="faviconFileInput" accept="image/*" onchange="uploadBrandingImage('favicon')"></div>
+        <div class="setting-row"><label>Home Banner URL</label><input type="url" id="brandBannerUrl" placeholder="Upload or paste banner URL"></div>
+        <div class="setting-row"><label>Upload Banner</label><input type="file" id="bannerFileInput" accept="image/*" onchange="uploadBrandingImage('banner')"></div>
+        <button class="btn-save" onclick="saveBranding()">💾 Save Branding</button>
+      </div>
+    </section>
+
+    <!-- 12. ROLES & ACCESS -->
+    <section id="page-roles" class="admin-section">
+      <div class="admin-card">
+        <h3>🔐 Roles & Permissions</h3>
+        <p class="hint"><b>Super Admin</b> sab kuch access kar sakta hai. <b>Editor</b> sirf Content, Pages, Updates, Forms, Social, Contact edit kar sakta hai (SEO, Branding, Roles, Settings, Delete nahi).</p>
+        <div class="role-tabs">
+          <button class="role-tab active" onclick="setRoleTab('admin', this)">👑 Super Admin</button>
+          <button class="role-tab" onclick="setRoleTab('editor', this)">✏️ Editor</button>
+        </div>
+        <div id="rolePermissionsBox"></div>
+        <button class="btn-save" onclick="saveRolePermissions()">💾 Save Permissions</button>
+      </div>
+    </section>
+
+    <!-- 13. ACTIVITY LOG -->
+    <section id="page-logs" class="admin-section">
+      <div class="admin-card">
+        <h3>
+          <span>📜 Activity Log</span>
+          <button class="btn-del" onclick="clearActivityLog()" style="padding:6px 12px;">🗑️ Clear Log</button>
+        </h3>
+        <div id="activityLogList"></div>
+      </div>
+    </section>
+
+    <!-- 14. SETTINGS -->
     <section id="page-settings" class="admin-section">
       <div class="admin-card">
         <h3>⚙️ Settings</h3>
-        <div class="setting-row"><label>Site Name</label><input type="text" id="setSiteName" value="Dream Josh"></div>
-        <div class="setting-row"><label>Tagline</label><input type="text" id="setTagline" value="Career & Study Platform"></div>
-        <div class="setting-row"><label>Description</label><textarea id="setSiteDesc" rows="2">Central & Rajasthan Govt Jobs, Study Notes, Career Guidance.</textarea></div>
+        <div class="setting-row"><label>Site Name</label><input type="text" id="setSiteName"></div>
+        <div class="setting-row"><label>Tagline</label><input type="text" id="setTagline"></div>
+        <div class="setting-row"><label>Description</label><textarea id="setSiteDesc" rows="2"></textarea></div>
         <button class="btn-save" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+      <div class="admin-card">
+        <h3>🔑 Change Admin Credentials</h3>
+        <div class="setting-row"><label>New Admin Username</label><input type="text" id="newAdminUser" placeholder="Admin"></div>
+        <div class="setting-row"><label>New Admin Password</label><input type="password" id="newAdminPass" placeholder="New password"></div>
+        <button class="btn-save" onclick="changeAdminCreds()">💾 Update Credentials</button>
       </div>
     </section>
   </main>
 </div>
 
+<!-- LIVE PREVIEW MODAL -->
+<div class="modal-overlay" id="previewModal" onclick="if(event.target===this) closeModal('previewModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="previewModalTitle">👁️ Live Preview</h3>
+      <button class="modal-close" onclick="closeModal('previewModal')">&times;</button>
+    </div>
+    <iframe id="previewIframe" class="preview-frame" src="about:blank"></iframe>
+    <div style="margin-top:10px;text-align:right;">
+      <button class="btn-save" onclick="reloadPreview()">🔄 Refresh</button>
+      <button class="btn-del" onclick="closeModal('previewModal')" style="margin-left:6px;padding:9px 16px;border-radius:8px;font-size:13px;">Close</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" style="display:none;"></div>
 
 <script>
+// ============================================================
+// FIREBASE CONFIG
+// ============================================================
 const firebaseConfig = {
   apiKey: "AIzaSyBlI0IgzkgvoPaTntxfnU8q5CYRwc4sIHM",
   authDomain: "dreamjosh-7d9ee.firebaseapp.com",
@@ -227,22 +493,251 @@ const firebaseConfig = {
   messagingSenderId: "461367857074",
   appId: "1:461367857074:web:6cb1e1ffafaf60309c5eab"
 };
-let firebaseApp, firebaseDB;
-try { firebaseApp = firebase.initializeApp(firebaseConfig); firebaseDB = firebase.firestore(); } catch(e){ console.error(e); }
+let firebaseApp, firebaseDB, firebaseStorage;
+try {
+  firebaseApp = firebase.initializeApp(firebaseConfig);
+  firebaseDB = firebase.firestore();
+  firebaseStorage = firebase.storage();
+} catch(e){ console.error(e); }
 
 const SITE_DOC = 'siteData';
 const SESSION_KEY = 'dreamjosh_admin_session';
+const ACTIVITY_KEY = 'dreamjosh_activity_log';
+const ROLES_KEY = 'dreamjosh_roles_permissions';
+const SITE_PAGES_KEY = 'dreamjosh_site_pages_status';
+const SEO_KEY = 'dreamjosh_seo_settings';
+const BRAND_KEY = 'dreamjosh_branding';
+
 const DEFAULT_ADMIN = { username: 'Admin', password: 'Admin@123' };
+const DEFAULT_EDITOR = { username: 'Editor', password: 'Editor@123' };
 
-function getCreds(){try{const s=localStorage.getItem('dreamjosh_admin_creds');if(s){const p=JSON.parse(s);if(p.username&&p.password)return p;}}catch(e){}return{...DEFAULT_ADMIN};}
-function isLoggedIn(){try{const s=localStorage.getItem(SESSION_KEY);if(!s)return false;const x=JSON.parse(s);return x.loggedIn&&(Date.now()-x.loginTime<8*60*60*1000);}catch(e){return false;}}
-function handleLogin(e){e.preventDefault();const u=document.getElementById('loginUsername').value.trim();const p=document.getElementById('loginPassword').value;const err=document.getElementById('loginError');if(!u||!p){err.textContent='⚠️ Enter username and password';err.classList.add('show');return;}const c=getCreds();if(u===c.username&&p===c.password){localStorage.setItem(SESSION_KEY,JSON.stringify({loggedIn:true,username:u,loginTime:Date.now()}));err.classList.remove('show');showAdmin();}else{err.textContent='❌ Invalid credentials';err.classList.add('show');}}
-function handleLogout(){if(!confirm('Logout?'))return;localStorage.removeItem(SESSION_KEY);document.getElementById('loginScreen').style.display='flex';document.getElementById('adminWrapper').classList.remove('active');showToast('👋 Logged out','info');}
-function showAdmin(){document.getElementById('loginScreen').style.display='none';document.getElementById('adminWrapper').classList.add('active');showPage('dashboard');}
-function showPage(page){document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));document.getElementById('page-'+page)?.classList.add('active');document.querySelectorAll('.admin-menu a').forEach(a=>a.classList.remove('active'));document.querySelector(`.admin-menu a[data-page="${page}"]`)?.classList.add('active');const t={dashboard:'📊 <span>Dashboard</span>',nav:'🧭 <span>Navigation</span>',pages:'📄 <span>Pages</span>',updates:'📢 <span>Updates</span>',forms:'📋 <span>Forms</span>',social:'📱 <span>Social</span>',contact:'📞 <span>Contact</span>',policy:'📜 <span>Policies</span>',settings:'⚙️ <span>Settings</span>'};document.getElementById('pageTitle').innerHTML=t[page]||'📄 <span>Page</span>';if(page==='nav')renderNavEditor();if(page==='pages')renderPagesEditor();if(page==='updates')renderUpdatesEditor();if(page==='forms')renderFormsEditor();if(page==='social')renderSocialEditor();if(page==='contact')loadContactForm();if(page==='policy')loadPolicyForm();}
+let currentRole = 'admin';
+let lastPreviewUrl = 'index.html';
 
-let siteData = { navLinks: [], pagesLinks: [], latestUpdates: [], importantForms: [], socialLinks: [], contact: {}, policy: {}, settings: {} };
+// ============================================================
+// STATE
+// ============================================================
+let siteData = {
+  navLinks: [], pagesLinks: [], latestUpdates: [], importantForms: [],
+  socialLinks: [], contact: {}, policy: {}, settings: {},
+  seoSettings: {}, branding: {}, sitePagesStatus: {}
+};
+let navLinks = [], pagesLinks = [], updatesLinks = [], formsLinks = [], socialLinks = [];
+let sitePagesStatus = {};
+let branding = {};
+let rolePermissions = { admin: [], editor: [] };
 
+// ============================================================
+// DEFAULTS
+// ============================================================
+const DEFAULT_NAV = [
+  { label: '🏠 Home', url: 'index.html' }, { label: '💼 Jobs', url: 'jobs.html' },
+  { label: '📋 Sarkari Job', url: 'sarkarijob.html' }, { label: '📄 PDF Tools', url: 'pdftools.html' },
+  { label: '🌾 Farmer', url: 'farmer.html' }, { label: '🎯 Career', url: 'career.html' },
+  { label: '🛠️ Services', url: 'services.html' }, { label: '📝 Blog', url: 'blog.html' },
+  { label: '📜 RSR', url: 'rsr.html' }, { label: '🧰 Tools', url: 'tools.html' },
+  { label: '⚙️ More', url: 'more.html' }, { label: '🔐 Admin', url: 'admin.html' }
+];
+const DEFAULT_PAGES = [
+  { label: '💼 Jobs', url: 'jobs.html' }, { label: '📋 Sarkari Job', url: 'sarkarijob.html' },
+  { label: '🎯 Career', url: 'career.html' }, { label: '🛠️ Services', url: 'services.html' },
+  { label: '📝 Blog', url: 'blog.html' }, { label: '📜 RSR', url: 'rsr.html' },
+  { label: '🧰 Tools', url: 'tools.html' }, { label: '📄 PDF Tools', url: 'pdftools.html' },
+  { label: '🌾 Farmer', url: 'farmer.html' }, { label: '⚙️ More', url: 'more.html' }
+];
+const DEFAULT_UPDATES = [
+  { text: '🔴 SSC CGL 2026 Notification जल्दी आ रही है', url: 'jobs.html' },
+  { text: '🟢 RPSC RAS 2026 की तैयारी शुरू करें', url: 'jobs.html' },
+  { text: '🔵 REET 2026 के लिए आवेदन प्रक्रिया शुरू', url: 'sarkarijob.html' },
+  { text: '🟠 Google India में 500+ नई भर्तियाँ', url: 'jobs.html' },
+  { text: '🟣 UPSC 2026 का नोटिफिकेशन जारी', url: 'jobs.html' },
+  { text: '🟡 Railway RRB NTPC की तैयारी करें', url: 'jobs.html' },
+  { text: '🟤 SBI PO 2026 की भर्ती शुरू', url: 'jobs.html' },
+  { text: '⚫ Rajasthan Police Constable भर्ती', url: 'sarkarijob.html' },
+  { text: '⚪ IBPS Clerk 2026 Notification', url: 'jobs.html' },
+  { text: '🔶 State PSC Exams की तैयारी करें', url: 'jobs.html' }
+];
+const DEFAULT_FORMS = [
+  { label: '🪪 Aadhaar Card', url: '#' }, { label: '💳 PAN Card', url: '#' },
+  { label: '🗳️ Voter ID', url: '#' }, { label: '🛂 Passport', url: '#' }
+];
+const DEFAULT_SOCIAL = [
+  { name: 'WhatsApp', subtitle: 'Join Channel', icon: 'whatsapp', url: 'https://wa.me/919999999999' },
+  { name: 'Telegram', subtitle: 'Join Group', icon: 'telegram', url: 'https://t.me/dreamjosh' },
+  { name: 'YouTube', subtitle: 'Subscribe', icon: 'youtube', url: 'https://youtube.com/@dreamjosh' },
+  { name: 'Instagram', subtitle: 'Follow', icon: 'instagram', url: 'https://instagram.com/dreamjosh' }
+];
+const DEFAULT_CONTACT = { phone: '+91 99999 99999', email: 'info@dreamjosh.com', whatsapp: '919999999999', address: 'Jaipur, Rajasthan', whatsappUrl: '' };
+const DEFAULT_POLICY = {
+  privacy: 'Dream Josh aapki privacy ko respect karta hai. Hum aapki personal information ko secure rakhte hain aur kisi third party ko nahi bechte.',
+  terms: 'Dream Josh use karne se pehle in terms ko padhein. Website use karne ka matlab hai ki aap in terms se agree karte hain.',
+  disclaimer: 'Dream Josh ek educational aur career guidance platform hai. Saari job information official website par verify karein.',
+  madeIn: 'Made with ❤️ in India'
+};
+const DEFAULT_SEO = {
+  index: { title: 'Dream Josh – Govt Jobs, Study Notes & Career Guidance', description: 'Dream Josh – Central & Rajasthan Govt Jobs, Study Notes, Career Guidance. 150+ jobs की पूरी जानकारी।', keywords: 'dream josh, govt jobs, rajasthan jobs' },
+  jobs: { title: 'Latest Govt Jobs – Central, Rajasthan & Private | Dream Josh', description: 'Latest Central Govt, Rajasthan Govt और Private jobs की पूरी जानकारी।', keywords: 'latest jobs, govt jobs 2026' },
+  career: { title: 'Career Guide – Career Options & Guidance | Dream Josh', description: 'Career options, career guidance और सही career चुनने के लिए complete guide।', keywords: 'career guide, career options' },
+  services: { title: 'Services – Dream Josh', description: 'Dream Josh की सभी services – job updates, study notes, career guidance।', keywords: 'dream josh services' },
+  blog: { title: 'Blog – Study Tips & Career Articles | Dream Josh', description: 'Study tips, career articles और exam preparation के लिए blog posts।', keywords: 'blog, study tips' },
+  rsr: { title: 'RSR – Rajasthan Exam Updates | Dream Josh', description: 'RSR (Rajasthan) exams, updates और notifications की पूरी जानकारी।', keywords: 'rsr, rajasthan exams' },
+  tools: { title: 'Tools – Free Online Tools | Dream Josh', description: 'Free online tools – age calculator, percentage calculator।', keywords: 'online tools, free tools' },
+  more: { title: 'More – Study Materials & Books | Dream Josh', description: 'Study materials, books और अन्य resources एक जगह।', keywords: 'study materials, books' }
+};
+
+const ALL_PERMS = ['dashboard', 'nav', 'pages', 'sitePages', 'updates', 'forms', 'social', 'contact', 'policy', 'seo', 'branding', 'roles', 'logs', 'settings'];
+const DEFAULT_PERMS = {
+  admin: [...ALL_PERMS],
+  editor: ['dashboard', 'nav', 'pages', 'sitePages', 'updates', 'forms', 'social', 'contact']
+};
+
+// ============================================================
+// HELPER
+// ============================================================
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function showToast(m,t){const el=document.getElementById('toast');el.textContent=m;el.className='toast '+(t||'info');el.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(()=>{el.style.display='none';},2500);}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+
+// ============================================================
+// AUTH (ROLE BASED)
+// ============================================================
+function getCreds(role) {
+  try {
+    const s = localStorage.getItem(role === 'editor' ? 'dreamjosh_editor_creds' : 'dreamjosh_admin_creds');
+    if (s) { const p = JSON.parse(s); if (p && p.username && p.password) return p; }
+  } catch(e){}
+  return role === 'editor' ? { ...DEFAULT_EDITOR } : { ...DEFAULT_ADMIN };
+}
+function isLoggedIn() {
+  try {
+    const s = localStorage.getItem(SESSION_KEY);
+    if (!s) return false;
+    const x = JSON.parse(s);
+    return x.loggedIn && (Date.now() - x.loginTime < 8 * 60 * 60 * 1000);
+  } catch(e){ return false; }
+}
+function handleLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById('loginUsername').value.trim();
+  const p = document.getElementById('loginPassword').value;
+  const role = document.getElementById('loginRole').value;
+  const err = document.getElementById('loginError');
+  if (!u || !p) { err.textContent = '⚠️ Enter username and password'; err.classList.add('show'); return; }
+  const c = getCreds(role);
+  if (u === c.username && p === c.password) {
+    currentRole = role;
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ loggedIn: true, username: u, role, loginTime: Date.now() }));
+    err.classList.remove('show');
+    showAdmin();
+    logActivity(`🔐 Login as ${role} (${u})`);
+  } else {
+    err.textContent = `❌ Invalid ${role} credentials`;
+    err.classList.add('show');
+  }
+}
+function handleLogout() {
+  if (!confirm('Logout?')) return;
+  logActivity(`🚪 Logout (${currentRole})`);
+  localStorage.removeItem(SESSION_KEY);
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('adminWrapper').classList.remove('active');
+  showToast('👋 Logged out', 'info');
+}
+function showAdmin() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('adminWrapper').classList.add('active');
+  applyRolePermissions();
+  showPage('dashboard');
+}
+function applyRolePermissions() {
+  const perms = rolePermissions[currentRole] || DEFAULT_PERMS[currentRole] || [];
+  document.querySelectorAll('.admin-menu a[data-page]').forEach(a => {
+    const p = a.getAttribute('data-page');
+    a.style.display = perms.includes(p) ? 'flex' : 'none';
+  });
+}
+
+// ============================================================
+// ACTIVITY LOG
+// ============================================================
+function loadActivityLog() {
+  try { return JSON.parse(localStorage.getItem(ACTIVITY_KEY) || '[]'); } catch(e){ return []; }
+}
+function logActivity(msg) {
+  const logs = loadActivityLog();
+  logs.unshift({ msg, time: new Date().toISOString(), role: currentRole });
+  const trimmed = logs.slice(0, 200);
+  localStorage.setItem(ACTIVITY_KEY, JSON.stringify(trimmed));
+  if (firebaseDB && navigator.onLine) {
+    firebaseDB.collection('dreamjosh').doc('activityLog').set({ logs: trimmed }).catch(()=>{});
+  }
+  renderActivityLog();
+}
+function renderActivityLog() {
+  const box = document.getElementById('activityLogList');
+  if (!box) return;
+  const logs = loadActivityLog();
+  if (!logs.length) { box.innerHTML = '<p class="hint">No activity yet.</p>'; return; }
+  box.innerHTML = logs.map(l => `
+    <div class="log-item">
+      <span>${escapeHtml(l.msg)}</span>
+      <span class="log-time">${new Date(l.time).toLocaleString()} • ${escapeHtml(l.role || '')}</span>
+    </div>
+  `).join('');
+}
+function clearActivityLog() {
+  if (!confirm('Clear all activity log?')) return;
+  localStorage.removeItem(ACTIVITY_KEY);
+  renderActivityLog();
+  showToast('🗑️ Activity log cleared', 'info');
+}
+
+// ============================================================
+// ROLES & PERMISSIONS
+// ============================================================
+function loadRoles() {
+  try {
+    const s = localStorage.getItem(ROLES_KEY);
+    if (s) rolePermissions = JSON.parse(s);
+    else rolePermissions = JSON.parse(JSON.stringify(DEFAULT_PERMS));
+  } catch(e){ rolePermissions = JSON.parse(JSON.stringify(DEFAULT_PERMS)); }
+  if (!rolePermissions.admin) rolePermissions.admin = [...ALL_PERMS];
+  if (!rolePermissions.editor) rolePermissions.editor = [...DEFAULT_PERMS.editor];
+}
+function saveRolePermissions() {
+  localStorage.setItem(ROLES_KEY, JSON.stringify(rolePermissions));
+  if (firebaseDB) firebaseDB.collection('dreamjosh').doc('rolesPermissions').set(rolePermissions).catch(()=>{});
+  applyRolePermissions();
+  logActivity('💾 Updated role permissions');
+  showToast('✅ Permissions saved!', 'success');
+}
+let currentRoleTab = 'admin';
+function setRoleTab(role, btn) {
+  currentRoleTab = role;
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRolePermissionsBox();
+}
+function renderRolePermissionsBox() {
+  const box = document.getElementById('rolePermissionsBox');
+  if (!box) return;
+  const perms = rolePermissions[currentRoleTab] || [];
+  box.innerHTML = ALL_PERMS.map(p => `
+    <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:12.5px;cursor:pointer;">
+      <input type="checkbox" ${perms.includes(p) ? 'checked' : ''} onchange="togglePerm('${currentRoleTab}','${p}',this.checked)">
+      ${p}
+    </label>
+  `).join('');
+}
+function togglePerm(role, perm, checked) {
+  if (!rolePermissions[role]) rolePermissions[role] = [];
+  if (checked) { if (!rolePermissions[role].includes(perm)) rolePermissions[role].push(perm); }
+  else { rolePermissions[role] = rolePermissions[role].filter(p => p !== perm); }
+}
+
+// ============================================================
+// SITE DATA LOAD / SAVE
+// ============================================================
 async function loadSiteData() {
   try { const c = localStorage.getItem('dreamjosh_siteData'); if (c) siteData = { ...siteData, ...JSON.parse(c) }; } catch(e){}
   if (firebaseDB && navigator.onLine) {
@@ -255,13 +750,16 @@ async function loadSiteData() {
     } catch(e){ console.warn('siteData load failed', e); }
   }
   hydrateEditors();
+  loadSitePagesStatus();
+  loadSeo();
+  loadBranding();
+  renderDashboardStats();
 }
-
-async function saveSiteData(partial) {
+async function saveSiteData(partial, logMsg) {
   Object.assign(siteData, partial);
   siteData.updatedAt = new Date().toISOString();
   try { localStorage.setItem('dreamjosh_siteData', JSON.stringify(siteData)); } catch(e){}
-  if (firebaseDB) {
+  if (firebaseDB && navigator.onLine) {
     try {
       await firebaseDB.collection('dreamjosh').doc(SITE_DOC).set(partial, { merge: true });
       showToast('✅ Saved & published!', 'success');
@@ -272,138 +770,650 @@ async function saveSiteData(partial) {
   } else {
     showToast('⚠️ Offline — local only', 'info');
   }
+  if (logMsg) logActivity(logMsg);
+  renderDashboardStats();
 }
 
-function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
-function showToast(m,t){const el=document.getElementById('toast');el.textContent=m;el.className='toast '+(t||'info');el.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(()=>{el.style.display='none';},2500);}
-
-const DEFAULT_NAV = [
-  {label:'🏠 Home',url:'index.html'},{label:'💼 Jobs',url:'jobs.html'},
-  {label:'📋 Sarkari Job',url:'sarkarijob.html'},{label:'📄 PDF Tools',url:'pdftools.html'},
-  {label:'🌾 Farmer',url:'farmer.html'},{label:'🎯 Career',url:'career.html'},
-  {label:'🛠️ Services',url:'services.html'},{label:'📝 Blog',url:'blog.html'},
-  {label:'📜 RSR',url:'rsr.html'},{label:'🧰 Tools',url:'tools.html'},
-  {label:'⚙️ More',url:'more.html'},{label:'🔐 Admin',url:'admin.html'}
-];
-const DEFAULT_PAGES = [
-  {label:'💼 Jobs',url:'jobs.html'},{label:'📋 Sarkari Job',url:'sarkarijob.html'},
-  {label:'🎯 Career',url:'career.html'},{label:'🛠️ Services',url:'services.html'},
-  {label:'📝 Blog',url:'blog.html'},{label:'📜 RSR',url:'rsr.html'},
-  {label:'🧰 Tools',url:'tools.html'},{label:'📄 PDF Tools',url:'pdftools.html'},
-  {label:'🌾 Farmer',url:'farmer.html'},{label:'⚙️ More',url:'more.html'}
-];
-const DEFAULT_UPDATES = [
-  {text:'🔴 SSC CGL 2026 Notification जल्दी आ रही है',url:'jobs.html'},
-  {text:'🟢 RPSC RAS 2026 की तैयारी शुरू करें',url:'jobs.html'},
-  {text:'🔵 REET 2026 के लिए आवेदन प्रक्रिया शुरू',url:'sarkarijob.html'},
-  {text:'🟠 Google India में 500+ नई भर्तियाँ',url:'jobs.html'},
-  {text:'🟣 UPSC 2026 का नोटिफिकेशन जारी',url:'jobs.html'},
-  {text:'🟡 Railway RRB NTPC की तैयारी करें',url:'jobs.html'},
-  {text:'🟤 SBI PO 2026 की भर्ती शुरू',url:'jobs.html'},
-  {text:'⚫ Rajasthan Police Constable भर्ती',url:'sarkarijob.html'},
-  {text:'⚪ IBPS Clerk 2026 Notification',url:'jobs.html'},
-  {text:'🔶 State PSC Exams की तैयारी करें',url:'jobs.html'}
-];
-const DEFAULT_FORMS = [
-  {label:'🪪 Aadhaar Card',url:'#'},
-  {label:'💳 PAN Card',url:'#'},
-  {label:'🗳️ Voter ID',url:'#'},
-  {label:'🛂 Passport',url:'#'}
-];
-const DEFAULT_SOCIAL = [
-  {name:'WhatsApp',subtitle:'Join Channel',icon:'whatsapp',url:'https://wa.me/919999999999'},
-  {name:'Telegram',subtitle:'Join Group',icon:'telegram',url:'https://t.me/dreamjosh'},
-  {name:'YouTube',subtitle:'Subscribe',icon:'youtube',url:'https://youtube.com/@dreamjosh'},
-  {name:'Instagram',subtitle:'Follow',icon:'instagram',url:'https://instagram.com/dreamjosh'}
-];
-const DEFAULT_CONTACT = { phone:'+91 99999 99999', email:'info@dreamjosh.com', whatsapp:'919999999999', address:'Jaipur, Rajasthan', whatsappUrl:'' };
-const DEFAULT_POLICY = {
-  privacy:'Dream Josh aapki privacy ko respect karta hai. Hum aapki personal information ko secure rakhte hain aur kisi third party ko nahi bechte.',
-  terms:'Dream Josh use karne se pehle in terms ko padhein. Website use karne ka matlab hai ki aap in terms se agree karte hain.',
-  disclaimer:'Dream Josh ek educational aur career guidance platform hai. Saari job information official website par verify karein.',
-  madeIn:'Made with ❤️ in India'
-};
-
-let navLinks=[], pagesLinks=[], updatesLinks=[], formsLinks=[], socialLinks=[];
-
+// ============================================================
+// NORMALIZE
+// ============================================================
 function normalizeLinkList(list){
   return (Array.isArray(list)?list:[])
-    .map(l=>({ label: String((l&&l.label)||'').trim(), url: String((l&&l.url)||'').trim() }))
+    .map(l=>({ label: String((l&&l.label)||'').trim(), url: String((l&&l.url)||'').trim(), status: (l&&l.status)||'public' }))
     .filter(l=>l.label)
-    .map(l=>({ label:l.label, url: l.url || '#' }));
+    .map(l=>({ label:l.label, url: l.url || '#', status: l.status || 'public' }));
 }
 
-function renderNavEditor(){const c=document.getElementById('navLinksEditor');if(!c)return;c.innerHTML=navLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Label" onchange="navLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL (jobs.html या https://...)" onchange="navLinks[${i}].url=this.value"><button class="btn-del" onclick="navLinks.splice(${i},1);renderNavEditor()">🗑️</button></div>`).join('');}
-function addNavLinkRow(){navLinks.push({label:'',url:''});renderNavEditor();}
-function saveNavLinks(){navLinks=normalizeLinkList(navLinks);saveSiteData({navLinks});}
+// ============================================================
+// DRAG & DROP HELPER
+// ============================================================
+function makeDraggableRows(containerId, onReorder) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  let dragging = null;
+  container.querySelectorAll('.link-row').forEach(row => {
+    const handle = row.querySelector('.drag-handle');
+    if (!handle) return;
+    handle.onmousedown = () => { row.draggable = true; };
+    row.ondragstart = (e) => { dragging = row; row.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; };
+    row.ondragend = () => { row.classList.remove('dragging'); row.draggable = false; dragging = null; onReorder(); };
+    row.ondragover = (e) => {
+      e.preventDefault();
+      if (!dragging || dragging === row) return;
+      const rect = row.getBoundingClientRect();
+      const after = (e.clientY - rect.top) > rect.height / 2;
+      if (after) row.parentNode.insertBefore(dragging, row.nextSibling);
+      else row.parentNode.insertBefore(dragging, row);
+    };
+  });
+}
 
-function renderPagesEditor(){const c=document.getElementById('pagesEditor');if(!c)return;c.innerHTML=pagesLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Page Name" onchange="pagesLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL (page.html या https://...)" onchange="pagesLinks[${i}].url=this.value"><button class="btn-del" onclick="pagesLinks.splice(${i},1);renderPagesEditor()">🗑️</button></div>`).join('');}
-function addPageRow(){pagesLinks.push({label:'',url:''});renderPagesEditor();}
-function savePages(){pagesLinks=normalizeLinkList(pagesLinks);saveSiteData({pagesLinks});}
+// ============================================================
+// RENDER EDITORS
+// ============================================================
+function renderNavEditor() {
+  const c = document.getElementById('navLinksEditor');
+  if (!c) return;
+  c.innerHTML = navLinks.map((l, i) => `
+    <div class="link-row" data-idx="${i}">
+      <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+      <input class="lbl" value="${escapeHtml(l.label)}" placeholder="Label" onchange="navLinks[${i}].label=this.value">
+      <input class="url" value="${escapeHtml(l.url)}" placeholder="URL (jobs.html या https://...)" onchange="navLinks[${i}].url=this.value">
+      <select onchange="navLinks[${i}].status=this.value">
+        <option value="public" ${l.status==='public'?'selected':''}>🟢 Public</option>
+        <option value="private" ${l.status==='private'?'selected':''}>🔴 Private</option>
+        <option value="soon" ${l.status==='soon'?'selected':''}>🟡 Soon</option>
+      </select>
+      <button class="btn-del" onclick="navLinks.splice(${i},1);renderNavEditor()">🗑️</button>
+    </div>
+  `).join('');
+  makeDraggableRows('navLinksEditor', () => {
+    navLinks = Array.from(c.querySelectorAll('.link-row')).map(row => ({
+      label: row.querySelector('.lbl').value,
+      url: row.querySelector('.url').value,
+      status: row.querySelector('select').value
+    }));
+    renderNavEditor();
+  });
+}
+function addNavLinkRow() { navLinks.push({ label: '', url: '', status: 'public' }); renderNavEditor(); }
+function saveNavLinks() { navLinks = normalizeLinkList(navLinks); saveSiteData({ navLinks }, '💾 Updated Navigation Links'); }
 
-function renderUpdatesEditor(){const c=document.getElementById('updatesEditor');if(!c)return;c.innerHTML=updatesLinks.map((u,i)=>`<div class="link-row"><input class="lbl" style="flex:2" value="${escapeHtml(u.text)}" placeholder="Update Text" onchange="updatesLinks[${i}].text=this.value"><input class="url" value="${escapeHtml(u.url||'')}" placeholder="URL (optional)" onchange="updatesLinks[${i}].url=this.value"><button class="btn-del" onclick="updatesLinks.splice(${i},1);renderUpdatesEditor()">🗑️</button></div>`).join('');}
-function addUpdateRow(){updatesLinks.push({text:'',url:''});renderUpdatesEditor();}
-function saveUpdates(){updatesLinks=updatesLinks.filter(u=>u.text&&String(u.text).trim());saveSiteData({latestUpdates:updatesLinks});}
+function renderPagesEditor() {
+  const c = document.getElementById('pagesEditor');
+  if (!c) return;
+  const q = (document.getElementById('pagesSearch')?.value || '').toLowerCase().trim();
+  const filtered = pagesLinks.map((l, i) => ({ ...l, _i: i })).filter(l => !q || l.label.toLowerCase().includes(q) || (l.url || '').toLowerCase().includes(q));
+  c.innerHTML = filtered.map(l => `
+    <div class="link-row" data-idx="${l._i}">
+      <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
+      <input class="lbl" value="${escapeHtml(l.label)}" placeholder="Page Name" onchange="pagesLinks[${l._i}].label=this.value">
+      <input class="url" value="${escapeHtml(l.url)}" placeholder="URL (page.html या https://...)" onchange="pagesLinks[${l._i}].url=this.value">
+      <select onchange="pagesLinks[${l._i}].status=this.value">
+        <option value="public" ${l.status==='public'?'selected':''}>🟢 Public</option>
+        <option value="private" ${l.status==='private'?'selected':''}>🔴 Private</option>
+        <option value="soon" ${l.status==='soon'?'selected':''}>🟡 Soon</option>
+      </select>
+      <button class="btn-del" onclick="pagesLinks.splice(${l._i},1);renderPagesEditor()">🗑️</button>
+    </div>
+  `).join('');
+  makeDraggableRows('pagesEditor', () => {
+    pagesLinks = Array.from(c.querySelectorAll('.link-row')).map(row => ({
+      label: row.querySelector('.lbl').value,
+      url: row.querySelector('.url').value,
+      status: row.querySelector('select').value
+    }));
+    renderPagesEditor();
+  });
+}
+function addPageRow() { pagesLinks.push({ label: '', url: '', status: 'public' }); renderPagesEditor(); }
+function savePages() { pagesLinks = normalizeLinkList(pagesLinks); saveSiteData({ pagesLinks }, '💾 Updated Pages (URL-based)'); }
 
-function renderFormsEditor(){const c=document.getElementById('formsEditor');if(!c)return;c.innerHTML=formsLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Form Name" onchange="formsLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL (form.html या https://...)" onchange="formsLinks[${i}].url=this.value"><button class="btn-del" onclick="formsLinks.splice(${i},1);renderFormsEditor()">🗑️</button></div>`).join('');}
-function addFormRow(){formsLinks.push({label:'',url:''});renderFormsEditor();}
-function saveForms(){formsLinks=normalizeLinkList(formsLinks);saveSiteData({importantForms:formsLinks});}
+function renderUpdatesEditor() {
+  const c = document.getElementById('updatesEditor');
+  if (!c) return;
+  c.innerHTML = updatesLinks.map((u, i) => `
+    <div class="link-row" data-idx="${i}">
+      <span class="drag-handle">⋮⋮</span>
+      <input class="lbl" style="flex:2" value="${escapeHtml(u.text)}" placeholder="Update Text" onchange="updatesLinks[${i}].text=this.value">
+      <input class="url" value="${escapeHtml(u.url||'')}" placeholder="URL (optional)" onchange="updatesLinks[${i}].url=this.value">
+      <button class="btn-del" onclick="updatesLinks.splice(${i},1);renderUpdatesEditor()">🗑️</button>
+    </div>
+  `).join('');
+  makeDraggableRows('updatesEditor', () => {
+    updatesLinks = Array.from(c.querySelectorAll('.link-row')).map(row => ({
+      text: row.querySelector('.lbl').value,
+      url: row.querySelector('.url').value
+    }));
+    renderUpdatesEditor();
+  });
+}
+function addUpdateRow() { updatesLinks.push({ text: '', url: '' }); renderUpdatesEditor(); }
+function saveUpdates() { updatesLinks = updatesLinks.filter(u => u.text && String(u.text).trim()); saveSiteData({ latestUpdates: updatesLinks }, '💾 Updated Latest Updates'); }
 
-function renderSocialEditor(){const c=document.getElementById('socialEditor');if(!c)return;const icons=['whatsapp','telegram','youtube','instagram','other'];c.innerHTML=socialLinks.map((s,i)=>`<div class="link-row" style="flex-wrap:wrap;"><input style="flex:1;min-width:100px;" value="${escapeHtml(s.name)}" placeholder="Name" onchange="socialLinks[${i}].name=this.value"><input style="flex:1;min-width:100px;" value="${escapeHtml(s.subtitle||'')}" placeholder="Subtitle" onchange="socialLinks[${i}].subtitle=this.value"><select style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--text);" onchange="socialLinks[${i}].icon=this.value">${icons.map(ic=>`<option value="${ic}" ${s.icon===ic?'selected':''}>${ic}</option>`).join('')}</select><input class="url" style="flex:2;min-width:150px;" value="${escapeHtml(s.url)}" placeholder="URL (https://...)" onchange="socialLinks[${i}].url=this.value"><button class="btn-del" onclick="socialLinks.splice(${i},1);renderSocialEditor()">🗑️</button></div>`).join('');}
-function addSocialRow(){socialLinks.push({name:'',subtitle:'',icon:'other',url:''});renderSocialEditor();}
-function saveSocial(){socialLinks=socialLinks.filter(s=>s.name&&String(s.name).trim());saveSiteData({socialLinks});}
+function renderFormsEditor() {
+  const c = document.getElementById('formsEditor');
+  if (!c) return;
+  c.innerHTML = formsLinks.map((l, i) => `
+    <div class="link-row" data-idx="${i}">
+      <span class="drag-handle">⋮⋮</span>
+      <input class="lbl" value="${escapeHtml(l.label)}" placeholder="Form Name" onchange="formsLinks[${i}].label=this.value">
+      <input class="url" value="${escapeHtml(l.url)}" placeholder="URL" onchange="formsLinks[${i}].url=this.value">
+      <button class="btn-del" onclick="formsLinks.splice(${i},1);renderFormsEditor()">🗑️</button>
+    </div>
+  `).join('');
+  makeDraggableRows('formsEditor', () => {
+    formsLinks = Array.from(c.querySelectorAll('.link-row')).map(row => ({
+      label: row.querySelector('.lbl').value,
+      url: row.querySelector('.url').value
+    }));
+    renderFormsEditor();
+  });
+}
+function addFormRow() { formsLinks.push({ label: '', url: '' }); renderFormsEditor(); }
+function saveForms() { formsLinks = normalizeLinkList(formsLinks); saveSiteData({ importantForms: formsLinks }, '💾 Updated Important Forms'); }
 
-function loadContactForm(){const c=siteData.contact||DEFAULT_CONTACT;document.getElementById('ctPhone').value=c.phone||'';document.getElementById('ctEmail').value=c.email||'';document.getElementById('ctWhatsapp').value=c.whatsapp||'';document.getElementById('ctAddress').value=c.address||'';document.getElementById('ctWhatsappUrl').value=c.whatsappUrl||'';}
-function saveContact(){const contact={phone:document.getElementById('ctPhone').value,email:document.getElementById('ctEmail').value,whatsapp:document.getElementById('ctWhatsapp').value,address:document.getElementById('ctAddress').value,whatsappUrl:document.getElementById('ctWhatsappUrl').value};saveSiteData({contact});}
+function renderSocialEditor() {
+  const c = document.getElementById('socialEditor');
+  if (!c) return;
+  const icons = ['whatsapp', 'telegram', 'youtube', 'instagram', 'other'];
+  c.innerHTML = socialLinks.map((s, i) => `
+    <div class="link-row" data-idx="${i}">
+      <span class="drag-handle">⋮⋮</span>
+      <input style="flex:1" value="${escapeHtml(s.name)}" placeholder="Name" onchange="socialLinks[${i}].name=this.value">
+      <input style="flex:1" value="${escapeHtml(s.subtitle||'')}" placeholder="Subtitle" onchange="socialLinks[${i}].subtitle=this.value">
+      <select onchange="socialLinks[${i}].icon=this.value">
+        ${icons.map(ic => `<option value="${ic}" ${s.icon===ic?'selected':''}>${ic}</option>`).join('')}
+      </select>
+      <input class="url" style="flex:2" value="${escapeHtml(s.url)}" placeholder="URL (https://...)" onchange="socialLinks[${i}].url=this.value">
+      <button class="btn-del" onclick="socialLinks.splice(${i},1);renderSocialEditor()">🗑️</button>
+    </div>
+  `).join('');
+  makeDraggableRows('socialEditor', () => {
+    socialLinks = Array.from(c.querySelectorAll('.link-row')).map(row => ({
+      name: row.querySelectorAll('input')[0].value,
+      subtitle: row.querySelectorAll('input')[1].value,
+      icon: row.querySelector('select').value,
+      url: row.querySelectorAll('input')[2].value
+    }));
+    renderSocialEditor();
+  });
+}
+function addSocialRow() { socialLinks.push({ name: '', subtitle: '', icon: 'other', url: '' }); renderSocialEditor(); }
+function saveSocial() { socialLinks = socialLinks.filter(s => s.name && String(s.name).trim()); saveSiteData({ socialLinks }, '💾 Updated Social Links'); }
 
-function loadPolicyForm(){const p=siteData.policy||DEFAULT_POLICY;document.getElementById('polPrivacy').value=p.privacy||'';document.getElementById('polTerms').value=p.terms||'';document.getElementById('polDisclaimer').value=p.disclaimer||'';document.getElementById('polMadeIn').value=p.madeIn||'';}
-function savePolicy(){const policy={privacy:document.getElementById('polPrivacy').value,terms:document.getElementById('polTerms').value,disclaimer:document.getElementById('polDisclaimer').value,madeIn:document.getElementById('polMadeIn').value};saveSiteData({policy});}
+function loadContactForm() {
+  const c = siteData.contact || DEFAULT_CONTACT;
+  document.getElementById('ctPhone').value = c.phone || '';
+  document.getElementById('ctEmail').value = c.email || '';
+  document.getElementById('ctWhatsapp').value = c.whatsapp || '';
+  document.getElementById('ctAddress').value = c.address || '';
+  document.getElementById('ctWhatsappUrl').value = c.whatsappUrl || '';
+}
+function saveContact() {
+  const contact = {
+    phone: document.getElementById('ctPhone').value,
+    email: document.getElementById('ctEmail').value,
+    whatsapp: document.getElementById('ctWhatsapp').value,
+    address: document.getElementById('ctAddress').value,
+    whatsappUrl: document.getElementById('ctWhatsappUrl').value
+  };
+  saveSiteData({ contact }, '💾 Updated Contact Info');
+}
+function loadPolicyForm() {
+  const p = siteData.policy || DEFAULT_POLICY;
+  document.getElementById('polPrivacy').value = p.privacy || '';
+  document.getElementById('polTerms').value = p.terms || '';
+  document.getElementById('polDisclaimer').value = p.disclaimer || '';
+  document.getElementById('polMadeIn').value = p.madeIn || '';
+}
+function savePolicy() {
+  const policy = {
+    privacy: document.getElementById('polPrivacy').value,
+    terms: document.getElementById('polTerms').value,
+    disclaimer: document.getElementById('polDisclaimer').value,
+    madeIn: document.getElementById('polMadeIn').value
+  };
+  saveSiteData({ policy }, '💾 Updated Policies');
+}
+function saveSettings() {
+  const s = {
+    siteName: document.getElementById('setSiteName').value,
+    tagline: document.getElementById('setTagline').value,
+    siteDesc: document.getElementById('setSiteDesc').value
+  };
+  saveSiteData({ settings: s }, '💾 Updated Settings');
+}
+function changeAdminCreds() {
+  const u = document.getElementById('newAdminUser').value.trim();
+  const p = document.getElementById('newAdminPass').value;
+  if (!u || !p) return showToast('⚠️ Enter username and password', 'error');
+  localStorage.setItem('dreamjosh_admin_creds', JSON.stringify({ username: u, password: p }));
+  if (firebaseDB) firebaseDB.collection('dreamjosh').doc('adminCreds').set({ username: u, password: p }).catch(()=>{});
+  logActivity('🔑 Changed Admin credentials');
+  showToast('✅ Admin credentials updated!', 'success');
+  document.getElementById('newAdminUser').value = '';
+  document.getElementById('newAdminPass').value = '';
+}
 
-function saveSettings(){const s={siteName:document.getElementById('setSiteName').value,tagline:document.getElementById('setTagline').value,siteDesc:document.getElementById('setSiteDesc').value};saveSiteData({settings:s});}
+// ============================================================
+// SITE PAGES AUTO-DETECTION + STATUS
+// ============================================================
+const KNOWN_PAGES = [
+  'index.html', 'jobs.html', 'sarkarijob.html', 'career.html', 'services.html',
+  'blog.html', 'rsr.html', 'tools.html', 'pdftools.html', 'farmer.html', 'more.html',
+  'admin.html'
+];
+function loadSitePagesStatus() {
+  try {
+    const s = localStorage.getItem(SITE_PAGES_KEY);
+    if (s) sitePagesStatus = JSON.parse(s);
+    else {
+      sitePagesStatus = {};
+      KNOWN_PAGES.forEach(p => sitePagesStatus[p] = { status: 'public', name: pageNameFromFile(p) });
+      saveSitePagesStatusLocal();
+    }
+  } catch(e){ sitePagesStatus = {}; }
+}
+function saveSitePagesStatusLocal() { localStorage.setItem(SITE_PAGES_KEY, JSON.stringify(sitePagesStatus)); }
+function pageNameFromFile(file) {
+  return file.replace('.html', '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+function registerNewSitePage() {
+  const input = document.getElementById('newSitePageName');
+  let name = (input.value || '').trim().toLowerCase();
+  if (!name) return showToast('⚠️ Enter page file name', 'error');
+  if (!name.endsWith('.html')) name += '.html';
+  if (sitePagesStatus[name]) return showToast('Page already registered', 'info');
+  sitePagesStatus[name] = { status: 'public', name: pageNameFromFile(name) };
+  saveSitePagesStatusLocal();
+  input.value = '';
+  renderSitePagesList();
+  logActivity(`➕ Registered new page: ${name}`);
+  showToast('✅ Page registered!', 'success');
+}
+function renderSitePagesList() {
+  const box = document.getElementById('sitePagesList');
+  if (!box) return;
+  const files = Object.keys(sitePagesStatus);
+  if (!files.length) { box.innerHTML = '<p class="hint">No pages registered yet.</p>'; return; }
+  box.innerHTML = files.map(f => {
+    const info = sitePagesStatus[f] || { status: 'public', name: pageNameFromFile(f) };
+    const badgeClass = info.status === 'private' ? 'private' : (info.status === 'soon' ? 'soon' : 'public');
+    const badgeText = info.status === 'private' ? '🔴 Private' : (info.status === 'soon' ? '🟡 Coming Soon' : '🟢 Public');
+    return `
+      <div class="page-item">
+        <div class="p-name">${escapeHtml(info.name)}</div>
+        <div class="p-url">${escapeHtml(f)}</div>
+        <span class="badge ${badgeClass}">${badgeText}</span>
+        <select class="p-status-sel" onchange="updateSitePageStatus('${escapeHtml(f)}', this.value)">
+          <option value="public" ${info.status==='public'?'selected':''}>🟢 Public</option>
+          <option value="private" ${info.status==='private'?'selected':''}>🔴 Private</option>
+          <option value="soon" ${info.status==='soon'?'selected':''}>🟡 Coming Soon</option>
+        </select>
+        <button class="btn-del" onclick="deleteSitePage('${escapeHtml(f)}')">🗑️</button>
+      </div>
+    `;
+  }).join('');
+}
+function updateSitePageStatus(file, status) {
+  if (!sitePagesStatus[file]) sitePagesStatus[file] = { name: pageNameFromFile(file) };
+  sitePagesStatus[file].status = status;
+  saveSitePagesStatusLocal();
+  renderSitePagesList();
+  logActivity(`🔄 Page ${file} → ${status}`);
+}
+function deleteSitePage(file) {
+  if (!confirm(`Remove ${file} from list?`)) return;
+  delete sitePagesStatus[file];
+  saveSitePagesStatusLocal();
+  renderSitePagesList();
+  logActivity(`🗑️ Removed page: ${file}`);
+}
+function saveSitePagesStatus() {
+  saveSitePagesStatusLocal();
+  if (firebaseDB && navigator.onLine) {
+    firebaseDB.collection('dreamjosh').doc('sitePagesStatus').set({ status: sitePagesStatus }).catch(()=>{});
+  }
+  saveSiteData({ sitePagesStatus }, '💾 Saved Website Pages Status');
+  showToast('✅ Page status saved & published!', 'success');
+}
+
+// ============================================================
+// SEO
+// ============================================================
+function loadSeo() {
+  try {
+    const s = localStorage.getItem(SEO_KEY);
+    if (s) siteData.seoSettings = JSON.parse(s) || {};
+    else siteData.seoSettings = JSON.parse(JSON.stringify(DEFAULT_SEO));
+  } catch(e){ siteData.seoSettings = JSON.parse(JSON.stringify(DEFAULT_SEO)); }
+  loadSeoFormForPage();
+}
+function loadSeoFormForPage() {
+  const page = document.getElementById('seoPageSelect')?.value || 'index';
+  const seo = (siteData.seoSettings && siteData.seoSettings[page]) || DEFAULT_SEO[page] || { title: '', description: '', keywords: '', canonical: '' };
+  document.getElementById('seoTitle').value = seo.title || '';
+  document.getElementById('seoDesc').value = seo.description || '';
+  document.getElementById('seoKeywords').value = seo.keywords || '';
+  document.getElementById('seoCanonical').value = seo.canonical || '';
+  updateSeoPreview(page);
+}
+function updateSeoPreview(page) {
+  const title = document.getElementById('seoTitle').value || 'Page Title';
+  const desc = document.getElementById('seoDesc').value || 'Page description preview...';
+  const canonical = document.getElementById('seoCanonical').value || `https://dreamjosh.com/${page === 'index' ? '' : page + '.html'}`;
+  document.getElementById('seoPrevTitle').textContent = title;
+  document.getElementById('seoPrevDesc').textContent = desc;
+  document.getElementById('seoPrevUrl').textContent = canonical;
+}
+function saveSeoForCurrentPage() {
+  const page = document.getElementById('seoPageSelect').value;
+  if (!siteData.seoSettings) siteData.seoSettings = {};
+  siteData.seoSettings[page] = {
+    title: document.getElementById('seoTitle').value,
+    description: document.getElementById('seoDesc').value,
+    keywords: document.getElementById('seoKeywords').value,
+    canonical: document.getElementById('seoCanonical').value
+  };
+  localStorage.setItem(SEO_KEY, JSON.stringify(siteData.seoSettings));
+  saveSiteData({ seoSettings: siteData.seoSettings }, `🔍 Updated SEO for ${page}`);
+  if (firebaseDB && navigator.onLine) {
+    firebaseDB.collection('dreamjosh').doc('seoSettings').set({ pages: siteData.seoSettings }, { merge: true }).catch(()=>{});
+  }
+  showToast('✅ SEO saved!', 'success');
+}
+function fillSeoDefaultsForCurrent() {
+  const page = document.getElementById('seoPageSelect').value;
+  const d = DEFAULT_SEO[page] || { title: '', description: '', keywords: '' };
+  document.getElementById('seoTitle').value = d.title;
+  document.getElementById('seoDesc').value = d.description;
+  document.getElementById('seoKeywords').value = d.keywords;
+  updateSeoPreview(page);
+  showToast('✨ Defaults filled', 'info');
+}
+
+// ============================================================
+// BRANDING (LOGO / BANNER UPLOAD)
+// ============================================================
+function loadBranding() {
+  try {
+    const s = localStorage.getItem(BRAND_KEY);
+    if (s) branding = JSON.parse(s);
+    else branding = { logo: '', favicon: '', banner: '' };
+  } catch(e){ branding = { logo: '', favicon: '', banner: '' }; }
+  document.getElementById('brandLogoUrl').value = branding.logo || '';
+  document.getElementById('brandFaviconUrl').value = branding.favicon || '';
+  document.getElementById('brandBannerUrl').value = branding.banner || '';
+}
+function saveBranding() {
+  branding = {
+    logo: document.getElementById('brandLogoUrl').value,
+    favicon: document.getElementById('brandFaviconUrl').value,
+    banner: document.getElementById('brandBannerUrl').value
+  };
+  localStorage.setItem(BRAND_KEY, JSON.stringify(branding));
+  saveSiteData({ branding }, '🖼️ Updated Branding (Logo/Favicon/Banner)');
+  // update sidebar logo
+  const logoEl = document.getElementById('sidebarLogo');
+  if (logoEl && branding.logo) {
+    logoEl.innerHTML = `<img src="${escapeHtml(branding.logo)}" alt="logo"> <span>Dream</span>Josh`;
+  }
+  showToast('✅ Branding saved!', 'success');
+}
+async function uploadBrandingImage(type) {
+  const input = document.getElementById(type === 'logo' ? 'logoFileInput' : type === 'favicon' ? 'faviconFileInput' : 'bannerFileInput');
+  const file = input?.files?.[0];
+  if (!file) return;
+  if (!firebaseStorage) { showToast('⚠️ Firebase Storage not ready', 'error'); return; }
+  showToast('⏳ Uploading...', 'info');
+  try {
+    const ref = firebaseStorage.ref('branding/' + type + '_' + Date.now() + '_' + file.name);
+    const snap = await ref.put(file);
+    const url = await snap.ref.getDownloadURL();
+    if (type === 'logo') document.getElementById('brandLogoUrl').value = url;
+    if (type === 'favicon') document.getElementById('brandFaviconUrl').value = url;
+    if (type === 'banner') document.getElementById('brandBannerUrl').value = url;
+    logActivity(`🖼️ Uploaded ${type} image`);
+    showToast('✅ Uploaded! Click Save Branding.', 'success');
+  } catch(e) {
+    console.error(e);
+    showToast('❌ Upload failed: ' + e.message, 'error');
+  }
+}
+
+// ============================================================
+// BULK BACKUP / RESTORE
+// ============================================================
+function exportAllData() {
+  const backup = {
+    exportedAt: new Date().toISOString(),
+    siteData,
+    navLinks,
+    pagesLinks,
+    updatesLinks,
+    formsLinks,
+    socialLinks,
+    sitePagesStatus,
+    branding,
+    rolePermissions,
+    activityLog: loadActivityLog()
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `dreamjosh_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  logActivity('💾 Exported full backup JSON');
+  showToast('📥 Backup downloaded!', 'success');
+}
+function importAllData(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.siteData) siteData = { ...siteData, ...data.siteData };
+      if (Array.isArray(data.navLinks)) navLinks = data.navLinks;
+      if (Array.isArray(data.pagesLinks)) pagesLinks = data.pagesLinks;
+      if (Array.isArray(data.updatesLinks)) updatesLinks = data.updatesLinks;
+      if (Array.isArray(data.formsLinks)) formsLinks = data.formsLinks;
+      if (Array.isArray(data.socialLinks)) socialLinks = data.socialLinks;
+      if (data.sitePagesStatus) sitePagesStatus = data.sitePagesStatus;
+      if (data.branding) branding = data.branding;
+      if (data.rolePermissions) rolePermissions = data.rolePermissions;
+      localStorage.setItem('dreamjosh_siteData', JSON.stringify(siteData));
+      saveSitePagesStatusLocal();
+      localStorage.setItem(BRAND_KEY, JSON.stringify(branding));
+      localStorage.setItem(ROLES_KEY, JSON.stringify(rolePermissions));
+      hydrateEditors();
+      loadBranding();
+      renderSitePagesList();
+      renderRolePermissionsBox();
+      logActivity('📥 Imported backup JSON');
+      showToast('✅ Data imported!', 'success');
+    } catch(err) {
+      showToast('❌ Invalid JSON file', 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ============================================================
+// LIVE PREVIEW
+// ============================================================
+function openLivePreview(url) {
+  lastPreviewUrl = url || 'index.html';
+  const iframe = document.getElementById('previewIframe');
+  iframe.src = lastPreviewUrl + '?t=' + Date.now();
+  document.getElementById('previewModalTitle').textContent = '👁️ Live Preview: ' + lastPreviewUrl;
+  document.getElementById('previewModal').classList.add('active');
+  logActivity(`👁️ Opened live preview: ${lastPreviewUrl}`);
+}
+function reloadPreview() {
+  const iframe = document.getElementById('previewIframe');
+  iframe.src = lastPreviewUrl + '?t=' + Date.now();
+}
+
+// ============================================================
+// DARK MODE (ADMIN)
+// ============================================================
+function toggleAdminDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  const isDark = document.body.classList.contains('dark-mode');
+  localStorage.setItem('dreamjosh_admin_dark', isDark ? '1' : '0');
+  showToast(isDark ? '🌙 Dark mode ON' : '☀️ Light mode ON', 'info');
+}
+
+// ============================================================
+// SHOW PAGE + HYDRATION
+// ============================================================
+function showPage(page) {
+  const perms = rolePermissions[currentRole] || DEFAULT_PERMS[currentRole] || [];
+  if (!perms.includes(page)) {
+    showToast('🔒 You do not have permission to access ' + page, 'error');
+    return;
+  }
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('page-' + page)?.classList.add('active');
+  document.querySelectorAll('.admin-menu a').forEach(a => a.classList.remove('active'));
+  document.querySelector(`.admin-menu a[data-page="${page}"]`)?.classList.add('active');
+  const titles = {
+    dashboard: '📊 <span>Dashboard</span>',
+    nav: '🧭 <span>Navigation Links</span>',
+    pages: '📄 <span>Pages (URL-based)</span>',
+    sitePages: '🌐 <span>All Website Pages</span>',
+    updates: '📢 <span>Latest Updates</span>',
+    forms: '📋 <span>Important Forms</span>',
+    social: '📱 <span>Follow Us (Social)</span>',
+    contact: '📞 <span>Contact Us</span>',
+    policy: '📜 <span>Policies</span>',
+    seo: '🔍 <span>SEO Settings</span>',
+    branding: '🖼️ <span>Logo & Banner</span>',
+    roles: '🔐 <span>Roles & Access</span>',
+    logs: '📜 <span>Activity Log</span>',
+    settings: '⚙️ <span>Settings</span>'
+  };
+  document.getElementById('pageTitle').innerHTML = titles[page] || '📄 <span>Page</span>';
+
+  if (page === 'dashboard') renderDashboardStats();
+  if (page === 'nav') renderNavEditor();
+  if (page === 'pages') renderPagesEditor();
+  if (page === 'sitePages') renderSitePagesList();
+  if (page === 'updates') renderUpdatesEditor();
+  if (page === 'forms') renderFormsEditor();
+  if (page === 'social') renderSocialEditor();
+  if (page === 'contact') loadContactForm();
+  if (page === 'policy') loadPolicyForm();
+  if (page === 'seo') loadSeoFormForPage();
+  if (page === 'branding') loadBranding();
+  if (page === 'roles') { renderRolePermissionsBox(); }
+  if (page === 'logs') renderActivityLog();
+  if (page === 'settings') {
+    const s = siteData.settings || {};
+    document.getElementById('setSiteName').value = s.siteName || 'Dream Josh';
+    document.getElementById('setTagline').value = s.tagline || 'Career & Study Platform';
+    document.getElementById('setSiteDesc').value = s.siteDesc || 'Central & Rajasthan Govt Jobs, Study Notes, Career Guidance.';
+  }
+  if (window.innerWidth <= 850) document.getElementById('adminSidebar').classList.remove('open');
+}
+
+function renderDashboardStats() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('stNav', navLinks.length);
+  set('stPages', pagesLinks.length);
+  set('stSitePages', Object.keys(sitePagesStatus).length);
+  set('stUpdates', updatesLinks.length);
+  set('stForms', formsLinks.length);
+  set('stSocial', socialLinks.length);
+}
 
 function hydrateEditors() {
-  navLinks     = (siteData.navLinks     && siteData.navLinks.length)     ? siteData.navLinks     : JSON.parse(JSON.stringify(DEFAULT_NAV));
-  pagesLinks   = (siteData.pagesLinks   && siteData.pagesLinks.length)   ? siteData.pagesLinks   : JSON.parse(JSON.stringify(DEFAULT_PAGES));
-  updatesLinks = (siteData.latestUpdates&& siteData.latestUpdates.length)? siteData.latestUpdates: JSON.parse(JSON.stringify(DEFAULT_UPDATES));
-  formsLinks   = (siteData.importantForms&& siteData.importantForms.length)? siteData.importantForms: JSON.parse(JSON.stringify(DEFAULT_FORMS));
-  socialLinks  = (siteData.socialLinks  && siteData.socialLinks.length)  ? siteData.socialLinks  : JSON.parse(JSON.stringify(DEFAULT_SOCIAL));
-  if (!siteData.contact || !siteData.contact.email) siteData.contact = { ...DEFAULT_CONTACT, ...(siteData.contact||{}) };
-  if (!siteData.policy  || !siteData.policy.privacy) siteData.policy = { ...DEFAULT_POLICY, ...(siteData.policy||{}) };
-  if (!siteData.settings) siteData.settings = { siteName:'Dream Josh', tagline:'Career & Study Platform', siteDesc:'Central & Rajasthan Govt Jobs, Study Notes, Career Guidance.' };
-  document.getElementById('setSiteName').value = siteData.settings.siteName || '';
-  document.getElementById('setTagline').value  = siteData.settings.tagline  || '';
-  document.getElementById('setSiteDesc').value = siteData.settings.siteDesc || '';
-  const active = document.querySelector('.admin-section.active')?.id?.replace('page-','');
-  if (active==='nav') renderNavEditor();
-  if (active==='pages') renderPagesEditor();
-  if (active==='updates') renderUpdatesEditor();
-  if (active==='forms') renderFormsEditor();
-  if (active==='social') renderSocialEditor();
-  if (active==='contact') loadContactForm();
-  if (active==='policy') loadPolicyForm();
+  navLinks = (siteData.navLinks && siteData.navLinks.length) ? siteData.navLinks : JSON.parse(JSON.stringify(DEFAULT_NAV));
+  pagesLinks = (siteData.pagesLinks && siteData.pagesLinks.length) ? siteData.pagesLinks : JSON.parse(JSON.stringify(DEFAULT_PAGES));
+  updatesLinks = (siteData.latestUpdates && siteData.latestUpdates.length) ? siteData.latestUpdates : JSON.parse(JSON.stringify(DEFAULT_UPDATES));
+  formsLinks = (siteData.importantForms && siteData.importantForms.length) ? siteData.importantForms : JSON.parse(JSON.stringify(DEFAULT_FORMS));
+  socialLinks = (siteData.socialLinks && siteData.socialLinks.length) ? siteData.socialLinks : JSON.parse(JSON.stringify(DEFAULT_SOCIAL));
+  if (!siteData.contact || !siteData.contact.email) siteData.contact = { ...DEFAULT_CONTACT, ...(siteData.contact || {}) };
+  if (!siteData.policy || !siteData.policy.privacy) siteData.policy = { ...DEFAULT_POLICY, ...(siteData.policy || {}) };
+  if (!siteData.settings) siteData.settings = { siteName: 'Dream Josh', tagline: 'Career & Study Platform', siteDesc: 'Central & Rajasthan Govt Jobs, Study Notes, Career Guidance.' };
+  // Update sidebar logo if branding exists
+  if (siteData.branding && siteData.branding.logo) {
+    const logoEl = document.getElementById('sidebarLogo');
+    if (logoEl) logoEl.innerHTML = `<img src="${escapeHtml(siteData.branding.logo)}" alt="logo"> <span>Dream</span>Josh`;
+  }
 }
 
-/* Auto-refresh if another tab updates */
-window.addEventListener('storage', (e) => {
-  if (e.key === 'dreamjosh_siteData') {
+// ============================================================
+// AUTO-DETECT .HTML PAGES (try/fetch known + registered)
+// ============================================================
+async function autoDetectNewPages() {
+  // Try common page names + known pages
+  const candidates = [...KNOWN_PAGES, ...Object.keys(sitePagesStatus)];
+  const unique = [...new Set(candidates)];
+  for (const file of unique) {
+    if (sitePagesStatus[file]) continue;
     try {
-      const d = JSON.parse(e.newValue || '{}');
-      siteData = { ...siteData, ...d };
-      hydrateEditors();
-      showToast('🔄 Data refreshed', 'info');
-    } catch(err){}
+      const res = await fetch(file, { method: 'HEAD' });
+      if (res.ok) {
+        sitePagesStatus[file] = { status: 'public', name: pageNameFromFile(file) };
+      }
+    } catch(e){}
   }
-});
+  // Also add URL-based pages that are .html local
+  pagesLinks.forEach(l => {
+    if (l.url && l.url.endsWith('.html') && !sitePagesStatus[l.url]) {
+      sitePagesStatus[l.url] = { status: l.status || 'public', name: l.label || pageNameFromFile(l.url) };
+    }
+  });
+  saveSitePagesStatusLocal();
+  renderSitePagesList();
+  renderDashboardStats();
+}
 
-(function init(){
-  if(isLoggedIn()){
-    document.getElementById('loginScreen').style.display='none';
+// ============================================================
+// INIT
+// ============================================================
+(function init() {
+  // Dark mode preference
+  if (localStorage.getItem('dreamjosh_admin_dark') === '1') document.body.classList.add('dark-mode');
+  loadRoles();
+  const session = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+  currentRole = session.role || 'admin';
+  if (isLoggedIn()) {
+    document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('adminWrapper').classList.add('active');
-    loadSiteData().then(()=>{ showPage('dashboard'); });
+    loadSiteData().then(() => {
+      showAdmin();
+      autoDetectNewPages();
+    });
   } else {
-    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('loginScreen').style.display = 'flex';
   }
 })();
+
+// ============================================================
+// EXPOSE
+// ============================================================
+Object.assign(window, {
+  handleLogin, handleLogout, showAdmin, showPage, closeModal, showToast,
+  renderNavEditor, addNavLinkRow, saveNavLinks,
+  renderPagesEditor, addPageRow, savePages,
+  renderUpdatesEditor, addUpdateRow, saveUpdates,
+  renderFormsEditor, addFormRow, saveForms,
+  renderSocialEditor, addSocialRow, saveSocial,
+  loadContactForm, saveContact, loadPolicyForm, savePolicy,
+  saveSettings, changeAdminCreds,
+  renderSitePagesList, registerNewSitePage, updateSitePageStatus, deleteSitePage, saveSitePagesStatus,
+  loadSeoFormForPage, saveSeoForCurrentPage, fillSeoDefaultsForCurrent, updateSeoPreview,
+  loadBranding, saveBranding, uploadBrandingImage,
+  exportAllData, importAllData,
+  openLivePreview, reloadPreview, toggleAdminDarkMode,
+  renderActivityLog, clearActivityLog,
+  setRoleTab, togglePerm, saveRolePermissions
+});
 </script>
 </body>
 </html>
