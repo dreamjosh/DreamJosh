@@ -132,7 +132,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
     <section id="page-nav" class="admin-section">
       <div class="admin-card">
         <h3>🧭 Navigation Links (Home Header)</h3>
-        <p class="hint">होमपेज के हेडर में दिखने वाले नेविगेशन लिंक। <b>URL</b> भरें (e.g. <code>jobs.html</code> या <code>https://example.com/page</code> — दोनों काम करेंगे)।</p>
+        <p class="hint">होमपेज के हेडर में दिखने वाले नेविगेशन लिंक। <b>Label</b> और <b>URL</b> दोनों भरें (e.g. <code>jobs.html</code> या <code>https://example.com/page</code>)।</p>
         <div id="navLinksEditor"></div>
         <button class="btn-add-row" onclick="addNavLinkRow()">➕ Add Navigation Link</button>
         <button class="btn-save" onclick="saveNavLinks()">💾 Save Navigation Links</button>
@@ -142,7 +142,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
     <section id="page-pages" class="admin-section">
       <div class="admin-card">
         <h3>📄 Pages — URL-based (Home "Other Pages" box में दिखेंगे)</h3>
-        <p class="hint">नया page add करें — सिर्फ <b>Label</b> और <b>URL</b> दें। URL में local file (<code>jobs.html</code>) या external link (<code>https://...</code>) दोनों दे सकते हैं। Home page के "Other Pages" box में अपने आप दिखेगा और click पर काम करेगा।</p>
+        <p class="hint">नया page add करें — <b>Label</b> और <b>URL</b> दोनों भरें। Home page के "Other Pages" box में अपने आप दिखेगा और click पर काम करेगा।</p>
         <div id="pagesEditor"></div>
         <button class="btn-add-row" onclick="addPageRow()">➕ Add New Page</button>
         <button class="btn-save" onclick="savePages()">💾 Save Pages</button>
@@ -162,7 +162,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
     <section id="page-forms" class="admin-section">
       <div class="admin-card">
         <h3>📋 Important Forms (Home Sidebar)</h3>
-        <p class="hint">"Important Forms" box में दिखने वाले links। URL भरें — local file या external link दोनों।</p>
+        <p class="hint">"Important Forms" box में दिखने वाले links। Label और URL दोनों भरें।</p>
         <div id="formsEditor"></div>
         <button class="btn-add-row" onclick="addFormRow()">➕ Add Form Link</button>
         <button class="btn-save" onclick="saveForms()">💾 Save Forms</button>
@@ -326,25 +326,34 @@ const DEFAULT_POLICY = {
 
 let navLinks=[], pagesLinks=[], updatesLinks=[], formsLinks=[], socialLinks=[];
 
+/* ===== NORMALIZE: label ho to url '#' maan lo (taaki Home par miss na ho) ===== */
+function normalizeLinkList(list){
+  return (Array.isArray(list)?list:[])
+    .map(l=>({ label: String((l&&l.label)||'').trim(), url: String((l&&l.url)||'').trim() }))
+    .filter(l=>l.label)                    // label mandatory
+    .map(l=>({ label:l.label, url: l.url || '#' })); // url blank ho to '#'
+}
+/* ============================================================================= */
+
 function renderNavEditor(){const c=document.getElementById('navLinksEditor');if(!c)return;c.innerHTML=navLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Label" onchange="navLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL (jobs.html या https://...)" onchange="navLinks[${i}].url=this.value"><button class="btn-del" onclick="navLinks.splice(${i},1);renderNavEditor()">🗑️</button></div>`).join('');}
 function addNavLinkRow(){navLinks.push({label:'',url:''});renderNavEditor();}
-function saveNavLinks(){navLinks=navLinks.filter(l=>l.label||l.url);saveSiteData({navLinks});}
+function saveNavLinks(){navLinks=normalizeLinkList(navLinks);saveSiteData({navLinks});}
 
 function renderPagesEditor(){const c=document.getElementById('pagesEditor');if(!c)return;c.innerHTML=pagesLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Page Name" onchange="pagesLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL (page.html या https://...)" onchange="pagesLinks[${i}].url=this.value"><button class="btn-del" onclick="pagesLinks.splice(${i},1);renderPagesEditor()">🗑️</button></div>`).join('');}
 function addPageRow(){pagesLinks.push({label:'',url:''});renderPagesEditor();}
-function savePages(){pagesLinks=pagesLinks.filter(l=>l.label||l.url);saveSiteData({pagesLinks});}
+function savePages(){pagesLinks=normalizeLinkList(pagesLinks);saveSiteData({pagesLinks});}
 
 function renderUpdatesEditor(){const c=document.getElementById('updatesEditor');if(!c)return;c.innerHTML=updatesLinks.map((u,i)=>`<div class="link-row"><input class="lbl" style="flex:2" value="${escapeHtml(u.text)}" placeholder="Update Text" onchange="updatesLinks[${i}].text=this.value"><input class="url" value="${escapeHtml(u.url||'')}" placeholder="URL (optional)" onchange="updatesLinks[${i}].url=this.value"><button class="btn-del" onclick="updatesLinks.splice(${i},1);renderUpdatesEditor()">🗑️</button></div>`).join('');}
 function addUpdateRow(){updatesLinks.push({text:'',url:''});renderUpdatesEditor();}
-function saveUpdates(){updatesLinks=updatesLinks.filter(u=>u.text);saveSiteData({latestUpdates:updatesLinks});}
+function saveUpdates(){updatesLinks=updatesLinks.filter(u=>u.text&&String(u.text).trim());saveSiteData({latestUpdates:updatesLinks});}
 
 function renderFormsEditor(){const c=document.getElementById('formsEditor');if(!c)return;c.innerHTML=formsLinks.map((l,i)=>`<div class="link-row"><input class="lbl" value="${escapeHtml(l.label)}" placeholder="Form Name" onchange="formsLinks[${i}].label=this.value"><input class="url" value="${escapeHtml(l.url)}" placeholder="URL (form.html या https://...)" onchange="formsLinks[${i}].url=this.value"><button class="btn-del" onclick="formsLinks.splice(${i},1);renderFormsEditor()">🗑️</button></div>`).join('');}
 function addFormRow(){formsLinks.push({label:'',url:''});renderFormsEditor();}
-function saveForms(){formsLinks=formsLinks.filter(l=>l.label||l.url);saveSiteData({importantForms:formsLinks});}
+function saveForms(){formsLinks=normalizeLinkList(formsLinks);saveSiteData({importantForms:formsLinks});}
 
 function renderSocialEditor(){const c=document.getElementById('socialEditor');if(!c)return;const icons=['whatsapp','telegram','youtube','instagram','other'];c.innerHTML=socialLinks.map((s,i)=>`<div class="link-row" style="flex-wrap:wrap;"><input style="flex:1;min-width:100px;" value="${escapeHtml(s.name)}" placeholder="Name" onchange="socialLinks[${i}].name=this.value"><input style="flex:1;min-width:100px;" value="${escapeHtml(s.subtitle||'')}" placeholder="Subtitle" onchange="socialLinks[${i}].subtitle=this.value"><select style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:12px;background:var(--card);color:var(--text);" onchange="socialLinks[${i}].icon=this.value">${icons.map(ic=>`<option value="${ic}" ${s.icon===ic?'selected':''}>${ic}</option>`).join('')}</select><input class="url" style="flex:2;min-width:150px;" value="${escapeHtml(s.url)}" placeholder="URL (https://...)" onchange="socialLinks[${i}].url=this.value"><button class="btn-del" onclick="socialLinks.splice(${i},1);renderSocialEditor()">🗑️</button></div>`).join('');}
 function addSocialRow(){socialLinks.push({name:'',subtitle:'',icon:'other',url:''});renderSocialEditor();}
-function saveSocial(){socialLinks=socialLinks.filter(s=>s.name&&s.url);saveSiteData({socialLinks});}
+function saveSocial(){socialLinks=socialLinks.filter(s=>s.name&&String(s.name).trim());saveSiteData({socialLinks});}
 
 function loadContactForm(){const c=siteData.contact||DEFAULT_CONTACT;document.getElementById('ctPhone').value=c.phone||'';document.getElementById('ctEmail').value=c.email||'';document.getElementById('ctWhatsapp').value=c.whatsapp||'';document.getElementById('ctAddress').value=c.address||'';document.getElementById('ctWhatsappUrl').value=c.whatsappUrl||'';}
 function saveContact(){const contact={phone:document.getElementById('ctPhone').value,email:document.getElementById('ctEmail').value,whatsapp:document.getElementById('ctWhatsapp').value,address:document.getElementById('ctAddress').value,whatsappUrl:document.getElementById('ctWhatsappUrl').value};saveSiteData({contact});}
@@ -375,6 +384,18 @@ function hydrateEditors() {
   if (active==='contact') loadContactForm();
   if (active==='policy') loadPolicyForm();
 }
+
+/* Auto-refresh Home page if open in another tab (storage event) */
+window.addEventListener('storage', (e) => {
+  if (e.key === 'dreamjosh_siteData') {
+    try {
+      const d = JSON.parse(e.newValue || '{}');
+      siteData = { ...siteData, ...d };
+      hydrateEditors();
+      showToast('🔄 Data refreshed from another tab', 'info');
+    } catch(err){}
+  }
+});
 
 (async function init(){
   if(isLoggedIn()){
