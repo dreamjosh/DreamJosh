@@ -15,10 +15,12 @@ svg{height:100%}video{width:100%;height:100%;object-fit:cover;transform:scaleX(-
 button,select,input{font:inherit;border-radius:10px;border:2px solid var(--blue);padding:10px 12px;background:var(--card);color:var(--ink)}
 button{cursor:pointer;font-weight:700}.main{background:var(--blue);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}input{flex:1;min-width:150px}
-</style></head><body><main>
+</style><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head><body><main>
 <h1>🎓 Dream Josh AI Teacher</h1><div>⭐ सितारे: <b id="stars">0</b></div>
 <div class="stage">
-<div class="box" id="teacher"><video id="tv" src="teacher.mp4" muted loop playsinline preload="auto" hidden style="position:absolute;inset:0;transform:none"></video><svg viewBox="0 0 200 200" role="img" aria-label="टीचर"><path d="M40 200q5-45 60-45t60 45z" fill="#2747b5"/><circle cx="100" cy="90" r="64" fill="#3a2418"/><ellipse cx="100" cy="100" rx="50" ry="56" fill="#f1bd93"/><path d="M50 82q10-45 55-42t45 45q-55-5-70-28-8 20-30 25" fill="#3a2418"/><g fill="#222"><circle class="eye" cx="80" cy="98" r="6"/><circle class="eye" cx="120" cy="98" r="6"/></g><g fill="none" stroke="#333" stroke-width="3"><circle cx="80" cy="98" r="14"/><circle cx="120" cy="98" r="14"/><path d="M94 98h12"/></g><ellipse id="mouth" cx="100" cy="132" rx="15" ry="11" fill="#8a2b35"/></svg></div>
+<div class="box" id="teacher"><video id="lv" playsinline hidden style="position:absolute;inset:0;transform:none;z-index:1;background:#000"></video><video id="tv" src="teacher.mp4" muted loop playsinline preload="auto" hidden style="position:absolute;inset:0;transform:none"></video><svg viewBox="0 0 200 200" role="img" aria-label="टीचर"><path d="M40 200q5-45 60-45t60 45z" fill="#2747b5"/><circle cx="100" cy="90" r="64" fill="#3a2418"/><ellipse cx="100" cy="100" rx="50" ry="56" fill="#f1bd93"/><path d="M50 82q10-45 55-42t45 45q-55-5-70-28-8 20-30 25" fill="#3a2418"/><g fill="#222"><circle class="eye" cx="80" cy="98" r="6"/><circle class="eye" cx="120" cy="98" r="6"/></g><g fill="none" stroke="#333" stroke-width="3"><circle cx="80" cy="98" r="14"/><circle cx="120" cy="98" r="14"/><path d="M94 98h12"/></g><ellipse id="mouth" cx="100" cy="132" rx="15" ry="11" fill="#8a2b35"/></svg></div>
 <div class="box"><video id="cam" autoplay muted playsinline hidden></video><button id="camBtn">📷 कैमरा चालू करें</button></div>
 </div>
 <div id="board" aria-live="polite">नमस्ते बच्चों! विषय चुनो और "पढ़ाओ" दबाओ।</div>
@@ -42,14 +44,19 @@ function voices(){if(!syn)return;$('voice').textContent='';syn.getVoices().filte
 voices();if(syn)syn.onvoiceschanged=voices;
 let cur;
 $('tv').onloadeddata=()=>{$('tv').hidden=false};
-function stop(){$('tv').pause();if(syn)syn.cancel();$('teacher').classList.remove('talk')}
+let turn=0;
+function stop(){turn++;$('lv').pause();$('lv').hidden=true;$('tv').pause();if(syn)syn.cancel();$('teacher').classList.remove('talk')}
 function say(text,show){stop();$('board').textContent=show||text;if(!syn)return;const u=cur=new SpeechSynthesisUtterance(text);
-u.voice=syn.getVoices().find(v=>v.name===$('voice').value)||null;u.lang=u.voice?u.voice.lang:'hi-IN';u.rate=+$('rate').value;
+u.voice=syn.getVoices().find(v=>v.name===$('voice').value)||null;if(!/[\u0900-\u097F]/.test(text)){const e=syn.getVoices().find(v=>v.lang.startsWith('en'));if(e)u.voice=e}u.lang=u.voice?u.voice.lang:'hi-IN';u.rate=+$('rate').value;u.pitch=+($('pitch')?.value||1);
 u.onstart=()=>{$('teacher').classList.add('talk');$('tv').play().catch(()=>{})};u.onend=u.onerror=()=>{if(cur===u){$('teacher').classList.remove('talk');$('tv').pause()}};
 setTimeout(()=>{if(cur===u){syn.resume();syn.speak(u)}},80);$('board').scrollIntoView({behavior:'smooth',block:'nearest'})}
-function lesson(n){const l=L[$('sub').value];i=(n+l.length)%l.length;$('opts').textContent='';say(l[i][1],l[i][0])}
+function lesson(n){const l=L[$('sub').value];i=(n+l.length)%l.length;$('opts').textContent='';const [show,text,file]=l[i];stop();const t=turn,v=$('lv');
+const f=file===undefined?{'हिंदी':'hindi','English':'english','गणित':'maths','पर्यावरण':'evs'}[$('sub').value]+'-'+(i+1)+'.mp4':file;
+if(!f){$('lv').hidden=true;return say(text,show)}
+$('board').textContent=show;v.src=f;v.hidden=false;v.onended=()=>{v.hidden=true};
+v.play().catch(()=>{if(t===turn)say(text,show)})}
 $('teach').onclick=()=>lesson(0);$('next').onclick=()=>lesson(i+1);$('again').onclick=()=>lesson(Math.max(i,0));$('stop').onclick=stop;$('sub').onchange=()=>{i=-1;$('opts').textContent=''};
-$('quiz').onclick=()=>{const [q,o,a]=Q[$('sub').value];say(q);$('opts').textContent='';o.forEach((t,n)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(n===a){stars++;$('stars').textContent=stars;try{localStorage.setItem('dj_stars',stars)}catch(e){}$('opts').textContent='';say('शाबाश! सही जवाब। ⭐')}else say('फिर से सोचो, तुम कर सकते हो।')};$('opts').append(b)})};
+$('quiz').onclick=()=>{if(!Q[$('sub').value])return say('इस विषय का क्विज़ अभी नहीं है।');const [q,o,a]=Q[$('sub').value];say(q);$('opts').textContent='';o.forEach((t,n)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(n===a){stars++;$('stars').textContent=stars;try{localStorage.setItem('dj_stars',stars)}catch(e){}$('opts').textContent='';say('शाबाश! सही जवाब। ⭐')}else say('फिर से सोचो, तुम कर सकते हो।')};$('opts').append(b)})};
 function answer(t){const s=t.toLowerCase().replace(/प्लस|plus|और|जोड़/g,'+').replace(/माइनस|minus|घटा/g,'-').replace(/गुणा|times|into|×|\*|x/g,'*').replace(/भाग|divided by|÷/g,'/');
 let m=s.match(/(\d+)\s*(का पहाड़ा|का टेबल|table)/)||s.match(/table (?:of )?(\d+)/);
 if(m){const r=[...Array(10)].map((_,k)=>`${m[1]} × ${k+1} = ${m[1]*(k+1)}`);return say(r.join('। ').replace(/×/g,'गुणा'),r.join('\n'))}
@@ -69,4 +76,76 @@ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('mic').onclick=()=>{if(!R)return say('इस ब्राउज़र में माइक नहीं चलता। लिखकर पूछो।');stop();const r=new R();r.lang='hi-IN';r.onresult=e=>{const t=e.results[0][0].transcript;$('ask').value=t;answer(t)};r.onerror=()=>say('सुनाई नहीं दिया। माइक की अनुमति देखो।');r.start();$('board').textContent='🎤 सुन रहा हूँ...'};
 let stream;
 $('camBtn').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('cam').srcObject=stream;$('cam').hidden=false;$('camBtn').hidden=true}catch(e){$('board').textContent='कैमरा नहीं खुला। अनुमति दें और https पर खोलें।'}};
+try{firebase.initializeApp({apiKey:"AIzaSyBlI0IgzkgvoPaTntxfnU8q5CYRwc4sIHM",projectId:"dreamjosh-7d9ee",appId:"1:461367857074:web:6cb1e1ffafaf60309c5eab"});
+firebase.firestore().collection('dreamjosh').doc('siteData').get().then(d=>{const a=d.exists&&d.data().aiLessons;if(!a||!a.length)return;
+Object.keys(L).filter(k=>!k.startsWith('#')).forEach(k=>delete L[k]);a.forEach(x=>(L[x.sub]=L[x.sub]||[]).push([x.show,x.text,x.video||'']));
+fillSubjects()}).catch(console.warn)}catch(e){console.warn(e)}
+</script><script>
+const COURSE={"hi":[["स्वर: अ आ इ ई","अ से अनार, आ से आम, इ से इमली, ई से ईख।","'आ' से क्या?",["आम","कमल","घर"]],["मात्रा: क + ा = का","क में आ की मात्रा लगाओ तो का बनता है। जैसे काम, नाक।","म + ा = ?",["मा","मि","मु"]],["संज्ञा\nराम, दिल्ली, आम","किसी व्यक्ति, जगह या चीज़ के नाम को संज्ञा कहते हैं।","इनमें संज्ञा कौन है?",["दिल्ली","दौड़ना","सुंदर"]],["सर्वनाम\nमैं, तुम, वह","संज्ञा की जगह आने वाले शब्द सर्वनाम कहलाते हैं।","सर्वनाम चुनो",["वह","किताब","मीरा"]],["विशेषण\nलाल फूल","जो शब्द संज्ञा की विशेषता बताए, वह विशेषण है। लाल फूल में लाल विशेषण है।","'मीठा आम' में विशेषण?",["मीठा","आम","कोई नहीं"]]],"en":[["A B C D E","A for apple, B for ball, C for cat, D for dog, E for egg.","C for ?",["Cat","Dog","Egg"]],["a, an\na ball, an egg","We use an before a vowel sound, like an egg. We say a ball.","___ apple",["an","a","two"]],["Noun\nboy, school, book","A noun is the name of a person, place or thing.","Which is a noun?",["school","run","quickly"]],["Verb\nrun, eat, read","A verb is an action word.","Which is a verb?",["eat","table","red"]],["Tenses\nI play. I played.","I play is present tense. I played is past tense.","Past of play?",["played","playing","plays"]]],"m":[[["गिनती 1-10","एक से दस तक गिनती बोलो।","5 के बाद?",["6","4","8"]],["Counting 1-10","Count from one to ten.","After 5 comes?",["6","4","8"]]],[["जोड़\n12 + 5 = 17","बारह में पाँच जोड़ने पर सत्रह होता है।","10 + 8 = ?",["18","17","19"]],["Addition\n12 + 5 = 17","Twelve plus five equals seventeen.","10 + 8 = ?",["18","17","19"]]],[["गुणा\n4 × 3 = 12","गुणा बार-बार जोड़ना है। चार तीन बार, यानी बारह।","6 × 4 = ?",["24","18","10"]],["Multiplication\n4 × 3 = 12","Multiplication is repeated addition. Four taken three times is twelve.","6 × 4 = ?",["24","18","10"]]],[["भाग\n20 ÷ 4 = 5","बीस चीज़ें चार बच्चों में बाँटो, तो हर एक को पाँच।","18 ÷ 3 = ?",["6","5","9"]],["Division\n20 ÷ 4 = 5","Share twenty things among four children. Each gets five.","18 ÷ 3 = ?",["6","5","9"]]],[["भिन्न\n1/2 = आधा","एक रोटी के दो बराबर टुकड़े करो। हर टुकड़ा आधा है।","आधा कैसे लिखें?",["1/2","1/4","2/1"]],["Fractions\n1/2 = half","Cut a roti into two equal parts. Each part is one half.","Half is written as?",["1/2","1/4","2/1"]]]],"e":[[["हमारा शरीर\nआँख, कान, नाक","आँख से देखते हैं, कान से सुनते हैं, नाक से सूँघते हैं।","सुनते किससे हैं?",["कान","आँख","नाक"]],["My Body\neyes, ears, nose","We see with eyes, hear with ears and smell with the nose.","We hear with?",["ears","eyes","nose"]]],[["परिवार","माता, पिता, दादा, दादी और भाई-बहन मिलकर परिवार बनाते हैं।","पिता की माँ?",["दादी","नानी","बुआ"]],["My Family","Parents, grandparents, brothers and sisters make a family.","Your father's mother is your?",["grandmother","aunt","sister"]]],[["पानी बचाओ","पीने का पानी कम है। नल खुला मत छोड़ो।","ब्रश करते समय नल?",["बंद रखें","खुला रखें","तोड़ दें"]],["Save Water","Clean water is limited. Do not leave the tap running.","While brushing, the tap should be?",["closed","open","broken"]]],[["पौधे के भाग\nजड़, तना, पत्ती","जड़ पानी लेती है, तना सहारा देता है, पत्ती भोजन बनाती है।","भोजन कौन बनाता है?",["पत्ती","जड़","तना"]],["Parts of a Plant\nroot, stem, leaf","Roots take in water, the stem gives support and leaves make food.","What makes food?",["leaf","root","stem"]]],[["सौर मंडल","सूरज के चारों ओर आठ ग्रह घूमते हैं। पृथ्वी तीसरा ग्रह है।","ग्रह कितने?",["8","9","7"]],["Solar System","Eight planets go around the Sun. Earth is the third planet.","How many planets?",["8","9","7"]]]]};
+(function(){
+const mk=(id,label,opts)=>{const s=document.createElement('select');s.id=id;s.setAttribute('aria-label',label);opts.forEach(([t,v])=>s.add(new Option(t,v)));$('sub').before(s);return s};
+const med=mk('med','माध्यम',[['हिंदी माध्यम',0],['English Medium',1]]);
+const cls=mk('cls','कक्षा',[['शुरुआती पाठ','']].concat([1,2,3,4,5].map(n=>['कक्षा '+n,n])));
+function add(name,x){L[name]=[[x[0],x[1],'']];const o=[...x[3]],r=Math.floor(Math.random()*3);[o[0],o[r]]=[o[r],o[0]];Q[name]=[x[2],o,r]}
+window.fillSubjects=function(){stop();i=-1;$('opts').textContent='';$('sub').textContent='';const n=+cls.value;
+ if(!n){Object.keys(L).filter(k=>!k.startsWith('#')).forEach(k=>$('sub').add(new Option(k)));return}
+ const m=+med.value,c=n-1;
+ [['हिंदी','Hindi',COURSE.hi[c]],['अंग्रेज़ी','English',COURSE.en[c]],['गणित','Maths',COURSE.m[c][m]],['पर्यावरण','EVS',COURSE.e[c][m]]].forEach(([h,e,x])=>{const key='#'+n+m+e;add(key,x);$('sub').add(new Option(m?e:h,key))})};
+med.onchange=cls.onchange=fillSubjects;
+})();
+</script><script>
+(function(){
+const Qs=[
+['क्या आप आज समय पर उठे?','बहुत अच्छा! जल्दी उठने से दिन अच्छा जाता है।','कोई बात नहीं। आज रात जल्दी सोना, कल जल्दी उठ पाओगे।'],
+['क्या आपने दाँत साफ़ किए?','शाबाश! सुबह और रात, दोनों समय दाँत साफ़ करो।','अभी जाकर ब्रश करो। तुम कर सकते हो।'],
+['क्या आपने नाश्ता किया?','बढ़िया! अच्छा खाना ताक़त देता है।','घर के बड़ों से कहो और नाश्ता ज़रूर करो।'],
+['क्या आपने आज घर में किसी की मदद की?','वाह! मदद करना बहुत अच्छी आदत है।','आज एक छोटा काम करो, जैसे अपने खिलौने समेटना।'],
+['क्या आज थोड़ी देर खेले?','अच्छा है! खेलने से शरीर मज़बूत होता है।','थोड़ी देर बाहर खेलो और मोबाइल कम देखो।']];
+let mode='',n=0,rec,tries=0;
+const row=$('send').parentNode, box=document.createElement('div');box.className='row';
+box.innerHTML='<button class="main" id="chat">🗣️ मुझसे बात करो</button><button id="test">🔊 आवाज़ सुनें</button><label>सुर <input id="pitch" type="range" min="0.6" max="1.8" step="0.1" value="1.1"></label>';
+row.before(box);
+function end(){mode='';if(rec){rec.onresult=rec.onerror=null;rec.abort();rec=null}}
+function ask(text){say(text);const u=cur;if(!u)return;const old=u.onend;u.onend=()=>{old();if(mode&&cur===u)listen()}}
+function listen(){if(!R)return;rec=new R();rec.lang='hi-IN';
+ rec.onresult=e=>{const t=e.results[0][0].transcript;$('ask').value=t;reply(t)};
+ rec.onerror=()=>{if(++tries<2)ask('मुझे सुनाई नहीं दिया। ज़ोर से बोलो।');else $('board').textContent='🎤 "बोलकर पूछें" दबाकर या लिखकर जवाब दो।'};
+ try{rec.start();$('board').textContent+='\n🎤 अब बोलो'}catch(e){}}
+function reply(t){tries=0;if(rec){rec.onresult=rec.onerror=null;rec.abort();rec=null}
+ if(/डर|पीट|मारता|मारती|मारते|दुखी|उदास|scared|hurt|sad/i.test(t)){mode='';return say('यह बात अपने मम्मी पापा, टीचर या किसी भरोसेमंद बड़े को ज़रूर बताओ। मदद के लिए 1098 पर फ़ोन कर सकते हो।')}
+ if(mode==='day'){const no=/नहीं|नही|\bna\b|\bno\b/i.test(t),yes=/हाँ|हां|जी|\byes\b|किया|उठा|उठी|खेला|खेली|haan/i.test(t);
+  if(!no&&!yes)return ask('हाँ या नहीं में बताओ। '+Qs[n][0]);
+  const fb=Qs[n][no?2:1];n++;
+  if(n<Qs.length)return ask(fb+' '+Qs[n][0]);
+  mode='learn';return ask(fb+' अब बताओ, आज क्या सीखना है? गणित, हिंदी, अंग्रेज़ी या पर्यावरण?')}
+ const want=[[/गणित|math/i,/गणित|Maths/],[/हिंदी|hindi/i,/हिंदी|Hindi/],[/अंग्रेज|इंग्लिश|english/i,/अंग्रेज़ी|English/],[/पर्यावरण|evs/i,/पर्यावरण|EVS/]].find(w=>w[0].test(t));
+ const o=want&&[...$('sub').options].find(o=>want[1].test(o.text));
+ if(!o)return ask('गणित, हिंदी, अंग्रेज़ी या पर्यावरण में से एक बोलो।');
+ mode='';$('sub').value=o.value;lesson(0)}
+const oldAnswer=window.answer;
+window.answer=t=>mode?reply(t):oldAnswer(t);
+$('chat').onclick=()=>{end();mode='day';n=0;tries=0;ask('नमस्ते दोस्त! मैं तुम्हारा AI टीचर हूँ। '+Qs[0][0])};
+$('test').onclick=()=>{end();say('नमस्ते! क्या मेरी आवाज़ अच्छी लग रही है?')};
+['stop','teach','next','again','quiz','mic'].forEach(id=>$(id).addEventListener('click',()=>{if(id==='mic'){if(rec){rec.onresult=rec.onerror=null;rec.abort();rec=null}}else end()},true));
+})();
+</script><script>
+(function(){
+const A=['तुम हर दिन थोड़ा और होशियार बन रहे हो।','गलती से डरो मत, गलती से ही सीखते हैं।','आज का छोटा कदम कल की बड़ी जीत है।','सवाल पूछना समझदारी की निशानी है।','मेहनत करने वाले बच्चे आगे बढ़ते हैं।','तुम कोशिश करोगे तो ज़रूर सीखोगे।','हर दिन कुछ नया सीखना मज़ेदार है।','धीरे सीखो, पर रोज़ सीखो।','अपने आप पर भरोसा रखो।','जो आज कठिन है, वह अभ्यास से आसान होगा।','अच्छी आदतें तुम्हें चमकाती हैं।'];
+const B=['कक्षा में ध्यान से सुनो।','अपनी कॉपी साफ़ और सुंदर रखो।','रोज़ दस मिनट कोई कहानी पढ़ो।','टीचर को नमस्ते कहो।','दोस्त की मदद करो।','पानी पीते रहो।','पाँच का पहाड़ा याद करो।','आज एक नया अंग्रेज़ी शब्द सीखो।','अपना टिफ़िन पूरा खाओ।','घर आकर बताओ कि आज क्या सीखा।','बड़ों की बात ध्यान से सुनो।','पढ़ते समय मोबाइल दूर रखो।','सच बोलो और अच्छे बनो।'];
+const C=['आज का मिशन: अपना बस्ता खुद लगाओ।','आज का मिशन: बिना कहे होमवर्क शुरू करो।','आज का मिशन: तीन बार धन्यवाद बोलो।','आज का मिशन: जूते और कपड़े सही जगह रखो।','आज का मिशन: एक पौधे को पानी दो।','आज का मिशन: पाँच नए शब्द लिखो।','आज का मिशन: समय पर सो जाओ।'];
+const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+function today(){const h=new Date().getHours();
+ const t=h<11?'सुप्रभात! उठो, मुँह धोओ, ब्रश करो, नहाओ, यूनिफ़ॉर्म पहनो, नाश्ता करो और बस्ता जाँचो।':h<17?'नमस्ते! स्कूल से आकर हाथ धोओ, खाना खाओ, थोड़ा आराम करो, फिर होमवर्क करो।':h<20?'शुभ संध्या! पहले होमवर्क, फिर खेल।':'रात हो गई। कल का बस्ता आज ही लगाओ और जल्दी सो जाओ, ताकि सुबह आराम से उठो।';
+ return [t,A[day%11],B[day%13],C[day%7]].join(' ')}
+const box=document.createElement('div');box.className='row';
+box.innerHTML='<button class="main" id="today">🌟 आज की बात</button><button id="hw">📚 होमवर्क टाइम (20 मिनट)</button><b id="clock"></b>';
+$('send').parentNode.before(box);
+let timer;
+function clear(){clearInterval(timer);timer=0;$('clock').textContent=''}
+$('today').onclick=()=>say(today());
+$('hw').onclick=()=>{if(timer){clear();return say('होमवर्क टाइमर बंद किया।')}
+ const end=Date.now()+20*60000;say('होमवर्क का समय शुरू! मोबाइल के खेल बंद, ध्यान से पढ़ो। तुम कर सकते हो।');
+ timer=setInterval(()=>{const s=Math.max(0,Math.round((end-Date.now())/1000));$('clock').textContent='⏳ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  if(!s){clear();say('शाबाश! बीस मिनट पूरे हुए। अब थोड़ा आराम करो और पानी पियो।')}},1000)};
+})();
 </script></body></html>
