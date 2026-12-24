@@ -18,13 +18,13 @@ button{cursor:pointer;font-weight:700}.main{background:var(--blue);color:#fff}
 </style></head><body><main>
 <h1>🎓 Dream Josh AI Teacher</h1><div>⭐ सितारे: <b id="stars">0</b></div>
 <div class="stage">
-<div class="box" id="teacher"><svg viewBox="0 0 200 200" role="img" aria-label="टीचर"><path d="M40 200q5-45 60-45t60 45z" fill="#2747b5"/><circle cx="100" cy="90" r="64" fill="#3a2418"/><ellipse cx="100" cy="100" rx="50" ry="56" fill="#f1bd93"/><path d="M50 82q10-45 55-42t45 45q-55-5-70-28-8 20-30 25" fill="#3a2418"/><g fill="#222"><circle class="eye" cx="80" cy="98" r="6"/><circle class="eye" cx="120" cy="98" r="6"/></g><g fill="none" stroke="#333" stroke-width="3"><circle cx="80" cy="98" r="14"/><circle cx="120" cy="98" r="14"/><path d="M94 98h12"/></g><ellipse id="mouth" cx="100" cy="132" rx="15" ry="11" fill="#8a2b35"/></svg></div>
+<div class="box" id="teacher"><video id="tv" src="teacher.mp4" muted loop playsinline preload="auto" hidden style="position:absolute;inset:0;transform:none"></video><svg viewBox="0 0 200 200" role="img" aria-label="टीचर"><path d="M40 200q5-45 60-45t60 45z" fill="#2747b5"/><circle cx="100" cy="90" r="64" fill="#3a2418"/><ellipse cx="100" cy="100" rx="50" ry="56" fill="#f1bd93"/><path d="M50 82q10-45 55-42t45 45q-55-5-70-28-8 20-30 25" fill="#3a2418"/><g fill="#222"><circle class="eye" cx="80" cy="98" r="6"/><circle class="eye" cx="120" cy="98" r="6"/></g><g fill="none" stroke="#333" stroke-width="3"><circle cx="80" cy="98" r="14"/><circle cx="120" cy="98" r="14"/><path d="M94 98h12"/></g><ellipse id="mouth" cx="100" cy="132" rx="15" ry="11" fill="#8a2b35"/></svg></div>
 <div class="box"><video id="cam" autoplay muted playsinline hidden></video><button id="camBtn">📷 कैमरा चालू करें</button></div>
 </div>
 <div id="board" aria-live="polite">नमस्ते बच्चों! विषय चुनो और "पढ़ाओ" दबाओ।</div>
 <div class="row"><select id="sub" aria-label="विषय"></select><button class="main" id="teach">▶ पढ़ाओ</button><button id="next">⏭ अगला</button><button id="again">🔁 दोबारा</button><button id="stop">⏹ रुको</button><button id="quiz">📝 क्विज़</button></div>
 <div class="row" id="opts"></div>
-<div class="row"><input id="ask" placeholder="पूछो: 7 का पहाड़ा, 8 + 5" aria-label="सवाल"><button id="send">पूछें</button><button id="mic">🎤 बोलकर पूछें</button></div>
+<div class="row"><input id="ask" placeholder="पूछो: सूरज क्या है, 8 + 5" aria-label="सवाल"><button id="send">पूछें</button><button id="mic">🎤 बोलकर पूछें</button></div>
 <div class="row"><select id="voice" aria-label="आवाज़"></select><label>गति <input id="rate" type="range" min="0.6" max="1.3" step="0.1" value="0.9"></label></div>
 <p><small>कैमरा सिर्फ़ आपके फ़ोन पर दिखता है, रिकॉर्ड या अपलोड नहीं होता। बोलकर पूछने पर ब्राउज़र आवाज़ को अपनी सेवा पर भेज सकता है। बच्चे बड़ों की देखरेख में इस्तेमाल करें।</small></p>
 </main><script>
@@ -41,10 +41,12 @@ const syn=window.speechSynthesis;
 function voices(){if(!syn)return;$('voice').textContent='';syn.getVoices().filter(v=>/^(hi|en)/.test(v.lang)).forEach(v=>$('voice').add(new Option(v.name,v.name,false,v.lang==='hi-IN')))}
 voices();if(syn)syn.onvoiceschanged=voices;
 let cur;
-function stop(){if(syn)syn.cancel();$('teacher').classList.remove('talk')}
+$('tv').onloadeddata=()=>{$('tv').hidden=false};
+function stop(){$('tv').pause();if(syn)syn.cancel();$('teacher').classList.remove('talk')}
 function say(text,show){stop();$('board').textContent=show||text;if(!syn)return;const u=cur=new SpeechSynthesisUtterance(text);
 u.voice=syn.getVoices().find(v=>v.name===$('voice').value)||null;u.lang=u.voice?u.voice.lang:'hi-IN';u.rate=+$('rate').value;
-u.onstart=()=>$('teacher').classList.add('talk');u.onend=u.onerror=()=>{if(cur===u)$('teacher').classList.remove('talk')};syn.speak(u)}
+u.onstart=()=>{$('teacher').classList.add('talk');$('tv').play().catch(()=>{})};u.onend=u.onerror=()=>{if(cur===u){$('teacher').classList.remove('talk');$('tv').pause()}};
+setTimeout(()=>{if(cur===u){syn.resume();syn.speak(u)}},80);$('board').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function lesson(n){const l=L[$('sub').value];i=(n+l.length)%l.length;$('opts').textContent='';say(l[i][1],l[i][0])}
 $('teach').onclick=()=>lesson(0);$('next').onclick=()=>lesson(i+1);$('again').onclick=()=>lesson(Math.max(i,0));$('stop').onclick=stop;$('sub').onchange=()=>{i=-1;$('opts').textContent=''};
 $('quiz').onclick=()=>{const [q,o,a]=Q[$('sub').value];say(q);$('opts').textContent='';o.forEach((t,n)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(n===a){stars++;$('stars').textContent=stars;try{localStorage.setItem('dj_stars',stars)}catch(e){}$('opts').textContent='';say('शाबाश! सही जवाब। ⭐')}else say('फिर से सोचो, तुम कर सकते हो।')};$('opts').append(b)})};
@@ -53,7 +55,15 @@ let m=s.match(/(\d+)\s*(का पहाड़ा|का टेबल|table)/)||
 if(m){const r=[...Array(10)].map((_,k)=>`${m[1]} × ${k+1} = ${m[1]*(k+1)}`);return say(r.join('। ').replace(/×/g,'गुणा'),r.join('\n'))}
 m=s.match(/(\d+)\s*([-+*\/])\s*(\d+)/);
 if(m){const a=+m[1],b=+m[3],op=m[2];if(op==='/'&&!b)return say('शून्य से भाग नहीं दे सकते।');const r={'+':a+b,'-':a-b,'*':a*b,'/':+(a/b).toFixed(2)}[op];const w={'+':'जोड़','-':'घटा','*':'गुणा','/':'भाग'}[op];return say(`${a} ${w} ${b} बराबर ${r}`,`${a} ${op} ${b} = ${r}`)}
-say('यह सवाल मुझे अभी नहीं आता। अपने शिक्षक या घर के बड़ों से पूछो।')}
+wiki(t)}
+async function wiki(t){const no='इसका जवाब मुझे नहीं मिला। अपने शिक्षक या घर के बड़ों से पूछो।';
+if(/sex|porn|सेक्स|नशा|शराब|drug|हत्या|आत्महत्या|suicide|बम|bomb/i.test(t))return say('यह बात घर के बड़ों या शिक्षक से पूछो।');
+const q=t.replace(/(क्या होता है|क्या है|कौन है|कौन थे|किसे कहते हैं|के बारे में|बताओ|बताइए|what is|who is|tell me about|[?।])/gi,' ').trim();
+if(!q)return say(no);$('board').textContent='🤔 खोज रहा हूँ...';
+const lang=/[\u0900-\u097F]/.test(q)?'hi':'en';
+try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?origin=*&action=query&format=json&generator=search&gsrlimit=1&gsrsearch=${encodeURIComponent(q)}&prop=extracts&exintro=1&explaintext=1&exsentences=3`);
+const pg=Object.values((await r.json()).query?.pages||{})[0];
+if(!pg||!pg.extract)return say(no);say(pg.extract,pg.title+'\n'+pg.extract+'\n(विकिपीडिया से)')}catch(e){say('इंटरनेट जाँचो और फिर पूछो।')}}
 $('send').onclick=()=>{if($('ask').value.trim())answer($('ask').value)};$('ask').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
 const R=window.SpeechRecognition||window.webkitSpeechRecognition;
 $('mic').onclick=()=>{if(!R)return say('इस ब्राउज़र में माइक नहीं चलता। लिखकर पूछो।');stop();const r=new R();r.lang='hi-IN';r.onresult=e=>{const t=e.results[0][0].transcript;$('ask').value=t;answer(t)};r.onerror=()=>say('सुनाई नहीं दिया। माइक की अनुमति देखो।');r.start();$('board').textContent='🎤 सुन रहा हूँ...'};
