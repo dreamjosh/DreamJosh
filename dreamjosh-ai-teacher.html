@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dream Josh AI Teacher</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff7e8;--card:#fff;--ink:#1d2547;--blue:#2747b5;--board:#17513c}
+@media(prefers-color-scheme:dark){:root{--bg:#111528;--card:#1c2240;--ink:#eef1ff;--blue:#5576ee}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Devanagari",sans-serif}
+main{max-width:820px;margin:auto;padding:12px}h1{margin:4px 0;font-size:1.5rem}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.box{background:var(--card);border-radius:16px;height:200px;display:grid;place-items:center;overflow:hidden;position:relative;text-align:center}
+svg{height:100%}video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.talk #mouth{animation:m .28s infinite alternate}@keyframes m{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
+#mouth{transform-origin:100px 132px;transform:scaleY(.25)}.eye{animation:b 4s infinite;transform-origin:center;transform-box:fill-box}@keyframes b{95%{transform:scaleY(.1)}}
+#board{background:var(--board);color:#fff;border:8px solid #9b6a3c;border-radius:10px;min-height:150px;padding:14px;margin:10px 0;font-size:1.5rem;line-height:1.6;white-space:pre-line}
+button,select,input{font:inherit;border-radius:10px;border:2px solid var(--blue);padding:10px 12px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;font-weight:700}.main{background:var(--blue);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}input{flex:1;min-width:150px}
+</style></head><body><main>
+<h1>🎓 Dream Josh AI Teacher</h1><div>⭐ सितारे: <b id="stars">0</b></div>
+<div class="stage">
+<div class="box" id="teacher"><svg viewBox="0 0 200 200" role="img" aria-label="टीचर"><path d="M40 200q5-45 60-45t60 45z" fill="#2747b5"/><circle cx="100" cy="90" r="64" fill="#3a2418"/><ellipse cx="100" cy="100" rx="50" ry="56" fill="#f1bd93"/><path d="M50 82q10-45 55-42t45 45q-55-5-70-28-8 20-30 25" fill="#3a2418"/><g fill="#222"><circle class="eye" cx="80" cy="98" r="6"/><circle class="eye" cx="120" cy="98" r="6"/></g><g fill="none" stroke="#333" stroke-width="3"><circle cx="80" cy="98" r="14"/><circle cx="120" cy="98" r="14"/><path d="M94 98h12"/></g><ellipse id="mouth" cx="100" cy="132" rx="15" ry="11" fill="#8a2b35"/></svg></div>
+<div class="box"><video id="cam" autoplay muted playsinline hidden></video><button id="camBtn">📷 कैमरा चालू करें</button></div>
+</div>
+<div id="board" aria-live="polite">नमस्ते बच्चों! विषय चुनो और "पढ़ाओ" दबाओ।</div>
+<div class="row"><select id="sub" aria-label="विषय"></select><button class="main" id="teach">▶ पढ़ाओ</button><button id="next">⏭ अगला</button><button id="again">🔁 दोबारा</button><button id="stop">⏹ रुको</button><button id="quiz">📝 क्विज़</button></div>
+<div class="row" id="opts"></div>
+<div class="row"><input id="ask" placeholder="पूछो: 7 का पहाड़ा, 8 + 5" aria-label="सवाल"><button id="send">पूछें</button><button id="mic">🎤 बोलकर पूछें</button></div>
+<div class="row"><select id="voice" aria-label="आवाज़"></select><label>गति <input id="rate" type="range" min="0.6" max="1.3" step="0.1" value="0.9"></label></div>
+<p><small>कैमरा सिर्फ़ आपके फ़ोन पर दिखता है, रिकॉर्ड या अपलोड नहीं होता। बोलकर पूछने पर ब्राउज़र आवाज़ को अपनी सेवा पर भेज सकता है। बच्चे बड़ों की देखरेख में इस्तेमाल करें।</small></p>
+</main><script>
+const L={
+"हिंदी":[["अ से अनार\nआ से आम\nइ से इमली","अ से अनार। आ से आम। इ से इमली। मेरे साथ बोलो।"],["क से कबूतर\nख से खरगोश\nग से गमला","क से कबूतर। ख से खरगोश। ग से गमला।"]],
+"English":[["A - Apple\nB - Ball\nC - Cat","A for Apple. B for Ball. C for Cat."],["Sun, Moon, Star","Sun means सूरज. Moon means चाँद. Star means तारा."]],
+"गणित":[["1 2 3 4 5\n6 7 8 9 10","गिनती बोलो। एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस।"],["🍎🍎 + 🍎 = 3","दो सेब और एक सेब, कुल तीन सेब। इसे जोड़ कहते हैं।"],["5 - 2 = 3","पाँच में से दो निकालो तो तीन बचते हैं। इसे घटाना कहते हैं।"]],
+"पर्यावरण":[["🌱 पौधे को चाहिए:\nपानी, धूप, हवा","पौधे को बढ़ने के लिए पानी, धूप और हवा चाहिए।"],["🧼 खाने से पहले\nहाथ धोओ","खाना खाने से पहले साबुन से हाथ धोना चाहिए।"]]};
+const Q={"हिंदी":["आम किस अक्षर से शुरू होता है?",["अ","आ","इ"],1],"English":["B for ?",["Ball","Cat","Apple"],0],"गणित":["4 + 3 = ?",["6","7","8"],1],"पर्यावरण":["पौधे को क्या चाहिए?",["टीवी","धूप","खिलौना"],1]};
+const $=id=>document.getElementById(id);let i=-1,stars=0;
+try{stars=+localStorage.getItem('dj_stars')||0}catch(e){}$('stars').textContent=stars;
+Object.keys(L).forEach(k=>$('sub').add(new Option(k)));
+const syn=window.speechSynthesis;
+function voices(){if(!syn)return;$('voice').textContent='';syn.getVoices().filter(v=>/^(hi|en)/.test(v.lang)).forEach(v=>$('voice').add(new Option(v.name,v.name,false,v.lang==='hi-IN')))}
+voices();if(syn)syn.onvoiceschanged=voices;
+let cur;
+function stop(){if(syn)syn.cancel();$('teacher').classList.remove('talk')}
+function say(text,show){stop();$('board').textContent=show||text;if(!syn)return;const u=cur=new SpeechSynthesisUtterance(text);
+u.voice=syn.getVoices().find(v=>v.name===$('voice').value)||null;u.lang=u.voice?u.voice.lang:'hi-IN';u.rate=+$('rate').value;
+u.onstart=()=>$('teacher').classList.add('talk');u.onend=u.onerror=()=>{if(cur===u)$('teacher').classList.remove('talk')};syn.speak(u)}
+function lesson(n){const l=L[$('sub').value];i=(n+l.length)%l.length;$('opts').textContent='';say(l[i][1],l[i][0])}
+$('teach').onclick=()=>lesson(0);$('next').onclick=()=>lesson(i+1);$('again').onclick=()=>lesson(Math.max(i,0));$('stop').onclick=stop;$('sub').onchange=()=>{i=-1;$('opts').textContent=''};
+$('quiz').onclick=()=>{const [q,o,a]=Q[$('sub').value];say(q);$('opts').textContent='';o.forEach((t,n)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(n===a){stars++;$('stars').textContent=stars;try{localStorage.setItem('dj_stars',stars)}catch(e){}$('opts').textContent='';say('शाबाश! सही जवाब। ⭐')}else say('फिर से सोचो, तुम कर सकते हो।')};$('opts').append(b)})};
+function answer(t){const s=t.toLowerCase().replace(/प्लस|plus|और|जोड़/g,'+').replace(/माइनस|minus|घटा/g,'-').replace(/गुणा|times|into|×|\*|x/g,'*').replace(/भाग|divided by|÷/g,'/');
+let m=s.match(/(\d+)\s*(का पहाड़ा|का टेबल|table)/)||s.match(/table (?:of )?(\d+)/);
+if(m){const r=[...Array(10)].map((_,k)=>`${m[1]} × ${k+1} = ${m[1]*(k+1)}`);return say(r.join('। ').replace(/×/g,'गुणा'),r.join('\n'))}
+m=s.match(/(\d+)\s*([-+*\/])\s*(\d+)/);
+if(m){const a=+m[1],b=+m[3],op=m[2];if(op==='/'&&!b)return say('शून्य से भाग नहीं दे सकते।');const r={'+':a+b,'-':a-b,'*':a*b,'/':+(a/b).toFixed(2)}[op];const w={'+':'जोड़','-':'घटा','*':'गुणा','/':'भाग'}[op];return say(`${a} ${w} ${b} बराबर ${r}`,`${a} ${op} ${b} = ${r}`)}
+say('यह सवाल मुझे अभी नहीं आता। अपने शिक्षक या घर के बड़ों से पूछो।')}
+$('send').onclick=()=>{if($('ask').value.trim())answer($('ask').value)};$('ask').onkeydown=e=>{if(e.key==='Enter')$('send').click()};
+const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('mic').onclick=()=>{if(!R)return say('इस ब्राउज़र में माइक नहीं चलता। लिखकर पूछो।');stop();const r=new R();r.lang='hi-IN';r.onresult=e=>{const t=e.results[0][0].transcript;$('ask').value=t;answer(t)};r.onerror=()=>say('सुनाई नहीं दिया। माइक की अनुमति देखो।');r.start();$('board').textContent='🎤 सुन रहा हूँ...'};
+let stream;
+$('camBtn').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:true});$('cam').srcObject=stream;$('cam').hidden=false;$('camBtn').hidden=true}catch(e){$('board').textContent='कैमरा नहीं खुला। अनुमति दें और https पर खोलें।'}};
+</script></body></html>
