@@ -48,6 +48,12 @@
     .slider-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .slider-title h3 { color: #123c9b; font-size: 18px; }
     #forgotBtn { background: none; border: 0; color: #1976d2; padding: 6px 0; cursor: pointer; text-decoration: underline; font-size: 13px; }
+    /* Admin tabs */
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .admin-tabs button { background: #fff; border: 1px solid #dce5f0; border-radius: 20px; padding: 8px 18px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    .admin-tabs button.active { background: #1976d2; color: #fff; border-color: #1976d2; }
+    .admin-tab-panel { display: none; }
+    .admin-tab-panel.active { display: block; }
     @media (max-width: 600px) { .card { min-width: 200px; } }
   </style>
 </head>
@@ -75,8 +81,16 @@
     </form>
 
     <div id="panel" hidden>
+      <!-- Admin category tabs -->
+      <div class="admin-tabs">
+        <button data-tab="central" class="active">🏛️ Center Govt Job</button>
+        <button data-tab="state">🏜️ State Govt Job</button>
+        <button data-tab="private">💼 All Private Job</button>
+      </div>
+
+      <!-- Add/Edit form (common, category auto-set by active tab) -->
       <form id="f" class="box">
-        <h2>Add or edit job</h2>
+        <h2>Add or edit job <small id="formCatLabel" style="font-size:13px;color:#1976d2;font-weight:normal;"></small></h2>
         <input id="title" placeholder="Job title" required>
         <select id="jobType"></select>
         <select id="subCat"></select>
@@ -100,10 +114,20 @@
         <button type="reset">New job</button>
       </form>
 
-      <div class="box">
-        <h2>All jobs</h2>
-        <div id="list"></div>
+      <!-- Per-category job lists -->
+      <div id="list-central" class="admin-tab-panel active box">
+        <h2>🏛️ Center Govt Jobs</h2>
+        <div class="list-wrap" data-cat="central"></div>
       </div>
+      <div id="list-state" class="admin-tab-panel box">
+        <h2>🏜️ State Govt Jobs</h2>
+        <div class="list-wrap" data-cat="state"></div>
+      </div>
+      <div id="list-private" class="admin-tab-panel box">
+        <h2>💼 All Private Jobs</h2>
+        <div class="list-wrap" data-cat="private"></div>
+      </div>
+
       <button id="out">Log out</button>
     </div>
   </section>
@@ -177,6 +201,7 @@
 
   const param = new URLSearchParams(location.search).get('cat');
   let jobs = [], all = [], type = TYPES[param] ? param : 'central', sub = '', editId = null, isAdminUser = false;
+  let adminTab = 'central';
 
   const newest = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const fail = e => alert('Failed: ' + e.message);
@@ -286,12 +311,31 @@
   $('slidePrev').onclick = () => $('featuredSlider').scrollBy({ left: -260, behavior: 'smooth' });
   $('slideNext').onclick = () => $('featuredSlider').scrollBy({ left: 260, behavior: 'smooth' });
 
-  // ----- ADMIN (Firebase Auth + admins/{uid} role check) -----
+  // ----- ADMIN -----
   const fillSubs = () => $('subCat').innerHTML = SUBS[$('jobType').value].map(s => `<option>${s}</option>`).join('');
   $('jobType').innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('jobType').onchange = fillSubs;
   fillSubs();
-  $('f').onreset = () => { editId = null; setTimeout(fillSubs); };
+  $('f').onreset = () => { editId = null; setTimeout(() => { $('jobType').value = adminTab; fillSubs(); updateFormLabel(); }); };
+
+  function updateFormLabel() {
+    $('formCatLabel').textContent = '— ' + TYPES[adminTab];
+  }
+
+  function setAdminTab(tab) {
+    adminTab = tab;
+    document.querySelectorAll('.admin-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.toggle('active', p.id === 'list-' + tab));
+    // Set form category to current tab
+    $('jobType').value = tab;
+    fillSubs();
+    updateFormLabel();
+  }
+
+  document.querySelector('.admin-tabs').onclick = e => {
+    const btn = e.target.closest('button[data-tab]');
+    if (btn) setAdminTab(btn.dataset.tab);
+  };
 
   async function checkAdmin(uid) {
     try {
@@ -302,15 +346,21 @@
 
   async function loadAdmin() {
     all = newest(await col.where('section', '==', 'jobs').get());
-    $('list').innerHTML = all.map(j => `
-      <div class="row">
-        <span>${esc(j.title)} (${esc(j.visibility)})</span>
-        <span>
-          <button data-e="${j.id}">Edit</button>
-          <button data-d="${j.id}">Delete</button>
-        </span>
-      </div>
-    `).join('') || 'No jobs yet. Add one above.';
+    // Fill each category list
+    ['central', 'state', 'private'].forEach(cat => {
+      const wrap = document.querySelector(`.list-wrap[data-cat="${cat}"]`);
+      if (!wrap) return;
+      const items = all.filter(j => (j.jobType || 'central') === cat);
+      wrap.innerHTML = items.map(j => `
+        <div class="row">
+          <span>${esc(j.title)} (${esc(j.visibility)})</span>
+          <span>
+            <button data-e="${j.id}">Edit</button>
+            <button data-d="${j.id}">Delete</button>
+          </span>
+        </div>
+      `).join('') || 'No jobs yet in this category. Add one above.';
+    });
   }
 
   $('adminBtn').onclick = () => $('admin').hidden = !$('admin').hidden;
@@ -321,19 +371,13 @@
       .catch(err => alert('Login failed: ' + err.message));
   };
 
-  // ----- Password reset -----
   $('forgotBtn').onclick = async () => {
     const email = $('email').value.trim();
-    if (!email) {
-      alert('Pehle apna admin email likhein.');
-      return;
-    }
+    if (!email) { alert('Pehle apna admin email likhein.'); return; }
     try {
       await auth.sendPasswordResetEmail(email);
       alert('Reset link bhej diya gaya hai: ' + email + '\nApna inbox (aur spam) check karein.');
-    } catch (err) {
-      alert('Reset email nahi bhej paaye: ' + err.message);
-    }
+    } catch (err) { alert('Reset email nahi bhej paaye: ' + err.message); }
   };
 
   auth.onAuthStateChanged(async user => {
@@ -351,6 +395,7 @@
     }
     $('login').hidden = true;
     $('panel').hidden = false;
+    setAdminTab(adminTab); // ensure form label + category set
     loadAdmin().catch(fail);
   });
 
@@ -376,6 +421,10 @@
       await (editId ? col.doc(editId) : col.doc()).set(data, { merge: true });
       if (file) await dropFile(old?.filePath);
       $('f').reset();
+      // after reset, keep form on current admin tab
+      $('jobType').value = adminTab;
+      fillSubs();
+      updateFormLabel();
       await loadAdmin();
       await loadPublic();
       alert('Job saved');
@@ -383,30 +432,35 @@
     btn.disabled = false;
   };
 
-  $('list').onclick = async e => {
-    if (!isAdminUser) return;
-    const { e: ed, d } = e.target.dataset;
-    const j = all.find(x => x.id === (ed || d));
-    if (!j) return;
-    if (ed) {
-      $('f').reset();
-      setTimeout(() => {
-        editId = j.id;
-        $('jobType').value = j.jobType || 'central';
-        fillSubs();
-        F.forEach(k => { if (j[k]) $(k).value = j[k]; });
-        $('f').scrollIntoView();
-      }, 10);
-    } else if (confirm('Delete "' + j.title + '"?')) {
-      try {
-        await col.doc(j.id).delete();
-        await dropFile(j.filePath);
+  // Edit / Delete handlers — delegate to all list wraps
+  document.querySelectorAll('.list-wrap').forEach(wrap => {
+    wrap.onclick = async e => {
+      if (!isAdminUser) return;
+      const { e: ed, d } = e.target.dataset;
+      const j = all.find(x => x.id === (ed || d));
+      if (!j) return;
+      if (ed) {
         $('f').reset();
-        await loadAdmin();
-        await loadPublic();
-      } catch (err) { fail(err); }
-    }
-  };
+        setTimeout(() => {
+          editId = j.id;
+          $('jobType').value = j.jobType || 'central';
+          fillSubs();
+          F.forEach(k => { if (j[k]) $(k).value = j[k]; });
+          // switch tab to job's category
+          setAdminTab(j.jobType || 'central');
+          $('f').scrollIntoView();
+        }, 10);
+      } else if (confirm('Delete "' + j.title + '"?')) {
+        try {
+          await col.doc(j.id).delete();
+          await dropFile(j.filePath);
+          $('f').reset();
+          await loadAdmin();
+          await loadPublic();
+        } catch (err) { fail(err); }
+      }
+    };
+  });
 
   const INFO = {
     about: ['About', 'Dream Josh पर Central Govt, Rajasthan Govt और Private jobs की जानकारी एक जगह मिलती है। Apply करने से पहले official notification ज़रूर पढ़ें।'],
