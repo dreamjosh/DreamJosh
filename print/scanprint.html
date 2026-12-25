@@ -2,30 +2,88 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content="QR scan karo, file select karo, print nikalo">
 <title>Scan & Print – QR Printing App</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+
+<!-- QR Library -->
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<!-- PDF.js for PDF preview/print -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- Razorpay -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc, setDoc, updateDoc, deleteDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  // ⚠️ REPLACE with your Firebase config
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+  const auth = getAuth(app);
+
+  window.FB = { db, storage, auth, collection, addDoc, getDocs, query, where, orderBy, serverTimestamp, doc, getDoc, setDoc, updateDoc, deleteDoc, ref, uploadBytes, getDownloadURL };
+  window.FB_READY = true;
+
+  signInAnonymously(auth).catch(e => console.warn('Auth:', e));
+</script>
+
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,"Segoe UI",Arial,sans-serif}
-body{background:#eef2f7;color:#14213d}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#eef2f7;color:#14213d;min-height:100vh}
 header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:18px 16px;text-align:center}
 header h1{font-size:20px}
 header p{font-size:12px;opacity:.85;margin-top:4px}
-.tabs{display:flex;background:#fff;border-bottom:1px solid #d7dee8}
-.tabs button{flex:1;padding:12px;border:0;background:none;font-size:14px;font-weight:600;color:#64748b;cursor:pointer}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #d7dee8;position:sticky;top:0;z-index:100}
+.tabs button{flex:1;padding:12px 6px;border:0;background:none;font-size:13px;font-weight:600;color:#64748b;cursor:pointer}
 .tabs button.active{color:#2563eb;border-bottom:3px solid #2563eb}
-.wrap{max-width:720px;margin:0 auto;padding:16px}
+.wrap{max-width:720px;margin:0 auto;padding:16px;padding-bottom:80px}
 .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(20,33,61,.08)}
 .card h2{font-size:15px;margin-bottom:10px;color:#1e3a8a}
 label{display:block;font-size:12px;font-weight:600;margin:10px 0 4px;color:#475569}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;background:#f8fafc}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:14px;background:#f8fafc;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#2563eb;background:#fff}
 textarea{min-height:90px;resize:vertical}
-.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;margin-top:12px;cursor:pointer}
-.btn.green{background:#16a34a}.btn.dark{background:#334155}.btn.wa{background:#25d366}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-size:15px;font-weight:700;margin-top:12px;cursor:pointer;transition:.15s}
+.btn.green{background:#16a34a}.btn.dark{background:#334155}.btn.wa{background:#25d366}.btn.red{background:#dc2626}
 .btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
 .row{display:flex;gap:10px}.row>*{flex:1}
 #qrBox{text-align:center;padding:18px;background:#f8fafc;border:2px dashed #93c5fd;border-radius:12px;margin-top:12px}
-#qrBox img,#qrBox canvas{max-width:220px;height:auto}
+#qrBox img,#qrBox canvas{max-width:220px;height:auto;border-radius:8px}
 .link{font-size:11px;word-break:break-all;color:#2563eb;margin-top:8px;display:block}
 .files{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
 .thumb{position:relative;border:1px solid #cbd5e1;border-radius:9px;overflow:hidden;background:#f1f5f9;height:95px;display:flex;align-items:center;justify-content:center;font-size:11px;text-align:center;padding:4px}
@@ -34,8 +92,14 @@ textarea{min-height:90px;resize:vertical}
 .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px}
 .chk input{width:auto}
 .note{font-size:11px;color:#64748b;margin-top:6px;line-height:1.5}
-.hide{display:none}
-/* ---------- PRINT AREA ---------- */
+.hide{display:none!important}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:#14213d;color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;z-index:9999;transition:.3s;max-width:90%;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.order-box{background:#f0fdf4;border:1px solid #86efac;border-radius:10px;padding:12px;margin-top:10px;font-size:13px}
+.order-box b{color:#166534}
+.loader{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge{display:inline-block;background:#dbeafe;color:#1e40af;font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;margin-left:6px}
 #printArea{display:none}
 @media print{
   body{background:#fff}
@@ -64,40 +128,50 @@ textarea{min-height:90px;resize:vertical}
   </header>
 
   <div class="tabs">
-    <button id="tabShop" class="active" onclick="showTab('shop')">🏪 Shop Panel (QR banao)</button>
-    <button id="tabPrint" onclick="showTab('print')">👤 Customer Print</button>
+    <button id="tabShop" class="active" onclick="showTab('shop')">🏪 Shop</button>
+    <button id="tabPrint" onclick="showTab('print')">👤 Print</button>
+    <button id="tabAdmin" onclick="showTab('admin')">⚙️ Admin</button>
   </div>
 
   <div class="wrap">
 
-    <!-- ================= SHOP PANEL ================= -->
+    <!-- SHOP -->
     <div id="shopView">
       <div class="card">
         <h2>Shop ki details</h2>
         <label>Shop / Xerox Centre ka naam</label>
         <input id="shopName" placeholder="Sharma Xerox & Print">
-        <label>WhatsApp number (91 ke saath, optional)</label>
-        <input id="shopWa" placeholder="919876543210">
-        <label>Rate / Message (QR poster par dikhega)</label>
+        <label>WhatsApp number (91 ke saath)</label>
+        <input id="shopWa" placeholder="919876543210" inputmode="numeric">
+        <label>Rate / Message (QR poster par)</label>
         <input id="shopNote" placeholder="B/W ₹2 • Colour ₹10 per page">
-        <button class="btn" onclick="makeQR()">🔳 QR Code Banao</button>
+        <label>UPI ID (payment ke liye)</label>
+        <input id="shopUpi" placeholder="shop@upi">
+        <button class="btn" id="qrBtn" onclick="makeQR()">🔳 QR Code Banao</button>
       </div>
 
-      <div class="card" id="qrCard" style="display:none">
+      <div class="card hide" id="qrCard">
         <h2>Aapka QR Code</h2>
-        <div id="qrBox"><div id="qr"></div>
+        <div id="qrBox">
+          <div id="qr"></div>
           <div style="font-weight:700;margin-top:10px" id="qrTitle"></div>
           <a class="link" id="qrLink" target="_blank"></a>
         </div>
         <div class="row">
-          <button class="btn green" onclick="downloadQR()">⬇️ QR Download</button>
-          <button class="btn dark" onclick="printPoster()">🖨️ Poster Print</button>
+          <button class="btn green" onclick="downloadQR()">⬇️ QR</button>
+          <button class="btn dark" onclick="printPoster()">🖨️ Poster</button>
         </div>
-        <p class="note">Is QR ko counter par chipka do. Customer scan karega → seedha print page khulega.</p>
+        <button class="btn wa" onclick="shareQR()">📤 Share QR</button>
+        <p class="note">QR counter par chipkao. Customer scan karega → print page khulega.</p>
+      </div>
+
+      <div class="card">
+        <h2>📋 Recent Orders <span class="badge" id="orderCount">0</span></h2>
+        <div id="shopOrders" class="note">Loading...</div>
       </div>
     </div>
 
-    <!-- ================= CUSTOMER PRINT ================= -->
+    <!-- PRINT -->
     <div id="printView" class="hide">
       <div class="card">
         <h2 id="welcome">Print nikalne ke liye file choose karo</h2>
@@ -105,14 +179,14 @@ textarea{min-height:90px;resize:vertical}
         <input type="file" id="fileIn" accept="image/*,application/pdf" multiple onchange="addFiles(event)">
         <div class="files" id="fileList"></div>
         <label>✍️ Ya text type karo (optional)</label>
-        <textarea id="txtIn" placeholder="Yahan text likho, ye bhi print hoga..."></textarea>
+        <textarea id="txtIn" placeholder="Yahan text likho..."></textarea>
       </div>
 
       <div class="card">
         <h2>Print Settings</h2>
         <div class="row">
-          <div><label>Copies</label><input type="number" id="copies" value="1" min="1" max="50"></div>
-          <div><label>Paper Size</label>
+          <div><label>Copies</label><input type="number" id="copies" value="1" min="1" max="50" inputmode="numeric"></div>
+          <div><label>Paper</label>
             <select id="paper">
               <option value="A4">A4</option><option value="A5">A5</option>
               <option value="Letter">Letter</option><option value="4R">4x6 Photo</option>
@@ -124,136 +198,344 @@ textarea{min-height:90px;resize:vertical}
             <select id="orient"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
           </div>
           <div><label>Image Fit</label>
-            <select id="fit"><option value="fit">Full page (fit)</option><option value="fill">Full page (crop)</option></select>
+            <select id="fit"><option value="fit">Fit</option><option value="fill">Crop fill</option></select>
           </div>
         </div>
-        <div class="chk"><input type="checkbox" id="bw"><label for="bw" style="margin:0">⚫ Black &amp; White me print karo</label></div>
-        <button class="btn green" onclick="doPrint()">🖨️ PRINT NIKALO</button>
-        <button class="btn wa" id="waBtn" onclick="sendWa()">💬 Shop ko WhatsApp par bhejo</button>
-        <p class="note">Tip: Print dialog me apna printer chuno. PDF file ho to "PDF Kholo" button se print karein.</p>
+        <div class="chk"><input type="checkbox" id="bw"><label for="bw" style="margin:0">⚫ Black &amp; White</label></div>
+        <button class="btn green" id="printBtn" onclick="doPrint()">🖨️ PRINT NIKALO</button>
+        <button class="btn wa" id="waBtn" onclick="sendWa()">💬 WhatsApp par bhejo</button>
+        <button class="btn dark hide" id="payBtn" onclick="payNow()">💳 Online Payment</button>
+        <div id="orderBox" class="order-box hide"></div>
+        <p class="note">Print dialog me apna printer chuno. PDF ke liye "PDF Kholo" use karein.</p>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="adminView" class="hide">
+      <div class="card">
+        <h2>⚙️ Admin Panel</h2>
+        <label>Admin Password</label>
+        <input type="password" id="adminPass" placeholder="Enter password">
+        <button class="btn" onclick="adminLogin()">Login</button>
+        <div id="adminContent" class="hide" style="margin-top:14px">
+          <h2>📊 All Orders</h2>
+          <div id="adminOrders" class="note">Loading...</div>
+          <button class="btn red" onclick="clearAdmin()">🚪 Logout</button>
+        </div>
       </div>
     </div>
 
   </div>
 </div>
 
-<!-- Print output -->
 <div id="printArea"></div>
 <style id="pageStyle"></style>
+<div id="toast" class="toast"></div>
 
 <script>
-/* ---------------- ROUTER ---------------- */
+/* ================= CONFIG ================= */
+const CONFIG = {
+  ADMIN_PASS: "admin123",
+  MAX_FILE_MB: 10,
+  RAZORPAY_KEY: "rzp_test_XXXXXXXX",
+  DEFAULT_UPI: "shop@upi",
+  RATE_BW: 2,
+  RATE_COLOR: 10
+};
+
+/* ================= TOAST ================= */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(window._tt);
+  window._tt=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ================= ROUTER ================= */
 function showTab(t){
   document.getElementById('shopView').classList.toggle('hide',t!=='shop');
   document.getElementById('printView').classList.toggle('hide',t!=='print');
+  document.getElementById('adminView').classList.toggle('hide',t!=='admin');
   document.getElementById('tabShop').classList.toggle('active',t==='shop');
   document.getElementById('tabPrint').classList.toggle('active',t==='print');
+  document.getElementById('tabAdmin').classList.toggle('active',t==='admin');
   window.scrollTo(0,0);
+  if(t==='shop') loadShopOrders();
 }
+
 const P=new URLSearchParams(location.hash.replace(/^#\/?print\??/,''));
 if(location.hash.indexOf('print')>-1){
   showTab('print');
-  const s=P.get('shop'); const wa=P.get('wa'); const n=P.get('note');
+  const s=P.get('shop'), wa=P.get('wa'), n=P.get('note'), upi=P.get('upi');
   if(s) document.getElementById('welcome').textContent='🏪 '+s+' – Print nikalo';
   if(n) document.title=s+' | Print';
-  if(!wa) document.getElementById('waBtn').style.display='none';
+  if(!wa) document.getElementById('waBtn').classList.add('hide');
+  if(upi){ document.getElementById('payBtn').classList.remove('hide'); CONFIG.DEFAULT_UPI=upi; }
 }
 
-/* ---------------- SHOP: QR ---------------- */
+/* ================= SHOP: QR ================= */
 let qrDataUrl='';
 function baseURL(){return location.origin+location.pathname;}
-function makeQR(){
+async function makeQR(){
   const name=document.getElementById('shopName').value.trim()||'Print Shop';
   const wa=document.getElementById('shopWa').value.replace(/\D/g,'');
   const note=document.getElementById('shopNote').value.trim();
-  const url=baseURL()+'#/print?shop='+encodeURIComponent(name)+'&wa='+wa+'&note='+encodeURIComponent(note);
-  localStorage.setItem('sp_shop',JSON.stringify({name,wa,note}));
+  const upi=document.getElementById('shopUpi').value.trim();
+  if(!name){ toast('Shop name likho'); return; }
+
+  const url=baseURL()+'#/print?shop='+encodeURIComponent(name)+'&wa='+wa+'&note='+encodeURIComponent(note)+'&upi='+encodeURIComponent(upi);
+  localStorage.setItem('sp_shop',JSON.stringify({name,wa,note,upi}));
+
+  // Save shop to Firebase
+  try{
+    if(window.FB){
+      const { db, collection, addDoc, serverTimestamp } = window.FB;
+      await addDoc(collection(db,'shops'),{name,wa,note,upi,createdAt:serverTimestamp()});
+    }
+  }catch(e){ console.warn('Shop save:',e); }
+
   const box=document.getElementById('qr'); box.innerHTML='';
   if(window.QRCode){
     new QRCode(box,{text:url,width:240,height:240,correctLevel:QRCode.CorrectLevel.H});
-    setTimeout(()=>{const c=box.querySelector('canvas');if(c)qrDataUrl=c.toDataURL('image/png');
-      const i=box.querySelector('img');if(i&&!qrDataUrl)qrDataUrl=i.src;},400);
+    setTimeout(()=>{
+      const c=box.querySelector('canvas');
+      if(c) qrDataUrl=c.toDataURL('image/png');
+    },400);
   }else{
     qrDataUrl='https://api.qrserver.com/v1/create-qr-code/?size=300x300&data='+encodeURIComponent(url);
     box.innerHTML='<img src="'+qrDataUrl+'">';
   }
   document.getElementById('qrTitle').textContent=name+(note?' — '+note:'');
   const a=document.getElementById('qrLink'); a.textContent=url; a.href=url;
-  document.getElementById('qrCard').style.display='block';
+  document.getElementById('qrCard').classList.remove('hide');
+  toast('QR ban gaya! ✅');
 }
+
 function downloadQR(){
-  if(!qrDataUrl){alert('Pehle QR banao');return;}
-  const a=document.createElement('a');a.href=qrDataUrl;a.download='scan-to-print-qr.png';a.click();
+  if(!qrDataUrl){ toast('Pehle QR banao'); return; }
+  const a=document.createElement('a');
+  a.href=qrDataUrl; a.download='scan-to-print-qr.png'; a.click();
+  toast('QR download ho gaya');
 }
+
 function printPoster(){
+  if(!qrDataUrl){ toast('Pehle QR banao'); return; }
   const name=document.getElementById('shopName').value||'Print Shop';
   const note=document.getElementById('shopNote').value||'';
   setPage('A4','portrait');
   document.getElementById('printArea').innerHTML=
-   '<div class="sheet"><div class="poster"><h1>📱 SCAN &amp; PRINT</h1><h3>'+name+'</h3>'+
+   '<div class="sheet"><div class="poster"><h1>📱 SCAN &amp; PRINT</h1><h3>'+escapeHtml(name)+'</h3>'+
    '<img src="'+qrDataUrl+'"><p>Mobile camera se QR scan karein<br>File select karke print nikalein</p>'+
-   (note?'<p><b>'+note+'</b></p>':'')+'</div></div>';
+   (note?'<p><b>'+escapeHtml(note)+'</b></p>':'')+'</div></div>';
   window.print();
 }
-(function(){const s=localStorage.getItem('sp_shop');if(s){const o=JSON.parse(s);
-  shopName.value=o.name||'';shopWa.value=o.wa||'';shopNote.value=o.note||'';}})();
 
-/* ---------------- CUSTOMER: FILES ---------------- */
+async function shareQR(){
+  if(!qrDataUrl){ toast('Pehle QR banao'); return; }
+  try{
+    const blob=await (await fetch(qrDataUrl)).blob();
+    const file=new File([blob],'qr.png',{type:'image/png'});
+    if(navigator.share){
+      await navigator.share({title:'Scan & Print QR',text:'QR scan karke print nikalo',files:[file]});
+    }else{
+      downloadQR();
+    }
+  }catch(e){ downloadQR(); }
+}
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+(function(){
+  const s=localStorage.getItem('sp_shop');
+  if(s){ try{const o=JSON.parse(s);
+    shopName.value=o.name||''; shopWa.value=o.wa||'';
+    shopNote.value=o.note||''; shopUpi.value=o.upi||'';
+  }catch(e){} }
+})();
+
+/* ================= CUSTOMER: FILES ================= */
 let files=[];
 function addFiles(e){
   [...e.target.files].forEach(f=>{
-    files.push({name:f.name,type:f.type,url:URL.createObjectURL(f),
-                kind:f.type.startsWith('image')?'image':'pdf'});
+    if(f.size > CONFIG.MAX_FILE_MB*1024*1024){
+      toast(f.name+' – max '+CONFIG.MAX_FILE_MB+'MB'); return;
+    }
+    files.push({
+      name:f.name, type:f.type, url:URL.createObjectURL(f), raw:f,
+      kind:f.type.startsWith('image')?'image':'pdf'
+    });
   });
   render(); e.target.value='';
 }
 function render(){
   document.getElementById('fileList').innerHTML=files.map((f,i)=>
     '<div class="thumb"><span class="x" onclick="del('+i+')">×</span>'+
-    (f.kind==='image'?'<img src="'+f.url+'">':'📄<br>'+f.name.slice(0,14))+'</div>').join('');
+    (f.kind==='image'?'<img src="'+f.url+'">':'📄<br>'+escapeHtml(f.name.slice(0,14))+'</div>')
+  .join('');
 }
-function del(i){files.splice(i,1);render();}
+function del(i){ files.splice(i,1); render(); }
 
-/* ---------------- PAGE SIZE ---------------- */
+/* ================= PAGE SIZE ================= */
 const SIZES={A4:['210mm','297mm'],A5:['148mm','210mm'],Letter:['216mm','279mm'],'4R':['102mm','152mm']};
 function setPage(p,o){
-  let [w,h]=SIZES[p]; if(o==='landscape'){[w,h]=[h,w];}
+  let [w,h]=SIZES[p]||SIZES.A4;
+  if(o==='landscape') [w,h]=[h,w];
   document.getElementById('pageStyle').textContent=
    '@media print{@page{size:'+w+' '+h+';margin:8mm}'+
    '.sheet{width:100%;height:calc('+h+' - 16mm)}}';
 }
 
-/* ---------------- PRINT ---------------- */
-function doPrint(){
+/* ================= PRINT + ORDER ================= */
+async function doPrint(){
   const imgs=files.filter(f=>f.kind==='image');
   const pdfs=files.filter(f=>f.kind==='pdf');
   const txt=document.getElementById('txtIn').value.trim();
-  if(!imgs.length&&!txt&&!pdfs.length){alert('Pehle file select karo ya text likho');return;}
-  if(pdfs.length){
-    if(confirm('PDF file browser ke PDF viewer me khulegi, wahan se print karein. Kholein?'))
-      pdfs.forEach(p=>window.open(p.url,'_blank'));
-    if(!imgs.length&&!txt)return;
+  if(!imgs.length && !txt && !pdfs.length){
+    toast('Pehle file select karo ya text likho'); return;
   }
+
+  if(pdfs.length){
+    if(confirm('PDF browser me khulegi, wahan se print karein. Kholein?')){
+      pdfs.forEach(p=>window.open(p.url,'_blank'));
+    }
+    if(!imgs.length && !txt) return;
+  }
+
   const n=Math.max(1,Math.min(50,+document.getElementById('copies').value||1));
   const bw=document.getElementById('bw').checked?'bw':'';
   const fit=document.getElementById('fit').value==='fill'?'fill':'';
-  setPage(document.getElementById('paper').value,document.getElementById('orient').value);
+  setPage(document.getElementById('paper').value, document.getElementById('orient').value);
+
   let html='';
   for(let c=0;c<n;c++){
-    imgs.forEach(f=>html+='<div class="sheet"><img class="'+bw+' '+fit+'" src="'+f.url+'"></div>');
-    if(txt) html+='<div class="sheet"><div class="txt '+bw+'">'+txt.replace(/</g,'&lt;')+'</div></div>';
+    imgs.forEach(f=>{
+      html+='<div class="sheet"><img class="'+bw+' '+fit+'" src="'+f.url+'"></div>';
+    });
+    if(txt){
+      html+='<div class="sheet"><div class="txt '+bw+'">'+escapeHtml(txt)+'</div></div>';
+    }
   }
   document.getElementById('printArea').innerHTML=html;
+
+  // Save order
+  const orderId='ORD'+Date.now().toString().slice(-6);
+  await saveOrder(orderId,{
+    copies:n,
+    paper:document.getElementById('paper').value,
+    orientation:document.getElementById('orient').value,
+    type:bw?'B/W':'Colour',
+    files:files.length,
+    hasText:txt?1:0
+  });
+
+  document.getElementById('orderBox').classList.remove('hide');
+  document.getElementById('orderBox').innerHTML=
+    '<b>✅ Order ID:</b> '+orderId+'<br>Shop ko ye ID dikhao.';
+
   setTimeout(()=>window.print(),500);
 }
 
-/* ---------------- WHATSAPP ---------------- */
+async function saveOrder(orderId, detail){
+  try{
+    if(!window.FB) return;
+    const { db, collection, addDoc, serverTimestamp } = window.FB;
+    await addDoc(collection(db,'orders'),{
+      orderId,
+      shop:P.get('shop')|| (JSON.parse(localStorage.getItem('sp_shop')||'{}').name) || 'unknown',
+      ...detail,
+      createdAt:serverTimestamp()
+    });
+  }catch(e){ console.warn('Order save:',e); }
+}
+
+/* ================= WHATSAPP ================= */
 function sendWa(){
-  const wa=P.get('wa'); if(!wa){alert('Shop ka WhatsApp number set nahi hai');return;}
+  const wa=P.get('wa');
+  if(!wa){ alert('Shop ka WhatsApp number set nahi hai'); return; }
   const msg='Namaste! Mujhe print chahiye.%0ACopies: '+copies.value+
             '%0APaper: '+paper.value+'%0AType: '+(bw.checked?'B/W':'Colour')+
             '%0A(File yahin bhej raha/rahi hoon)';
   window.open('https://wa.me/'+wa+'?text='+msg,'_blank');
+}
+
+/* ================= PAYMENT ================= */
+function payNow(){
+  if(typeof Razorpay==='undefined'){ toast('Payment gateway load nahi hua'); return; }
+  const n=Math.max(1,+document.getElementById('copies').value||1);
+  const rate=bw.checked?CONFIG.RATE_BW:CONFIG.RATE_COLOR;
+  const amount=Math.max(1,n*rate);
+  const options={
+    key: CONFIG.RAZORPAY_KEY,
+    amount: amount*100,
+    currency: "INR",
+    name: "Scan & Print",
+    description: n+" pages × ₹"+rate,
+    handler: function(res){
+      toast('Payment success! '+res.razorpay_payment_id.slice(-8));
+    },
+    theme: { color: "#2563eb" }
+  };
+  new Razorpay(options).open();
+}
+
+/* ================= ADMIN ================= */
+function adminLogin(){
+  if(document.getElementById('adminPass').value !== CONFIG.ADMIN_PASS){
+    toast('Galat password'); return;
+  }
+  document.getElementById('adminContent').classList.remove('hide');
+  loadAllOrders();
+}
+function clearAdmin(){
+  document.getElementById('adminContent').classList.add('hide');
+  document.getElementById('adminPass').value='';
+}
+async function loadAllOrders(){
+  const box=document.getElementById('adminOrders');
+  if(!window.FB){ box.textContent='Firebase not configured'; return; }
+  try{
+    const { db, collection, getDocs, query, orderBy } = window.FB;
+    const q=query(collection(db,'orders'), orderBy('createdAt','desc'));
+    const snap=await getDocs(q);
+    if(snap.empty){ box.textContent='Koi order nahi'; return; }
+    box.innerHTML=snap.docs.map(d=>{
+      const o=d.data();
+      return '<div style="border-bottom:1px solid #e2e8f0;padding:8px 0">'+
+        '<b>'+escapeHtml(o.orderId||'')+'</b> – '+escapeHtml(o.shop||'')+'<br>'+
+        'Copies: '+o.copies+' • '+escapeHtml(o.paper||'')+' • '+escapeHtml(o.type||'')+
+        ' • Files: '+o.files+'</div>';
+    }).join('');
+  }catch(e){ box.textContent='Error: '+e.message; }
+}
+async function loadShopOrders(){
+  const box=document.getElementById('shopOrders');
+  if(!window.FB){ box.textContent='Firebase not configured'; return; }
+  try{
+    let shop=P.get('shop');
+    if(!shop){
+      const s=JSON.parse(localStorage.getItem('sp_shop')||'{}');
+      shop=s.name||'';
+    }
+    if(!shop){ box.textContent='Pehle shop name set karo'; return; }
+    const { db, collection, getDocs, query, where, orderBy } = window.FB;
+    const q=query(collection(db,'orders'), where('shop','==',shop), orderBy('createdAt','desc'));
+    const snap=await getDocs(q);
+    document.getElementById('orderCount').textContent=snap.size;
+    if(snap.empty){ box.textContent='Koi order nahi'; return; }
+    box.innerHTML=snap.docs.map(d=>{
+      const o=d.data();
+      return '<div style="border-bottom:1px solid #e2e8f0;padding:6px 0">'+
+        '<b>'+escapeHtml(o.orderId||'')+'</b> • '+o.copies+' copies • '+
+        escapeHtml(o.paper||'')+' • '+escapeHtml(o.type||'')+'</div>';
+    }).join('');
+  }catch(e){ box.textContent='Error: '+e.message; }
+}
+
+/* ================= PWA ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
 }
 </script>
 </body>
