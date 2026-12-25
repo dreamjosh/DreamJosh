@@ -26,7 +26,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-s
 header{position:sticky;top:0;z-index:10;box-shadow:0 2px 20px #0003}
 header .logo{background:none;font-size:20px;font-weight:bold}
 nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-nav>a,#adminBtn{color:#fff;font-size:12px;font-weight:600;background:#ffffff1f;border:1px solid #ffffff26;border-radius:18px;padding:5px 12px;cursor:pointer;list-style:none}
+nav>a,nav>button{color:#fff;font-size:12px;font-weight:600;background:#ffffff1f;border:1px solid #ffffff26;border-radius:18px;padding:5px 12px;cursor:pointer;list-style:none}
 nav>a.on,nav>a:hover{background:#ffd700;color:#0a0e1a}
 header #adminBtn{background:#d62839}
 .head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
@@ -41,8 +41,10 @@ footer{position:fixed;bottom:0;left:0;right:0;background:#123c9b;color:#fff;text
 footer div{display:flex;gap:6px;overflow-x:auto;justify-content:safe center;margin-bottom:5px}
 footer a{color:#fff;text-decoration:none;background:#ffffff1a;border-radius:14px;padding:4px 10px;white-space:nowrap}
 footer a.on{background:#ffd700;color:#0a0e1a}
+header #adminBtn{background:#d62839}
+body{padding-bottom:50px}
 </style></head><body>
-<header><a class="logo" href="index.html">🚀 <b>Dream</b>Josh</a><nav><a href="index.html">🏠 Home</a><a href="jobs.html" class="on">💼 Jobs</a><a href="career.html">🎯 Career</a><a href="more.html">⚙️ More</a><a href="services.html">🛠️ Services</a><a href="blog.html">📝 Blog</a><a href="rsr.html">📜 RSR</a><a href="tools.html">🛠️ Tools</a><button id="adminBtn">🔐 Admin</button></nav></header>
+<header><a class="logo" href="index.html">🚀 <b>Dream</b>Josh</a><nav><a href="index.html">🏠 Home</a><a href="jobs.html" class="on">💼 Jobs</a><button data-p="about">ℹ️ About</button><button data-p="contact">📞 Contact</button><button id="adminBtn">🔐 Admin</button></nav></header>
 <main>
 <section id="admin" hidden>
 <form id="login" class="box"><h2>Admin login</h2><input id="email" type="email" placeholder="Email" required><input id="pass" type="password" placeholder="Password" required><button class="btn">Log in</button></form>
@@ -58,7 +60,7 @@ footer a.on{background:#ffd700;color:#0a0e1a}
 <div class="box"><h2>All jobs</h2><div id="list"></div></div><button id="out">Log out</button></div>
 </section>
 <section class="box"><div class="head"><h2>💼 Jobs</h2><span><span id="total">Total: 0</span> <small id="label"></small></span></div><div id="types" class="bar"></div><div id="subs" class="bar"></div><div class="info"><span id="heading"></span><small id="info"></small></div><input id="q" placeholder="Search job, department, eligibility..."><div id="grid" class="grid">Loading...</div></section>
-<dialog id="dlg"></dialog></main><footer><div><a href="index.html">🏠 Home</a><a href="jobs.html" class="on">💼 Jobs</a><a href="career.html">🎯 Career</a><a href="more.html">⚙️ More</a><a href="services.html">🛠️ Services</a><a href="blog.html">📝 Blog</a><a href="rsr.html">📜 RSR</a><a href="tools.html">🧰 Tools</a></div>© 2026 Dream Josh • Firebase Powered</footer>
+<dialog id="dlg"></dialog></main><footer>© 2026 Dream Josh • ये सरकारी वेबसाइट नहीं है</footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -133,5 +135,7 @@ $('list').onclick=async e=>{
   if(ed){$('f').reset();setTimeout(()=>{editId=j.id;$('jobType').value=j.jobType||'central';fillSubs();F.forEach(k=>{if(j[k])$(k).value=j[k];});$('f').scrollIntoView();},10);}
   else if(confirm('Delete "'+j.title+'"?'))try{await col.doc(j.id).delete();await dropFile(j.filePath);$('f').reset();await loadAdmin();await loadPublic();}catch(err){fail(err);}
 };
+const INFO={about:['About','Dream Josh पर Central Govt, Rajasthan Govt और Private jobs की जानकारी एक जगह मिलती है। Apply करने से पहले official notification ज़रूर पढ़ें।'],contact:['Contact','Email: YOUR_EMAIL']};
+document.querySelector('nav').addEventListener('click',e=>{const i=INFO[e.target.dataset.p];if(!i)return;$('dlg').innerHTML=`<h2>${i[0]}</h2><p class="text">${i[1]}</p><form method="dialog"><button>Close</button></form>`;$('dlg').showModal();});
 loadPublic();
 </script></body></html>
