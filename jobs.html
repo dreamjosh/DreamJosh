@@ -9,7 +9,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; background: #eef5ff; color: #172033; padding-bottom: 60px; }
     header { background: linear-gradient(135deg, #123c9b, #1976d2); padding: 12px 18px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; box-shadow: 0 2px 20px #0003; }
-    header a.logo { color: #fff; text-decoration: none; font-size: 20px; font-weight: bold; background: none; }
+    header a.logo { color: #fff; text-decoration: none; font-size: 20px; font-weight: bold; }
     header a.logo b { color: #ffd700; }
     nav { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     nav > a, nav > button { color: #fff; font-size: 12px; font-weight: 600; background: #ffffff1f; border: 1px solid #ffffff26; border-radius: 18px; padding: 5px 12px; cursor: pointer; text-decoration: none; }
@@ -47,6 +47,7 @@
     .slider-nav button:hover { background: #1976d2; color: #fff; }
     .slider-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .slider-title h3 { color: #123c9b; font-size: 18px; }
+    #forgotBtn { background: none; border: 0; color: #1976d2; padding: 6px 0; cursor: pointer; text-decoration: underline; font-size: 13px; }
     @media (max-width: 600px) { .card { min-width: 200px; } }
   </style>
 </head>
@@ -67,9 +68,10 @@
   <section id="admin" hidden>
     <form id="login" class="box">
       <h2>Admin login</h2>
-      <input id="email" type="text" placeholder="Username" required>
+      <input id="email" type="email" placeholder="Admin Email" required>
       <input id="pass" type="password" placeholder="Password" required>
       <button class="btn">Log in</button>
+      <button type="button" id="forgotBtn">Forgot password?</button>
     </form>
 
     <div id="panel" hidden>
@@ -106,7 +108,7 @@
     </div>
   </section>
 
-  <!-- ========== HOME PAGE: SLIDING FEATURED JOBS ========== -->
+  <!-- ========== FEATURED SLIDER ========== -->
   <div class="box slider-container">
     <div class="slider-title">
       <h3>⭐ Featured Jobs</h3>
@@ -148,7 +150,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 
 <script>
-  // ----- Firebase config -----
+  // ----- Firebase init -----
   firebase.initializeApp({
     apiKey: "AIzaSyBlI0IgzkgvoPaTntxfnU8q5CYRwc4sIHM",
     authDomain: "dreamjosh-7d9ee.firebaseapp.com",
@@ -156,13 +158,11 @@
     storageBucket: "dreamjosh-7d9ee.firebasestorage.app",
     appId: "1:461367857074:web:6cb1e1ffafaf60309c5eab"
   });
+  const auth = firebase.auth();
   const store = firebase.storage();
-  const col = firebase.firestore().collection('content');
+  const db = firebase.firestore();
+  const col = db.collection('content');
   const $ = id => document.getElementById(id);
-
-  // ----- HARDCODED ADMIN CREDENTIALS (demo only) -----
-  const ADMIN_USER = "Admin";
-  const ADMIN_PASS = "Admin@123";
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const url = (u, text) => /^https?:\/\//i.test(u || '') ? `<a class="btn" target="_blank" rel="noopener" href="${esc(u)}">${text}</a> ` : '';
@@ -176,7 +176,7 @@
   const F = ['title', 'jobType', 'subCat', 'department', 'post', 'eligibility', 'age', 'experience', 'lastDate', 'details', 'website', 'link', 'visibility'];
 
   const param = new URLSearchParams(location.search).get('cat');
-  let jobs = [], all = [], type = TYPES[param] ? param : 'central', sub = '', editId = null;
+  let jobs = [], all = [], type = TYPES[param] ? param : 'central', sub = '', editId = null, isAdminUser = false;
 
   const newest = s => s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.updated || 0) - (a.updated || 0));
   const fail = e => alert('Failed: ' + e.message);
@@ -283,16 +283,22 @@
 
   $('grid').onclick = e => { const c = e.target.closest('.card'); if (c && c.dataset.id) openJobDetail(c.dataset.id); };
   $('featuredSlider').onclick = e => { const c = e.target.closest('.card'); if (c && c.dataset.id) openJobDetail(c.dataset.id); };
-
   $('slidePrev').onclick = () => $('featuredSlider').scrollBy({ left: -260, behavior: 'smooth' });
   $('slideNext').onclick = () => $('featuredSlider').scrollBy({ left: 260, behavior: 'smooth' });
 
-  // ----- ADMIN PANEL (hardcoded login) -----
+  // ----- ADMIN (Firebase Auth + admins/{uid} role check) -----
   const fillSubs = () => $('subCat').innerHTML = SUBS[$('jobType').value].map(s => `<option>${s}</option>`).join('');
   $('jobType').innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   $('jobType').onchange = fillSubs;
   fillSubs();
   $('f').onreset = () => { editId = null; setTimeout(fillSubs); };
+
+  async function checkAdmin(uid) {
+    try {
+      const doc = await db.collection('admins').doc(uid).get();
+      return doc.exists;
+    } catch (e) { console.error(e); return false; }
+  }
 
   async function loadAdmin() {
     all = newest(await col.where('section', '==', 'jobs').get());
@@ -311,27 +317,50 @@
 
   $('login').onsubmit = e => {
     e.preventDefault();
-    const u = $('email').value.trim();
-    const p = $('pass').value;
-    if (u === ADMIN_USER && p === ADMIN_PASS) {
-      $('login').hidden = true;
-      $('panel').hidden = false;
-      loadAdmin().catch(fail);
-    } else {
-      alert('Galat username ya password!');
+    auth.signInWithEmailAndPassword($('email').value.trim(), $('pass').value)
+      .catch(err => alert('Login failed: ' + err.message));
+  };
+
+  // ----- Password reset -----
+  $('forgotBtn').onclick = async () => {
+    const email = $('email').value.trim();
+    if (!email) {
+      alert('Pehle apna admin email likhein.');
+      return;
+    }
+    try {
+      await auth.sendPasswordResetEmail(email);
+      alert('Reset link bhej diya gaya hai: ' + email + '\nApna inbox (aur spam) check karein.');
+    } catch (err) {
+      alert('Reset email nahi bhej paaye: ' + err.message);
     }
   };
 
-  $('out').onclick = () => {
-    $('panel').hidden = true;
-    $('login').hidden = false;
-    $('login').reset();
-  };
+  auth.onAuthStateChanged(async user => {
+    if (!user) {
+      isAdminUser = false;
+      $('login').hidden = false;
+      $('panel').hidden = true;
+      return;
+    }
+    isAdminUser = await checkAdmin(user.uid);
+    if (!isAdminUser) {
+      await auth.signOut();
+      alert('Yeh account admin nahi hai.');
+      return;
+    }
+    $('login').hidden = true;
+    $('panel').hidden = false;
+    loadAdmin().catch(fail);
+  });
+
+  $('out').onclick = () => auth.signOut();
 
   const dropFile = p => p && store.ref(p).delete().catch(console.warn);
 
   $('f').onsubmit = async e => {
     e.preventDefault();
+    if (!isAdminUser) { alert('Admin access required'); return; }
     const btn = e.submitter;
     btn.disabled = true;
     try {
@@ -355,6 +384,7 @@
   };
 
   $('list').onclick = async e => {
+    if (!isAdminUser) return;
     const { e: ed, d } = e.target.dataset;
     const j = all.find(x => x.id === (ed || d));
     if (!j) return;
