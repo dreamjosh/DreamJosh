@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>मेरा प्रोफ़ाइल • ऑफ़लाइन संगीत</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1115;
+    --card: #1a1d24;
+    --card2: #22262f;
+    --text: #e8eaed;
+    --muted: #9aa0a6;
+    --accent: #1db954;
+    --accent2: #4f8cff;
+    --border: #2c313a;
+  }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 130px;
+  }
+
+  /* ===== प्रोफ़ाइल हेडर ===== */
+  .profile-wrap {
+    background: linear-gradient(135deg, #1db954 0%, #4f8cff 60%, #7b3fe4 100%);
+    padding: 28px 18px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-wrap::after {
+    content: "";
+    position: absolute;
+    width: 220px; height: 220px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 50%;
+    top: -90px; right: -70px;
+  }
+  .profile-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 22px 18px;
+    margin: -46px 14px 0;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    border: 1px solid var(--border);
+    position: relative;
+    z-index: 2;
+    text-align: center;
+  }
+  .avatar {
+    width: 92px; height: 92px;
+    border-radius: 50%;
+    margin: -58px auto 10px;
+    background: linear-gradient(135deg, #1db954, #4f8cff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    border: 4px solid var(--card);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+  }
+  .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .avatar input { display: none; }
+  .avatar { cursor: pointer; }
+  .name { font-size: 20px; font-weight: 700; }
+  .bio { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .stats {
+    display: flex; justify-content: center; gap: 26px;
+    margin-top: 16px; padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .stat { text-align: center; }
+  .stat .num { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .stat .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ===== सेक्शन ===== */
+  .section {
+    margin: 18px 14px 0;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .section-title { font-size: 15px; font-weight: 700; }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    background: var(--card2); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 13px; border-radius: 10px;
+    font-size: 13px; cursor: pointer;
+    transition: background .15s;
+  }
+  button:hover { background: #2f343f; }
+  button.primary {
+    background: var(--accent); border-color: var(--accent);
+    color: #04150a; font-weight: 700;
+  }
+  #search {
+    width: 100%; margin-top: 10px;
+    padding: 9px 12px; border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card2); color: var(--text); font-size: 13px;
+  }
+
+  /* ===== गैलरी ===== */
+  #gallery { display: grid; gap: 8px; }
+  .song {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card2);
+    padding: 10px 12px; border-radius: 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background .15s, border-color .15s;
+  }
+  .song:hover { background: #2b303a; }
+  .song.active { border-color: var(--accent); background: #17331f; }
+  .song .idx {
+    width: 26px; text-align: center; font-size: 12px; color: var(--muted);
+  }
+  .song .info { flex: 1; min-width: 0; }
+  .song .name {
+    font-size: 14px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .song .meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .empty {
+    text-align: center; color: var(--muted);
+    padding: 28px 14px; font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ===== प्लेयर ===== */
+  #player {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(20,22,27,0.97);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px 12px;
+    display: none;
+    z-index: 50;
+  }
+  #player.show { display: block; }
+  #nowPlaying {
+    font-size: 13px; margin-bottom: 8px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    color: var(--text);
+  }
+  .controls { display: flex; align-items: center; gap: 10px; }
+  .controls button {
+    padding: 7px 10px; font-size: 14px; border-radius: 50%;
+    width: 38px; height: 38px; display: flex;
+    align-items: center; justify-content: center;
+  }
+  #playBtn { background: var(--accent); border-color: var(--accent); color: #04150a; }
+  #progress {
+    flex: 1; height: 5px; background: #3a3f49;
+    border-radius: 3px; position: relative; cursor: pointer;
+  }
+  #progressFill { height: 100%; background: var(--accent); border-radius: 3px; width: 0%; }
+  #time { font-size: 11px; color: var(--muted); min-width: 82px; text-align: right; }
+</style>
+</head>
+<body>
+
+<!-- ===== प्रोफ़ाइल ===== -->
+<div class="profile-wrap"></div>
+
+<div class="profile-card">
+  <label class="avatar" title="अवतार बदलें">
+    <span id="avatarText">🎧</span>
+    <img id="avatarImg" style="display:none" alt="अवतार">
+    <input type="file" id="avatarInput" accept="image/*">
+  </label>
+  <div class="name" id="profileName">संगीत प्रेमी</div>
+  <div class="bio" id="profileBio">ऑफ़लाइन संगीत का शौक़ीन</div>
+  <div class="stats">
+    <div class="stat"><div class="num" id="statSongs">0</div><div class="lbl">गाने</div></div>
+    <div class="stat"><div class="num" id="statPlaying">0</div><div class="lbl">चल रहे</div></div>
+    <div class="stat"><div class="num" id="statTime">0:00</div><div class="lbl">कुल समय</div></div>
+  </div>
+</div>
+
+<!-- ===== संगीत गैलरी ===== -->
+<div class="section">
+  <div class="section-head">
+    <div class="section-title">🎵 मेरी संगीत गैलरी</div>
+    <div class="btns">
+      <button class="primary" onclick="document.getElementById('folderInput').click()">📁 फ़ोल्डर</button>
+      <button onclick="document.getElementById('fileInput').click()">🎵 फ़ाइलें</button>
+    </div>
+  </div>
+  <input type="file" id="folderInput" webkitdirectory multiple accept="audio/*" style="display:none">
+  <input type="file" id="fileInput" multiple accept="audio/*" style="display:none">
+  <input type="search" id="search" placeholder="गाना खोजें...">
+  <div id="gallery" style="margin-top:12px">
+    <div class="empty">अभी कोई गाना नहीं।<br>ऊपर "फ़ोल्डर" या "फ़ाइलें" बटन से अपनी MP3 जोड़ें।</div>
+  </div>
+</div>
+
+<!-- ===== प्लेयर ===== -->
+<div id="player">
+  <div id="nowPlaying">—</div>
+  <div class="controls">
+    <button id="prevBtn" title="पिछला">⏮</button>
+    <button id="playBtn" title="चलाएं/रोकें">▶</button>
+    <button id="nextBtn" title="अगला">⏭</button>
+    <div id="progress"><div id="progressFill"></div></div>
+    <div id="time">0:00 / 0:00</div>
+  </div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+(function() {
+  const audio = document.getElementById('audio');
+  const gallery = document.getElementById('gallery');
+  const player = document.getElementById('player');
+  const nowPlaying = document.getElementById('nowPlaying');
+  const playBtn = document.getElementById('playBtn');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progress = document.getElementById('progress');
+  const progressFill = document.getElementById('progressFill');
+  const timeEl = document.getElementById('time');
+  const search = document.getElementById('search');
+  const statSongs = document.getElementById('statSongs');
+  const statPlaying = document.getElementById('statPlaying');
+  const statTime = document.getElementById('statTime');
+
+  let songs = [];
+  let filtered = [];
+  let currentIndex = -1;
+  let playedCount = 0;
+
+  function fmt(sec) {
+    if (!isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+  }
+  function cleanName(filename) {
+    return filename.replace(/\.[^.]+$/, '').replace(/_/g, ' ');
+  }
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  function addFiles(fileList) {
+    const arr = Array.from(fileList).filter(f =>
+      f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(f.name)
+    );
+    if (!arr.length) { alert('कोई ऑडियो फ़ाइल नहीं मिली।'); return; }
+    arr.forEach(f => {
+      songs.push({ name: cleanName(f.name), url: URL.createObjectURL(f), file: f });
+    });
+    songs.sort((a, b) => a.name.localeCompare(b.name, 'hi'));
+    updateStats();
+    applyFilter();
+    player.classList.add('show');
+  }
+
+  function updateStats() {
+    statSongs.textContent = songs.length;
+    statPlaying.textContent = playedCount;
+  }
+
+  function applyFilter() {
+    const q = search.value.trim().toLowerCase();
+    filtered = q ? songs.filter(s => s.name.toLowerCase().includes(q)) : songs.slice();
+    renderGallery();
+  }
+
+  function renderGallery() {
+    if (!filtered.length) {
+      gallery.innerHTML = '<div class="empty">कोई गाना नहीं मिला।</div>';
+      return;
+    }
+    gallery.innerHTML = '';
+    filtered.forEach((s, i) => {
+      const div = document.createElement('div');
+      div.className = 'song' + (songs[currentIndex] === s ? ' active' : '');
+      div.innerHTML = `<div class="idx">${i + 1}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="meta">${escapeHtml(s.file.name)}</div>
+        </div>`;
+      div.onclick = () => playSong(songs.indexOf(s));
+      gallery.appendChild(div);
+    });
+  }
+
+  function playSong(index) {
+    if (index < 0 || index >= songs.length) return;
+    currentIndex = index;
+    const s = songs[index];
+    audio.src = s.url;
+    audio.play().catch(() => {});
+    nowPlaying.textContent = '▶ ' + s.name;
+    playBtn.textContent = '⏸';
+    if (!s._counted) { s._counted = true; playedCount++; updateStats(); }
+    renderGallery();
+  }
+
+  playBtn.onclick = () => {
+    if (!audio.src) return;
+    if (audio.paused) { audio.play(); playBtn.textContent = '⏸'; }
+    else { audio.pause(); playBtn.textContent = '▶'; }
+  };
+  prevBtn.onclick = () => {
+    if (!songs.length) return;
+    playSong(currentIndex <= 0 ? songs.length - 1 : currentIndex - 1);
+  };
+  nextBtn.onclick = () => {
+    if (!songs.length) return;
+    playSong(currentIndex >= songs.length - 1 ? 0 : currentIndex + 1);
+  };
+
+  audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    progressFill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+    timeEl.textContent = fmt(audio.currentTime) + ' / ' + fmt(audio.duration);
+    statTime.textContent = fmt(audio.duration);
+  });
+  audio.addEventListener('ended', () => {
+    if (songs.length) playSong(currentIndex >= songs.length - 1 ? 0 : currentIndex + 1);
+  });
+  audio.addEventListener('pause', () => { playBtn.textContent = '▶'; });
+  audio.addEventListener('play', () => { playBtn.textContent = '⏸'; });
+
+  progress.onclick = (e) => {
+    if (!audio.duration) return;
+    const rect = progress.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    audio.currentTime = ratio * audio.duration;
+  };
+
+  document.getElementById('folderInput').onchange = e => addFiles(e.target.files);
+  document.getElementById('fileInput').onchange = e => addFiles(e.target.files);
+  search.oninput = applyFilter;
+
+  // अवतार बदलें
+  const avatarInput = document.getElementById('avatarInput');
+  const avatarImg = document.getElementById('avatarImg');
+  const avatarText = document.getElementById('avatarText');
+  avatarInput.onchange = e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    avatarImg.src = url;
+    avatarImg.style.display = 'block';
+    avatarText.style.display = 'none';
+  };
+})();
+</script>
+</body>
+</html>
