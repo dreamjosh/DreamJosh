@@ -515,12 +515,13 @@ let currentRole = 'admin';
 let lastPreviewUrl = 'index.html';
 
 // ============================================================
-// STATE
+// STATE — हमेशा full data रखें
 // ============================================================
 let siteData = {
   navLinks: [], pagesLinks: [], latestUpdates: [], importantForms: [],
   socialLinks: [], contact: {}, policy: {}, settings: {},
-  seoSettings: {}, branding: {}, sitePagesStatus: {}
+  seoSettings: {}, branding: {}, sitePagesStatus: {},
+  homeOtherPages: []   // Home "Other Pages" box के लिए
 };
 let navLinks = [], pagesLinks = [], updatesLinks = [], formsLinks = [], socialLinks = [];
 let sitePagesStatus = {};
@@ -736,32 +737,55 @@ function togglePerm(role, perm, checked) {
 }
 
 // ============================================================
-// SITE DATA LOAD / SAVE
+// SITE DATA LOAD / SAVE — FULL DATA ALWAYS
 // ============================================================
 async function loadSiteData() {
-  try { const c = localStorage.getItem('dreamjosh_siteData'); if (c) siteData = { ...siteData, ...JSON.parse(c) }; } catch(e){}
+  // 1. localStorage से load करें
+  try {
+    const c = localStorage.getItem('dreamjosh_siteData');
+    if (c) siteData = { ...siteData, ...JSON.parse(c) };
+  } catch(e){}
+
+  // 2. Firestore से load करें (अगर online है)
   if (firebaseDB && navigator.onLine) {
     try {
       const doc = await firebaseDB.collection('dreamjosh').doc(SITE_DOC).get();
       if (doc.exists) {
-        siteData = { ...siteData, ...doc.data() };
-        try { localStorage.setItem('dreamjosh_siteData', JSON.stringify(siteData)); } catch(e){}
+        const remote = doc.data() || {};
+        // Merge: remote data को siteData में merge करें, लेकिन खाली fields को DEFAULT से भरें
+        siteData = { ...siteData, ...remote };
       }
     } catch(e){ console.warn('siteData load failed', e); }
   }
+
+  // 3. सभी fields को normalize करें — खाली होने पर DEFAULT use करें
   hydrateEditors();
   loadSitePagesStatus();
   loadSeo();
   loadBranding();
   renderDashboardStats();
 }
+
 async function saveSiteData(partial, logMsg) {
   Object.assign(siteData, partial);
   siteData.updatedAt = new Date().toISOString();
+
+  // Home "Other Pages" को sync करें — pagesLinks से public pages निकालें
+  if (partial.pagesLinks) {
+    siteData.homeOtherPages = (partial.pagesLinks || []).filter(p => (p.status || 'public') === 'public');
+  }
+
+  // localStorage में save
   try { localStorage.setItem('dreamjosh_siteData', JSON.stringify(siteData)); } catch(e){}
+
+  // Firestore में save — FULL siteData + partial fields (दोनों)
   if (firebaseDB && navigator.onLine) {
     try {
-      await firebaseDB.collection('dreamjosh').doc(SITE_DOC).set(partial, { merge: true });
+      await firebaseDB.collection('dreamjosh').doc(SITE_DOC).set({
+        ...siteData,
+        ...partial,
+        updatedAt: siteData.updatedAt
+      }, { merge: true });
       showToast('✅ Saved & published!', 'success');
     } catch(e) {
       console.error('Firestore save failed', e);
@@ -809,11 +833,12 @@ function makeDraggableRows(containerId, onReorder) {
 }
 
 // ============================================================
-// RENDER EDITORS
+// RENDER EDITORS — हमेशा full data दिखे
 // ============================================================
 function renderNavEditor() {
   const c = document.getElementById('navLinksEditor');
   if (!c) return;
+  if (!navLinks.length) navLinks = JSON.parse(JSON.stringify(DEFAULT_NAV));
   c.innerHTML = navLinks.map((l, i) => `
     <div class="link-row" data-idx="${i}">
       <span class="drag-handle" title="Drag to reorder">⋮⋮</span>
@@ -842,6 +867,7 @@ function saveNavLinks() { navLinks = normalizeLinkList(navLinks); saveSiteData({
 function renderPagesEditor() {
   const c = document.getElementById('pagesEditor');
   if (!c) return;
+  if (!pagesLinks.length) pagesLinks = JSON.parse(JSON.stringify(DEFAULT_PAGES));
   const q = (document.getElementById('pagesSearch')?.value || '').toLowerCase().trim();
   const filtered = pagesLinks.map((l, i) => ({ ...l, _i: i })).filter(l => !q || l.label.toLowerCase().includes(q) || (l.url || '').toLowerCase().includes(q));
   c.innerHTML = filtered.map(l => `
@@ -867,11 +893,17 @@ function renderPagesEditor() {
   });
 }
 function addPageRow() { pagesLinks.push({ label: '', url: '', status: 'public' }); renderPagesEditor(); }
-function savePages() { pagesLinks = normalizeLinkList(pagesLinks); saveSiteData({ pagesLinks }, '💾 Updated Pages (URL-based)'); }
+function savePages() {
+  pagesLinks = normalizeLinkList(pagesLinks);
+  // Home Other Pages = सभी public pages
+  const homeOtherPages = pagesLinks.filter(p => (p.status || 'public') === 'public');
+  saveSiteData({ pagesLinks, homeOtherPages }, '💾 Updated Pages (URL-based)');
+}
 
 function renderUpdatesEditor() {
   const c = document.getElementById('updatesEditor');
   if (!c) return;
+  if (!updatesLinks.length) updatesLinks = JSON.parse(JSON.stringify(DEFAULT_UPDATES));
   c.innerHTML = updatesLinks.map((u, i) => `
     <div class="link-row" data-idx="${i}">
       <span class="drag-handle">⋮⋮</span>
@@ -894,6 +926,7 @@ function saveUpdates() { updatesLinks = updatesLinks.filter(u => u.text && Strin
 function renderFormsEditor() {
   const c = document.getElementById('formsEditor');
   if (!c) return;
+  if (!formsLinks.length) formsLinks = JSON.parse(JSON.stringify(DEFAULT_FORMS));
   c.innerHTML = formsLinks.map((l, i) => `
     <div class="link-row" data-idx="${i}">
       <span class="drag-handle">⋮⋮</span>
@@ -916,6 +949,7 @@ function saveForms() { formsLinks = normalizeLinkList(formsLinks); saveSiteData(
 function renderSocialEditor() {
   const c = document.getElementById('socialEditor');
   if (!c) return;
+  if (!socialLinks.length) socialLinks = JSON.parse(JSON.stringify(DEFAULT_SOCIAL));
   const icons = ['whatsapp', 'telegram', 'youtube', 'instagram', 'other'];
   c.innerHTML = socialLinks.map((s, i) => `
     <div class="link-row" data-idx="${i}">
@@ -1014,6 +1048,13 @@ function loadSitePagesStatus() {
       saveSitePagesStatusLocal();
     }
   } catch(e){ sitePagesStatus = {}; }
+  // pagesLinks से भी sync करें
+  (pagesLinks || []).forEach(l => {
+    if (l.url && l.url.endsWith('.html') && !sitePagesStatus[l.url]) {
+      sitePagesStatus[l.url] = { status: l.status || 'public', name: l.label || pageNameFromFile(l.url) };
+    }
+  });
+  saveSitePagesStatusLocal();
 }
 function saveSitePagesStatusLocal() { localStorage.setItem(SITE_PAGES_KEY, JSON.stringify(sitePagesStatus)); }
 function pageNameFromFile(file) {
@@ -1088,6 +1129,10 @@ function loadSeo() {
     if (s) siteData.seoSettings = JSON.parse(s) || {};
     else siteData.seoSettings = JSON.parse(JSON.stringify(DEFAULT_SEO));
   } catch(e){ siteData.seoSettings = JSON.parse(JSON.stringify(DEFAULT_SEO)); }
+  // DEFAULT_SEO के missing pages भरें
+  Object.keys(DEFAULT_SEO).forEach(p => {
+    if (!siteData.seoSettings[p]) siteData.seoSettings[p] = { ...DEFAULT_SEO[p] };
+  });
   loadSeoFormForPage();
 }
 function loadSeoFormForPage() {
@@ -1154,7 +1199,6 @@ function saveBranding() {
   };
   localStorage.setItem(BRAND_KEY, JSON.stringify(branding));
   saveSiteData({ branding }, '🖼️ Updated Branding (Logo/Favicon/Banner)');
-  // update sidebar logo
   const logoEl = document.getElementById('sidebarLogo');
   if (logoEl && branding.logo) {
     logoEl.innerHTML = `<img src="${escapeHtml(branding.logo)}" alt="logo"> <span>Dream</span>Josh`;
@@ -1330,16 +1374,46 @@ function renderDashboardStats() {
   set('stSocial', socialLinks.length);
 }
 
+// ============================================================
+// HYDRATE — हमेशा full data दिखे (DEFAULT + saved merge)
+// ============================================================
 function hydrateEditors() {
-  navLinks = (siteData.navLinks && siteData.navLinks.length) ? siteData.navLinks : JSON.parse(JSON.stringify(DEFAULT_NAV));
-  pagesLinks = (siteData.pagesLinks && siteData.pagesLinks.length) ? siteData.pagesLinks : JSON.parse(JSON.stringify(DEFAULT_PAGES));
-  updatesLinks = (siteData.latestUpdates && siteData.latestUpdates.length) ? siteData.latestUpdates : JSON.parse(JSON.stringify(DEFAULT_UPDATES));
-  formsLinks = (siteData.importantForms && siteData.importantForms.length) ? siteData.importantForms : JSON.parse(JSON.stringify(DEFAULT_FORMS));
-  socialLinks = (siteData.socialLinks && siteData.socialLinks.length) ? siteData.socialLinks : JSON.parse(JSON.stringify(DEFAULT_SOCIAL));
+  // Nav
+  navLinks = (siteData.navLinks && siteData.navLinks.length)
+    ? siteData.navLinks
+    : JSON.parse(JSON.stringify(DEFAULT_NAV));
+
+  // Pages
+  pagesLinks = (siteData.pagesLinks && siteData.pagesLinks.length)
+    ? siteData.pagesLinks
+    : JSON.parse(JSON.stringify(DEFAULT_PAGES));
+
+  // Updates
+  updatesLinks = (siteData.latestUpdates && siteData.latestUpdates.length)
+    ? siteData.latestUpdates
+    : JSON.parse(JSON.stringify(DEFAULT_UPDATES));
+
+  // Forms
+  formsLinks = (siteData.importantForms && siteData.importantForms.length)
+    ? siteData.importantForms
+    : JSON.parse(JSON.stringify(DEFAULT_FORMS));
+
+  // Social
+  socialLinks = (siteData.socialLinks && siteData.socialLinks.length)
+    ? siteData.socialLinks
+    : JSON.parse(JSON.stringify(DEFAULT_SOCIAL));
+
+  // Contact / Policy / Settings
   if (!siteData.contact || !siteData.contact.email) siteData.contact = { ...DEFAULT_CONTACT, ...(siteData.contact || {}) };
   if (!siteData.policy || !siteData.policy.privacy) siteData.policy = { ...DEFAULT_POLICY, ...(siteData.policy || {}) };
   if (!siteData.settings) siteData.settings = { siteName: 'Dream Josh', tagline: 'Career & Study Platform', siteDesc: 'Central & Rajasthan Govt Jobs, Study Notes, Career Guidance.' };
-  // Update sidebar logo if branding exists
+
+  // Home Other Pages sync
+  if (!siteData.homeOtherPages) {
+    siteData.homeOtherPages = pagesLinks.filter(p => (p.status || 'public') === 'public');
+  }
+
+  // Sidebar logo
   if (siteData.branding && siteData.branding.logo) {
     const logoEl = document.getElementById('sidebarLogo');
     if (logoEl) logoEl.innerHTML = `<img src="${escapeHtml(siteData.branding.logo)}" alt="logo"> <span>Dream</span>Josh`;
@@ -1347,10 +1421,9 @@ function hydrateEditors() {
 }
 
 // ============================================================
-// AUTO-DETECT .HTML PAGES (try/fetch known + registered)
+// AUTO-DETECT .HTML PAGES
 // ============================================================
 async function autoDetectNewPages() {
-  // Try common page names + known pages
   const candidates = [...KNOWN_PAGES, ...Object.keys(sitePagesStatus)];
   const unique = [...new Set(candidates)];
   for (const file of unique) {
@@ -1362,7 +1435,6 @@ async function autoDetectNewPages() {
       }
     } catch(e){}
   }
-  // Also add URL-based pages that are .html local
   pagesLinks.forEach(l => {
     if (l.url && l.url.endsWith('.html') && !sitePagesStatus[l.url]) {
       sitePagesStatus[l.url] = { status: l.status || 'public', name: l.label || pageNameFromFile(l.url) };
@@ -1377,7 +1449,6 @@ async function autoDetectNewPages() {
 // INIT
 // ============================================================
 (function init() {
-  // Dark mode preference
   if (localStorage.getItem('dreamjosh_admin_dark') === '1') document.body.classList.add('dark-mode');
   loadRoles();
   const session = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
