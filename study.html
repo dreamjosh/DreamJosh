@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="EduLearn - Learn new skills online">
-<title>EduLearn - Complete Platform</title>
+<meta name="description" content="Dream Josh - Learn new skills online">
+<title>Dream Josh - Online Learning Platform</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4f46e5">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -14,10 +14,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <script>tailwind.config = { darkMode: 'class' };</script>
 <style>
+    :root { --primary: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff; }
     body { font-family: 'Inter', sans-serif; }
     .sidebar-bg { background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%); }
     .card-shadow { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03); }
-    .hero-bg { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%); }
+    .hero-bg { background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 50%, #2563eb 100%); }
     .fade-in { animation: fadeIn 0.3s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
     .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
@@ -25,30 +26,34 @@
     .dark .skeleton { background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%); background-size: 200% 100%; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .text-primary { color: var(--primary); }
+    .bg-primary-50 { background: var(--primary-light); }
 </style>
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 transition-colors">
 <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-2"></div>
 
-<!-- ADMIN LOGIN GATE -->
+<!-- ADMIN LOGIN -->
 <div id="admin-login-overlay" class="fixed inset-0 bg-gray-900/95 hidden z-[95] flex items-center justify-center">
     <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-sm">
         <div class="text-center mb-4">
-            <div class="w-14 h-14 bg-indigo-600 rounded-full mx-auto flex items-center justify-center text-white text-2xl mb-3"><i class="fas fa-shield-alt"></i></div>
-            <h3 class="font-bold text-lg dark:text-white" data-i18n="adminLogin">Admin Login</h3>
+            <div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-white text-2xl mb-3" style="background:var(--primary)"><i class="fas fa-shield-alt"></i></div>
+            <h3 class="font-bold text-lg dark:text-white" id="admin-login-title">Dream Josh Admin Login</h3>
             <p class="text-xs text-gray-500">Default password: admin123</p>
         </div>
         <form onsubmit="verifyAdminLogin(event)" class="space-y-3">
             <input type="password" id="admin-pass" placeholder="Enter admin password" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg">
             <div class="flex gap-2">
                 <button type="button" onclick="closeAdminLogin()" class="flex-1 py-2 border rounded-lg dark:text-gray-300">Cancel</button>
-                <button type="submit" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg">Login</button>
+                <button type="submit" class="flex-1 py-2 text-white rounded-lg" style="background:var(--primary)">Login</button>
             </div>
         </form>
     </div>
 </div>
 
-<!-- CONFIRM MODAL -->
+<!-- CONFIRM -->
 <div id="confirm-overlay" class="fixed inset-0 bg-black/50 hidden z-[90] flex items-center justify-center">
     <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-sm p-6 fade-in">
         <div class="flex items-center gap-3 mb-3"><div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><i class="fas fa-exclamation-triangle"></i></div><h3 class="font-bold dark:text-white" id="confirm-title">Sure?</h3></div>
@@ -57,13 +62,13 @@
     </div>
 </div>
 
-<!-- COOKIE CONSENT -->
+<!-- COOKIE -->
 <div id="cookie-banner" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-white dark:bg-gray-800 p-4 rounded-xl shadow-lg border dark:border-gray-700 z-40 hidden">
-    <p class="text-xs text-gray-600 dark:text-gray-300 mb-3">We use cookies to improve your experience. By continuing you agree to our <a href="#" onclick="showLegal('privacy')" class="text-indigo-600">Privacy Policy</a>.</p>
-    <button onclick="acceptCookies()" class="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm">Accept</button>
+    <p class="text-xs text-gray-600 dark:text-gray-300 mb-3">We use cookies to improve your experience. <a href="#" onclick="showLegal('privacy')" class="text-primary">Privacy Policy</a>.</p>
+    <button onclick="acceptCookies()" class="w-full py-2 text-white rounded-lg text-sm" style="background:var(--primary)">Accept</button>
 </div>
 
-<!-- LEGAL MODAL -->
+<!-- LEGAL -->
 <div id="legal-overlay" class="fixed inset-0 bg-black/50 hidden z-[92] flex items-center justify-center">
     <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-lg p-6 max-h-[80vh] overflow-y-auto">
         <div class="flex justify-between mb-3"><h3 class="font-bold text-lg dark:text-white" id="legal-title">Privacy Policy</h3><button onclick="document.getElementById('legal-overlay').classList.add('hidden')" class="text-gray-400"><i class="fas fa-times"></i></button></div>
@@ -77,22 +82,22 @@
     <nav class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-                <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center"><i class="fas fa-graduation-cap text-white text-xl"></i></div>
-                <span class="text-xl font-bold dark:text-white">Edu<span class="text-indigo-600">Learn</span></span>
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center shadow-md" style="background:linear-gradient(135deg,var(--primary),#7c3aed)"><i class="fas" id="brand-icon" style="color:#fff"></i></div>
+                <span class="text-xl font-bold dark:text-white" id="brand-name">Dream <span class="text-primary" id="brand-name-2">Josh</span></span>
             </div>
             <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600 dark:text-gray-300">
-                <a href="#home" class="hover:text-indigo-600" data-i18n="home">Home</a>
-                <a href="#courses" class="hover:text-indigo-600" data-i18n="courses">Courses</a>
-                <a href="#instructors" class="hover:text-indigo-600" data-i18n="instructors">Instructors</a>
-                <a href="#features" class="hover:text-indigo-600" data-i18n="whyUs">Why Us</a>
-                <a href="#faq" class="hover:text-indigo-600">FAQ</a>
+                <a href="#home" class="hover:text-primary" data-i18n="home">Home</a>
+                <a href="#courses" class="hover:text-primary" data-i18n="courses">Courses</a>
+                <a href="#instructors" class="hover:text-primary" data-i18n="instructors">Instructors</a>
+                <a href="#features" class="hover:text-primary" data-i18n="whyUs">Why Us</a>
+                <a href="#faq" class="hover:text-primary">FAQ</a>
             </div>
             <div class="flex items-center gap-2">
                 <button onclick="toggleLanguage()" class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 rounded text-gray-600 dark:text-gray-200" id="lang-btn">EN</button>
                 <button onclick="toggleDark()" class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-yellow-400"><i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline"></i></button>
                 <button onclick="openCart()" class="relative w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-200"><i class="fas fa-shopping-cart"></i><span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden">0</span></button>
                 <div id="auth-area" class="flex items-center gap-2"></div>
-                <button onclick="requestAdmin()" class="px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700 flex items-center gap-1"><i class="fas fa-user-shield"></i> <span class="hidden md:inline">Admin</span></button>
+                <button onclick="requestAdmin()" class="px-3 py-2 text-white rounded-lg text-xs font-medium flex items-center gap-1" style="background:var(--primary)"><i class="fas fa-user-shield"></i> <span class="hidden md:inline">Admin</span></button>
             </div>
         </div>
     </nav>
@@ -101,12 +106,12 @@
     <section id="home" class="hero-bg text-white">
         <div class="max-w-7xl mx-auto px-6 py-16 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div>
-                <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold mb-4">🚀 #1 Online Learning Platform</span>
+                <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold mb-4" id="hero-badge">🚀 Dream Josh - Learn. Grow. Achieve.</span>
                 <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4" id="hero-title">Learn New Skills.<br>Build Your Future.</h1>
                 <p class="text-indigo-100 text-lg mb-8 max-w-lg" id="hero-subtitle"></p>
                 <div class="flex flex-wrap gap-4">
-                    <a href="#courses" class="px-6 py-3 bg-white text-indigo-700 font-semibold rounded-lg">Browse Courses</a>
-                    <button onclick="requestAdmin()" class="px-6 py-3 border-2 border-white/60 rounded-lg font-semibold">Manage Platform</button>
+                    <a href="#courses" class="px-6 py-3 bg-white font-semibold rounded-lg" style="color:var(--primary)" id="hero-cta1">Browse Courses</a>
+                    <button onclick="requestAdmin()" class="px-6 py-3 border-2 border-white/60 rounded-lg font-semibold" id="hero-cta2">Manage Platform</button>
                 </div>
             </div>
             <div class="hidden lg:flex justify-center">
@@ -125,18 +130,18 @@
     <!-- STATS -->
     <section class="bg-white dark:bg-gray-800 border-b dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div><p class="text-2xl font-bold text-indigo-600" id="home-stat-students">12,540+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Students</p></div>
-            <div><p class="text-2xl font-bold text-indigo-600" id="home-stat-courses">320+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Courses</p></div>
-            <div><p class="text-2xl font-bold text-indigo-600" id="home-stat-instructors">48+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Instructors</p></div>
-            <div><p class="text-2xl font-bold text-indigo-600">98%</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Satisfaction</p></div>
+            <div><p class="text-2xl font-bold text-primary" id="home-stat-students">12,540+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1" id="stat-label-students">Students</p></div>
+            <div><p class="text-2xl font-bold text-primary" id="home-stat-courses">320+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1" id="stat-label-courses">Courses</p></div>
+            <div><p class="text-2xl font-bold text-primary" id="home-stat-instructors">48+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1" id="stat-label-instructors">Instructors</p></div>
+            <div><p class="text-2xl font-bold text-primary" id="home-stat-satisfaction">98%</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1" id="stat-label-satisfaction">Satisfaction</p></div>
         </div>
     </section>
 
     <!-- COURSES -->
-    <section id="courses" class="py-16 bg-gray-50 dark:bg-gray-900 flex-1">
+    <section id="courses" class="py-16 bg-gray-50 dark:bg-gray-900 flex-1" data-section="courses">
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-                <div><h2 class="text-3xl font-bold dark:text-white" data-i18n="featuredCourses">Featured Courses</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Explore our most popular courses</p></div>
+                <div><h2 class="text-3xl font-bold dark:text-white" data-i18n="featuredCourses" id="section-courses-title">Featured Courses</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1" id="section-courses-subtitle">Explore our most popular courses</p></div>
                 <div class="relative w-full md:w-80"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input type="text" id="homeSearch" oninput="renderHomeCourses()" placeholder="Search courses..." class="w-full pl-10 pr-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg text-sm dark:text-white"></div>
             </div>
             <div id="home-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
@@ -144,58 +149,46 @@
     </section>
 
     <!-- INSTRUCTORS -->
-    <section id="instructors" class="py-16 bg-white dark:bg-gray-800">
+    <section id="instructors" class="py-16 bg-white dark:bg-gray-800" data-section="instructors">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="mb-8"><h2 class="text-3xl font-bold dark:text-white">Our Expert Instructors</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Learn from industry professionals</p></div>
+            <div class="mb-8"><h2 class="text-3xl font-bold dark:text-white" id="section-instructors-title">Our Expert Instructors</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1" id="section-instructors-subtitle">Learn from industry professionals</p></div>
             <div id="home-instructors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </div>
     </section>
 
     <!-- TESTIMONIALS -->
-    <section class="py-16 bg-gray-50 dark:bg-gray-900">
+    <section class="py-16 bg-gray-50 dark:bg-gray-900" data-section="testimonials">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-12"><h2 class="text-3xl font-bold dark:text-white">What Our Students Say</h2></div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700"><div class="text-yellow-400 mb-3">★★★★★</div><p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"The Web Development course changed my career!"</p><div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=10" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Rohit Verma</p><p class="text-xs text-gray-500">Frontend Developer</p></div></div></div>
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700"><div class="text-yellow-400 mb-3">★★★★★</div><p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"Amazing instructors and practical projects."</p><div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=11" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Anjali Desai</p><p class="text-xs text-gray-500">UI/UX Designer</p></div></div></div>
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700"><div class="text-yellow-400 mb-3">★★★★★</div><p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"Best platform for beginners. Loved the Python course!"</p><div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=12" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Karan Singh</p><p class="text-xs text-gray-500">Data Analyst</p></div></div></div>
-            </div>
+            <div class="text-center mb-12"><h2 class="text-3xl font-bold dark:text-white" id="section-testimonials-title">What Our Students Say</h2></div>
+            <div id="testimonials-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
         </div>
     </section>
 
     <!-- FEATURES -->
-    <section id="features" class="py-16 bg-white dark:bg-gray-800">
+    <section id="features" class="py-16 bg-white dark:bg-gray-800" data-section="features">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-12"><h2 class="text-3xl font-bold dark:text-white">Why Choose EduLearn?</h2></div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-laptop-code text-xl"></i></div><h3 class="font-bold dark:text-white mb-2">Practical Projects</h3><p class="text-sm text-gray-500 dark:text-gray-400">Build real-world projects.</p></div>
-                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-certificate text-xl"></i></div><h3 class="font-bold dark:text-white mb-2">Certified Courses</h3><p class="text-sm text-gray-500 dark:text-gray-400">Downloadable certificates.</p></div>
-                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-headset text-xl"></i></div><h3 class="font-bold dark:text-white mb-2">24/7 Support</h3><p class="text-sm text-gray-500 dark:text-gray-400">Always here to help.</p></div>
-            </div>
+            <div class="text-center mb-12"><h2 class="text-3xl font-bold dark:text-white" id="section-features-title">Why Choose Dream Josh?</h2></div>
+            <div id="features-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
         </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="py-16 bg-gray-50 dark:bg-gray-900">
+    <section id="faq" class="py-16 bg-gray-50 dark:bg-gray-900" data-section="faq">
         <div class="max-w-3xl mx-auto px-6">
-            <div class="text-center mb-10"><h2 class="text-3xl font-bold dark:text-white">FAQ</h2></div>
-            <div class="space-y-3">
-                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700"><summary class="font-semibold text-sm dark:text-white">How do I enroll?</summary><p class="text-sm text-gray-500 mt-2">Click a course, add to cart and checkout.</p></details>
-                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700"><summary class="font-semibold text-sm dark:text-white">Do I get a certificate?</summary><p class="text-sm text-gray-500 mt-2">Yes! After completing all lessons.</p></details>
-                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700"><summary class="font-semibold text-sm dark:text-white">Payment methods?</summary><p class="text-sm text-gray-500 mt-2">UPI, Card, Net Banking.</p></details>
-            </div>
+            <div class="text-center mb-10"><h2 class="text-3xl font-bold dark:text-white" id="section-faq-title">FAQ</h2></div>
+            <div id="faq-list" class="space-y-3"></div>
         </div>
     </section>
 
     <!-- FOOTER -->
     <footer class="bg-gray-900 text-gray-300 py-10">
         <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div><div class="flex items-center gap-2 mb-3"><div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center"><i class="fas fa-graduation-cap text-white"></i></div><span class="text-lg font-bold text-white">EduLearn</span></div><p class="text-sm text-gray-400">Empowering learners worldwide.</p></div>
+            <div><div class="flex items-center gap-2 mb-3"><div class="w-9 h-9 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,var(--primary),#7c3aed)"><i class="fas fa-rocket text-white"></i></div><span class="text-lg font-bold text-white" id="footer-brand">Dream Josh</span></div><p class="text-sm text-gray-400" id="footer-desc">Empowering learners worldwide.</p></div>
             <div><h4 class="font-semibold text-white mb-3">Quick Links</h4><ul class="space-y-2 text-sm"><li><a href="#home">Home</a></li><li><a href="#courses">Courses</a></li><li><a href="#instructors">Instructors</a></li></ul></div>
             <div><h4 class="font-semibold text-white mb-3">Legal</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="showLegal('privacy')">Privacy Policy</a></li><li><a href="#" onclick="showLegal('terms')">Terms & Conditions</a></li><li><a href="#" onclick="showLegal('refund')">Refund Policy</a></li></ul></div>
-            <div><h4 class="font-semibold text-white mb-3">Newsletter</h4><form onsubmit="subscribeNewsletter(event)" class="flex gap-2"><input type="email" name="email" required placeholder="Your email" class="flex-1 px-3 py-2 bg-gray-800 rounded-lg text-sm text-white"><button class="px-3 py-2 bg-indigo-600 rounded-lg"><i class="fas fa-paper-plane"></i></button></form></div>
+            <div><h4 class="font-semibold text-white mb-3">Newsletter</h4><form onsubmit="subscribeNewsletter(event)" class="flex gap-2"><input type="email" name="email" required placeholder="Your email" class="flex-1 px-3 py-2 bg-gray-800 rounded-lg text-sm text-white"><button class="px-3 py-2 rounded-lg" style="background:var(--primary)"><i class="fas fa-paper-plane"></i></button></form></div>
         </div>
-        <div class="max-w-7xl mx-auto px-6 mt-8 pt-6 border-t border-gray-800 text-center text-xs text-gray-500">© 2024 EduLearn. All rights reserved.</div>
+        <div class="max-w-7xl mx-auto px-6 mt-8 pt-6 border-t border-gray-800 text-center text-xs text-gray-500"><span id="footer-copy">© 2024 Dream Josh. All rights reserved.</span></div>
     </footer>
 </div>
 
@@ -214,9 +207,12 @@
 <div id="admin-page" class="hidden h-screen overflow-hidden flex">
     <aside id="sidebar" class="w-64 sidebar-bg text-white flex flex-col justify-between flex-shrink-0 overflow-y-auto fixed md:static inset-y-0 left-0 z-30 transform -translate-x-full md:translate-x-0 transition-transform">
         <div>
-            <div class="p-6 flex flex-col items-center border-b border-gray-700"><div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center mb-3"><i class="fas fa-graduation-cap text-2xl"></i></div><h1 class="text-xl font-bold text-center">E-Learning<br><span class="text-sm font-normal text-gray-300">Admin</span></h1></div>
+            <div class="p-6 flex flex-col items-center border-b border-gray-700">
+                <div class="w-12 h-12 rounded-lg flex items-center justify-center mb-3 shadow-lg" style="background:linear-gradient(135deg,var(--primary),#7c3aed)"><i class="fas fa-rocket text-2xl"></i></div>
+                <h1 class="text-lg font-bold text-center" id="admin-sidebar-brand">Dream Josh<br><span class="text-sm font-normal text-gray-300">Admin Panel</span></h1>
+            </div>
             <nav class="p-4 space-y-2" id="navMenu">
-                <a href="#" data-view="dashboard" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg bg-indigo-600 text-white font-medium"><i class="fas fa-home w-5"></i> Dashboard</a>
+                <a href="#" data-view="dashboard" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg text-white font-medium" style="background:var(--primary)"><i class="fas fa-home w-5"></i> Dashboard</a>
                 <a href="#" data-view="courses" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-play-circle w-5"></i> Courses</a>
                 <a href="#" data-view="students" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-user-graduate w-5"></i> Students</a>
                 <a href="#" data-view="instructors" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-chalkboard-teacher w-5"></i> Instructors</a>
@@ -231,7 +227,7 @@
                 <a href="#" data-view="settings" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-cog w-5"></i> Settings</a>
             </nav>
         </div>
-        <div class="p-4 border-t border-gray-700"><button onclick="showHome()" class="w-full py-2 bg-indigo-600 rounded-lg text-sm flex items-center justify-center gap-2"><i class="fas fa-globe"></i> View Website</button></div>
+        <div class="p-4 border-t border-gray-700"><button onclick="showHome()" class="w-full py-2 text-white rounded-lg text-sm flex items-center justify-center gap-2" style="background:var(--primary)"><i class="fas fa-globe"></i> View Website</button></div>
     </aside>
 
     <main class="flex-1 flex flex-col overflow-y-auto bg-gray-100 dark:bg-gray-900">
@@ -243,18 +239,18 @@
             <div class="flex items-center gap-3">
                 <button onclick="toggleDark()" class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-yellow-400"><i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline"></i></button>
                 <button class="relative text-gray-600 dark:text-gray-300" onclick="switchView('messages')"><i class="far fa-bell text-xl"></i><span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span></button>
-                <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold cursor-pointer" onclick="switchView('settings')">A</div>
+                <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold cursor-pointer" style="background:var(--primary)" onclick="switchView('settings')">A</div>
             </div>
         </header>
 
         <!-- DASHBOARD -->
         <div id="dashboard-view" class="p-4 md:p-8 space-y-6">
-            <div class="flex justify-between items-center"><div><h2 class="text-2xl font-bold dark:text-white">Welcome, Admin! 👋</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Manage your platform.</p></div><button onclick="resetAllData()" class="text-xs text-indigo-600 hover:underline"><i class="fas fa-sync-alt"></i> Reset Demo</button></div>
+            <div class="flex justify-between items-center"><div><h2 class="text-2xl font-bold dark:text-white" id="admin-welcome">Welcome, Dream Josh Admin! 👋</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Manage your platform.</p></div><button onclick="resetAllData()" class="text-xs text-primary hover:underline"><i class="fas fa-sync-alt"></i> Reset Demo</button></div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-purple-50 dark:bg-purple-900/30 p-5 rounded-xl card-shadow border border-purple-100 dark:border-purple-800"><div class="flex items-center gap-2 text-purple-700 dark:text-purple-300 text-sm"><i class="fas fa-users"></i> Total Students</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-students">12,540</div><div class="text-green-600 text-xs">↑ +12%</div></div>
-                <div class="bg-blue-50 dark:bg-blue-900/30 p-5 rounded-xl card-shadow border border-blue-100 dark:border-blue-800"><div class="flex items-center gap-2 text-blue-700 dark:text-blue-300 text-sm"><i class="fas fa-play-circle"></i> Total Courses</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-courses">320</div><div class="text-green-600 text-xs">↑ +8%</div></div>
-                <div class="bg-green-50 dark:bg-green-900/30 p-5 rounded-xl card-shadow border border-green-100 dark:border-green-800"><div class="flex items-center gap-2 text-green-700 dark:text-green-300 text-sm"><i class="fas fa-chalkboard-teacher"></i> Total Instructors</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-instructors">48</div><div class="text-green-600 text-xs">↑ +6%</div></div>
-                <div class="bg-orange-50 dark:bg-orange-900/30 p-5 rounded-xl card-shadow border border-orange-100 dark:border-orange-800"><div class="flex items-center gap-2 text-orange-700 dark:text-orange-300 text-sm"><i class="fas fa-wallet"></i> Total Revenue</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-revenue">₹8,75,200</div><div class="text-green-600 text-xs">↑ +18%</div></div>
+                <div class="bg-purple-50 dark:bg-purple-900/30 p-5 rounded-xl card-shadow border border-purple-100 dark:border-purple-800"><div class="flex items-center gap-2 text-purple-700 dark:text-purple-300 text-sm"><i class="fas fa-users"></i> Total Students</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-students">12,540</div><div class="text-green-600 text-xs" id="stat-students-growth">↑ +12%</div></div>
+                <div class="bg-blue-50 dark:bg-blue-900/30 p-5 rounded-xl card-shadow border border-blue-100 dark:border-blue-800"><div class="flex items-center gap-2 text-blue-700 dark:text-blue-300 text-sm"><i class="fas fa-play-circle"></i> Total Courses</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-courses">320</div><div class="text-green-600 text-xs" id="stat-courses-growth">↑ +8%</div></div>
+                <div class="bg-green-50 dark:bg-green-900/30 p-5 rounded-xl card-shadow border border-green-100 dark:border-green-800"><div class="flex items-center gap-2 text-green-700 dark:text-green-300 text-sm"><i class="fas fa-chalkboard-teacher"></i> Total Instructors</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-instructors">48</div><div class="text-green-600 text-xs" id="stat-instructors-growth">↑ +6%</div></div>
+                <div class="bg-orange-50 dark:bg-orange-900/30 p-5 rounded-xl card-shadow border border-orange-100 dark:border-orange-800"><div class="flex items-center gap-2 text-orange-700 dark:text-orange-300 text-sm"><i class="fas fa-wallet"></i> Total Revenue</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-revenue">₹8,75,200</div><div class="text-green-600 text-xs" id="stat-revenue-growth">↑ +18%</div></div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow lg:col-span-2">
@@ -268,8 +264,8 @@
                 </div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow"><div class="flex justify-between mb-4"><h3 class="font-bold dark:text-white">Recent Enrollments</h3><button onclick="switchView('enrollments')" class="text-indigo-600 text-sm">View All →</button></div><div id="enrollments-list" class="space-y-4"></div></div>
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow"><div class="flex justify-between mb-4"><h3 class="font-bold dark:text-white">Popular Courses</h3><button onclick="switchView('courses')" class="text-indigo-600 text-sm">View All →</button></div><div id="courses-list" class="space-y-4"></div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow"><div class="flex justify-between mb-4"><h3 class="font-bold dark:text-white">Recent Enrollments</h3><button onclick="switchView('enrollments')" class="text-primary text-sm">View All →</button></div><div id="enrollments-list" class="space-y-4"></div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow"><div class="flex justify-between mb-4"><h3 class="font-bold dark:text-white">Popular Courses</h3><button onclick="switchView('courses')" class="text-primary text-sm">View All →</button></div><div id="courses-list" class="space-y-4"></div></div>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow lg:col-span-2"><h3 class="font-bold dark:text-white mb-4">Student Activity</h3><div class="h-56"><canvas id="activityChart"></canvas></div></div>
@@ -282,7 +278,7 @@
             </div>
         </div>
 
-        <!-- MANAGEMENT VIEW -->
+        <!-- MANAGEMENT -->
         <div id="management-view" class="p-4 md:p-8 hidden">
             <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-xl card-shadow">
                 <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
@@ -293,7 +289,7 @@
                         <button id="export-pdf-btn" onclick="exportCurrentViewPDF()" class="px-3 py-2 bg-red-600 text-white rounded-lg text-sm"><i class="fas fa-file-pdf"></i> PDF</button>
                         <button id="import-btn" onclick="document.getElementById('import-file').click()" class="px-3 py-2 bg-yellow-600 text-white rounded-lg text-sm"><i class="fas fa-upload"></i> Import</button>
                         <input type="file" id="import-file" accept=".json" onchange="importJSON(event)" class="hidden">
-                        <button id="add-new-btn" class="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm"><i class="fas fa-plus"></i> Add New</button>
+                        <button id="add-new-btn" class="px-3 py-2 text-white rounded-lg text-sm" style="background:var(--primary)"><i class="fas fa-plus"></i> Add New</button>
                     </div>
                 </div>
                 <div id="view-content" class="overflow-x-auto"></div>
@@ -308,7 +304,7 @@
     <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-md p-6 fade-in max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white" id="modal-title">Add</h3><button onclick="closeModal()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
         <form id="modal-form" onsubmit="handleFormSubmit(event)" class="space-y-4"><div id="form-fields"></div>
-            <div class="flex justify-end gap-3 mt-6"><button type="button" onclick="closeModal()" class="px-4 py-2 dark:text-gray-300">Cancel</button><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Save</button></div>
+            <div class="flex justify-end gap-3 mt-6"><button type="button" onclick="closeModal()" class="px-4 py-2 dark:text-gray-300">Cancel</button><button type="submit" class="px-4 py-2 text-white rounded-lg" style="background:var(--primary)">Save</button></div>
         </form>
     </div>
 </div>
@@ -319,17 +315,17 @@
         <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white">Your Cart</h3><button onclick="closeCart()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
         <div id="cart-items" class="space-y-3 mb-4"></div>
         <div id="cart-summary" class="border-t dark:border-gray-700 pt-4 space-y-2 text-sm dark:text-gray-300"></div>
-        <div class="mt-4 flex gap-2"><input type="text" id="coupon-input" placeholder="Coupon (SAVE20)" class="flex-1 px-3 py-2 border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg text-sm"><button onclick="applyCoupon()" class="px-4 py-2 bg-gray-800 dark:bg-gray-600 text-white rounded-lg text-sm">Apply</button></div>
+        <div class="mt-4 flex gap-2"><input type="text" id="coupon-input" placeholder="Coupon (DREAM20)" class="flex-1 px-3 py-2 border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg text-sm"><button onclick="applyCoupon()" class="px-4 py-2 bg-gray-800 dark:bg-gray-600 text-white rounded-lg text-sm">Apply</button></div>
         <div id="coupon-msg" class="text-xs mt-2"></div>
-        <button onclick="openPaymentModal()" class="w-full mt-4 py-3 bg-indigo-600 text-white rounded-lg font-semibold">Proceed to Checkout</button>
+        <button onclick="openPaymentModal()" class="w-full mt-4 py-3 text-white rounded-lg font-semibold" style="background:var(--primary)">Proceed to Checkout</button>
     </div>
 </div>
 
-<!-- PAYMENT MODAL -->
+<!-- PAYMENT -->
 <div id="payment-overlay" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center">
     <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-md p-6 fade-in">
-        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white">Payment</h3><button onclick="closePayment()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
-        <p class="text-xs text-gray-500 mb-4">Demo Payment (Real Razorpay जोड़ने के लिए API key डालें)</p>
+        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white" id="payment-title">Dream Josh Payment</h3><button onclick="closePayment()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
+        <p class="text-xs text-gray-500 mb-4">Demo Payment</p>
         <form onsubmit="processPayment(event)" class="space-y-3">
             <div><label class="block text-sm dark:text-gray-300 mb-1">Payment Method</label><select name="method" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"><option>UPI</option><option>Credit Card</option><option>Net Banking</option></select></div>
             <div><label class="block text-sm dark:text-gray-300 mb-1">Card/UPI ID (demo)</label><input name="detail" value="demo@upi" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
@@ -346,21 +342,21 @@
             <div><label class="block text-sm mb-1 dark:text-gray-300">Email</label><input type="email" name="email" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
             <div id="name-field" class="hidden"><label class="block text-sm mb-1 dark:text-gray-300">Name</label><input type="text" name="name" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
             <div><label class="block text-sm mb-1 dark:text-gray-300">Password</label><input type="password" name="password" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
-            <button type="submit" class="w-full py-2 bg-indigo-600 text-white rounded-lg" id="auth-submit">Login</button>
+            <button type="submit" class="w-full py-2 text-white rounded-lg" style="background:var(--primary)" id="auth-submit">Login</button>
         </form>
-        <p class="text-xs text-center text-gray-500 mt-4">New here? <a href="#" onclick="toggleAuthMode()" class="text-indigo-600" id="auth-toggle-link">Sign up</a></p>
+        <p class="text-xs text-center text-gray-500 mt-4">New here? <a href="#" onclick="toggleAuthMode()" class="text-primary" id="auth-toggle-link">Sign up</a></p>
     </div>
 </div>
 
 <!-- MY COURSES -->
 <div id="mycourses-overlay" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
     <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-2xl p-6 fade-in max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white">My Enrolled Courses</h3><button onclick="document.getElementById('mycourses-overlay').classList.add('hidden')" class="text-gray-400"><i class="fas fa-times"></i></button></div>
+        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white">My Courses</h3><button onclick="document.getElementById('mycourses-overlay').classList.add('hidden')" class="text-gray-400"><i class="fas fa-times"></i></button></div>
         <div id="mycourses-list" class="space-y-3"></div>
     </div>
 </div>
 
-<!-- COURSE PLAYER (Lessons + Quiz + Certificate) -->
+<!-- PLAYER -->
 <div id="player-overlay" class="fixed inset-0 bg-gray-900/95 hidden z-[70] overflow-y-auto p-4 md:p-8">
     <div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-xl p-6" id="player-content"></div>
 </div>
@@ -381,53 +377,175 @@ const initialData = {
         { id:4, title:"UI/UX Design Essentials", instructor:"Sarah Lee", enrollments:1980, rating:4.7, price:3999, status:"Published", icon:"fa-palette", color:"bg-pink-100 text-pink-600", duration:"6 Weeks", level:"All Levels", desc:"Design thinking with Figma.", lessons:[{id:1,title:"Wireframing"},{id:2,title:"Prototyping"}] }
     ],
     instructors: [
-        { id:1, name:"John Doe", email:"john@edu.com", specialization:"Web Development", courses:5, status:"Active" },
-        { id:2, name:"Jane Smith", email:"jane@edu.com", specialization:"React.js", courses:3, status:"Active" },
-        { id:3, name:"Alan Turing", email:"alan@edu.com", specialization:"Python", courses:4, status:"Active" },
-        { id:4, name:"Sarah Lee", email:"sarah@edu.com", specialization:"UI/UX Design", courses:2, status:"Active" }
+        { id:1, name:"John Doe", email:"john@dreamjosh.com", specialization:"Web Development", courses:5, status:"Active" },
+        { id:2, name:"Jane Smith", email:"jane@dreamjosh.com", specialization:"React.js", courses:3, status:"Active" },
+        { id:3, name:"Alan Turing", email:"alan@dreamjosh.com", specialization:"Python", courses:4, status:"Active" },
+        { id:4, name:"Sarah Lee", email:"sarah@dreamjosh.com", specialization:"UI/UX Design", courses:2, status:"Active" }
     ],
     payments: [
         { id:1, student:"Amit Kumar", course:"Web Development Complete Course", amount:4999, date:"2024-06-10", status:"Paid" },
         { id:2, student:"Sneha Patil", course:"React.js for Beginners", amount:2999, date:"2024-06-09", status:"Paid" }
     ],
-    coupons: [ { id:1, code:"SAVE20", discount:20 }, { id:2, code:"WELCOME10", discount:10 } ],
+    coupons: [ { id:1, code:"DREAM20", discount:20 }, { id:2, code:"JOSH10", discount:10 } ],
     quizzes: [ { id:1, courseId:1, title:"HTML Quiz", questions:[{ q:"What does HTML stand for?", opts:["Hyper Text Markup Language","High Text Markup","Hyperlink Text","None"], ans:0 }] } ],
-    reviews: [ { id:1, courseId:1, user:"Rohit", rating:5, text:"Excellent!", date:"2024-06-01" } ],
+    reviews: [ { id:1, courseId:1, user:"Rohit", rating:5, text:"Dream Josh is excellent!", date:"2024-06-01" } ],
     messages: [ { id:1, from:"Amit Kumar", subject:"Course access issue", time:"1 hour ago", unread:true } ],
     subscribers: [],
     activityLog: [],
-    settings: { siteName:"EduLearn", allowRegistration:true, maintenanceMode:false, heroTitle:"Learn New Skills.\nBuild Your Future.", heroSubtitle:"Join thousands of students learning Web Development, React, Python, UI/UX Design and more.", metaTitle:"EduLearn - Best Online Courses", metaDesc:"Learn web dev, python, design online." }
+    settings: {
+        siteName:"Dream Josh",
+        logoIcon:"fa-rocket",
+        primaryColor:"#4f46e5",
+        adminPassword:"admin123",
+        allowRegistration:true,
+        maintenanceMode:false,
+        heroTitle:"Learn New Skills.\nBuild Your Future.",
+        heroSubtitle:"Join thousands of students learning Web Development, React, Python, UI/UX Design and more at Dream Josh.",
+        heroBadge:"🚀 Dream Josh - Learn. Grow. Achieve.",
+        heroCTA1:"Browse Courses",
+        heroCTA2:"Manage Platform",
+        metaTitle:"Dream Josh - Best Online Courses",
+        metaDesc:"Learn web dev, python, design online at Dream Josh.",
+        sectionCoursesTitle:"Featured Courses",
+        sectionCoursesSubtitle:"Explore our most popular courses",
+        sectionInstructorsTitle:"Our Expert Instructors",
+        sectionInstructorsSubtitle:"Learn from industry professionals",
+        sectionTestimonialsTitle:"What Our Students Say",
+        sectionFeaturesTitle:"Why Choose Dream Josh?",
+        sectionFaqTitle:"FAQ",
+        footerDesc:"Empowering learners worldwide.",
+        footerCopy:"© 2024 Dream Josh. All rights reserved.",
+        footerEmail:"support@dreamjosh.com",
+        footerPhone:"+91 98765 43210",
+        statsLabels:{ students:"Students", courses:"Courses", instructors:"Instructors", satisfaction:"Satisfaction" },
+        statsValues:{ students:"12,540", courses:"320", instructors:"48", satisfaction:"98%", revenue:"₹8,75,200", revenueGrowth:"↑ +18%", studentsGrowth:"↑ +12%", coursesGrowth:"↑ +8%", instructorsGrowth:"↑ +6%" },
+        sectionsVisibility:{ courses:true, instructors:true, testimonials:true, features:true, faq:true },
+        testimonials:[
+            { name:"Rohit Verma", role:"Frontend Developer", text:"Dream Josh ने मेरी career बदल दी!", avatar:"https://i.pravatar.cc/150?u=10" },
+            { name:"Anjali Desai", role:"UI/UX Designer", text:"Amazing instructors and practical projects.", avatar:"https://i.pravatar.cc/150?u=11" },
+            { name:"Karan Singh", role:"Data Analyst", text:"Best platform for beginners!", avatar:"https://i.pravatar.cc/150?u=12" }
+        ],
+        features:[
+            { icon:"fa-laptop-code", title:"Practical Projects", desc:"Build real-world projects." },
+            { icon:"fa-certificate", title:"Certified Courses", desc:"Downloadable Dream Josh certificates." },
+            { icon:"fa-headset", title:"24/7 Support", desc:"Always here to help." }
+        ],
+        faqs:[
+            { q:"How do I enroll?", a:"Click a course, add to cart and checkout." },
+            { q:"Do I get a certificate?", a:"Yes! A Dream Josh certificate after completing all lessons." },
+            { q:"Payment methods?", a:"UPI, Card, Net Banking." }
+        ]
+    }
 };
 
-let state = JSON.parse(localStorage.getItem('elearningAdminState')) || JSON.parse(JSON.stringify(initialData));
+let state = JSON.parse(localStorage.getItem('dreamjoshState')) || JSON.parse(JSON.stringify(initialData));
 let currentView = 'dashboard';
 let currentModalType = '', editingId = null;
 let charts = {};
-let cart = JSON.parse(localStorage.getItem('elearningCart')) || [];
-let currentUser = JSON.parse(localStorage.getItem('elearningUser')) || null;
+let cart = JSON.parse(localStorage.getItem('dreamjoshCart')) || [];
+let currentUser = JSON.parse(localStorage.getItem('dreamjoshUser')) || null;
 let appliedCoupon = null;
 let authMode = 'login';
 let adminAuthenticated = false;
 let currentPage = 1, pageSize = 5;
-let currentLang = localStorage.getItem('elearningLang') || 'en';
+let currentLang = localStorage.getItem('dreamjoshLang') || 'en';
 
-// ================= LANG DICT =================
 const dict = {
-    en: { home:'Home', courses:'Courses', instructors:'Instructors', whyUs:'Why Us', featuredCourses:'Featured Courses', adminLogin:'Admin Login' },
-    hi: { home:'होम', courses:'कोर्सेस', instructors:'इंस्ट्रक्टर्स', whyUs:'हमारा फायदा', featuredCourses:'फीचर्ड कोर्सेस', adminLogin:'एडमिन लॉगिन' }
+    en: { home:'Home', courses:'Courses', instructors:'Instructors', whyUs:'Why Us', featuredCourses:'Featured Courses' },
+    hi: { home:'होम', courses:'कोर्सेस', instructors:'इंस्ट्रक्टर्स', whyUs:'हमारा फायदा', featuredCourses:'फीचर्ड कोर्सेस' }
 };
-function toggleLanguage() {
-    currentLang = currentLang === 'en' ? 'hi' : 'en';
-    localStorage.setItem('elearningLang', currentLang);
-    document.getElementById('lang-btn').innerText = currentLang === 'en' ? 'EN' : 'HI';
-    document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if(dict[currentLang][k]) el.innerText = dict[currentLang][k]; });
-    toast(currentLang === 'en' ? 'Language: English' : 'भाषा: हिंदी');
+
+// ================= THEME APPLY =================
+function applyTheme() {
+    const c = state.settings.primaryColor || '#4f46e5';
+    document.documentElement.style.setProperty('--primary', c);
+    // darken
+    document.documentElement.style.setProperty('--primary-dark', shade(c, -20));
+    document.documentElement.style.setProperty('--primary-light', shade(c, 85));
+    // Update theme-color meta
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.content = c;
+}
+function shade(hex, percent) {
+    let r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+    r = Math.min(255, Math.max(0, r + Math.round(2.55 * percent)));
+    g = Math.min(255, Math.max(0, g + Math.round(2.55 * percent)));
+    b = Math.min(255, Math.max(0, b + Math.round(2.55 * percent)));
+    return '#' + [r,g,b].map(x => x.toString(16).padStart(2,'0')).join('');
+}
+
+// ================= CMS APPLY =================
+function applyCMS() {
+    const s = state.settings;
+    // Brand
+    const bi = document.getElementById('brand-icon');
+    if(bi){ bi.className = 'fas ' + (s.logoIcon||'fa-rocket'); bi.style.color='#fff'; }
+    const bn = document.getElementById('brand-name');
+    if(bn){ bn.innerHTML = s.siteName + ' <span class="text-primary">.</span>'; }
+    // Admin sidebar
+    const asb = document.getElementById('admin-sidebar-brand');
+    if(asb) asb.innerHTML = s.siteName + '<br><span class="text-sm font-normal text-gray-300">Admin Panel</span>';
+    // Login title
+    const alt = document.getElementById('admin-login-title');
+    if(alt) alt.innerText = s.siteName + ' Admin Login';
+    // Hero
+    const ht = document.getElementById('hero-title'); if(ht) ht.innerHTML = (s.heroTitle||'').replace(/\n/g,'<br>');
+    const hs = document.getElementById('hero-subtitle'); if(hs) hs.innerText = s.heroSubtitle||'';
+    const hb = document.getElementById('hero-badge'); if(hb) hb.innerText = s.heroBadge||'';
+    const h1 = document.getElementById('hero-cta1'); if(h1) h1.innerText = s.heroCTA1||'Browse Courses';
+    const h2 = document.getElementById('hero-cta2'); if(h2) h2.innerText = s.heroCTA2||'Manage Platform';
+    // Stats
+    document.getElementById('home-stat-students').innerText = (s.statsValues.students||'') + '+';
+    document.getElementById('home-stat-courses').innerText = (s.statsValues.courses||'') + '+';
+    document.getElementById('home-stat-instructors').innerText = (s.statsValues.instructors||'') + '+';
+    document.getElementById('home-stat-satisfaction').innerText = s.statsValues.satisfaction||'';
+    document.getElementById('stat-label-students').innerText = s.statsLabels.students;
+    document.getElementById('stat-label-courses').innerText = s.statsLabels.courses;
+    document.getElementById('stat-label-instructors').innerText = s.statsLabels.instructors;
+    document.getElementById('stat-label-satisfaction').innerText = s.statsLabels.satisfaction;
+    // Admin stats
+    document.getElementById('stat-students').innerText = s.statsValues.students;
+    document.getElementById('stat-courses').innerText = s.statsValues.courses;
+    document.getElementById('stat-instructors').innerText = s.statsValues.instructors;
+    document.getElementById('stat-revenue').innerText = s.statsValues.revenue;
+    document.getElementById('stat-students-growth').innerText = s.statsValues.studentsGrowth;
+    document.getElementById('stat-courses-growth').innerText = s.statsValues.coursesGrowth;
+    document.getElementById('stat-instructors-growth').innerText = s.statsValues.instructorsGrowth;
+    document.getElementById('stat-revenue-growth').innerText = s.statsValues.revenueGrowth;
+    // Sections
+    document.getElementById('section-courses-title').innerText = s.sectionCoursesTitle;
+    document.getElementById('section-courses-subtitle').innerText = s.sectionCoursesSubtitle;
+    document.getElementById('section-instructors-title').innerText = s.sectionInstructorsTitle;
+    document.getElementById('section-instructors-subtitle').innerText = s.sectionInstructorsSubtitle;
+    document.getElementById('section-testimonials-title').innerText = s.sectionTestimonialsTitle;
+    document.getElementById('section-features-title').innerText = s.sectionFeaturesTitle;
+    document.getElementById('section-faq-title').innerText = s.sectionFaqTitle;
+    // Visibility
+    document.querySelectorAll('[data-section]').forEach(el => {
+        const key = el.dataset.section;
+        el.style.display = (s.sectionsVisibility && s.sectionsVisibility[key] === false) ? 'none' : '';
+    });
+    // Footer
+    document.getElementById('footer-brand').innerText = s.siteName;
+    document.getElementById('footer-desc').innerText = s.footerDesc;
+    document.getElementById('footer-copy').innerText = s.footerCopy;
+    // SEO
+    if(s.metaTitle) document.title = s.metaTitle;
+    const md = document.querySelector('meta[name="description"]'); if(md) md.content = s.metaDesc||'';
+    // Testimonials
+    document.getElementById('testimonials-grid').innerHTML = (s.testimonials||[]).map(t => `<div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700"><div class="text-yellow-400 mb-3">★★★★★</div><p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"${t.text}"</p><div class="flex items-center gap-3"><img src="${t.avatar}" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">${t.name}</p><p class="text-xs text-gray-500">${t.role}</p></div></div></div>`).join('');
+    // Features
+    document.getElementById('features-grid').innerHTML = (s.features||[]).map(f => `<div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-primary-50 text-primary rounded-lg flex items-center justify-center mb-4"><i class="fas ${f.icon} text-xl"></i></div><h3 class="font-bold dark:text-white mb-2">${f.title}</h3><p class="text-sm text-gray-500 dark:text-gray-400">${f.desc}</p></div>`).join('');
+    // FAQ
+    document.getElementById('faq-list').innerHTML = (s.faqs||[]).map(f => `<details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700"><summary class="font-semibold text-sm dark:text-white">${f.q}</summary><p class="text-sm text-gray-500 mt-2">${f.a}</p></details>`).join('');
+    // Payment title
+    const pt = document.getElementById('payment-title'); if(pt) pt.innerText = s.siteName + ' Payment';
 }
 
 // ================= UTIL =================
-function saveState() { localStorage.setItem('elearningAdminState', JSON.stringify(state)); }
-function saveCart() { localStorage.setItem('elearningCart', JSON.stringify(cart)); updateCartCount(); }
-function saveUser() { if(currentUser) localStorage.setItem('elearningUser', JSON.stringify(currentUser)); else localStorage.removeItem('elearningUser'); }
+function saveState() { localStorage.setItem('dreamjoshState', JSON.stringify(state)); }
+function saveCart() { localStorage.setItem('dreamjoshCart', JSON.stringify(cart)); updateCartCount(); }
+function saveUser() { if(currentUser) localStorage.setItem('dreamjoshUser', JSON.stringify(currentUser)); else localStorage.removeItem('dreamjoshUser'); }
 function logActivity(action) { state.activityLog.unshift({ id:Date.now(), action, time:new Date().toLocaleString() }); if(state.activityLog.length > 100) state.activityLog.pop(); saveState(); }
 function toast(msg, type='success') {
     const c = { success:'bg-green-600', error:'bg-red-600', info:'bg-indigo-600' };
@@ -441,63 +559,51 @@ let confirmCallback = null;
 function showConfirm(title, msg, cb) { document.getElementById('confirm-title').innerText = title; document.getElementById('confirm-msg').innerText = msg; confirmCallback = cb; document.getElementById('confirm-overlay').classList.remove('hidden'); }
 function closeConfirm() { document.getElementById('confirm-overlay').classList.add('hidden'); confirmCallback = null; }
 document.getElementById('confirm-btn').addEventListener('click', () => { if(confirmCallback) confirmCallback(); closeConfirm(); });
-function toggleDark() { document.documentElement.classList.toggle('dark'); localStorage.setItem('elearningDark', document.documentElement.classList.contains('dark')); }
-if(localStorage.getItem('elearningDark') === 'true') document.documentElement.classList.add('dark');
+function toggleDark() { document.documentElement.classList.toggle('dark'); localStorage.setItem('dreamjoshDark', document.documentElement.classList.contains('dark')); }
+if(localStorage.getItem('dreamjoshDark') === 'true') document.documentElement.classList.add('dark');
 function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
 
-// ================= ADMIN LOGIN =================
-function requestAdmin() {
-    if(adminAuthenticated) { showAdmin(); return; }
-    document.getElementById('admin-login-overlay').classList.remove('hidden');
+function toggleLanguage() {
+    currentLang = currentLang === 'en' ? 'hi' : 'en';
+    localStorage.setItem('dreamjoshLang', currentLang);
+    document.getElementById('lang-btn').innerText = currentLang === 'en' ? 'EN' : 'HI';
+    document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if(dict[currentLang][k]) el.innerText = dict[currentLang][k]; });
+    toast(currentLang === 'en' ? 'Language: English' : 'भाषा: हिंदी');
 }
-function closeAdminLogin() { document.getElementById('admin-login-overlay').classList.add('hidden'); }
-function verifyAdminLogin(e) {
-    e.preventDefault();
-    const pass = document.getElementById('admin-pass').value;
-    if(pass === 'admin123') { adminAuthenticated = true; closeAdminLogin(); showAdmin(); toast('Welcome Admin!'); }
-    else toast('Wrong password (use admin123)', 'error');
-}
-function showAdmin() {
-    document.getElementById('home-page').classList.add('hidden');
-    document.getElementById('course-detail-view').classList.add('hidden');
-    document.getElementById('admin-page').classList.remove('hidden');
-    setTimeout(() => { updateStatsUI(); updateCharts(); renderDashboardLists(); }, 50);
-}
-function showHome() { document.getElementById('admin-page').classList.add('hidden'); document.getElementById('course-detail-view').classList.add('hidden'); document.getElementById('home-page').classList.remove('hidden'); renderHomePage(); window.scrollTo({top:0}); }
 
-// ================= AUTH =================
+// ================= ADMIN AUTH =================
+function requestAdmin() { if(adminAuthenticated) { showAdmin(); return; } document.getElementById('admin-login-overlay').classList.remove('hidden'); }
+function closeAdminLogin() { document.getElementById('admin-login-overlay').classList.add('hidden'); }
+function verifyAdminLogin(e) { e.preventDefault(); if(document.getElementById('admin-pass').value === state.settings.adminPassword) { adminAuthenticated = true; closeAdminLogin(); showAdmin(); toast('Welcome ' + state.settings.siteName + ' Admin!'); } else toast('Wrong password', 'error'); }
+function showAdmin() { document.getElementById('home-page').classList.add('hidden'); document.getElementById('course-detail-view').classList.add('hidden'); document.getElementById('admin-page').classList.remove('hidden'); applyTheme(); applyCMS(); setTimeout(() => { updateStatsUI(); updateCharts(); renderDashboardLists(); }, 50); }
+function showHome() { document.getElementById('admin-page').classList.add('hidden'); document.getElementById('course-detail-view').classList.add('hidden'); document.getElementById('home-page').classList.remove('hidden'); applyTheme(); applyCMS(); renderHomePage(); window.scrollTo({top:0}); }
+
+// ================= USER AUTH =================
 function openAuth() { document.getElementById('auth-overlay').classList.remove('hidden'); }
 function closeAuth() { document.getElementById('auth-overlay').classList.add('hidden'); }
 function toggleAuthMode() { authMode = authMode === 'login' ? 'signup' : 'login'; document.getElementById('auth-title').innerText = authMode === 'login' ? 'Login' : 'Sign Up'; document.getElementById('auth-submit').innerText = authMode === 'login' ? 'Login' : 'Sign Up'; document.getElementById('name-field').classList.toggle('hidden', authMode === 'login'); document.getElementById('auth-toggle-link').innerText = authMode === 'login' ? 'Sign up' : 'Login'; }
 function handleAuth(e) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.target).entries());
-    if(authMode === 'signup') { currentUser = { name:data.name, email:data.email, enrolled:[], progress:{}, referral:'REF'+Math.floor(Math.random()*10000) }; toast('Account created!'); }
-    else { const s = state.students.find(x => x.email === data.email); currentUser = s ? { name:s.name, email:s.email, enrolled:s.enrolled||[], progress:s.progress||{}, referral:'REF'+s.id } : { name:data.email.split('@')[0], email:data.email, enrolled:[], progress:{}, referral:'REF'+Math.floor(Math.random()*10000) }; toast('Welcome back!'); }
+    if(authMode === 'signup') { currentUser = { name:data.name, email:data.email, enrolled:[], progress:{}, referral:'DJ'+Math.floor(Math.random()*10000) }; toast('Welcome to ' + state.settings.siteName + '!'); }
+    else { const s = state.students.find(x => x.email === data.email); currentUser = s ? { name:s.name, email:s.email, enrolled:s.enrolled||[], progress:s.progress||{}, referral:'DJ'+s.id } : { name:data.email.split('@')[0], email:data.email, enrolled:[], progress:{}, referral:'DJ'+Math.floor(Math.random()*10000) }; toast('Welcome back!'); }
     saveUser(); closeAuth(); renderAuthArea(); renderHomePage();
 }
 function logout() { currentUser = null; saveUser(); renderAuthArea(); toast('Logged out', 'info'); }
 function renderAuthArea() {
     const a = document.getElementById('auth-area');
-    if(currentUser) a.innerHTML = `<button onclick="openMyCourses()" class="text-xs text-gray-600 dark:text-gray-300 hover:text-indigo-600">My Courses</button><button onclick="logout()" class="text-xs text-red-500 hover:underline">Logout</button>`;
-    else a.innerHTML = `<button onclick="openAuth()" class="text-xs text-gray-600 dark:text-gray-300 hover:text-indigo-600"><i class="fas fa-user mr-1"></i>Login</button>`;
+    if(currentUser) a.innerHTML = `<button onclick="openMyCourses()" class="text-xs text-gray-600 dark:text-gray-300 hover:text-primary">My Courses</button><button onclick="logout()" class="text-xs text-red-500 hover:underline">Logout</button>`;
+    else a.innerHTML = `<button onclick="openAuth()" class="text-xs text-gray-600 dark:text-gray-300 hover:text-primary"><i class="fas fa-user mr-1"></i>Login</button>`;
 }
 
 // ================= HOME RENDER =================
 function renderHomePage() {
-    const s = getStats();
-    document.getElementById('home-stat-students').innerText = s.totalStudents.toLocaleString() + '+';
-    document.getElementById('home-stat-courses').innerText = s.totalCourses.toLocaleString() + '+';
-    document.getElementById('home-stat-instructors').innerText = s.totalInstructors.toLocaleString() + '+';
-    document.getElementById('hero-title').innerHTML = (state.settings.heroTitle || '').replace(/\n/g, '<br>');
-    document.getElementById('hero-subtitle').innerText = state.settings.heroSubtitle || '';
-    if(state.settings.metaTitle) document.title = state.settings.metaTitle;
+    applyCMS();
     renderHomeCourses(); renderHomeInstructors(); renderAuthArea();
 }
 function renderHomeCourses() {
     const grid = document.getElementById('home-courses-grid');
     const q = (document.getElementById('homeSearch').value || '').toLowerCase();
-    // Skeleton
     grid.innerHTML = Array(4).fill('<div class="h-64 skeleton rounded-xl"></div>').join('');
     setTimeout(() => {
         const list = state.courses.filter(c => c.status === 'Published' && (c.title.toLowerCase().includes(q) || (c.instructor||'').toLowerCase().includes(q)));
@@ -505,11 +611,11 @@ function renderHomeCourses() {
         grid.innerHTML = list.map(c => `<div class="bg-white dark:bg-gray-800 rounded-xl card-shadow border dark:border-gray-700 overflow-hidden hover:shadow-lg transition flex flex-col cursor-pointer" onclick="openCourseDetail(${c.id})">
             <div class="h-32 ${c.color} flex items-center justify-center relative"><i class="fas ${c.icon} text-4xl opacity-80"></i><span class="absolute top-3 right-3 bg-white/80 text-gray-700 text-xs px-2 py-0.5 rounded">${c.level}</span></div>
             <div class="p-4 flex flex-col flex-1"><h3 class="font-bold dark:text-white text-sm mb-1">${c.title}</h3><p class="text-xs text-gray-500 mb-2">By ${c.instructor}</p><div class="flex items-center gap-3 text-xs text-gray-500 mb-3"><span>⏱ ${c.duration}</span><span>⭐ ${c.rating}</span></div>
-            <div class="mt-auto flex items-center justify-between pt-3 border-t dark:border-gray-700"><span class="text-lg font-bold text-indigo-600">₹${c.price.toLocaleString('en-IN')}</span><button onclick="event.stopPropagation(); addToCart(${c.id})" class="px-3 py-1.5 bg-indigo-600 text-white text-xs rounded-lg">Add to Cart</button></div></div></div>`).join('');
+            <div class="mt-auto flex items-center justify-between pt-3 border-t dark:border-gray-700"><span class="text-lg font-bold text-primary">₹${c.price.toLocaleString('en-IN')}</span><button onclick="event.stopPropagation(); addToCart(${c.id})" class="px-3 py-1.5 text-white text-xs rounded-lg" style="background:var(--primary)">Add to Cart</button></div></div></div>`).join('');
     }, 300);
 }
 function renderHomeInstructors() {
-    document.getElementById('home-instructors-grid').innerHTML = state.instructors.map(i => `<div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-5 text-center"><img src="https://i.pravatar.cc/150?u=${i.id+50}" class="w-20 h-20 rounded-full mx-auto border-4 border-white shadow mb-3"><h3 class="font-bold dark:text-white text-sm">${i.name}</h3><p class="text-xs text-indigo-600 mb-1">${i.specialization}</p><p class="text-xs text-gray-500">${i.courses||0} Courses</p></div>`).join('');
+    document.getElementById('home-instructors-grid').innerHTML = state.instructors.map(i => `<div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-5 text-center"><img src="https://i.pravatar.cc/150?u=${i.id+50}" class="w-20 h-20 rounded-full mx-auto border-4 border-white shadow mb-3"><h3 class="font-bold dark:text-white text-sm">${i.name}</h3><p class="text-xs text-primary mb-1">${i.specialization}</p><p class="text-xs text-gray-500">${i.courses||0} Courses</p></div>`).join('');
 }
 
 // ================= COURSE DETAIL =================
@@ -526,23 +632,23 @@ function openCourseDetail(id) {
             <div class="p-8">
                 <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
                     <div><h1 class="text-2xl font-bold dark:text-white mb-2">${c.title}</h1><p class="text-sm text-gray-500">By ${c.instructor} • ${c.duration} • ${c.level}</p><div class="flex items-center gap-2 mt-2"><span class="text-yellow-400">★</span><span class="font-semibold dark:text-white">${avg}</span><span class="text-xs text-gray-500">(${reviews.length} reviews)</span></div></div>
-                    <div class="text-right"><p class="text-3xl font-bold text-indigo-600">₹${c.price.toLocaleString('en-IN')}</p>
-                    ${enrolled ? `<button onclick="openPlayer(${c.id})" class="mt-2 px-6 py-3 bg-green-600 text-white rounded-lg font-semibold">Start Learning</button>` : `<button onclick="addToCart(${c.id})" class="mt-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold">Add to Cart</button>`}
+                    <div class="text-right"><p class="text-3xl font-bold text-primary">₹${c.price.toLocaleString('en-IN')}</p>
+                    ${enrolled ? `<button onclick="openPlayer(${c.id})" class="mt-2 px-6 py-3 bg-green-600 text-white rounded-lg font-semibold">Start Learning</button>` : `<button onclick="addToCart(${c.id})" class="mt-2 px-6 py-3 text-white rounded-lg font-semibold" style="background:var(--primary)">Add to Cart</button>`}
                     </div>
                 </div>
                 <h3 class="font-bold dark:text-white mb-2">About this course</h3><p class="text-sm text-gray-600 dark:text-gray-300 mb-6">${c.desc}</p>
                 <h3 class="font-bold dark:text-white mb-3">Lessons (${(c.lessons||[]).length})</h3>
-                <div class="space-y-2 mb-6">${(c.lessons||[]).map((l,i)=>`<div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg flex justify-between text-sm dark:text-gray-300"><span><i class="fas fa-play-circle text-indigo-600 mr-2"></i>${i+1}. ${l.title}</span><span class="text-xs text-gray-400">${Math.floor(Math.random()*15)+5} min</span></div>`).join('')}</div>
+                <div class="space-y-2 mb-6">${(c.lessons||[]).map((l,i)=>`<div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg flex justify-between text-sm dark:text-gray-300"><span><i class="fas fa-play-circle text-primary mr-2"></i>${i+1}. ${l.title}</span><span class="text-xs text-gray-400">${Math.floor(Math.random()*15)+5} min</span></div>`).join('')}</div>
                 <h3 class="font-bold dark:text-white mb-3">Reviews</h3>
                 <div class="space-y-3 mb-6">${reviews.map(r=>`<div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex justify-between mb-1"><span class="font-semibold text-sm dark:text-white">${r.user}</span><span class="text-yellow-400">${'★'.repeat(r.rating)}</span></div><p class="text-sm text-gray-600 dark:text-gray-300">${r.text}</p></div>`).join('') || '<p class="text-sm text-gray-400">No reviews yet.</p>'}</div>
-                ${currentUser ? `<form onsubmit="submitReview(event,${c.id})" class="border-t dark:border-gray-700 pt-6 space-y-2"><h3 class="font-bold dark:text-white mb-2">Write Review</h3><select name="rating" class="border dark:bg-gray-700 dark:text-white rounded px-2 py-1 text-sm"><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option></select><textarea name="text" required placeholder="Your review..." class="w-full border dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 text-sm"></textarea><button class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm">Submit</button></form>` : `<p class="text-sm text-gray-500 border-t dark:border-gray-700 pt-4">Login to review. <a href="#" onclick="openAuth()" class="text-indigo-600">Login</a></p>`}
+                ${currentUser ? `<form onsubmit="submitReview(event,${c.id})" class="border-t dark:border-gray-700 pt-6 space-y-2"><h3 class="font-bold dark:text-white mb-2">Write Review</h3><select name="rating" class="border dark:bg-gray-700 dark:text-white rounded px-2 py-1 text-sm"><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option></select><textarea name="text" required placeholder="Your review..." class="w-full border dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 text-sm"></textarea><button class="px-4 py-2 text-white rounded-lg text-sm" style="background:var(--primary)">Submit</button></form>` : `<p class="text-sm text-gray-500 border-t dark:border-gray-700 pt-4">Login to review. <a href="#" onclick="openAuth()" class="text-primary">Login</a></p>`}
             </div>
         </div>`;
     window.scrollTo({top:0});
 }
 function submitReview(e, id) { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target).entries()); state.reviews.unshift({ id:Date.now(), courseId:id, user:currentUser.name, rating:Number(d.rating), text:d.text, date:new Date().toISOString().slice(0,10) }); saveState(); toast('Review submitted'); openCourseDetail(id); }
 
-// ================= CART & PAYMENT =================
+// ================= CART / PAYMENT =================
 function addToCart(id) { const c = state.courses.find(x=>x.id===id); if(!c) return; if(cart.find(x=>x.id===id)){ toast('Already in cart','info'); return; } cart.push(c); saveCart(); toast(c.title+' added'); openCart(); }
 function updateCartCount() { const el = document.getElementById('cart-count'); el.innerText = cart.length; el.classList.toggle('hidden', cart.length === 0); }
 function openCart() {
@@ -590,16 +696,16 @@ function processPayment(e) {
 function generateInvoicePDF(items, total) {
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF();
-    doc.setFontSize(20); doc.text('EduLearn Invoice', 20, 25);
+    doc.setFontSize(20); doc.text(state.settings.siteName + ' Invoice', 20, 25);
     doc.setFontSize(10); doc.text('Date: '+new Date().toLocaleDateString(), 20, 35);
     doc.text('Student: '+currentUser.name, 20, 42);
     let y = 55;
     items.forEach(it => { doc.text(`${it.title} - ₹${it.price}`, 20, y); y += 8; });
     doc.setFontSize(14); doc.text(`Total: ₹${total}`, 20, y+10);
-    doc.save('invoice.pdf');
+    doc.save('dream-josh-invoice.pdf');
 }
 
-// ================= PLAYER (LESSONS + QUIZ + CERTIFICATE) =================
+// ================= PLAYER =================
 let playerCourseId = null;
 function openPlayer(courseId) {
     playerCourseId = courseId;
@@ -615,189 +721,260 @@ function openPlayer(courseId) {
         <h3 class="font-bold dark:text-white mb-2">Lessons</h3>
         <div class="space-y-2 mb-6">${(c.lessons||[]).map((l,i)=>{
             const done = i < progress;
-            return `<div class="p-3 rounded-lg flex justify-between items-center ${done?'bg-green-50 dark:bg-green-900/30':'bg-gray-50 dark:bg-gray-700'}"><span class="text-sm dark:text-gray-200"><i class="fas ${done?'fa-check-circle text-green-500':'fa-play-circle text-indigo-600'} mr-2"></i>${i+1}. ${l.title}</span>${done?'<span class="text-xs text-green-600">Done</span>':`<button onclick="completeLesson(${i})" class="text-xs px-3 py-1 bg-indigo-600 text-white rounded">Mark Complete</button>`}</div>`;
+            return `<div class="p-3 rounded-lg flex justify-between items-center ${done?'bg-green-50 dark:bg-green-900/30':'bg-gray-50 dark:bg-gray-700'}"><span class="text-sm dark:text-gray-200"><i class="fas ${done?'fa-check-circle text-green-500':'fa-play-circle text-primary'} mr-2"></i>${i+1}. ${l.title}</span>${done?'<span class="text-xs text-green-600">Done</span>':`<button onclick="completeLesson(${i})" class="text-xs px-3 py-1 text-white rounded" style="background:var(--primary)">Mark Complete</button>`}</div>`;
         }).join('')}</div>
         ${quiz ? `<div class="border-t dark:border-gray-700 pt-4"><h3 class="font-bold dark:text-white mb-3">Quiz: ${quiz.title}</h3><div id="quiz-area"></div></div>` : ''}
-        ${pct===100 ? `<button onclick="generateCertificate(${courseId})" class="mt-6 w-full py-3 bg-yellow-500 text-white rounded-lg font-semibold"><i class="fas fa-certificate mr-2"></i>Download Certificate</button>` : `<p class="text-xs text-gray-500 mt-4">Complete all lessons to unlock certificate.</p>`}
+        ${pct===100 ? `<button onclick="generateCertificate(${courseId})" class="mt-6 w-full py-3 bg-yellow-500 text-white rounded-lg font-semibold"><i class="fas fa-certificate mr-2"></i>Download ${state.settings.siteName} Certificate</button>` : `<p class="text-xs text-gray-500 mt-4">Complete all lessons to unlock certificate.</p>`}
     `;
     if(quiz) renderQuiz(quiz);
 }
-function completeLesson(index) {
-    if(!currentUser.progress) currentUser.progress = {};
-    currentUser.progress[playerCourseId] = Math.max((currentUser.progress[playerCourseId]||0), index+1);
-    saveUser(); toast('Lesson complete!'); openPlayer(playerCourseId);
-}
-function renderQuiz(quiz) {
-    const area = document.getElementById('quiz-area');
-    area.innerHTML = quiz.questions.map((q,qi)=>`<div class="mb-4"><p class="font-medium text-sm dark:text-white mb-2">${qi+1}. ${q.q}</p>${q.opts.map((o,oi)=>`<label class="block text-sm dark:text-gray-300 mb-1"><input type="radio" name="q${qi}" value="${oi}" class="mr-2">${o}</label>`).join('')}</div>`).join('') + `<button onclick="submitQuiz(${quiz.id})" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm">Submit Quiz</button>`;
-}
-function submitQuiz(quizId) {
-    const quiz = state.quizzes.find(q=>q.id===quizId);
-    let score = 0;
-    quiz.questions.forEach((q,qi)=>{ const sel = document.querySelector(`input[name="q${qi}"]:checked`); if(sel && Number(sel.value)===q.ans) score++; });
-    toast(`Quiz Score: ${score}/${quiz.questions.length}`, score===quiz.questions.length?'success':'info');
-}
+function completeLesson(index) { if(!currentUser.progress) currentUser.progress = {}; currentUser.progress[playerCourseId] = Math.max((currentUser.progress[playerCourseId]||0), index+1); saveUser(); toast('Lesson complete!'); openPlayer(playerCourseId); }
+function renderQuiz(quiz) { document.getElementById('quiz-area').innerHTML = quiz.questions.map((q,qi)=>`<div class="mb-4"><p class="font-medium text-sm dark:text-white mb-2">${qi+1}. ${q.q}</p>${q.opts.map((o,oi)=>`<label class="block text-sm dark:text-gray-300 mb-1"><input type="radio" name="q${qi}" value="${oi}" class="mr-2">${o}</label>`).join('')}</div>`).join('') + `<button onclick="submitQuiz(${quiz.id})" class="px-4 py-2 text-white rounded-lg text-sm" style="background:var(--primary)">Submit Quiz</button>`; }
+function submitQuiz(quizId) { const quiz = state.quizzes.find(q=>q.id===quizId); let score = 0; quiz.questions.forEach((q,qi)=>{ const sel = document.querySelector(`input[name="q${qi}"]:checked`); if(sel && Number(sel.value)===q.ans) score++; }); toast(`Quiz Score: ${score}/${quiz.questions.length}`, score===quiz.questions.length?'success':'info'); }
 function generateCertificate(courseId) {
     const c = state.courses.find(x=>x.id===courseId);
-    const canvas = document.createElement('canvas');
-    canvas.width = 1000; canvas.height = 700;
+    const canvas = document.createElement('canvas'); canvas.width = 1000; canvas.height = 700;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#fefce8'; ctx.fillRect(0,0,1000,700);
     ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 10; ctx.strokeRect(30,30,940,640);
-    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 48px Inter'; ctx.textAlign = 'center';
-    ctx.fillText('Certificate of Completion', 500, 150);
-    ctx.font = '24px Inter'; ctx.fillStyle = '#374151';
+    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 44px Inter'; ctx.textAlign = 'center';
+    ctx.fillText(state.settings.siteName, 500, 100);
+    ctx.font = 'bold 36px Inter'; ctx.fillStyle = state.settings.primaryColor || '#4f46e5';
+    ctx.fillText('Certificate of Completion', 500, 160);
+    ctx.font = '22px Inter'; ctx.fillStyle = '#374151';
     ctx.fillText('This is to certify that', 500, 250);
-    ctx.font = 'bold 36px Inter'; ctx.fillStyle = '#4f46e5';
+    ctx.font = 'bold 36px Inter'; ctx.fillStyle = state.settings.primaryColor || '#4f46e5';
     ctx.fillText(currentUser.name, 500, 310);
     ctx.font = '22px Inter'; ctx.fillStyle = '#374151';
     ctx.fillText('has successfully completed', 500, 370);
-    ctx.font = 'bold 30px Inter'; ctx.fillStyle = '#1e3a8a';
+    ctx.font = 'bold 28px Inter'; ctx.fillStyle = '#1e3a8a';
     ctx.fillText(c.title, 500, 430);
     ctx.font = '18px Inter'; ctx.fillStyle = '#6b7280';
     ctx.fillText('Date: ' + new Date().toLocaleDateString(), 500, 520);
     ctx.fillText('Instructor: ' + c.instructor, 500, 560);
-    const link = document.createElement('a'); link.download = 'certificate.png'; link.href = canvas.toDataURL(); link.click();
+    const link = document.createElement('a'); link.download = 'dream-josh-certificate.png'; link.href = canvas.toDataURL(); link.click();
     toast('Certificate downloaded!');
-}
-
-// ================= STATS =================
-function getStats() {
-    return { totalStudents: 12540 + (state.students.length - initialData.students.length), totalCourses: 320 + (state.courses.length - initialData.courses.length), totalInstructors: 48 + (state.instructors.length - initialData.instructors.length), totalRevenue: 875200 };
 }
 
 // ================= CHARTS =================
 function initCharts() {
     const ctx1 = document.getElementById('enrollmentsChart').getContext('2d');
     const g1 = ctx1.createLinearGradient(0,0,0,200); g1.addColorStop(0,'rgba(79,70,229,0.3)'); g1.addColorStop(1,'rgba(79,70,229,0)');
-    charts.enrollments = new Chart(ctx1, { type:'line', data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ data:[2500,3400,4600,4800,6300,8460], borderColor:'#4f46e5', backgroundColor:g1, borderWidth:2, fill:true, tension:0.4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
+    charts.enrollments = new Chart(ctx1, { type:'line', data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ data:[2500,3400,4600,4800,6300,8460], borderColor: state.settings.primaryColor||'#4f46e5', backgroundColor:g1, borderWidth:2, fill:true, tension:0.4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
     const ctx2 = document.getElementById('progressChart').getContext('2d');
     charts.progress = new Chart(ctx2, { type:'doughnut', data:{ labels:['Completed','In Progress','Not Started'], datasets:[{ data:[74,18,8], backgroundColor:['#22c55e','#3b82f6','#e5e7eb'], borderWidth:0, cutout:'75%' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
     const ctx3 = document.getElementById('activityChart').getContext('2d');
-    charts.activity = new Chart(ctx3, { type:'bar', data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{ label:'Logins', data:[3200,4100,2400,3100,2600,4100,4500], backgroundColor:'#6366f1', borderRadius:4 },{ label:'Views', data:[4800,5200,3000,4300,2900,4800,6200], backgroundColor:'#22d3ee', borderRadius:4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
+    charts.activity = new Chart(ctx3, { type:'bar', data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{ label:'Logins', data:[3200,4100,2400,3100,2600,4100,4500], backgroundColor: state.settings.primaryColor||'#6366f1', borderRadius:4 },{ label:'Views', data:[4800,5200,3000,4300,2900,4800,6200], backgroundColor:'#22d3ee', borderRadius:4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
 }
 function updateCharts() {
     if(!charts.enrollments) return;
+    charts.enrollments.data.datasets[0].borderColor = state.settings.primaryColor || '#4f46e5';
+    charts.activity.data.datasets[0].backgroundColor = state.settings.primaryColor || '#6366f1';
     const r = document.getElementById('chartRange').value;
     let l,d; if(r==='7'){l=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];d=[120,180,150,200,240,300,350];} else if(r==='365'){l=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];d=[2500,3400,4600,4800,6300,8460,7200,8100,9000,9500,9800,10000];} else {l=['Week 1','Week 2','Week 3','Week 4'];d=[2000,3500,4800,8460];}
     charts.enrollments.data.labels = l; charts.enrollments.data.datasets[0].data = d; charts.enrollments.update();
+    charts.activity.update();
     const pub = state.courses.filter(c=>c.status==='Published').length, tot = state.courses.length||1;
     const comp = Math.round(pub/tot*100), inp = Math.min(100-comp,18), ns = 100-comp-inp;
     charts.progress.data.datasets[0].data = [comp,inp,ns]; charts.progress.update();
     document.getElementById('progress-text').innerText = comp+'%'; document.getElementById('prog-completed').innerText = comp+'%'; document.getElementById('prog-inprogress').innerText = inp+'%'; document.getElementById('prog-notstarted').innerText = ns+'%';
 }
 
-// ================= DASHBOARD LISTS =================
 function renderDashboardLists(filter='') {
     document.getElementById('enrollments-list').innerHTML = state.students.filter(s=>s.name.toLowerCase().includes(filter.toLowerCase())||s.course.toLowerCase().includes(filter.toLowerCase())).slice(0,4).map(s=>`<div class="flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"><div class="flex gap-3 items-center"><img src="https://i.pravatar.cc/150?u=${s.id}" class="w-10 h-10 rounded-full"><div><h4 class="font-semibold text-sm dark:text-white">${s.name}</h4><p class="text-xs text-gray-500">${s.course}</p></div></div><div class="flex gap-2 items-center"><span class="text-xs text-gray-400">${s.joined}</span><button onclick="deleteRecord('students',${s.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button></div></div>`).join('') || '<p class="text-gray-400 text-sm text-center py-4">None.</p>';
-    document.getElementById('courses-list').innerHTML = state.courses.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).slice(0,4).map((c,i)=>`<div class="flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"><div class="flex gap-3 items-center"><div class="w-10 h-10 ${c.color} rounded-lg flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">${c.enrollments} Enrollments</p></div></div><div class="flex gap-2 items-center"><span class="text-sm font-semibold dark:text-gray-200">⭐ ${c.rating}</span><button onclick="deleteRecord('courses',${c.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button></div></div>`).join('');
+    document.getElementById('courses-list').innerHTML = state.courses.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).slice(0,4).map(c=>`<div class="flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"><div class="flex gap-3 items-center"><div class="w-10 h-10 ${c.color} rounded-lg flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">${c.enrollments} Enrollments</p></div></div><div class="flex gap-2 items-center"><span class="text-sm font-semibold dark:text-gray-200">⭐ ${c.rating}</span><button onclick="deleteRecord('courses',${c.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button></div></div>`).join('');
 }
-function updateStatsUI() { const s = getStats(); document.getElementById('stat-students').innerText = s.totalStudents.toLocaleString(); document.getElementById('stat-courses').innerText = s.totalCourses; document.getElementById('stat-instructors').innerText = s.totalInstructors; document.getElementById('stat-revenue').innerText = '₹'+s.totalRevenue.toLocaleString('en-IN'); }
+function updateStatsUI() { applyCMS(); }
 
 // ================= ADMIN VIEWS =================
 function switchView(view) {
     currentView = view; currentPage = 1;
-    document.querySelectorAll('.nav-item').forEach(el=>{ el.classList.remove('bg-indigo-600','text-white','font-medium'); el.classList.add('text-gray-300'); });
-    const a = document.querySelector(`.nav-item[data-view="${view}"]`); if(a){ a.classList.add('bg-indigo-600','text-white','font-medium'); a.classList.remove('text-gray-300'); }
+    document.querySelectorAll('.nav-item').forEach(el=>{ el.classList.remove('text-white','font-medium'); el.classList.add('text-gray-300'); el.style.background=''; });
+    const a = document.querySelector(`.nav-item[data-view="${view}"]`); if(a){ a.classList.add('text-white','font-medium'); a.classList.remove('text-gray-300'); a.style.background='var(--primary)'; }
     if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
     if(view === 'dashboard') { document.getElementById('dashboard-view').classList.remove('hidden'); document.getElementById('management-view').classList.add('hidden'); renderDashboardLists(); updateStatsUI(); updateCharts(); return; }
     document.getElementById('dashboard-view').classList.add('hidden'); document.getElementById('management-view').classList.remove('hidden'); renderManagementView(view);
 }
+
 function renderManagementView(view) {
     const title = document.getElementById('view-title'), sub = document.getElementById('view-subtitle'), content = document.getElementById('view-content'), addBtn = document.getElementById('add-new-btn'), expBtn = document.getElementById('export-btn'), expPdf = document.getElementById('export-pdf-btn'), impBtn = document.getElementById('import-btn'), pag = document.getElementById('pagination-controls');
     addBtn.classList.remove('hidden'); expBtn.classList.remove('hidden'); expPdf.classList.remove('hidden'); impBtn.classList.remove('hidden');
     const q = (document.getElementById('globalSearch').value || '').toLowerCase();
     const paginate = (arr) => { const start = (currentPage-1)*pageSize; return { slice: arr.slice(start, start+pageSize), total: arr.length }; };
 
-    if(view === 'students') {
-        title.innerText = 'Students'; sub.innerText = 'Manage students';
-        addBtn.onclick = () => openModal('student');
-        const all = state.students.filter(s=>s.name.toLowerCase().includes(q)||s.course.toLowerCase().includes(q));
-        const p = paginate(all);
-        content.innerHTML = renderTable(['ID','Name','Email','Course','Status','Actions'], p.slice.map(s=>[s.id, s.name, s.email, s.course, `<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">${s.status}</span>`, actionButtons('students', s.id)]));
-        renderPagination(p.total);
-    } else if(view === 'courses') {
-        title.innerText = 'Courses'; sub.innerText = 'Manage courses';
-        addBtn.onclick = () => openModal('course');
-        const all = state.courses.filter(c=>c.title.toLowerCase().includes(q));
-        const p = paginate(all);
-        content.innerHTML = renderTable(['ID','Title','Instructor','Price','Rating','Actions'], p.slice.map(c=>[c.id, c.title, c.instructor, '₹'+c.price, '⭐ '+c.rating, actionButtons('courses', c.id)]));
-        renderPagination(p.total);
-    } else if(view === 'instructors') {
-        title.innerText = 'Instructors'; sub.innerText = 'Manage instructors';
-        addBtn.onclick = () => openModal('instructor');
-        const all = state.instructors.filter(i=>i.name.toLowerCase().includes(q));
-        const p = paginate(all);
-        content.innerHTML = renderTable(['ID','Name','Email','Specialization','Actions'], p.slice.map(i=>[i.id, i.name, i.email, i.specialization, actionButtons('instructors', i.id)]));
-        renderPagination(p.total);
-    } else if(view === 'payments') {
-        title.innerText = 'Payments'; sub.innerText = 'All transactions';
-        addBtn.onclick = () => openModal('payment');
-        const p = paginate(state.payments);
-        content.innerHTML = renderTable(['ID','Student','Course','Amount','Status','Actions'], p.slice.map(x=>[x.id, x.student, x.course, '₹'+x.amount, `<span class="px-2 py-0.5 ${x.status==='Paid'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'} rounded text-xs">${x.status}</span>`, actionButtons('payments', x.id)]));
-        renderPagination(p.total);
-    } else if(view === 'coupons') {
-        title.innerText = 'Coupons'; sub.innerText = 'Discount codes';
-        addBtn.onclick = () => openModal('coupon');
-        content.innerHTML = renderTable(['ID','Code','Discount','Actions'], state.coupons.map(c=>[c.id, c.code, c.discount+'%', actionButtons('coupons', c.id)]));
-        pag.innerHTML = '';
-    } else if(view === 'quizzes') {
-        title.innerText = 'Quizzes'; sub.innerText = 'Manage course quizzes';
-        addBtn.onclick = () => openModal('quiz');
-        content.innerHTML = renderTable(['ID','Course','Title','Questions','Actions'], state.quizzes.map(z=>{ const c=state.courses.find(x=>x.id===z.courseId); return [z.id, c?c.title:'-', z.title, z.questions.length, actionButtons('quizzes', z.id)]; }));
-        pag.innerHTML = '';
-    } else if(view === 'reviews') {
-        title.innerText = 'Reviews'; sub.innerText = 'Student reviews';
-        addBtn.classList.add('hidden');
-        content.innerHTML = renderTable(['ID','Course','User','Rating','Text','Actions'], state.reviews.map(r=>{ const c=state.courses.find(x=>x.id===r.courseId); return [r.id, c?c.title:'-', r.user, '★'.repeat(r.rating), r.text, actionButtons('reviews', r.id)]; }));
-        pag.innerHTML = '';
-    } else if(view === 'messages') {
-        title.innerText = 'Messages'; sub.innerText = 'Inbox'; addBtn.classList.add('hidden');
-        content.innerHTML = state.messages.map(m=>`<div class="p-4 border dark:border-gray-700 rounded-lg mb-2 ${m.unread?'bg-indigo-50 dark:bg-indigo-900/30':''}"><h4 class="font-bold dark:text-white">${m.from} ${m.unread?'<span class="text-xs text-indigo-600">(New)</span>':''}</h4><p class="text-sm dark:text-gray-400">${m.subject}</p><span class="text-xs text-gray-400">${m.time}</span></div>`).join('');
-        pag.innerHTML = '';
-    } else if(view === 'reports') {
-        title.innerText = 'Reports'; sub.innerText = 'Analytics'; addBtn.classList.add('hidden');
-        const s = getStats();
-        content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Students</h4><p class="text-2xl font-bold text-purple-700">${s.totalStudents.toLocaleString()}</p></div><div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Courses</h4><p class="text-2xl font-bold text-blue-700">${s.totalCourses}</p></div><div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Instructors</h4><p class="text-2xl font-bold text-green-700">${s.totalInstructors}</p></div><div class="p-4 bg-orange-50 dark:bg-orange-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Revenue</h4><p class="text-2xl font-bold text-orange-700">₹${s.totalRevenue.toLocaleString('en-IN')}</p></div></div>`;
-        pag.innerHTML = '';
-    } else if(view === 'activity') {
-        title.innerText = 'Activity Log'; sub.innerText = 'Admin actions history'; addBtn.classList.add('hidden');
-        content.innerHTML = renderTable(['Time','Action'], state.activityLog.map(a=>[a.time, a.action]));
-        pag.innerHTML = '';
-    } else if(view === 'settings') {
-        title.innerText = 'Settings'; sub.innerText = 'Configuration'; addBtn.classList.add('hidden');
-        content.innerHTML = `<div class="space-y-4 max-w-md">
-            <div><label class="block text-sm mb-1 dark:text-gray-300">Site Name</label><input value="${state.settings.siteName}" onchange="updateSetting('siteName', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
-            <div><label class="block text-sm mb-1 dark:text-gray-300">Hero Title (use | for line break)</label><input value="${state.settings.heroTitle.replace(/\n/g,' | ')}" onchange="updateSetting('heroTitle', this.value.replace(/\\|/g,'\\n'))" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
-            <div><label class="block text-sm mb-1 dark:text-gray-300">Hero Subtitle</label><textarea onchange="updateSetting('heroSubtitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg">${state.settings.heroSubtitle}</textarea></div>
-            <div><label class="block text-sm mb-1 dark:text-gray-300">SEO Meta Title</label><input value="${state.settings.metaTitle}" onchange="updateSetting('metaTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
-            <div><label class="block text-sm mb-1 dark:text-gray-300">SEO Meta Description</label><textarea onchange="updateSetting('metaDesc', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg">${state.settings.metaDesc}</textarea></div>
-        </div>`;
-        pag.innerHTML = '';
-    }
+    if(view === 'students') { title.innerText='Students'; sub.innerText='Manage students'; addBtn.onclick=()=>openModal('student'); const all=state.students.filter(s=>s.name.toLowerCase().includes(q)||s.course.toLowerCase().includes(q)); const p=paginate(all); content.innerHTML=renderTable(['ID','Name','Email','Course','Status','Actions'], p.slice.map(s=>[s.id,s.name,s.email,s.course,`<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">${s.status}</span>`,actionButtons('students',s.id)])); renderPagination(p.total); }
+    else if(view === 'courses') { title.innerText='Courses'; sub.innerText='Manage courses'; addBtn.onclick=()=>openModal('course'); const all=state.courses.filter(c=>c.title.toLowerCase().includes(q)); const p=paginate(all); content.innerHTML=renderTable(['ID','Title','Instructor','Price','Rating','Actions'], p.slice.map(c=>[c.id,c.title,c.instructor,'₹'+c.price,'⭐ '+c.rating,actionButtons('courses',c.id)])); renderPagination(p.total); }
+    else if(view === 'instructors') { title.innerText='Instructors'; sub.innerText='Manage instructors'; addBtn.onclick=()=>openModal('instructor'); const all=state.instructors.filter(i=>i.name.toLowerCase().includes(q)); const p=paginate(all); content.innerHTML=renderTable(['ID','Name','Email','Specialization','Actions'], p.slice.map(i=>[i.id,i.name,i.email,i.specialization,actionButtons('instructors',i.id)])); renderPagination(p.total); }
+    else if(view === 'payments') { title.innerText='Payments'; sub.innerText='All transactions'; addBtn.onclick=()=>openModal('payment'); const p=paginate(state.payments); content.innerHTML=renderTable(['ID','Student','Course','Amount','Status','Actions'], p.slice.map(x=>[x.id,x.student,x.course,'₹'+x.amount,`<span class="px-2 py-0.5 ${x.status==='Paid'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'} rounded text-xs">${x.status}</span>`,actionButtons('payments',x.id)])); renderPagination(p.total); }
+    else if(view === 'coupons') { title.innerText='Coupons'; sub.innerText='Discount codes'; addBtn.onclick=()=>openModal('coupon'); content.innerHTML=renderTable(['ID','Code','Discount','Actions'], state.coupons.map(c=>[c.id,c.code,c.discount+'%',actionButtons('coupons',c.id)])); pag.innerHTML=''; }
+    else if(view === 'quizzes') { title.innerText='Quizzes'; sub.innerText='Manage course quizzes'; addBtn.onclick=()=>openModal('quiz'); content.innerHTML=renderTable(['ID','Course','Title','Questions','Actions'], state.quizzes.map(z=>{const c=state.courses.find(x=>x.id===z.courseId); return [z.id, c?c.title:'-', z.title, z.questions.length, actionButtons('quizzes', z.id)];})); pag.innerHTML=''; }
+    else if(view === 'reviews') { title.innerText='Reviews'; sub.innerText='Student reviews'; addBtn.classList.add('hidden'); content.innerHTML=renderTable(['ID','Course','User','Rating','Text','Actions'], state.reviews.map(r=>{const c=state.courses.find(x=>x.id===r.courseId); return [r.id, c?c.title:'-', r.user, '★'.repeat(r.rating), r.text, actionButtons('reviews', r.id)];})); pag.innerHTML=''; }
+    else if(view === 'messages') { title.innerText='Messages'; sub.innerText='Inbox'; addBtn.classList.add('hidden'); content.innerHTML=state.messages.map(m=>`<div class="p-4 border dark:border-gray-700 rounded-lg mb-2 ${m.unread?'bg-primary-50 dark:bg-indigo-900/30':''}"><h4 class="font-bold dark:text-white">${m.from} ${m.unread?'<span class="text-xs text-primary">(New)</span>':''}</h4><p class="text-sm dark:text-gray-400">${m.subject}</p><span class="text-xs text-gray-400">${m.time}</span></div>`).join(''); pag.innerHTML=''; }
+    else if(view === 'reports') { title.innerText='Reports'; sub.innerText='Analytics'; addBtn.classList.add('hidden'); content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Students</h4><p class="text-2xl font-bold text-purple-700">${state.settings.statsValues.students}</p></div><div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Courses</h4><p class="text-2xl font-bold text-blue-700">${state.settings.statsValues.courses}</p></div><div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Instructors</h4><p class="text-2xl font-bold text-green-700">${state.settings.statsValues.instructors}</p></div><div class="p-4 bg-orange-50 dark:bg-orange-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Revenue</h4><p class="text-2xl font-bold text-orange-700">${state.settings.statsValues.revenue}</p></div></div>`; pag.innerHTML=''; }
+    else if(view === 'activity') { title.innerText='Activity Log'; sub.innerText='Admin actions'; addBtn.classList.add('hidden'); content.innerHTML=renderTable(['Time','Action'], state.activityLog.map(a=>[a.time, a.action])); pag.innerHTML=''; }
+    else if(view === 'settings') { title.innerText='Settings'; sub.innerText='Full CMS, Theme & Site Configuration'; addBtn.classList.add('hidden'); expBtn.classList.add('hidden'); expPdf.classList.add('hidden'); impBtn.classList.add('hidden'); renderSettingsView(content); pag.innerHTML=''; }
 }
-function renderPagination(total) {
-    const pag = document.getElementById('pagination-controls');
-    const pages = Math.ceil(total/pageSize);
-    if(pages <= 1) { pag.innerHTML = ''; return; }
-    let html = '';
-    for(let i=1; i<=pages; i++) html += `<button onclick="gotoPage(${i})" class="px-3 py-1 rounded ${i===currentPage?'bg-indigo-600 text-white':'bg-gray-200 dark:bg-gray-700 dark:text-gray-300'}">${i}</button>`;
-    pag.innerHTML = html;
+
+function renderSettingsView(content) {
+    const s = state.settings;
+    content.innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-6xl">
+        <!-- THEME -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-palette text-primary mr-2"></i>Theme Color</h3>
+            <div class="flex flex-wrap gap-2 mb-3">
+                ${['#4f46e5','#7c3aed','#2563eb','#059669','#dc2626','#ea580c','#db2777','#0891b2','#65a30d','#111827'].map(c=>`<button onclick="setPrimaryColor('${c}')" class="w-10 h-10 rounded-lg border-2 ${s.primaryColor===c?'border-black':'border-white'}" style="background:${c}"></button>`).join('')}
+            </div>
+            <label class="block text-sm mb-1 dark:text-gray-300">Custom Color</label>
+            <input type="color" value="${s.primaryColor}" onchange="setPrimaryColor(this.value)" class="w-full h-10 rounded-lg cursor-pointer">
+        </div>
+
+        <!-- BRAND -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-trademark text-primary mr-2"></i>Brand / Site Name</h3>
+            <div class="space-y-3">
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Site Name</label><input id="set-siteName" value="${s.siteName}" onchange="saveSetting('siteName', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Logo Icon (FontAwesome class e.g. fa-rocket, fa-star, fa-bolt)</label><input id="set-logoIcon" value="${s.logoIcon}" onchange="saveSetting('logoIcon', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+            </div>
+        </div>
+
+        <!-- HERO -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl lg:col-span-2">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-heading text-primary mr-2"></i>Hero Section</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Badge Text</label><input value="${s.heroBadge}" onchange="saveSetting('heroBadge', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Hero Title (use | for new line)</label><input value="${s.heroTitle.replace(/\n/g,' | ')}" onchange="saveSetting('heroTitle', this.value.replace(/\\|/g,'\\n'))" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div class="md:col-span-2"><label class="block text-sm mb-1 dark:text-gray-300">Hero Subtitle</label><textarea onchange="saveSetting('heroSubtitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg">${s.heroSubtitle}</textarea></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Button 1 Text</label><input value="${s.heroCTA1}" onchange="saveSetting('heroCTA1', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Button 2 Text</label><input value="${s.heroCTA2}" onchange="saveSetting('heroCTA2', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl lg:col-span-2">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-chart-line text-primary mr-2"></i>Dashboard / Home Stats</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Students Value</label><input value="${s.statsValues.students}" onchange="saveStat('students', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Courses Value</label><input value="${s.statsValues.courses}" onchange="saveStat('courses', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Instructors Value</label><input value="${s.statsValues.instructors}" onchange="saveStat('instructors', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Satisfaction</label><input value="${s.statsValues.satisfaction}" onchange="saveStat('satisfaction', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Revenue</label><input value="${s.statsValues.revenue}" onchange="saveStat('revenue', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Students Growth</label><input value="${s.statsValues.studentsGrowth}" onchange="saveStat('studentsGrowth', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Courses Growth</label><input value="${s.statsValues.coursesGrowth}" onchange="saveStat('coursesGrowth', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Instructors Growth</label><input value="${s.statsValues.instructorsGrowth}" onchange="saveStat('instructorsGrowth', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Revenue Growth</label><input value="${s.statsValues.revenueGrowth}" onchange="saveStat('revenueGrowth', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+            </div>
+        </div>
+
+        <!-- SECTION TITLES -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl lg:col-span-2">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-layer-group text-primary mr-2"></i>Section Headings & Visibility</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Courses Title</label><input value="${s.sectionCoursesTitle}" onchange="saveSetting('sectionCoursesTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Courses Subtitle</label><input value="${s.sectionCoursesSubtitle}" onchange="saveSetting('sectionCoursesSubtitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Instructors Title</label><input value="${s.sectionInstructorsTitle}" onchange="saveSetting('sectionInstructorsTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Instructors Subtitle</label><input value="${s.sectionInstructorsSubtitle}" onchange="saveSetting('sectionInstructorsSubtitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Testimonials Title</label><input value="${s.sectionTestimonialsTitle}" onchange="saveSetting('sectionTestimonialsTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Features Title</label><input value="${s.sectionFeaturesTitle}" onchange="saveSetting('sectionFeaturesTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">FAQ Title</label><input value="${s.sectionFaqTitle}" onchange="saveSetting('sectionFaqTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+            </div>
+            <div class="flex flex-wrap gap-4 mt-4 text-sm dark:text-gray-300">
+                ${['courses','instructors','testimonials','features','faq'].map(k=>`<label class="flex items-center gap-2"><input type="checkbox" ${s.sectionsVisibility[k]?'checked':''} onchange="toggleSection('${k}', this.checked)"> Show ${k}</label>`).join('')}
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl lg:col-span-2">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-shoe-prints text-primary mr-2"></i>Footer & Contact</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Footer Description</label><input value="${s.footerDesc}" onchange="saveSetting('footerDesc', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Footer Copyright</label><input value="${s.footerCopy}" onchange="saveSetting('footerCopy', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Support Email</label><input value="${s.footerEmail}" onchange="saveSetting('footerEmail', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Support Phone</label><input value="${s.footerPhone}" onchange="saveSetting('footerPhone', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+            </div>
+        </div>
+
+        <!-- SEO & SECURITY -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-search text-primary mr-2"></i>SEO</h3>
+            <div class="space-y-3">
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Meta Title</label><input value="${s.metaTitle}" onchange="saveSetting('metaTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Meta Description</label><textarea onchange="saveSetting('metaDesc', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg">${s.metaDesc}</textarea></div>
+            </div>
+        </div>
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-lock text-primary mr-2"></i>Security</h3>
+            <div class="space-y-3">
+                <div><label class="block text-sm mb-1 dark:text-gray-300">Admin Password</label><input value="${s.adminPassword}" onchange="saveSetting('adminPassword', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-600 dark:text-white px-3 py-2 rounded-lg"></div>
+                <p class="text-xs text-gray-500">Default: admin123. Change it carefully.</p>
+            </div>
+        </div>
+
+        <!-- TESTIMONIALS -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl lg:col-span-2">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-quote-left text-primary mr-2"></i>Testimonials</h3>
+            <div id="testimonials-editor" class="space-y-3">
+                ${(s.testimonials||[]).map((t,i)=>`<div class="grid grid-cols-1 md:grid-cols-4 gap-2 p-3 bg-white dark:bg-gray-600 rounded-lg"><input value="${t.name}" onchange="saveTestimonial(${i},'name',this.value)" placeholder="Name" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm"><input value="${t.role}" onchange="saveTestimonial(${i},'role',this.value)" placeholder="Role" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm"><input value="${t.text}" onchange="saveTestimonial(${i},'text',this.value)" placeholder="Text" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm md:col-span-2"><button onclick="deleteTestimonial(${i})" class="text-red-500 text-xs">Delete</button></div>`).join('')}
+                <button onclick="addTestimonial()" class="text-primary text-sm"><i class="fas fa-plus"></i> Add Testimonial</button>
+            </div>
+        </div>
+
+        <!-- FEATURES -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl lg:col-span-2">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-bolt text-primary mr-2"></i>Features (Why Us)</h3>
+            <div class="space-y-3">
+                ${(s.features||[]).map((f,i)=>`<div class="grid grid-cols-1 md:grid-cols-3 gap-2 p-3 bg-white dark:bg-gray-600 rounded-lg"><input value="${f.icon}" onchange="saveFeature(${i},'icon',this.value)" placeholder="icon (fa-star)" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm"><input value="${f.title}" onchange="saveFeature(${i},'title',this.value)" placeholder="Title" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm"><input value="${f.desc}" onchange="saveFeature(${i},'desc',this.value)" placeholder="Description" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm md:col-span-2"><button onclick="deleteFeature(${i})" class="text-red-500 text-xs">Delete</button></div>`).join('')}
+                <button onclick="addFeature()" class="text-primary text-sm"><i class="fas fa-plus"></i> Add Feature</button>
+            </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="p-5 bg-gray-50 dark:bg-gray-700 rounded-xl lg:col-span-2">
+            <h3 class="font-bold dark:text-white mb-3"><i class="fas fa-question-circle text-primary mr-2"></i>FAQ</h3>
+            <div class="space-y-3">
+                ${(s.faqs||[]).map((f,i)=>`<div class="grid grid-cols-1 md:grid-cols-2 gap-2 p-3 bg-white dark:bg-gray-600 rounded-lg"><input value="${f.q}" onchange="saveFaq(${i},'q',this.value)" placeholder="Question" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm"><input value="${f.a}" onchange="saveFaq(${i},'a',this.value)" placeholder="Answer" class="border dark:bg-gray-700 dark:text-white px-2 py-1 rounded text-sm"><button onclick="deleteFaq(${i})" class="text-red-500 text-xs">Delete</button></div>`).join('')}
+                <button onclick="addFaq()" class="text-primary text-sm"><i class="fas fa-plus"></i> Add FAQ</button>
+            </div>
+        </div>
+
+        <!-- RESET -->
+        <div class="p-5 bg-red-50 dark:bg-red-900/30 rounded-xl lg:col-span-2">
+            <h3 class="font-bold text-red-600 mb-3"><i class="fas fa-exclamation-triangle mr-2"></i>Danger Zone</h3>
+            <div class="flex flex-wrap gap-3">
+                <button onclick="resetTheme()" class="px-4 py-2 bg-orange-600 text-white rounded-lg text-sm"><i class="fas fa-palette"></i> Reset Theme</button>
+                <button onclick="resetAllData()" class="px-4 py-2 bg-red-600 text-white rounded-lg text-sm"><i class="fas fa-trash"></i> Reset ALL Data</button>
+            </div>
+        </div>
+    </div>`;
 }
+
+function saveSetting(key, val) { state.settings[key] = val; saveState(); logActivity(`Setting ${key} updated`); applyTheme(); applyCMS(); renderHomePage(); toast('Updated!'); }
+function saveStat(key, val) { state.settings.statsValues[key] = val; saveState(); logActivity(`Stat ${key} updated`); applyCMS(); toast('Stat updated!'); }
+function setPrimaryColor(color) { state.settings.primaryColor = color; saveState(); applyTheme(); updateCharts(); applyCMS(); toast('Theme color updated!'); }
+function toggleSection(key, val) { state.settings.sectionsVisibility[key] = val; saveState(); applyCMS(); toast('Section visibility updated!'); }
+function addTestimonial() { state.settings.testimonials.push({name:'New Student', role:'Role', text:'Great platform!', avatar:'https://i.pravatar.cc/150?u='+Date.now()}); saveState(); applyCMS(); renderSettingsView(document.getElementById('view-content')); toast('Added'); }
+function saveTestimonial(i, k, v) { state.settings.testimonials[i][k] = v; saveState(); applyCMS(); toast('Updated'); }
+function deleteTestimonial(i) { state.settings.testimonials.splice(i,1); saveState(); applyCMS(); renderSettingsView(document.getElementById('view-content')); toast('Deleted'); }
+function addFeature() { state.settings.features.push({icon:'fa-star', title:'New Feature', desc:'Description'}); saveState(); applyCMS(); renderSettingsView(document.getElementById('view-content')); toast('Added'); }
+function saveFeature(i, k, v) { state.settings.features[i][k] = v; saveState(); applyCMS(); toast('Updated'); }
+function deleteFeature(i) { state.settings.features.splice(i,1); saveState(); applyCMS(); renderSettingsView(document.getElementById('view-content')); toast('Deleted'); }
+function addFaq() { state.settings.faqs.push({q:'New Question?', a:'Answer'}); saveState(); applyCMS(); renderSettingsView(document.getElementById('view-content')); toast('Added'); }
+function saveFaq(i, k, v) { state.settings.faqs[i][k] = v; saveState(); applyCMS(); toast('Updated'); }
+function deleteFaq(i) { state.settings.faqs.splice(i,1); saveState(); applyCMS(); renderSettingsView(document.getElementById('view-content')); toast('Deleted'); }
+function resetTheme() { state.settings.primaryColor = '#4f46e5'; state.settings.logoIcon='fa-rocket'; saveState(); applyTheme(); updateCharts(); applyCMS(); renderSettingsView(document.getElementById('view-content')); toast('Theme reset'); }
+
+function renderPagination(total) { const pag = document.getElementById('pagination-controls'); const pages = Math.ceil(total/pageSize); if(pages <= 1) { pag.innerHTML = ''; return; } let html = ''; for(let i=1; i<=pages; i++) html += `<button onclick="gotoPage(${i})" class="px-3 py-1 rounded ${i===currentPage?'text-white':'bg-gray-200 dark:bg-gray-700 dark:text-gray-300'}" ${i===currentPage?'style="background:var(--primary)"':''}>${i}</button>`; pag.innerHTML = html; }
 function gotoPage(p) { currentPage = p; renderManagementView(currentView); }
 function renderTable(headers, rows) { if(!rows.length) return '<p class="text-gray-400 text-center py-6">No records.</p>'; return `<table class="w-full text-left border-collapse"><thead><tr class="border-b dark:border-gray-700 text-xs uppercase text-gray-500">${headers.map(h=>`<th class="py-3 px-4">${h}</th>`).join('')}</tr></thead><tbody class="divide-y dark:divide-gray-700 text-sm text-gray-700 dark:text-gray-300">${rows.map(r=>`<tr class="hover:bg-gray-50 dark:hover:bg-gray-700">${r.map(c=>`<td class="py-3 px-4">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
 function actionButtons(col, id) { return `<div class="flex gap-2"><button onclick="openEditModal('${col}',${id})" class="text-blue-600"><i class="fas fa-edit"></i></button><button onclick="deleteRecord('${col}',${id})" class="text-red-500"><i class="fas fa-trash-alt"></i></button></div>`; }
 
-// ================= CRUD =================
 function deleteRecord(col, id) { showConfirm('Delete?', 'This cannot be undone.', () => { state[col] = state[col].filter(x=>x.id!==id); saveState(); logActivity(`Deleted ${col} #${id}`); renderManagementView(currentView); toast('Deleted'); }); }
-function updateSetting(k, v) { state.settings[k] = v; saveState(); logActivity(`Updated setting ${k}`); renderHomePage(); toast('Updated'); }
 
-// ================= EXPORT / IMPORT =================
 function exportCurrentViewCSV() {
     let rows, file;
-    if(currentView === 'students'){ rows = [['Name','Email','Course','Status'], ...state.students.map(s=>[s.name,s.email,s.course,s.status])]; file='students.csv'; }
-    else if(currentView === 'courses'){ rows = [['Title','Instructor','Price','Rating'], ...state.courses.map(c=>[c.title,c.instructor,c.price,c.rating])]; file='courses.csv'; }
-    else if(currentView === 'payments'){ rows = [['Student','Course','Amount','Status'], ...state.payments.map(p=>[p.student,p.course,p.amount,p.status])]; file='payments.csv'; }
+    if(currentView === 'students'){ rows = [['Name','Email','Course','Status'], ...state.students.map(s=>[s.name,s.email,s.course,s.status])]; file='dreamjosh-students.csv'; }
+    else if(currentView === 'courses'){ rows = [['Title','Instructor','Price','Rating'], ...state.courses.map(c=>[c.title,c.instructor,c.price,c.rating])]; file='dreamjosh-courses.csv'; }
+    else if(currentView === 'payments'){ rows = [['Student','Course','Amount','Status'], ...state.payments.map(p=>[p.student,p.course,p.amount,p.status])]; file='dreamjosh-payments.csv'; }
     else { toast('Export not available','info'); return; }
     const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
     const blob = new Blob([csv],{type:'text/csv'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; a.click();
@@ -805,20 +982,16 @@ function exportCurrentViewCSV() {
 }
 function exportCurrentViewPDF() {
     const { jsPDF } = window.jspdf; const doc = new jsPDF();
-    doc.setFontSize(18); doc.text(`EduLearn - ${currentView.toUpperCase()} Report`, 20, 25);
+    doc.setFontSize(18); doc.text(`${state.settings.siteName} - ${currentView.toUpperCase()} Report`, 20, 25);
     doc.setFontSize(10); doc.text('Generated: '+new Date().toLocaleString(), 20, 35);
     let y = 50;
     if(currentView === 'students') state.students.forEach(s=>{ doc.text(`${s.name} | ${s.email} | ${s.course}`, 20, y); y+=7; });
     else if(currentView === 'courses') state.courses.forEach(c=>{ doc.text(`${c.title} | ${c.instructor} | ₹${c.price}`, 20, y); y+=7; });
     else if(currentView === 'payments') state.payments.forEach(p=>{ doc.text(`${p.student} | ${p.course} | ₹${p.amount} | ${p.status}`, 20, y); y+=7; });
-    doc.save(currentView+'_report.pdf'); toast('PDF exported');
+    doc.save('dreamjosh-'+currentView+'-report.pdf'); toast('PDF exported');
 }
-function importJSON(e) {
-    const f = e.target.files[0]; if(!f) return;
-    const r = new FileReader(); r.onload = ev => { try { const d = JSON.parse(ev.target.result); if(d.courses && d.students) { state = d; saveState(); toast('Data imported'); renderManagementView(currentView); renderHomePage(); } else toast('Invalid format','error'); } catch { toast('Invalid JSON','error'); } }; r.readAsText(f);
-}
+function importJSON(e) { const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload = ev => { try { const d = JSON.parse(ev.target.result); if(d.courses && d.students) { state = d; saveState(); toast('Data imported'); applyTheme(); applyCMS(); renderManagementView(currentView); renderHomePage(); } else toast('Invalid format','error'); } catch { toast('Invalid JSON','error'); } }; r.readAsText(f); }
 
-// ================= MODALS =================
 function openModal(type) { currentModalType = type; editingId = null; document.getElementById('modal-overlay').classList.remove('hidden'); document.getElementById('modal-title').innerText = 'Add ' + type; buildFormFields(type, {}); }
 function openEditModal(col, id) { const item = state[col].find(x=>x.id===id); if(!item) return; currentModalType = col.slice(0,-1); editingId = id; document.getElementById('modal-overlay').classList.remove('hidden'); document.getElementById('modal-title').innerText = 'Edit '+currentModalType; buildFormFields(currentModalType, item); }
 function buildFormFields(type, d) {
@@ -852,33 +1025,27 @@ function handleFormSubmit(e) {
 }
 function handleGlobalSearch() { if(currentView === 'dashboard') renderDashboardLists(document.getElementById('globalSearch').value); else renderManagementView(currentView); }
 
-// ================= NEWSLETTER / LEGAL / COOKIE =================
 function subscribeNewsletter(e) { e.preventDefault(); const em = new FormData(e.target).get('email'); if(!state.subscribers.includes(em)){ state.subscribers.push(em); state.messages.unshift({ id:Date.now(), from:em, subject:'Newsletter', time:'Just now', unread:true }); saveState(); toast('Subscribed'); } e.target.reset(); }
-function showLegal(t) { const m = { privacy:{title:'Privacy Policy', body:'We respect your privacy. Your data is stored securely and never shared with third parties.'}, terms:{title:'Terms & Conditions', body:'By using EduLearn, you agree to use our platform responsibly and respect instructor rights.'}, refund:{title:'Refund Policy', body:'Full refund available within 7 days of purchase if less than 20% course completed.'} }[t]; document.getElementById('legal-title').innerText = m.title; document.getElementById('legal-content').innerText = m.body; document.getElementById('legal-overlay').classList.remove('hidden'); }
-function acceptCookies() { localStorage.setItem('elearningCookies','1'); document.getElementById('cookie-banner').classList.add('hidden'); }
-if(!localStorage.getItem('elearningCookies')) document.getElementById('cookie-banner').classList.remove('hidden');
+function showLegal(t) { const m = { privacy:{title:'Privacy Policy', body:state.settings.siteName+' respects your privacy. Your data is stored securely and never shared with third parties.'}, terms:{title:'Terms & Conditions', body:'By using '+state.settings.siteName+', you agree to use our platform responsibly and respect instructor rights.'}, refund:{title:'Refund Policy', body:'Full refund available within 7 days of purchase if less than 20% course completed.'} }[t]; document.getElementById('legal-title').innerText = m.title; document.getElementById('legal-content').innerText = m.body; document.getElementById('legal-overlay').classList.remove('hidden'); }
+function acceptCookies() { localStorage.setItem('dreamjoshCookies','1'); document.getElementById('cookie-banner').classList.add('hidden'); }
+if(!localStorage.getItem('dreamjoshCookies')) document.getElementById('cookie-banner').classList.remove('hidden');
 
-// ================= MY COURSES =================
 function openMyCourses() {
     document.getElementById('mycourses-overlay').classList.remove('hidden');
     const list = document.getElementById('mycourses-list');
     const en = currentUser.enrolled || [];
     if(!en.length) { list.innerHTML = '<p class="text-center text-gray-400 py-6">No courses yet.</p>'; return; }
-    list.innerHTML = en.map(cid => { const c = state.courses.find(x=>x.id===cid); if(!c) return ''; const prog = (currentUser.progress && currentUser.progress[cid]) || 0; const pct = c.lessons && c.lessons.length ? Math.round(prog/c.lessons.length*100) : 0; return `<div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex items-center gap-3"><div class="w-10 h-10 ${c.color} rounded-lg flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">Progress: ${pct}%</p></div></div><button onclick="document.getElementById('mycourses-overlay').classList.add('hidden'); openPlayer(${c.id})" class="px-3 py-1.5 bg-indigo-600 text-white text-xs rounded-lg">Continue</button></div>`; }).join('');
+    list.innerHTML = en.map(cid => { const c = state.courses.find(x=>x.id===cid); if(!c) return ''; const prog = (currentUser.progress && currentUser.progress[cid]) || 0; const pct = c.lessons && c.lessons.length ? Math.round(prog/c.lessons.length*100) : 0; return `<div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex items-center gap-3"><div class="w-10 h-10 ${c.color} rounded-lg flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">Progress: ${pct}%</p></div></div><button onclick="document.getElementById('mycourses-overlay').classList.add('hidden'); openPlayer(${c.id})" class="px-3 py-1.5 text-white text-xs rounded-lg" style="background:var(--primary)">Continue</button></div>`; }).join('');
 }
 
-// ================= RESET =================
-function resetAllData() { showConfirm('Reset?', 'Restore demo data.', () => { localStorage.removeItem('elearningAdminState'); localStorage.removeItem('elearningCart'); localStorage.removeItem('elearningUser'); state = JSON.parse(JSON.stringify(initialData)); cart = []; currentUser = null; appliedCoupon = null; initAll(); switchView('dashboard'); renderHomePage(); toast('Reset done'); }); }
+function resetAllData() { showConfirm('Reset ALL Data?', 'Everything will be restored to initial demo state.', () => { localStorage.removeItem('dreamjoshState'); localStorage.removeItem('dreamjoshCart'); localStorage.removeItem('dreamjoshUser'); state = JSON.parse(JSON.stringify(initialData)); cart = []; currentUser = null; appliedCoupon = null; initAll(); switchView('dashboard'); renderHomePage(); applyTheme(); applyCMS(); toast('Reset done'); }); }
 
-// ================= BOOT =================
-function initAll() { if(charts.enrollments){ charts.enrollments.destroy(); charts.progress.destroy(); charts.activity.destroy(); charts = {}; } initCharts(); renderDashboardLists(); updateStatsUI(); updateCharts(); renderHomePage(); renderAuthArea(); updateCartCount(); }
+function initAll() { if(charts.enrollments){ charts.enrollments.destroy(); charts.progress.destroy(); charts.activity.destroy(); charts = {}; } applyTheme(); applyCMS(); initCharts(); renderDashboardLists(); updateCharts(); renderHomePage(); renderAuthArea(); updateCartCount(); }
 window.onload = () => {
-    renderHomePage(); renderAuthArea(); updateCartCount(); initCharts(); renderDashboardLists(); updateStatsUI(); updateCharts();
+    applyTheme(); applyCMS(); renderHomePage(); renderAuthArea(); updateCartCount(); initCharts(); renderDashboardLists(); updateCharts();
     document.querySelectorAll('.nav-item').forEach(l => l.addEventListener('click', e => { e.preventDefault(); switchView(l.dataset.view); }));
     ['modal-overlay','cart-overlay','auth-overlay','mycourses-overlay','payment-overlay','legal-overlay'].forEach(id => document.getElementById(id).addEventListener('click', e => { if(e.target.id === id) document.getElementById(id).classList.add('hidden'); }));
     if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
-    // Register PWA
-    const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.json'; document.head.appendChild(link);
 };
 </script>
 </body>
