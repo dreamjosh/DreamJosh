@@ -3,113 +3,127 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EduLearn - Complete E-Learning Platform</title>
+<meta name="description" content="EduLearn - Learn new skills online">
+<title>EduLearn - Complete Platform</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#4f46e5">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script>
-tailwind.config = { darkMode: 'class' };
-</script>
+<script>tailwind.config = { darkMode: 'class' };</script>
 <style>
     body { font-family: 'Inter', sans-serif; }
     .sidebar-bg { background: linear-gradient(180deg, #111827 0%, #1e1b4b 100%); }
     .card-shadow { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03); }
     .hero-bg { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%); }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f1f1; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
     .fade-in { animation: fadeIn 0.3s ease-in-out; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+    .dark .skeleton { background: linear-gradient(90deg, #374151 25%, #4b5563 50%, #374151 75%); background-size: 200% 100%; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
 </style>
 </head>
 <body class="bg-gray-100 dark:bg-gray-900 transition-colors">
-
-<!-- ================= TOAST CONTAINER ================= -->
 <div id="toast-container" class="fixed top-5 right-5 z-[100] space-y-2"></div>
 
-<!-- ================= CONFIRM MODAL ================= -->
-<div id="confirm-overlay" class="fixed inset-0 bg-black/50 hidden z-[90] flex items-center justify-center">
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-sm p-6 fade-in">
-        <div class="flex items-center gap-3 mb-4">
-            <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><i class="fas fa-exclamation-triangle"></i></div>
-            <h3 class="font-bold text-gray-800 dark:text-white" id="confirm-title">Are you sure?</h3>
+<!-- ADMIN LOGIN GATE -->
+<div id="admin-login-overlay" class="fixed inset-0 bg-gray-900/95 hidden z-[95] flex items-center justify-center">
+    <div class="bg-white dark:bg-gray-800 rounded-xl p-6 w-full max-w-sm">
+        <div class="text-center mb-4">
+            <div class="w-14 h-14 bg-indigo-600 rounded-full mx-auto flex items-center justify-center text-white text-2xl mb-3"><i class="fas fa-shield-alt"></i></div>
+            <h3 class="font-bold text-lg dark:text-white" data-i18n="adminLogin">Admin Login</h3>
+            <p class="text-xs text-gray-500">Default password: admin123</p>
         </div>
-        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6" id="confirm-msg">This action cannot be undone.</p>
-        <div class="flex justify-end gap-3">
-            <button onclick="closeConfirm()" class="px-4 py-2 text-sm text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Cancel</button>
-            <button id="confirm-btn" class="px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700">Delete</button>
-        </div>
+        <form onsubmit="verifyAdminLogin(event)" class="space-y-3">
+            <input type="password" id="admin-pass" placeholder="Enter admin password" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeAdminLogin()" class="flex-1 py-2 border rounded-lg dark:text-gray-300">Cancel</button>
+                <button type="submit" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg">Login</button>
+            </div>
+        </form>
     </div>
 </div>
 
-<!-- ============================================================ -->
-<!-- ======================= HOME PAGE ========================== -->
-<!-- ============================================================ -->
-<div id="home-page" class="min-h-screen flex flex-col">
+<!-- CONFIRM MODAL -->
+<div id="confirm-overlay" class="fixed inset-0 bg-black/50 hidden z-[90] flex items-center justify-center">
+    <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-sm p-6 fade-in">
+        <div class="flex items-center gap-3 mb-3"><div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center"><i class="fas fa-exclamation-triangle"></i></div><h3 class="font-bold dark:text-white" id="confirm-title">Sure?</h3></div>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-6" id="confirm-msg"></p>
+        <div class="flex justify-end gap-3"><button onclick="closeConfirm()" class="px-4 py-2 text-sm text-gray-600 dark:text-gray-300">Cancel</button><button id="confirm-btn" class="px-4 py-2 text-sm bg-red-600 text-white rounded-lg">Delete</button></div>
+    </div>
+</div>
 
-    <!-- Navbar -->
-    <nav class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40 transition-colors">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+<!-- COOKIE CONSENT -->
+<div id="cookie-banner" class="fixed bottom-4 left-4 right-4 md:left-auto md:right-4 md:w-80 bg-white dark:bg-gray-800 p-4 rounded-xl shadow-lg border dark:border-gray-700 z-40 hidden">
+    <p class="text-xs text-gray-600 dark:text-gray-300 mb-3">We use cookies to improve your experience. By continuing you agree to our <a href="#" onclick="showLegal('privacy')" class="text-indigo-600">Privacy Policy</a>.</p>
+    <button onclick="acceptCookies()" class="w-full py-2 bg-indigo-600 text-white rounded-lg text-sm">Accept</button>
+</div>
+
+<!-- LEGAL MODAL -->
+<div id="legal-overlay" class="fixed inset-0 bg-black/50 hidden z-[92] flex items-center justify-center">
+    <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-lg p-6 max-h-[80vh] overflow-y-auto">
+        <div class="flex justify-between mb-3"><h3 class="font-bold text-lg dark:text-white" id="legal-title">Privacy Policy</h3><button onclick="document.getElementById('legal-overlay').classList.add('hidden')" class="text-gray-400"><i class="fas fa-times"></i></button></div>
+        <div id="legal-content" class="text-sm text-gray-600 dark:text-gray-300 space-y-2"></div>
+    </div>
+</div>
+
+<!-- ============ HOME PAGE ============ -->
+<div id="home-page" class="min-h-screen flex flex-col">
+    <!-- NAVBAR -->
+    <nav class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-2 cursor-pointer" onclick="window.scrollTo({top:0,behavior:'smooth'})">
                 <div class="w-10 h-10 bg-indigo-600 rounded-lg flex items-center justify-center"><i class="fas fa-graduation-cap text-white text-xl"></i></div>
-                <span class="text-xl font-bold text-gray-800 dark:text-white">Edu<span class="text-indigo-600">Learn</span></span>
+                <span class="text-xl font-bold dark:text-white">Edu<span class="text-indigo-600">Learn</span></span>
             </div>
-
-            <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600 dark:text-gray-300">
-                <a href="#home" class="hover:text-indigo-600 transition">Home</a>
-                <a href="#courses" class="hover:text-indigo-600 transition">Courses</a>
-                <a href="#instructors" class="hover:text-indigo-600 transition">Instructors</a>
-                <a href="#features" class="hover:text-indigo-600 transition">Why Us</a>
-                <a href="#faq" class="hover:text-indigo-600 transition">FAQ</a>
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium text-gray-600 dark:text-gray-300">
+                <a href="#home" class="hover:text-indigo-600" data-i18n="home">Home</a>
+                <a href="#courses" class="hover:text-indigo-600" data-i18n="courses">Courses</a>
+                <a href="#instructors" class="hover:text-indigo-600" data-i18n="instructors">Instructors</a>
+                <a href="#features" class="hover:text-indigo-600" data-i18n="whyUs">Why Us</a>
+                <a href="#faq" class="hover:text-indigo-600">FAQ</a>
             </div>
-
-            <div class="flex items-center gap-3">
-                <button onclick="toggleDark()" class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-yellow-400">
-                    <i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline"></i>
-                </button>
-                <button onclick="openCart()" class="relative w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-200">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden">0</span>
-                </button>
+            <div class="flex items-center gap-2">
+                <button onclick="toggleLanguage()" class="px-2 py-1 text-xs bg-gray-100 dark:bg-gray-700 rounded text-gray-600 dark:text-gray-200" id="lang-btn">EN</button>
+                <button onclick="toggleDark()" class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-yellow-400"><i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline"></i></button>
+                <button onclick="openCart()" class="relative w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-200"><i class="fas fa-shopping-cart"></i><span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden">0</span></button>
                 <div id="auth-area" class="flex items-center gap-2"></div>
-                <button onclick="showAdmin()" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700 transition flex items-center gap-2">
-                    <i class="fas fa-user-shield"></i> Admin
-                </button>
+                <button onclick="requestAdmin()" class="px-3 py-2 bg-indigo-600 text-white rounded-lg text-xs font-medium hover:bg-indigo-700 flex items-center gap-1"><i class="fas fa-user-shield"></i> <span class="hidden md:inline">Admin</span></button>
             </div>
         </div>
     </nav>
 
-    <!-- Hero Section -->
+    <!-- HERO -->
     <section id="home" class="hero-bg text-white">
-        <div class="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+        <div class="max-w-7xl mx-auto px-6 py-16 md:py-20 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
             <div>
                 <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold mb-4">🚀 #1 Online Learning Platform</span>
-                <h1 class="text-4xl md:text-5xl font-extrabold leading-tight mb-4" id="hero-title">Learn New Skills.<br>Build Your Future.</h1>
-                <p class="text-indigo-100 text-lg mb-8 max-w-lg" id="hero-subtitle">Join thousands of students learning Web Development, React, Python, UI/UX Design and more from expert instructors.</p>
+                <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4" id="hero-title">Learn New Skills.<br>Build Your Future.</h1>
+                <p class="text-indigo-100 text-lg mb-8 max-w-lg" id="hero-subtitle"></p>
                 <div class="flex flex-wrap gap-4">
-                    <a href="#courses" class="px-6 py-3 bg-white text-indigo-700 font-semibold rounded-lg hover:bg-gray-100 transition">Browse Courses</a>
-                    <button onclick="showAdmin()" class="px-6 py-3 border-2 border-white/60 rounded-lg font-semibold hover:bg-white/10 transition">Manage Platform</button>
+                    <a href="#courses" class="px-6 py-3 bg-white text-indigo-700 font-semibold rounded-lg">Browse Courses</a>
+                    <button onclick="requestAdmin()" class="px-6 py-3 border-2 border-white/60 rounded-lg font-semibold">Manage Platform</button>
                 </div>
             </div>
             <div class="hidden lg:flex justify-center">
                 <div class="bg-white/10 backdrop-blur rounded-2xl p-6 border border-white/20 w-full max-w-md">
-                    <div class="flex items-center gap-3 mb-4">
-                        <div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center"><i class="fas fa-play text-xl"></i></div>
-                        <div><p class="font-bold">Live Classes</p><p class="text-xs text-indigo-200">Interactive sessions daily</p></div>
-                    </div>
+                    <div class="flex items-center gap-3 mb-4"><div class="w-12 h-12 rounded-full bg-white/20 flex items-center justify-center"><i class="fas fa-play text-xl"></i></div><div><p class="font-bold">Live Classes</p><p class="text-xs text-indigo-200">Daily sessions</p></div></div>
                     <div class="space-y-3">
-                        <div class="bg-white/10 rounded-lg p-3 flex justify-between items-center text-sm"><span>Web Development</span><span class="text-green-300">Active</span></div>
-                        <div class="bg-white/10 rounded-lg p-3 flex justify-between items-center text-sm"><span>React.js Basics</span><span class="text-green-300">Active</span></div>
-                        <div class="bg-white/10 rounded-lg p-3 flex justify-between items-center text-sm"><span>Python Programming</span><span class="text-green-300">Active</span></div>
+                        <div class="bg-white/10 rounded-lg p-3 flex justify-between text-sm"><span>Web Development</span><span class="text-green-300">Active</span></div>
+                        <div class="bg-white/10 rounded-lg p-3 flex justify-between text-sm"><span>React.js Basics</span><span class="text-green-300">Active</span></div>
+                        <div class="bg-white/10 rounded-lg p-3 flex justify-between text-sm"><span>Python Programming</span><span class="text-green-300">Active</span></div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Stats Strip -->
-    <section class="bg-white dark:bg-gray-800 border-b dark:border-gray-700 transition-colors">
+    <!-- STATS -->
+    <section class="bg-white dark:bg-gray-800 border-b dark:border-gray-700">
         <div class="max-w-7xl mx-auto px-6 py-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
             <div><p class="text-2xl font-bold text-indigo-600" id="home-stat-students">12,540+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Students</p></div>
             <div><p class="text-2xl font-bold text-indigo-600" id="home-stat-courses">320+</p><p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Courses</p></div>
@@ -118,332 +132,239 @@ tailwind.config = { darkMode: 'class' };
         </div>
     </section>
 
-    <!-- Courses Section -->
-    <section id="courses" class="py-16 bg-gray-50 dark:bg-gray-900 flex-1 transition-colors">
+    <!-- COURSES -->
+    <section id="courses" class="py-16 bg-gray-50 dark:bg-gray-900 flex-1">
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-                <div>
-                    <h2 class="text-3xl font-bold text-gray-800 dark:text-white">Featured Courses</h2>
-                    <p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Explore our most popular courses</p>
-                </div>
-                <div class="relative w-full md:w-80">
-                    <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                    <input type="text" id="homeSearch" oninput="renderHomeCourses()" placeholder="Search courses..." class="w-full pl-10 pr-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm dark:text-white">
-                </div>
+                <div><h2 class="text-3xl font-bold dark:text-white" data-i18n="featuredCourses">Featured Courses</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Explore our most popular courses</p></div>
+                <div class="relative w-full md:w-80"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input type="text" id="homeSearch" oninput="renderHomeCourses()" placeholder="Search courses..." class="w-full pl-10 pr-4 py-2 bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-lg text-sm dark:text-white"></div>
             </div>
             <div id="home-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </div>
     </section>
 
-    <!-- Instructors Section -->
-    <section id="instructors" class="py-16 bg-white dark:bg-gray-800 transition-colors">
+    <!-- INSTRUCTORS -->
+    <section id="instructors" class="py-16 bg-white dark:bg-gray-800">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="mb-8"><h2 class="text-3xl font-bold text-gray-800 dark:text-white">Our Expert Instructors</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Learn from industry professionals</p></div>
+            <div class="mb-8"><h2 class="text-3xl font-bold dark:text-white">Our Expert Instructors</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Learn from industry professionals</p></div>
             <div id="home-instructors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
         </div>
     </section>
 
-    <!-- Testimonials -->
-    <section class="py-16 bg-gray-50 dark:bg-gray-900 transition-colors">
+    <!-- TESTIMONIALS -->
+    <section class="py-16 bg-gray-50 dark:bg-gray-900">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-12"><h2 class="text-3xl font-bold text-gray-800 dark:text-white">What Our Students Say</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Real experiences from real learners</p></div>
+            <div class="text-center mb-12"><h2 class="text-3xl font-bold dark:text-white">What Our Students Say</h2></div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700">
-                    <div class="flex text-yellow-400 mb-3">★★★★★</div>
-                    <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"The Web Development course changed my career. Got a job within 3 months!"</p>
-                    <div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=10" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Rohit Verma</p><p class="text-xs text-gray-500">Frontend Developer</p></div></div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700">
-                    <div class="flex text-yellow-400 mb-3">★★★★★</div>
-                    <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"Amazing instructors and practical projects. Highly recommended!"</p>
-                    <div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=11" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Anjali Desai</p><p class="text-xs text-gray-500">UI/UX Designer</p></div></div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700">
-                    <div class="flex text-yellow-400 mb-3">★★★★★</div>
-                    <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"Best platform for beginners. Loved the Python course!"</p>
-                    <div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=12" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Karan Singh</p><p class="text-xs text-gray-500">Data Analyst</p></div></div>
-                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700"><div class="text-yellow-400 mb-3">★★★★★</div><p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"The Web Development course changed my career!"</p><div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=10" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Rohit Verma</p><p class="text-xs text-gray-500">Frontend Developer</p></div></div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700"><div class="text-yellow-400 mb-3">★★★★★</div><p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"Amazing instructors and practical projects."</p><div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=11" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Anjali Desai</p><p class="text-xs text-gray-500">UI/UX Designer</p></div></div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow border dark:border-gray-700"><div class="text-yellow-400 mb-3">★★★★★</div><p class="text-sm text-gray-600 dark:text-gray-300 mb-4">"Best platform for beginners. Loved the Python course!"</p><div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=12" class="w-10 h-10 rounded-full" alt=""><div><p class="font-semibold text-sm dark:text-white">Karan Singh</p><p class="text-xs text-gray-500">Data Analyst</p></div></div></div>
             </div>
         </div>
     </section>
 
-    <!-- Features -->
-    <section id="features" class="py-16 bg-white dark:bg-gray-800 transition-colors">
+    <!-- FEATURES -->
+    <section id="features" class="py-16 bg-white dark:bg-gray-800">
         <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-12"><h2 class="text-3xl font-bold text-gray-800 dark:text-white">Why Choose EduLearn?</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Everything you need to succeed in one place</p></div>
+            <div class="text-center mb-12"><h2 class="text-3xl font-bold dark:text-white">Why Choose EduLearn?</h2></div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-laptop-code text-xl"></i></div><h3 class="font-bold text-gray-800 dark:text-white mb-2">Practical Projects</h3><p class="text-sm text-gray-500 dark:text-gray-400">Learn by building real-world projects that boost your portfolio.</p></div>
-                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-certificate text-xl"></i></div><h3 class="font-bold text-gray-800 dark:text-white mb-2">Certified Courses</h3><p class="text-sm text-gray-500 dark:text-gray-400">Get recognized certificates after completing each course.</p></div>
-                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-headset text-xl"></i></div><h3 class="font-bold text-gray-800 dark:text-white mb-2">24/7 Support</h3><p class="text-sm text-gray-500 dark:text-gray-400">Our support team is always available to help you anytime.</p></div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-laptop-code text-xl"></i></div><h3 class="font-bold dark:text-white mb-2">Practical Projects</h3><p class="text-sm text-gray-500 dark:text-gray-400">Build real-world projects.</p></div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-certificate text-xl"></i></div><h3 class="font-bold dark:text-white mb-2">Certified Courses</h3><p class="text-sm text-gray-500 dark:text-gray-400">Downloadable certificates.</p></div>
+                <div class="bg-gray-50 dark:bg-gray-700 p-6 rounded-xl border dark:border-gray-600"><div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center mb-4"><i class="fas fa-headset text-xl"></i></div><h3 class="font-bold dark:text-white mb-2">24/7 Support</h3><p class="text-sm text-gray-500 dark:text-gray-400">Always here to help.</p></div>
             </div>
         </div>
     </section>
 
     <!-- FAQ -->
-    <section id="faq" class="py-16 bg-gray-50 dark:bg-gray-900 transition-colors">
+    <section id="faq" class="py-16 bg-gray-50 dark:bg-gray-900">
         <div class="max-w-3xl mx-auto px-6">
-            <div class="text-center mb-10"><h2 class="text-3xl font-bold text-gray-800 dark:text-white">Frequently Asked Questions</h2></div>
-            <div class="space-y-3" id="faq-list">
-                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700 cursor-pointer">
-                    <summary class="font-semibold text-gray-800 dark:text-white text-sm">How do I enroll in a course?</summary>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Click on any course, view details, add to cart and complete the checkout.</p>
-                </details>
-                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700 cursor-pointer">
-                    <summary class="font-semibold text-gray-800 dark:text-white text-sm">Do I get a certificate?</summary>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">Yes! Every course includes a downloadable certificate upon completion.</p>
-                </details>
-                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700 cursor-pointer">
-                    <summary class="font-semibold text-gray-800 dark:text-white text-sm">What payment methods are accepted?</summary>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-2">We accept UPI, Credit/Debit Cards and Net Banking.</p>
-                </details>
+            <div class="text-center mb-10"><h2 class="text-3xl font-bold dark:text-white">FAQ</h2></div>
+            <div class="space-y-3">
+                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700"><summary class="font-semibold text-sm dark:text-white">How do I enroll?</summary><p class="text-sm text-gray-500 mt-2">Click a course, add to cart and checkout.</p></details>
+                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700"><summary class="font-semibold text-sm dark:text-white">Do I get a certificate?</summary><p class="text-sm text-gray-500 mt-2">Yes! After completing all lessons.</p></details>
+                <details class="bg-white dark:bg-gray-800 rounded-xl p-4 border dark:border-gray-700"><summary class="font-semibold text-sm dark:text-white">Payment methods?</summary><p class="text-sm text-gray-500 mt-2">UPI, Card, Net Banking.</p></details>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
+    <!-- FOOTER -->
     <footer class="bg-gray-900 text-gray-300 py-10">
         <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div>
-                <div class="flex items-center gap-2 mb-3"><div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center"><i class="fas fa-graduation-cap text-white"></i></div><span class="text-lg font-bold text-white">EduLearn</span></div>
-                <p class="text-sm text-gray-400 mb-4">Empowering learners worldwide with quality education.</p>
-                <div class="flex gap-3">
-                    <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition"><i class="fab fa-facebook-f"></i></a>
-                    <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition"><i class="fab fa-twitter"></i></a>
-                    <a href="#" class="w-9 h-9 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-indigo-600 transition"><i class="fab fa-linkedin-in"></i></a>
-                </div>
-            </div>
-            <div><h4 class="font-semibold text-white mb-3">Quick Links</h4><ul class="space-y-2 text-sm"><li><a href="#home" class="hover:text-white">Home</a></li><li><a href="#courses" class="hover:text-white">Courses</a></li><li><a href="#instructors" class="hover:text-white">Instructors</a></li></ul></div>
-            <div><h4 class="font-semibold text-white mb-3">Support</h4><ul class="space-y-2 text-sm"><li><a href="#" class="hover:text-white">Help Center</a></li><li><a href="#" class="hover:text-white">Contact Us</a></li><li><a href="#" class="hover:text-white">Privacy Policy</a></li></ul></div>
-            <div>
-                <h4 class="font-semibold text-white mb-3">Newsletter</h4>
-                <form onsubmit="subscribeNewsletter(event)" class="flex gap-2">
-                    <input type="email" name="email" required placeholder="Your email" class="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <button type="submit" class="px-3 py-2 bg-indigo-600 rounded-lg hover:bg-indigo-700 transition text-sm"><i class="fas fa-paper-plane"></i></button>
-                </form>
-            </div>
+            <div><div class="flex items-center gap-2 mb-3"><div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center"><i class="fas fa-graduation-cap text-white"></i></div><span class="text-lg font-bold text-white">EduLearn</span></div><p class="text-sm text-gray-400">Empowering learners worldwide.</p></div>
+            <div><h4 class="font-semibold text-white mb-3">Quick Links</h4><ul class="space-y-2 text-sm"><li><a href="#home">Home</a></li><li><a href="#courses">Courses</a></li><li><a href="#instructors">Instructors</a></li></ul></div>
+            <div><h4 class="font-semibold text-white mb-3">Legal</h4><ul class="space-y-2 text-sm"><li><a href="#" onclick="showLegal('privacy')">Privacy Policy</a></li><li><a href="#" onclick="showLegal('terms')">Terms & Conditions</a></li><li><a href="#" onclick="showLegal('refund')">Refund Policy</a></li></ul></div>
+            <div><h4 class="font-semibold text-white mb-3">Newsletter</h4><form onsubmit="subscribeNewsletter(event)" class="flex gap-2"><input type="email" name="email" required placeholder="Your email" class="flex-1 px-3 py-2 bg-gray-800 rounded-lg text-sm text-white"><button class="px-3 py-2 bg-indigo-600 rounded-lg"><i class="fas fa-paper-plane"></i></button></form></div>
         </div>
         <div class="max-w-7xl mx-auto px-6 mt-8 pt-6 border-t border-gray-800 text-center text-xs text-gray-500">© 2024 EduLearn. All rights reserved.</div>
     </footer>
 </div>
 
-
-<!-- ============================================================ -->
-<!-- =================== COURSE DETAIL VIEW ===================== -->
-<!-- ============================================================ -->
+<!-- ============ COURSE DETAIL ============ -->
 <div id="course-detail-view" class="hidden min-h-screen bg-gray-100 dark:bg-gray-900">
     <nav class="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-            <button onclick="showHome()" class="flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-indigo-600 text-sm font-medium">
-                <i class="fas fa-arrow-left"></i> Back to Home
-            </button>
-            <div class="flex items-center gap-3">
-                <button onclick="openCart()" class="relative w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-200"><i class="fas fa-shopping-cart"></i></button>
-                <button onclick="toggleDark()" class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-yellow-400"><i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline"></i></button>
-            </div>
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between">
+            <button onclick="showHome()" class="text-sm text-gray-600 dark:text-gray-300"><i class="fas fa-arrow-left mr-1"></i>Back</button>
+            <button onclick="openCart()" class="relative w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-200"><i class="fas fa-shopping-cart"></i></button>
         </div>
     </nav>
     <div id="course-detail-content" class="max-w-5xl mx-auto px-6 py-10"></div>
 </div>
 
-
-<!-- ============================================================ -->
-<!-- ==================== ADMIN PANEL =========================== -->
-<!-- ============================================================ -->
+<!-- ============ ADMIN PANEL ============ -->
 <div id="admin-page" class="hidden h-screen overflow-hidden flex">
-
-    <!-- SIDEBAR -->
-    <aside class="w-64 sidebar-bg text-white flex flex-col justify-between flex-shrink-0 overflow-y-auto">
+    <aside id="sidebar" class="w-64 sidebar-bg text-white flex flex-col justify-between flex-shrink-0 overflow-y-auto fixed md:static inset-y-0 left-0 z-30 transform -translate-x-full md:translate-x-0 transition-transform">
         <div>
-            <div class="p-6 flex flex-col items-center border-b border-gray-700">
-                <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center mb-3 shadow-lg"><i class="fas fa-graduation-cap text-2xl text-white"></i></div>
-                <h1 class="text-xl font-bold tracking-wide text-center">E-Learning<br><span class="text-sm font-normal text-gray-300">Admin</span></h1>
-            </div>
+            <div class="p-6 flex flex-col items-center border-b border-gray-700"><div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center mb-3"><i class="fas fa-graduation-cap text-2xl"></i></div><h1 class="text-xl font-bold text-center">E-Learning<br><span class="text-sm font-normal text-gray-300">Admin</span></h1></div>
             <nav class="p-4 space-y-2" id="navMenu">
-                <a href="#" data-view="dashboard" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg bg-indigo-600 text-white font-medium transition"><i class="fas fa-home w-5"></i> Dashboard</a>
-                <a href="#" data-view="courses" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-play-circle w-5"></i> Courses</a>
-                <a href="#" data-view="students" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-user-graduate w-5"></i> Students</a>
-                <a href="#" data-view="instructors" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-chalkboard-teacher w-5"></i> Instructors</a>
-                <a href="#" data-view="enrollments" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-clipboard-check w-5"></i> Enrollments</a>
-                <a href="#" data-view="payments" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-credit-card w-5"></i> Payments</a>
-                <a href="#" data-view="coupons" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-tags w-5"></i> Coupons</a>
-                <a href="#" data-view="reviews" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-star w-5"></i> Reviews</a>
-                <a href="#" data-view="reports" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-chart-bar w-5"></i> Reports</a>
-                <a href="#" data-view="messages" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-comment-dots w-5"></i> Messages</a>
-                <a href="#" data-view="settings" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800 hover:text-white transition"><i class="fas fa-cog w-5"></i> Settings</a>
+                <a href="#" data-view="dashboard" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-lg bg-indigo-600 text-white font-medium"><i class="fas fa-home w-5"></i> Dashboard</a>
+                <a href="#" data-view="courses" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-play-circle w-5"></i> Courses</a>
+                <a href="#" data-view="students" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-user-graduate w-5"></i> Students</a>
+                <a href="#" data-view="instructors" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-chalkboard-teacher w-5"></i> Instructors</a>
+                <a href="#" data-view="enrollments" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-clipboard-check w-5"></i> Enrollments</a>
+                <a href="#" data-view="payments" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-credit-card w-5"></i> Payments</a>
+                <a href="#" data-view="coupons" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-tags w-5"></i> Coupons</a>
+                <a href="#" data-view="quizzes" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-question-circle w-5"></i> Quizzes</a>
+                <a href="#" data-view="reviews" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-star w-5"></i> Reviews</a>
+                <a href="#" data-view="reports" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-chart-bar w-5"></i> Reports</a>
+                <a href="#" data-view="messages" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-comment-dots w-5"></i> Messages</a>
+                <a href="#" data-view="activity" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-history w-5"></i> Activity Log</a>
+                <a href="#" data-view="settings" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-gray-300 hover:bg-gray-800"><i class="fas fa-cog w-5"></i> Settings</a>
             </nav>
         </div>
-        <div class="p-4 border-t border-gray-700">
-            <button onclick="showHome()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 rounded-lg text-sm font-medium flex items-center justify-center gap-2 transition"><i class="fas fa-globe"></i> View Website</button>
-        </div>
+        <div class="p-4 border-t border-gray-700"><button onclick="showHome()" class="w-full py-2 bg-indigo-600 rounded-lg text-sm flex items-center justify-center gap-2"><i class="fas fa-globe"></i> View Website</button></div>
     </aside>
 
-    <!-- MAIN CONTENT -->
     <main class="flex-1 flex flex-col overflow-y-auto bg-gray-100 dark:bg-gray-900">
-        <header class="bg-white dark:bg-gray-800 px-8 py-4 flex items-center justify-between border-b border-gray-200 dark:border-gray-700 sticky top-0 z-20">
-            <div class="relative w-96">
-                <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                <input type="text" id="globalSearch" oninput="handleGlobalSearch()" placeholder="Search students, courses, or instructors..." class="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm dark:text-white">
+        <header class="bg-white dark:bg-gray-800 px-4 md:px-8 py-4 flex items-center justify-between border-b dark:border-gray-700 sticky top-0 z-20">
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSidebar()" class="md:hidden text-gray-600 dark:text-gray-300"><i class="fas fa-bars text-xl"></i></button>
+                <div class="relative w-64 md:w-96"><i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i><input type="text" id="globalSearch" oninput="handleGlobalSearch()" placeholder="Search..." class="w-full pl-10 pr-4 py-2 bg-gray-50 dark:bg-gray-700 border dark:border-gray-600 rounded-lg text-sm dark:text-white"></div>
             </div>
-            <div class="flex items-center gap-4">
+            <div class="flex items-center gap-3">
                 <button onclick="toggleDark()" class="w-9 h-9 rounded-lg bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-yellow-400"><i class="fas fa-moon dark:hidden"></i><i class="fas fa-sun hidden dark:inline"></i></button>
-                <button class="relative text-gray-600 dark:text-gray-300 hover:text-indigo-600" onclick="switchView('messages')"><i class="far fa-bell text-xl"></i><span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span></button>
+                <button class="relative text-gray-600 dark:text-gray-300" onclick="switchView('messages')"><i class="far fa-bell text-xl"></i><span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span></button>
                 <div class="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold cursor-pointer" onclick="switchView('settings')">A</div>
             </div>
         </header>
 
-        <!-- DASHBOARD VIEW -->
-        <div id="dashboard-view" class="p-8 space-y-6">
-            <div class="flex justify-between items-center">
-                <div><h2 class="text-2xl font-bold text-gray-800 dark:text-white">Welcome, Admin! 👋</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Manage your courses, students, and overall platform activity.</p></div>
-                <button onclick="resetAllData()" class="text-xs text-indigo-600 hover:underline flex items-center gap-1"><i class="fas fa-sync-alt"></i> Reset Demo Data</button>
-            </div>
-
+        <!-- DASHBOARD -->
+        <div id="dashboard-view" class="p-4 md:p-8 space-y-6">
+            <div class="flex justify-between items-center"><div><h2 class="text-2xl font-bold dark:text-white">Welcome, Admin! 👋</h2><p class="text-gray-500 dark:text-gray-400 text-sm mt-1">Manage your platform.</p></div><button onclick="resetAllData()" class="text-xs text-indigo-600 hover:underline"><i class="fas fa-sync-alt"></i> Reset Demo</button></div>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-purple-50 dark:bg-purple-900/30 p-5 rounded-xl card-shadow border border-purple-100 dark:border-purple-800 flex flex-col justify-between">
-                    <div class="flex items-center gap-2 text-purple-700 dark:text-purple-300 font-medium text-sm"><i class="fas fa-users text-lg"></i> Total Students</div>
-                    <div class="text-3xl font-bold text-gray-800 dark:text-white my-2" id="stat-students">12,540</div>
-                    <div class="text-green-600 text-xs font-semibold flex items-center gap-1"><i class="fas fa-arrow-up"></i> +12%</div>
-                </div>
-                <div class="bg-blue-50 dark:bg-blue-900/30 p-5 rounded-xl card-shadow border border-blue-100 dark:border-blue-800 flex flex-col justify-between">
-                    <div class="flex items-center gap-2 text-blue-700 dark:text-blue-300 font-medium text-sm"><i class="fas fa-play-circle text-lg"></i> Total Courses</div>
-                    <div class="text-3xl font-bold text-gray-800 dark:text-white my-2" id="stat-courses">320</div>
-                    <div class="text-green-600 text-xs font-semibold flex items-center gap-1"><i class="fas fa-arrow-up"></i> +8%</div>
-                </div>
-                <div class="bg-green-50 dark:bg-green-900/30 p-5 rounded-xl card-shadow border border-green-100 dark:border-green-800 flex flex-col justify-between">
-                    <div class="flex items-center gap-2 text-green-700 dark:text-green-300 font-medium text-sm"><i class="fas fa-chalkboard-teacher text-lg"></i> Total Instructors</div>
-                    <div class="text-3xl font-bold text-gray-800 dark:text-white my-2" id="stat-instructors">48</div>
-                    <div class="text-green-600 text-xs font-semibold flex items-center gap-1"><i class="fas fa-arrow-up"></i> +6%</div>
-                </div>
-                <div class="bg-orange-50 dark:bg-orange-900/30 p-5 rounded-xl card-shadow border border-orange-100 dark:border-orange-800 flex flex-col justify-between">
-                    <div class="flex items-center gap-2 text-orange-700 dark:text-orange-300 font-medium text-sm"><i class="fas fa-wallet text-lg"></i> Total Revenue</div>
-                    <div class="text-3xl font-bold text-gray-800 dark:text-white my-2" id="stat-revenue">₹8,75,200</div>
-                    <div class="text-green-600 text-xs font-semibold flex items-center gap-1"><i class="fas fa-arrow-up"></i> +18%</div>
-                </div>
+                <div class="bg-purple-50 dark:bg-purple-900/30 p-5 rounded-xl card-shadow border border-purple-100 dark:border-purple-800"><div class="flex items-center gap-2 text-purple-700 dark:text-purple-300 text-sm"><i class="fas fa-users"></i> Total Students</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-students">12,540</div><div class="text-green-600 text-xs">↑ +12%</div></div>
+                <div class="bg-blue-50 dark:bg-blue-900/30 p-5 rounded-xl card-shadow border border-blue-100 dark:border-blue-800"><div class="flex items-center gap-2 text-blue-700 dark:text-blue-300 text-sm"><i class="fas fa-play-circle"></i> Total Courses</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-courses">320</div><div class="text-green-600 text-xs">↑ +8%</div></div>
+                <div class="bg-green-50 dark:bg-green-900/30 p-5 rounded-xl card-shadow border border-green-100 dark:border-green-800"><div class="flex items-center gap-2 text-green-700 dark:text-green-300 text-sm"><i class="fas fa-chalkboard-teacher"></i> Total Instructors</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-instructors">48</div><div class="text-green-600 text-xs">↑ +6%</div></div>
+                <div class="bg-orange-50 dark:bg-orange-900/30 p-5 rounded-xl card-shadow border border-orange-100 dark:border-orange-800"><div class="flex items-center gap-2 text-orange-700 dark:text-orange-300 text-sm"><i class="fas fa-wallet"></i> Total Revenue</div><div class="text-3xl font-bold dark:text-white my-2" id="stat-revenue">₹8,75,200</div><div class="text-green-600 text-xs">↑ +18%</div></div>
             </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow lg:col-span-2">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-gray-800 dark:text-white">Enrollments Overview</h3>
-                        <select id="chartRange" onchange="updateCharts()" class="text-xs border dark:border-gray-600 rounded-lg px-2 py-1 bg-gray-50 dark:bg-gray-700 dark:text-white">
-                            <option value="7">Last 7 Days</option>
-                            <option value="30" selected>Last 30 Days</option>
-                            <option value="365">Last Year</option>
-                        </select>
-                    </div>
+                    <div class="flex justify-between items-center mb-4"><h3 class="font-bold dark:text-white">Enrollments Overview</h3><select id="chartRange" onchange="updateCharts()" class="text-xs border dark:border-gray-600 rounded px-2 py-1 bg-gray-50 dark:bg-gray-700 dark:text-white"><option value="7">Last 7 Days</option><option value="30" selected>Last 30 Days</option><option value="365">Last Year</option></select></div>
                     <div class="h-64"><canvas id="enrollmentsChart"></canvas></div>
                 </div>
                 <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow flex flex-col justify-between">
-                    <h3 class="font-bold text-gray-800 dark:text-white mb-2">Course Progress</h3>
-                    <div class="relative h-48 flex justify-center items-center">
-                        <canvas id="progressChart"></canvas>
-                        <div class="absolute text-center"><span class="text-2xl font-bold text-gray-800 dark:text-white" id="progress-text">74%</span><p class="text-xs text-gray-500 dark:text-gray-400">Completed</p></div>
-                    </div>
-                    <div class="space-y-2 text-sm mt-4 dark:text-gray-300">
-                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-green-500 inline-block"></span> Completed</span><span class="font-semibold" id="prog-completed">74%</span></div>
-                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span> In Progress</span><span class="font-semibold" id="prog-inprogress">18%</span></div>
-                        <div class="flex justify-between items-center"><span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-gray-300 inline-block"></span> Not Started</span><span class="font-semibold" id="prog-notstarted">8%</span></div>
-                    </div>
+                    <h3 class="font-bold dark:text-white mb-2">Course Progress</h3>
+                    <div class="relative h-48 flex justify-center items-center"><canvas id="progressChart"></canvas><div class="absolute text-center"><span class="text-2xl font-bold dark:text-white" id="progress-text">74%</span><p class="text-xs text-gray-500">Completed</p></div></div>
+                    <div class="space-y-2 text-sm mt-4 dark:text-gray-300"><div class="flex justify-between"><span>Completed</span><span id="prog-completed">74%</span></div><div class="flex justify-between"><span>In Progress</span><span id="prog-inprogress">18%</span></div><div class="flex justify-between"><span>Not Started</span><span id="prog-notstarted">8%</span></div></div>
                 </div>
             </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow">
-                    <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-gray-800 dark:text-white">Recent Enrollments</h3><button onclick="switchView('enrollments')" class="text-indigo-600 text-sm font-medium hover:underline flex items-center gap-1">View All <i class="fas fa-arrow-right text-xs"></i></button></div>
-                    <div class="space-y-4" id="enrollments-list"></div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow">
-                    <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-gray-800 dark:text-white">Popular Courses</h3><button onclick="switchView('courses')" class="text-indigo-600 text-sm font-medium hover:underline flex items-center gap-1">View All <i class="fas fa-arrow-right text-xs"></i></button></div>
-                    <div class="space-y-4" id="courses-list"></div>
-                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow"><div class="flex justify-between mb-4"><h3 class="font-bold dark:text-white">Recent Enrollments</h3><button onclick="switchView('enrollments')" class="text-indigo-600 text-sm">View All →</button></div><div id="enrollments-list" class="space-y-4"></div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow"><div class="flex justify-between mb-4"><h3 class="font-bold dark:text-white">Popular Courses</h3><button onclick="switchView('courses')" class="text-indigo-600 text-sm">View All →</button></div><div id="courses-list" class="space-y-4"></div></div>
             </div>
-
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow lg:col-span-2">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-gray-800 dark:text-white">Student Activity</h3>
-                        <div class="flex items-center gap-4 text-xs text-gray-600 dark:text-gray-300"><span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-indigo-500"></span> Logins</span><span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-cyan-400"></span> Course Views</span></div>
-                    </div>
-                    <div class="h-56"><canvas id="activityChart"></canvas></div>
-                </div>
-                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow">
-                    <h3 class="font-bold text-gray-800 dark:text-white mb-4">Quick Actions</h3>
-                    <div class="grid grid-cols-2 gap-4">
-                        <button onclick="openModal('course')" class="bg-purple-50 dark:bg-purple-900/40 hover:bg-purple-100 transition p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-purple-700 dark:text-purple-300 font-medium text-sm"><i class="fas fa-plus-circle text-2xl"></i> Add Course</button>
-                        <button onclick="openModal('instructor')" class="bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 transition p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-blue-700 dark:text-blue-300 font-medium text-sm"><i class="fas fa-user-plus text-2xl"></i> Add Instructor</button>
-                        <button onclick="openModal('student')" class="bg-green-50 dark:bg-green-900/40 hover:bg-green-100 transition p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-green-700 dark:text-green-300 font-medium text-sm"><i class="fas fa-user-graduate text-2xl"></i> Add Student</button>
-                        <button onclick="switchView('reports')" class="bg-orange-50 dark:bg-orange-900/40 hover:bg-orange-100 transition p-4 rounded-xl flex flex-col items-center justify-center gap-2 text-orange-700 dark:text-orange-300 font-medium text-sm"><i class="fas fa-chart-pie text-2xl"></i> View Reports</button>
-                    </div>
-                </div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow lg:col-span-2"><h3 class="font-bold dark:text-white mb-4">Student Activity</h3><div class="h-56"><canvas id="activityChart"></canvas></div></div>
+                <div class="bg-white dark:bg-gray-800 p-6 rounded-xl card-shadow"><h3 class="font-bold dark:text-white mb-4">Quick Actions</h3><div class="grid grid-cols-2 gap-4">
+                    <button onclick="openModal('course')" class="bg-purple-50 dark:bg-purple-900/40 p-4 rounded-xl text-purple-700 dark:text-purple-300 text-sm font-medium flex flex-col items-center gap-2"><i class="fas fa-plus-circle text-2xl"></i> Add Course</button>
+                    <button onclick="openModal('instructor')" class="bg-blue-50 dark:bg-blue-900/40 p-4 rounded-xl text-blue-700 dark:text-blue-300 text-sm font-medium flex flex-col items-center gap-2"><i class="fas fa-user-plus text-2xl"></i> Add Instructor</button>
+                    <button onclick="openModal('student')" class="bg-green-50 dark:bg-green-900/40 p-4 rounded-xl text-green-700 dark:text-green-300 text-sm font-medium flex flex-col items-center gap-2"><i class="fas fa-user-graduate text-2xl"></i> Add Student</button>
+                    <button onclick="switchView('reports')" class="bg-orange-50 dark:bg-orange-900/40 p-4 rounded-xl text-orange-700 dark:text-orange-300 text-sm font-medium flex flex-col items-center gap-2"><i class="fas fa-chart-pie text-2xl"></i> Reports</button>
+                </div></div>
             </div>
         </div>
 
         <!-- MANAGEMENT VIEW -->
-        <div id="management-view" class="p-8 hidden">
-            <div class="bg-white dark:bg-gray-800 p-8 rounded-xl card-shadow">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-                    <div><h2 class="text-2xl font-bold text-gray-800 dark:text-white" id="view-title">Manage</h2><p class="text-gray-500 dark:text-gray-400 text-sm" id="view-subtitle">Manage all records here</p></div>
-                    <div class="flex items-center gap-3">
-                        <button onclick="switchView('dashboard')" class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 text-sm dark:text-gray-200 flex items-center gap-2"><i class="fas fa-arrow-left"></i> Back</button>
-                        <button id="export-btn" onclick="exportCurrentViewCSV()" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm flex items-center gap-2"><i class="fas fa-download"></i> Export CSV</button>
-                        <button id="add-new-btn" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 text-sm flex items-center gap-2"><i class="fas fa-plus"></i> Add New</button>
+        <div id="management-view" class="p-4 md:p-8 hidden">
+            <div class="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-xl card-shadow">
+                <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
+                    <div><h2 class="text-2xl font-bold dark:text-white" id="view-title">Manage</h2><p class="text-gray-500 dark:text-gray-400 text-sm" id="view-subtitle"></p></div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="switchView('dashboard')" class="px-3 py-2 border dark:border-gray-600 rounded-lg text-sm dark:text-gray-200"><i class="fas fa-arrow-left"></i> Back</button>
+                        <button id="export-btn" onclick="exportCurrentViewCSV()" class="px-3 py-2 bg-green-600 text-white rounded-lg text-sm"><i class="fas fa-download"></i> CSV</button>
+                        <button id="export-pdf-btn" onclick="exportCurrentViewPDF()" class="px-3 py-2 bg-red-600 text-white rounded-lg text-sm"><i class="fas fa-file-pdf"></i> PDF</button>
+                        <button id="import-btn" onclick="document.getElementById('import-file').click()" class="px-3 py-2 bg-yellow-600 text-white rounded-lg text-sm"><i class="fas fa-upload"></i> Import</button>
+                        <input type="file" id="import-file" accept=".json" onchange="importJSON(event)" class="hidden">
+                        <button id="add-new-btn" class="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm"><i class="fas fa-plus"></i> Add New</button>
                     </div>
                 </div>
                 <div id="view-content" class="overflow-x-auto"></div>
+                <div id="pagination-controls" class="flex justify-center gap-2 mt-4"></div>
             </div>
         </div>
     </main>
 </div>
 
-
-<!-- ================= MODAL (ADD/EDIT) ================= -->
+<!-- MODALS -->
 <div id="modal-overlay" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-md p-6 fade-in">
-        <div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold text-gray-800 dark:text-white" id="modal-title">Add New</h3><button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button></div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-md p-6 fade-in max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white" id="modal-title">Add</h3><button onclick="closeModal()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
         <form id="modal-form" onsubmit="handleFormSubmit(event)" class="space-y-4"><div id="form-fields"></div>
-            <div class="flex justify-end gap-3 mt-6"><button type="button" onclick="closeModal()" class="px-4 py-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg">Cancel</button><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Save</button></div>
+            <div class="flex justify-end gap-3 mt-6"><button type="button" onclick="closeModal()" class="px-4 py-2 dark:text-gray-300">Cancel</button><button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">Save</button></div>
         </form>
     </div>
 </div>
 
-<!-- ================= CART / CHECKOUT MODAL ================= -->
+<!-- CART -->
 <div id="cart-overlay" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-lg p-6 fade-in max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold text-gray-800 dark:text-white"><i class="fas fa-shopping-cart mr-2"></i>Your Cart</h3><button onclick="closeCart()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button></div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-lg p-6 fade-in max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white">Your Cart</h3><button onclick="closeCart()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
         <div id="cart-items" class="space-y-3 mb-4"></div>
         <div id="cart-summary" class="border-t dark:border-gray-700 pt-4 space-y-2 text-sm dark:text-gray-300"></div>
-        <div class="mt-4 flex gap-2">
-            <input type="text" id="coupon-input" placeholder="Coupon code (e.g. SAVE20)" class="flex-1 px-3 py-2 border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg text-sm">
-            <button onclick="applyCoupon()" class="px-4 py-2 bg-gray-800 dark:bg-gray-600 text-white rounded-lg text-sm">Apply</button>
-        </div>
+        <div class="mt-4 flex gap-2"><input type="text" id="coupon-input" placeholder="Coupon (SAVE20)" class="flex-1 px-3 py-2 border dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg text-sm"><button onclick="applyCoupon()" class="px-4 py-2 bg-gray-800 dark:bg-gray-600 text-white rounded-lg text-sm">Apply</button></div>
         <div id="coupon-msg" class="text-xs mt-2"></div>
-        <button onclick="checkout()" class="w-full mt-4 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">Proceed to Checkout</button>
+        <button onclick="openPaymentModal()" class="w-full mt-4 py-3 bg-indigo-600 text-white rounded-lg font-semibold">Proceed to Checkout</button>
     </div>
 </div>
 
-<!-- ================= AUTH MODAL ================= -->
+<!-- PAYMENT MODAL -->
+<div id="payment-overlay" class="fixed inset-0 bg-black/50 hidden z-[60] flex items-center justify-center">
+    <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-md p-6 fade-in">
+        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white">Payment</h3><button onclick="closePayment()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
+        <p class="text-xs text-gray-500 mb-4">Demo Payment (Real Razorpay जोड़ने के लिए API key डालें)</p>
+        <form onsubmit="processPayment(event)" class="space-y-3">
+            <div><label class="block text-sm dark:text-gray-300 mb-1">Payment Method</label><select name="method" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"><option>UPI</option><option>Credit Card</option><option>Net Banking</option></select></div>
+            <div><label class="block text-sm dark:text-gray-300 mb-1">Card/UPI ID (demo)</label><input name="detail" value="demo@upi" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
+            <button type="submit" class="w-full py-3 bg-green-600 text-white rounded-lg font-semibold">Pay Now</button>
+        </form>
+    </div>
+</div>
+
+<!-- AUTH -->
 <div id="auth-overlay" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-sm p-6 fade-in">
-        <div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold text-gray-800 dark:text-white" id="auth-title">Login</h3><button onclick="closeAuth()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button></div>
-        <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+    <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-sm p-6 fade-in">
+        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white" id="auth-title">Login</h3><button onclick="closeAuth()" class="text-gray-400"><i class="fas fa-times"></i></button></div>
+        <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-3">
             <div><label class="block text-sm mb-1 dark:text-gray-300">Email</label><input type="email" name="email" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
             <div id="name-field" class="hidden"><label class="block text-sm mb-1 dark:text-gray-300">Name</label><input type="text" name="name" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
             <div><label class="block text-sm mb-1 dark:text-gray-300">Password</label><input type="password" name="password" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
-            <button type="submit" class="w-full py-2 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700" id="auth-submit">Login</button>
+            <button type="submit" class="w-full py-2 bg-indigo-600 text-white rounded-lg" id="auth-submit">Login</button>
         </form>
-        <p class="text-xs text-center text-gray-500 dark:text-gray-400 mt-4">Don't have an account? <a href="#" onclick="toggleAuthMode()" class="text-indigo-600 font-semibold" id="auth-toggle-link">Sign up</a></p>
+        <p class="text-xs text-center text-gray-500 mt-4">New here? <a href="#" onclick="toggleAuthMode()" class="text-indigo-600" id="auth-toggle-link">Sign up</a></p>
     </div>
 </div>
 
-<!-- ================= MY COURSES MODAL ================= -->
+<!-- MY COURSES -->
 <div id="mycourses-overlay" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-    <div class="bg-white dark:bg-gray-800 rounded-xl shadow-xl w-full max-w-2xl p-6 fade-in max-h-[90vh] overflow-y-auto">
-        <div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold text-gray-800 dark:text-white">My Enrolled Courses</h3><button onclick="document.getElementById('mycourses-overlay').classList.add('hidden')" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button></div>
+    <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-2xl p-6 fade-in max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between mb-4"><h3 class="text-xl font-bold dark:text-white">My Enrolled Courses</h3><button onclick="document.getElementById('mycourses-overlay').classList.add('hidden')" class="text-gray-400"><i class="fas fa-times"></i></button></div>
         <div id="mycourses-list" class="space-y-3"></div>
     </div>
 </div>
 
-<!-- ================= JAVASCRIPT ================= -->
+<!-- COURSE PLAYER (Lessons + Quiz + Certificate) -->
+<div id="player-overlay" class="fixed inset-0 bg-gray-900/95 hidden z-[70] overflow-y-auto p-4 md:p-8">
+    <div class="max-w-4xl mx-auto bg-white dark:bg-gray-800 rounded-xl p-6" id="player-content"></div>
+</div>
+
 <script>
 // ================= INITIAL DATA =================
 const initialData = {
@@ -454,10 +375,10 @@ const initialData = {
         { id:4, name:"Priya Sharma", email:"priya@example.com", course:"UI/UX Design Essentials", status:"Active", joined:"6 hours ago" }
     ],
     courses: [
-        { id:1, title:"Web Development Complete Course", instructor:"John Doe", enrollments:3420, rating:4.8, price:4999, status:"Published", icon:"fa-code", color:"bg-indigo-100 text-indigo-600", duration:"12 Weeks", level:"Beginner", desc:"Master HTML, CSS, JavaScript, Node.js and build real projects." },
-        { id:2, title:"React.js for Beginners", instructor:"Jane Smith", enrollments:2860, rating:4.7, price:2999, status:"Published", icon:"fa-atom", color:"bg-cyan-100 text-cyan-600", duration:"8 Weeks", level:"Intermediate", desc:"Learn React from scratch with hooks, context and real apps." },
-        { id:3, title:"Python Programming", instructor:"Alan Turing", enrollments:2540, rating:4.6, price:3499, status:"Published", icon:"fa-python", color:"bg-yellow-100 text-yellow-700", duration:"10 Weeks", level:"Beginner", desc:"Python fundamentals, OOP, file handling and automation." },
-        { id:4, title:"UI/UX Design Essentials", instructor:"Sarah Lee", enrollments:1980, rating:4.7, price:3999, status:"Published", icon:"fa-palette", color:"bg-pink-100 text-pink-600", duration:"6 Weeks", level:"All Levels", desc:"Design thinking, wireframing, prototyping with Figma." }
+        { id:1, title:"Web Development Complete Course", instructor:"John Doe", enrollments:3420, rating:4.8, price:4999, status:"Published", icon:"fa-code", color:"bg-indigo-100 text-indigo-600", duration:"12 Weeks", level:"Beginner", desc:"Master web development from scratch.", lessons:[{id:1,title:"HTML Basics"},{id:2,title:"CSS Styling"},{id:3,title:"JavaScript Intro"}] },
+        { id:2, title:"React.js for Beginners", instructor:"Jane Smith", enrollments:2860, rating:4.7, price:2999, status:"Published", icon:"fa-atom", color:"bg-cyan-100 text-cyan-600", duration:"8 Weeks", level:"Intermediate", desc:"Learn React with hooks.", lessons:[{id:1,title:"JSX"},{id:2,title:"Components"},{id:3,title:"Hooks"}] },
+        { id:3, title:"Python Programming", instructor:"Alan Turing", enrollments:2540, rating:4.6, price:3499, status:"Published", icon:"fa-python", color:"bg-yellow-100 text-yellow-700", duration:"10 Weeks", level:"Beginner", desc:"Python fundamentals.", lessons:[{id:1,title:"Variables"},{id:2,title:"Loops"},{id:3,title:"Functions"}] },
+        { id:4, title:"UI/UX Design Essentials", instructor:"Sarah Lee", enrollments:1980, rating:4.7, price:3999, status:"Published", icon:"fa-palette", color:"bg-pink-100 text-pink-600", duration:"6 Weeks", level:"All Levels", desc:"Design thinking with Figma.", lessons:[{id:1,title:"Wireframing"},{id:2,title:"Prototyping"}] }
     ],
     instructors: [
         { id:1, name:"John Doe", email:"john@edu.com", specialization:"Web Development", courses:5, status:"Active" },
@@ -467,475 +388,497 @@ const initialData = {
     ],
     payments: [
         { id:1, student:"Amit Kumar", course:"Web Development Complete Course", amount:4999, date:"2024-06-10", status:"Paid" },
-        { id:2, student:"Sneha Patil", course:"React.js for Beginners", amount:2999, date:"2024-06-09", status:"Paid" },
-        { id:3, student:"Rahul Mehta", course:"Python Programming", amount:3499, date:"2024-06-08", status:"Pending" }
+        { id:2, student:"Sneha Patil", course:"React.js for Beginners", amount:2999, date:"2024-06-09", status:"Paid" }
     ],
     coupons: [ { id:1, code:"SAVE20", discount:20 }, { id:2, code:"WELCOME10", discount:10 } ],
-    reviews: [
-        { id:1, courseId:1, user:"Rohit", rating:5, text:"Excellent course!", date:"2024-06-01" },
-        { id:2, courseId:2, user:"Anjali", rating:4, text:"Very helpful.", date:"2024-06-02" }
-    ],
-    messages: [
-        { id:1, from:"Amit Kumar", subject:"Course access issue", time:"1 hour ago", unread:true },
-        { id:2, from:"Sneha Patil", subject:"Payment confirmation", time:"3 hours ago", unread:true },
-        { id:3, from:"John Doe", subject:"New course draft", time:"1 day ago", unread:false }
-    ],
+    quizzes: [ { id:1, courseId:1, title:"HTML Quiz", questions:[{ q:"What does HTML stand for?", opts:["Hyper Text Markup Language","High Text Markup","Hyperlink Text","None"], ans:0 }] } ],
+    reviews: [ { id:1, courseId:1, user:"Rohit", rating:5, text:"Excellent!", date:"2024-06-01" } ],
+    messages: [ { id:1, from:"Amit Kumar", subject:"Course access issue", time:"1 hour ago", unread:true } ],
     subscribers: [],
-    settings: { siteName:"EduLearn", allowRegistration:true, maintenanceMode:false, heroTitle:"Learn New Skills.\nBuild Your Future.", heroSubtitle:"Join thousands of students learning Web Development, React, Python, UI/UX Design and more from expert instructors." }
+    activityLog: [],
+    settings: { siteName:"EduLearn", allowRegistration:true, maintenanceMode:false, heroTitle:"Learn New Skills.\nBuild Your Future.", heroSubtitle:"Join thousands of students learning Web Development, React, Python, UI/UX Design and more.", metaTitle:"EduLearn - Best Online Courses", metaDesc:"Learn web dev, python, design online." }
 };
 
 let state = JSON.parse(localStorage.getItem('elearningAdminState')) || JSON.parse(JSON.stringify(initialData));
 let currentView = 'dashboard';
-let currentModalType = '';
-let editingId = null;
+let currentModalType = '', editingId = null;
 let charts = {};
 let cart = JSON.parse(localStorage.getItem('elearningCart')) || [];
 let currentUser = JSON.parse(localStorage.getItem('elearningUser')) || null;
 let appliedCoupon = null;
 let authMode = 'login';
+let adminAuthenticated = false;
+let currentPage = 1, pageSize = 5;
+let currentLang = localStorage.getItem('elearningLang') || 'en';
 
+// ================= LANG DICT =================
+const dict = {
+    en: { home:'Home', courses:'Courses', instructors:'Instructors', whyUs:'Why Us', featuredCourses:'Featured Courses', adminLogin:'Admin Login' },
+    hi: { home:'होम', courses:'कोर्सेस', instructors:'इंस्ट्रक्टर्स', whyUs:'हमारा फायदा', featuredCourses:'फीचर्ड कोर्सेस', adminLogin:'एडमिन लॉगिन' }
+};
+function toggleLanguage() {
+    currentLang = currentLang === 'en' ? 'hi' : 'en';
+    localStorage.setItem('elearningLang', currentLang);
+    document.getElementById('lang-btn').innerText = currentLang === 'en' ? 'EN' : 'HI';
+    document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if(dict[currentLang][k]) el.innerText = dict[currentLang][k]; });
+    toast(currentLang === 'en' ? 'Language: English' : 'भाषा: हिंदी');
+}
+
+// ================= UTIL =================
 function saveState() { localStorage.setItem('elearningAdminState', JSON.stringify(state)); }
 function saveCart() { localStorage.setItem('elearningCart', JSON.stringify(cart)); updateCartCount(); }
 function saveUser() { if(currentUser) localStorage.setItem('elearningUser', JSON.stringify(currentUser)); else localStorage.removeItem('elearningUser'); }
-
-// ================= TOAST =================
+function logActivity(action) { state.activityLog.unshift({ id:Date.now(), action, time:new Date().toLocaleString() }); if(state.activityLog.length > 100) state.activityLog.pop(); saveState(); }
 function toast(msg, type='success') {
-    const colors = { success:'bg-green-600', error:'bg-red-600', info:'bg-indigo-600' };
+    const c = { success:'bg-green-600', error:'bg-red-600', info:'bg-indigo-600' };
     const el = document.createElement('div');
-    el.className = `${colors[type]} text-white px-4 py-3 rounded-lg shadow-lg text-sm fade-in flex items-center gap-2`;
+    el.className = `${c[type]} text-white px-4 py-3 rounded-lg shadow-lg text-sm fade-in flex items-center gap-2`;
     el.innerHTML = `<i class="fas ${type==='success'?'fa-check-circle':type==='error'?'fa-exclamation-circle':'fa-info-circle'}"></i> ${msg}`;
     document.getElementById('toast-container').appendChild(el);
-    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(20px)'; el.style.transition = 'all 0.3s'; setTimeout(()=>el.remove(), 300); }, 3000);
+    setTimeout(() => { el.style.opacity='0'; el.style.transition='opacity 0.3s'; setTimeout(()=>el.remove(), 300); }, 3000);
 }
-
-// ================= CONFIRM MODAL =================
 let confirmCallback = null;
-function showConfirm(title, msg, cb) {
-    document.getElementById('confirm-title').innerText = title;
-    document.getElementById('confirm-msg').innerText = msg;
-    confirmCallback = cb;
-    document.getElementById('confirm-overlay').classList.remove('hidden');
-}
+function showConfirm(title, msg, cb) { document.getElementById('confirm-title').innerText = title; document.getElementById('confirm-msg').innerText = msg; confirmCallback = cb; document.getElementById('confirm-overlay').classList.remove('hidden'); }
 function closeConfirm() { document.getElementById('confirm-overlay').classList.add('hidden'); confirmCallback = null; }
 document.getElementById('confirm-btn').addEventListener('click', () => { if(confirmCallback) confirmCallback(); closeConfirm(); });
-
-// ================= DARK MODE =================
-function toggleDark() {
-    document.documentElement.classList.toggle('dark');
-    localStorage.setItem('elearningDark', document.documentElement.classList.contains('dark'));
-}
+function toggleDark() { document.documentElement.classList.toggle('dark'); localStorage.setItem('elearningDark', document.documentElement.classList.contains('dark')); }
 if(localStorage.getItem('elearningDark') === 'true') document.documentElement.classList.add('dark');
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('-translate-x-full'); }
 
-// ================= AUTH =================
-function openAuth() { document.getElementById('auth-overlay').classList.remove('hidden'); }
-function closeAuth() { document.getElementById('auth-overlay').classList.add('hidden'); }
-function toggleAuthMode() {
-    authMode = authMode === 'login' ? 'signup' : 'login';
-    document.getElementById('auth-title').innerText = authMode === 'login' ? 'Login' : 'Sign Up';
-    document.getElementById('auth-submit').innerText = authMode === 'login' ? 'Login' : 'Sign Up';
-    document.getElementById('name-field').classList.toggle('hidden', authMode === 'login');
-    document.getElementById('auth-toggle-link').innerText = authMode === 'login' ? 'Sign up' : 'Login';
+// ================= ADMIN LOGIN =================
+function requestAdmin() {
+    if(adminAuthenticated) { showAdmin(); return; }
+    document.getElementById('admin-login-overlay').classList.remove('hidden');
 }
-function handleAuth(e) {
+function closeAdminLogin() { document.getElementById('admin-login-overlay').classList.add('hidden'); }
+function verifyAdminLogin(e) {
     e.preventDefault();
-    const fd = new FormData(e.target);
-    const data = Object.fromEntries(fd.entries());
-    if(authMode === 'signup') {
-        currentUser = { name: data.name, email: data.email, enrolled: [] };
-        toast('Account created! Welcome ' + data.name);
-    } else {
-        // simple demo login using email; try to find existing student
-        let existing = state.students.find(s => s.email === data.email);
-        currentUser = existing ? { name: existing.name, email: existing.email, enrolled: existing.enrolled || [] } : { name: data.email.split('@')[0], email: data.email, enrolled: [] };
-        toast('Welcome back, ' + currentUser.name);
-    }
-    saveUser(); closeAuth(); renderAuthArea(); renderHomePage();
+    const pass = document.getElementById('admin-pass').value;
+    if(pass === 'admin123') { adminAuthenticated = true; closeAdminLogin(); showAdmin(); toast('Welcome Admin!'); }
+    else toast('Wrong password (use admin123)', 'error');
 }
-function logout() { currentUser = null; saveUser(); renderAuthArea(); toast('Logged out', 'info'); }
-function renderAuthArea() {
-    const area = document.getElementById('auth-area');
-    if(currentUser) {
-        area.innerHTML = `
-            <button onclick="openMyCourses()" class="text-sm text-gray-600 dark:text-gray-300 hover:text-indigo-600 font-medium">My Courses</button>
-            <div class="flex items-center gap-2">
-                <span class="text-sm text-gray-700 dark:text-gray-200 font-medium">${currentUser.name}</span>
-                <button onclick="logout()" class="text-xs text-red-500 hover:underline">Logout</button>
-            </div>
-        `;
-    } else {
-        area.innerHTML = `<button onclick="openAuth()" class="text-sm text-gray-600 dark:text-gray-300 hover:text-indigo-600 font-medium"><i class="fas fa-user mr-1"></i>Login</button>`;
-    }
-}
-function openMyCourses() {
-    document.getElementById('mycourses-overlay').classList.remove('hidden');
-    const list = document.getElementById('mycourses-list');
-    const enrolled = currentUser.enrolled || [];
-    if(enrolled.length === 0) { list.innerHTML = `<p class="text-center text-gray-400 py-6">No courses enrolled yet.</p>`; return; }
-    list.innerHTML = enrolled.map(cid => {
-        const c = state.courses.find(x => x.id === cid);
-        if(!c) return '';
-        return `<div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
-            <div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg ${c.color} flex items-center justify-center"><i class="fas ${c.icon}"></i></div>
-            <div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">${c.instructor}</p></div></div>
-            <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Enrolled</span>
-        </div>`;
-    }).join('');
-}
-
-// ================= HOME PAGE RENDER =================
-function renderHomePage() {
-    const s = getStats();
-    document.getElementById('home-stat-students').innerText = s.totalStudents.toLocaleString() + '+';
-    document.getElementById('home-stat-courses').innerText = s.totalCourses.toLocaleString() + '+';
-    document.getElementById('home-stat-instructors').innerText = s.totalInstructors.toLocaleString() + '+';
-    document.getElementById('hero-title').innerHTML = (state.settings.heroTitle || 'Learn New Skills.<br>Build Your Future.').replace(/\n/g, '<br>');
-    document.getElementById('hero-subtitle').innerText = state.settings.heroSubtitle || '';
-    renderHomeCourses();
-    renderHomeInstructors();
-    renderAuthArea();
-}
-function renderHomeCourses() {
-    const grid = document.getElementById('home-courses-grid');
-    const q = (document.getElementById('homeSearch').value || '').toLowerCase();
-    const list = state.courses.filter(c => c.status === 'Published' && (c.title.toLowerCase().includes(q) || (c.instructor||'').toLowerCase().includes(q)));
-    if(list.length === 0) { grid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-10">No courses found.</div>`; return; }
-    grid.innerHTML = list.map(c => {
-        const iconClass = c.icon || 'fa-book-open';
-        const colorClass = c.color || 'bg-indigo-100 text-indigo-600';
-        return `<div class="bg-white dark:bg-gray-800 rounded-xl card-shadow border border-gray-100 dark:border-gray-700 overflow-hidden hover:shadow-lg transition flex flex-col cursor-pointer" onclick="openCourseDetail(${c.id})">
-            <div class="h-32 ${colorClass} flex items-center justify-center relative"><i class="fas ${iconClass} text-4xl opacity-80"></i><span class="absolute top-3 right-3 bg-white/80 text-gray-700 text-xs font-semibold px-2 py-0.5 rounded">${c.level || 'All Levels'}</span></div>
-            <div class="p-4 flex flex-col flex-1">
-                <h3 class="font-bold text-gray-800 dark:text-white text-sm leading-snug mb-1">${c.title}</h3>
-                <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">By ${c.instructor || 'Expert'}</p>
-                <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400 mb-3"><span><i class="far fa-clock mr-1"></i>${c.duration || '8 Weeks'}</span><span><i class="fas fa-star text-yellow-400 mr-1"></i>${c.rating}</span></div>
-                <div class="mt-auto flex items-center justify-between pt-3 border-t dark:border-gray-700">
-                    <span class="text-lg font-bold text-indigo-600">₹${Number(c.price).toLocaleString('en-IN')}</span>
-                    <button onclick="event.stopPropagation(); addToCart(${c.id})" class="px-3 py-1.5 bg-indigo-600 text-white text-xs font-medium rounded-lg hover:bg-indigo-700 transition">Add to Cart</button>
-                </div>
-            </div>
-        </div>`;
-    }).join('');
-}
-function renderHomeInstructors() {
-    const grid = document.getElementById('home-instructors-grid');
-    grid.innerHTML = state.instructors.map(i => `<div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-5 text-center border border-gray-100 dark:border-gray-600 hover:shadow-md transition"><img src="https://i.pravatar.cc/150?u=${i.id + 50}" class="w-20 h-20 rounded-full mx-auto object-cover border-4 border-white shadow mb-3" alt=""><h3 class="font-bold text-gray-800 dark:text-white text-sm">${i.name}</h3><p class="text-xs text-indigo-600 font-medium mb-2">${i.specialization}</p><p class="text-xs text-gray-500 dark:text-gray-400">${i.courses || 0} Courses</p></div>`).join('');
-}
-
-// ================= COURSE DETAIL =================
-function openCourseDetail(id) {
-    const c = state.courses.find(x => x.id === id);
-    if(!c) return;
-    document.getElementById('home-page').classList.add('hidden');
-    document.getElementById('course-detail-view').classList.remove('hidden');
-    const reviews = state.reviews.filter(r => r.courseId === id);
-    const avgRating = reviews.length ? (reviews.reduce((a,b)=>a+b.rating,0)/reviews.length).toFixed(1) : c.rating;
-    document.getElementById('course-detail-content').innerHTML = `
-        <div class="bg-white dark:bg-gray-800 rounded-2xl card-shadow overflow-hidden">
-            <div class="h-48 ${c.color} flex items-center justify-center relative">
-                <i class="fas ${c.icon} text-6xl opacity-80"></i>
-            </div>
-            <div class="p-8">
-                <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-800 dark:text-white mb-2">${c.title}</h1>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">By ${c.instructor} • ${c.duration} • ${c.level}</p>
-                        <div class="flex items-center gap-2 mt-2"><span class="text-yellow-400">★</span><span class="font-semibold dark:text-white">${avgRating}</span><span class="text-xs text-gray-500">(${reviews.length} reviews)</span></div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-3xl font-bold text-indigo-600">₹${Number(c.price).toLocaleString('en-IN')}</p>
-                        <button onclick="addToCart(${c.id})" class="mt-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700 transition">Add to Cart</button>
-                    </div>
-                </div>
-                <h3 class="font-bold text-gray-800 dark:text-white mb-2">About this course</h3>
-                <p class="text-sm text-gray-600 dark:text-gray-300 mb-6">${c.desc || 'Comprehensive course covering all fundamentals and practical projects.'}</p>
-                <h3 class="font-bold text-gray-800 dark:text-white mb-2">What you'll learn</h3>
-                <ul class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-gray-600 dark:text-gray-300 mb-8">
-                    <li><i class="fas fa-check text-green-500 mr-2"></i>Core concepts from scratch</li>
-                    <li><i class="fas fa-check text-green-500 mr-2"></i>Hands-on real-world projects</li>
-                    <li><i class="fas fa-check text-green-500 mr-2"></i>Certificate of completion</li>
-                    <li><i class="fas fa-check text-green-500 mr-2"></i>Lifetime access & updates</li>
-                </ul>
-                <h3 class="font-bold text-gray-800 dark:text-white mb-3">Student Reviews</h3>
-                <div id="reviews-list" class="space-y-3 mb-6">${reviews.map(r => `<div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex justify-between items-center mb-1"><span class="font-semibold text-sm dark:text-white">${r.user}</span><span class="text-yellow-400 text-sm">${'★'.repeat(r.rating)}</span></div><p class="text-sm text-gray-600 dark:text-gray-300">${r.text}</p><p class="text-xs text-gray-400 mt-1">${r.date}</p></div>`).join('') || '<p class="text-sm text-gray-400">No reviews yet.</p>'}</div>
-                ${currentUser ? `<div class="border-t dark:border-gray-700 pt-6"><h3 class="font-bold text-gray-800 dark:text-white mb-3">Write a Review</h3><form onsubmit="submitReview(event, ${c.id})" class="space-y-3">
-                    <div class="flex gap-2 items-center"><label class="text-sm dark:text-gray-300">Rating:</label><select name="rating" class="border dark:bg-gray-700 dark:border-gray-600 dark:text-white rounded px-2 py-1 text-sm"><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></div>
-                    <textarea name="text" required placeholder="Share your experience..." class="w-full border dark:bg-gray-700 dark:border-gray-600 dark:text-white rounded-lg px-3 py-2 text-sm"></textarea>
-                    <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-700">Submit Review</button>
-                </form></div>` : `<p class="text-sm text-gray-500 dark:text-gray-400 border-t dark:border-gray-700 pt-6">Please <a href="#" onclick="openAuth()" class="text-indigo-600 font-semibold">login</a> to write a review.</p>`}
-            </div>
-        </div>
-    `;
-    window.scrollTo({top:0});
-}
-function submitReview(e, courseId) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const data = Object.fromEntries(fd.entries());
-    state.reviews.unshift({ id:Date.now(), courseId, user:currentUser.name, rating:Number(data.rating), text:data.text, date:new Date().toISOString().slice(0,10) });
-    saveState(); toast('Review submitted!'); openCourseDetail(courseId);
-}
-
-// ================= CART & CHECKOUT =================
-function addToCart(courseId) {
-    const c = state.courses.find(x => x.id === courseId);
-    if(!c) return;
-    if(cart.find(x => x.id === courseId)) { toast('Already in cart', 'info'); return; }
-    cart.push(c); saveCart(); toast(c.title + ' added to cart'); openCart();
-}
-function updateCartCount() {
-    const el = document.getElementById('cart-count');
-    el.innerText = cart.length;
-    el.classList.toggle('hidden', cart.length === 0);
-}
-function openCart() {
-    document.getElementById('cart-overlay').classList.remove('hidden');
-    const itemsEl = document.getElementById('cart-items');
-    if(cart.length === 0) itemsEl.innerHTML = `<p class="text-center text-gray-400 py-6">Your cart is empty.</p>`;
-    else itemsEl.innerHTML = cart.map(c => `<div class="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg ${c.color} flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">₹${c.price.toLocaleString('en-IN')}</p></div></div><button onclick="removeFromCart(${c.id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash"></i></button></div>`).join('');
-    const subtotal = cart.reduce((a,b)=>a+b.price,0);
-    const discount = appliedCoupon ? Math.round(subtotal * appliedCoupon.discount / 100) : 0;
-    document.getElementById('cart-summary').innerHTML = `<div class="flex justify-between"><span>Subtotal</span><span>₹${subtotal.toLocaleString('en-IN')}</span></div>${appliedCoupon ? `<div class="flex justify-between text-green-600"><span>Discount (${appliedCoupon.code} - ${appliedCoupon.discount}%)</span><span>- ₹${discount.toLocaleString('en-IN')}</span></div>` : ''}<div class="flex justify-between font-bold text-lg dark:text-white"><span>Total</span><span>₹${(subtotal-discount).toLocaleString('en-IN')}</span></div>`;
-}
-function closeCart() { document.getElementById('cart-overlay').classList.add('hidden'); }
-function removeFromCart(id) { cart = cart.filter(c => c.id !== id); saveCart(); openCart(); toast('Removed from cart', 'info'); }
-function applyCoupon() {
-    const code = document.getElementById('coupon-input').value.trim().toUpperCase();
-    const cp = state.coupons.find(c => c.code === code);
-    const msg = document.getElementById('coupon-msg');
-    if(cp) { appliedCoupon = cp; msg.innerHTML = `<span class="text-green-600">Coupon applied! ${cp.discount}% off</span>`; toast('Coupon applied!'); }
-    else { appliedCoupon = null; msg.innerHTML = `<span class="text-red-500">Invalid coupon code</span>`; }
-    openCart();
-}
-function checkout() {
-    if(cart.length === 0) { toast('Cart is empty', 'error'); return; }
-    if(!currentUser) { closeCart(); openAuth(); toast('Please login to checkout', 'info'); return; }
-    const subtotal = cart.reduce((a,b)=>a+b.price,0);
-    const discount = appliedCoupon ? Math.round(subtotal * appliedCoupon.discount / 100) : 0;
-    const total = subtotal - discount;
-    cart.forEach(c => {
-        state.payments.unshift({ id:Date.now()+Math.random(), student:currentUser.name, course:c.title, amount:c.price, date:new Date().toISOString().slice(0,10), status:'Paid' });
-        state.students.unshift({ id:Date.now()+Math.random(), name:currentUser.name, email:currentUser.email, course:c.title, status:'Active', joined:'Just now' });
-        if(!currentUser.enrolled) currentUser.enrolled = [];
-        if(!currentUser.enrolled.includes(c.id)) currentUser.enrolled.push(c.id);
-        const course = state.courses.find(x => x.id === c.id); if(course) course.enrollments = Number(course.enrollments) + 1;
-    });
-    saveState(); saveUser(); cart = []; appliedCoupon = null; saveCart(); closeCart();
-    toast(`Payment successful! ₹${total.toLocaleString('en-IN')}`);
-    if(!document.getElementById('admin-page').classList.contains('hidden')) { renderDashboardLists(); updateStatsUI(); updateCharts(); }
-    renderHomePage();
-}
-
-// ================= STATS =================
-function getStats() {
-    const totalStudents = 12540 + (state.students.length - initialData.students.length);
-    const totalCourses = 320 + (state.courses.length - initialData.courses.length);
-    const totalInstructors = 48 + (state.instructors.length - initialData.instructors.length);
-    let totalRevenue = 875200;
-    state.payments.forEach(p => { if(p.status === 'Paid') totalRevenue += (Number(p.amount) - 4999) > 0 ? 0 : 0; });
-    return { totalStudents, totalCourses, totalInstructors, totalRevenue };
-}
-
-// ================= PAGE SWITCH =================
 function showAdmin() {
     document.getElementById('home-page').classList.add('hidden');
     document.getElementById('course-detail-view').classList.add('hidden');
     document.getElementById('admin-page').classList.remove('hidden');
     setTimeout(() => { updateStatsUI(); updateCharts(); renderDashboardLists(); }, 50);
 }
-function showHome() {
-    document.getElementById('admin-page').classList.add('hidden');
-    document.getElementById('course-detail-view').classList.add('hidden');
-    document.getElementById('home-page').classList.remove('hidden');
+function showHome() { document.getElementById('admin-page').classList.add('hidden'); document.getElementById('course-detail-view').classList.add('hidden'); document.getElementById('home-page').classList.remove('hidden'); renderHomePage(); window.scrollTo({top:0}); }
+
+// ================= AUTH =================
+function openAuth() { document.getElementById('auth-overlay').classList.remove('hidden'); }
+function closeAuth() { document.getElementById('auth-overlay').classList.add('hidden'); }
+function toggleAuthMode() { authMode = authMode === 'login' ? 'signup' : 'login'; document.getElementById('auth-title').innerText = authMode === 'login' ? 'Login' : 'Sign Up'; document.getElementById('auth-submit').innerText = authMode === 'login' ? 'Login' : 'Sign Up'; document.getElementById('name-field').classList.toggle('hidden', authMode === 'login'); document.getElementById('auth-toggle-link').innerText = authMode === 'login' ? 'Sign up' : 'Login'; }
+function handleAuth(e) {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    if(authMode === 'signup') { currentUser = { name:data.name, email:data.email, enrolled:[], progress:{}, referral:'REF'+Math.floor(Math.random()*10000) }; toast('Account created!'); }
+    else { const s = state.students.find(x => x.email === data.email); currentUser = s ? { name:s.name, email:s.email, enrolled:s.enrolled||[], progress:s.progress||{}, referral:'REF'+s.id } : { name:data.email.split('@')[0], email:data.email, enrolled:[], progress:{}, referral:'REF'+Math.floor(Math.random()*10000) }; toast('Welcome back!'); }
+    saveUser(); closeAuth(); renderAuthArea(); renderHomePage();
+}
+function logout() { currentUser = null; saveUser(); renderAuthArea(); toast('Logged out', 'info'); }
+function renderAuthArea() {
+    const a = document.getElementById('auth-area');
+    if(currentUser) a.innerHTML = `<button onclick="openMyCourses()" class="text-xs text-gray-600 dark:text-gray-300 hover:text-indigo-600">My Courses</button><button onclick="logout()" class="text-xs text-red-500 hover:underline">Logout</button>`;
+    else a.innerHTML = `<button onclick="openAuth()" class="text-xs text-gray-600 dark:text-gray-300 hover:text-indigo-600"><i class="fas fa-user mr-1"></i>Login</button>`;
+}
+
+// ================= HOME RENDER =================
+function renderHomePage() {
+    const s = getStats();
+    document.getElementById('home-stat-students').innerText = s.totalStudents.toLocaleString() + '+';
+    document.getElementById('home-stat-courses').innerText = s.totalCourses.toLocaleString() + '+';
+    document.getElementById('home-stat-instructors').innerText = s.totalInstructors.toLocaleString() + '+';
+    document.getElementById('hero-title').innerHTML = (state.settings.heroTitle || '').replace(/\n/g, '<br>');
+    document.getElementById('hero-subtitle').innerText = state.settings.heroSubtitle || '';
+    if(state.settings.metaTitle) document.title = state.settings.metaTitle;
+    renderHomeCourses(); renderHomeInstructors(); renderAuthArea();
+}
+function renderHomeCourses() {
+    const grid = document.getElementById('home-courses-grid');
+    const q = (document.getElementById('homeSearch').value || '').toLowerCase();
+    // Skeleton
+    grid.innerHTML = Array(4).fill('<div class="h-64 skeleton rounded-xl"></div>').join('');
+    setTimeout(() => {
+        const list = state.courses.filter(c => c.status === 'Published' && (c.title.toLowerCase().includes(q) || (c.instructor||'').toLowerCase().includes(q)));
+        if(!list.length) { grid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-10">No courses found.</div>`; return; }
+        grid.innerHTML = list.map(c => `<div class="bg-white dark:bg-gray-800 rounded-xl card-shadow border dark:border-gray-700 overflow-hidden hover:shadow-lg transition flex flex-col cursor-pointer" onclick="openCourseDetail(${c.id})">
+            <div class="h-32 ${c.color} flex items-center justify-center relative"><i class="fas ${c.icon} text-4xl opacity-80"></i><span class="absolute top-3 right-3 bg-white/80 text-gray-700 text-xs px-2 py-0.5 rounded">${c.level}</span></div>
+            <div class="p-4 flex flex-col flex-1"><h3 class="font-bold dark:text-white text-sm mb-1">${c.title}</h3><p class="text-xs text-gray-500 mb-2">By ${c.instructor}</p><div class="flex items-center gap-3 text-xs text-gray-500 mb-3"><span>⏱ ${c.duration}</span><span>⭐ ${c.rating}</span></div>
+            <div class="mt-auto flex items-center justify-between pt-3 border-t dark:border-gray-700"><span class="text-lg font-bold text-indigo-600">₹${c.price.toLocaleString('en-IN')}</span><button onclick="event.stopPropagation(); addToCart(${c.id})" class="px-3 py-1.5 bg-indigo-600 text-white text-xs rounded-lg">Add to Cart</button></div></div></div>`).join('');
+    }, 300);
+}
+function renderHomeInstructors() {
+    document.getElementById('home-instructors-grid').innerHTML = state.instructors.map(i => `<div class="bg-gray-50 dark:bg-gray-700 rounded-xl p-5 text-center"><img src="https://i.pravatar.cc/150?u=${i.id+50}" class="w-20 h-20 rounded-full mx-auto border-4 border-white shadow mb-3"><h3 class="font-bold dark:text-white text-sm">${i.name}</h3><p class="text-xs text-indigo-600 mb-1">${i.specialization}</p><p class="text-xs text-gray-500">${i.courses||0} Courses</p></div>`).join('');
+}
+
+// ================= COURSE DETAIL =================
+function openCourseDetail(id) {
+    const c = state.courses.find(x => x.id === id); if(!c) return;
+    document.getElementById('home-page').classList.add('hidden');
+    document.getElementById('course-detail-view').classList.remove('hidden');
+    const reviews = state.reviews.filter(r => r.courseId === id);
+    const avg = reviews.length ? (reviews.reduce((a,b)=>a+b.rating,0)/reviews.length).toFixed(1) : c.rating;
+    const enrolled = currentUser && (currentUser.enrolled||[]).includes(id);
+    document.getElementById('course-detail-content').innerHTML = `
+        <div class="bg-white dark:bg-gray-800 rounded-2xl card-shadow overflow-hidden">
+            <div class="h-48 ${c.color} flex items-center justify-center"><i class="fas ${c.icon} text-6xl opacity-80"></i></div>
+            <div class="p-8">
+                <div class="flex flex-col md:flex-row justify-between gap-4 mb-6">
+                    <div><h1 class="text-2xl font-bold dark:text-white mb-2">${c.title}</h1><p class="text-sm text-gray-500">By ${c.instructor} • ${c.duration} • ${c.level}</p><div class="flex items-center gap-2 mt-2"><span class="text-yellow-400">★</span><span class="font-semibold dark:text-white">${avg}</span><span class="text-xs text-gray-500">(${reviews.length} reviews)</span></div></div>
+                    <div class="text-right"><p class="text-3xl font-bold text-indigo-600">₹${c.price.toLocaleString('en-IN')}</p>
+                    ${enrolled ? `<button onclick="openPlayer(${c.id})" class="mt-2 px-6 py-3 bg-green-600 text-white rounded-lg font-semibold">Start Learning</button>` : `<button onclick="addToCart(${c.id})" class="mt-2 px-6 py-3 bg-indigo-600 text-white rounded-lg font-semibold">Add to Cart</button>`}
+                    </div>
+                </div>
+                <h3 class="font-bold dark:text-white mb-2">About this course</h3><p class="text-sm text-gray-600 dark:text-gray-300 mb-6">${c.desc}</p>
+                <h3 class="font-bold dark:text-white mb-3">Lessons (${(c.lessons||[]).length})</h3>
+                <div class="space-y-2 mb-6">${(c.lessons||[]).map((l,i)=>`<div class="p-3 bg-gray-50 dark:bg-gray-700 rounded-lg flex justify-between text-sm dark:text-gray-300"><span><i class="fas fa-play-circle text-indigo-600 mr-2"></i>${i+1}. ${l.title}</span><span class="text-xs text-gray-400">${Math.floor(Math.random()*15)+5} min</span></div>`).join('')}</div>
+                <h3 class="font-bold dark:text-white mb-3">Reviews</h3>
+                <div class="space-y-3 mb-6">${reviews.map(r=>`<div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex justify-between mb-1"><span class="font-semibold text-sm dark:text-white">${r.user}</span><span class="text-yellow-400">${'★'.repeat(r.rating)}</span></div><p class="text-sm text-gray-600 dark:text-gray-300">${r.text}</p></div>`).join('') || '<p class="text-sm text-gray-400">No reviews yet.</p>'}</div>
+                ${currentUser ? `<form onsubmit="submitReview(event,${c.id})" class="border-t dark:border-gray-700 pt-6 space-y-2"><h3 class="font-bold dark:text-white mb-2">Write Review</h3><select name="rating" class="border dark:bg-gray-700 dark:text-white rounded px-2 py-1 text-sm"><option value="5">5★</option><option value="4">4★</option><option value="3">3★</option></select><textarea name="text" required placeholder="Your review..." class="w-full border dark:bg-gray-700 dark:text-white rounded-lg px-3 py-2 text-sm"></textarea><button class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm">Submit</button></form>` : `<p class="text-sm text-gray-500 border-t dark:border-gray-700 pt-4">Login to review. <a href="#" onclick="openAuth()" class="text-indigo-600">Login</a></p>`}
+            </div>
+        </div>`;
+    window.scrollTo({top:0});
+}
+function submitReview(e, id) { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target).entries()); state.reviews.unshift({ id:Date.now(), courseId:id, user:currentUser.name, rating:Number(d.rating), text:d.text, date:new Date().toISOString().slice(0,10) }); saveState(); toast('Review submitted'); openCourseDetail(id); }
+
+// ================= CART & PAYMENT =================
+function addToCart(id) { const c = state.courses.find(x=>x.id===id); if(!c) return; if(cart.find(x=>x.id===id)){ toast('Already in cart','info'); return; } cart.push(c); saveCart(); toast(c.title+' added'); openCart(); }
+function updateCartCount() { const el = document.getElementById('cart-count'); el.innerText = cart.length; el.classList.toggle('hidden', cart.length === 0); }
+function openCart() {
+    document.getElementById('cart-overlay').classList.remove('hidden');
+    const i = document.getElementById('cart-items');
+    if(!cart.length) i.innerHTML = `<p class="text-center text-gray-400 py-6">Cart is empty.</p>`;
+    else i.innerHTML = cart.map(c => `<div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex items-center gap-3"><div class="w-10 h-10 ${c.color} rounded-lg flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><p class="font-semibold text-sm dark:text-white">${c.title}</p><p class="text-xs text-gray-500">₹${c.price}</p></div></div><button onclick="removeFromCart(${c.id})" class="text-red-500"><i class="fas fa-trash"></i></button></div>`).join('');
+    const sub = cart.reduce((a,b)=>a+b.price,0);
+    const disc = appliedCoupon ? Math.round(sub*appliedCoupon.discount/100) : 0;
+    document.getElementById('cart-summary').innerHTML = `<div class="flex justify-between"><span>Subtotal</span><span>₹${sub.toLocaleString('en-IN')}</span></div>${appliedCoupon?`<div class="flex justify-between text-green-600"><span>Discount (${appliedCoupon.code})</span><span>-₹${disc}</span></div>`:''}<div class="flex justify-between font-bold text-lg dark:text-white"><span>Total</span><span>₹${(sub-disc).toLocaleString('en-IN')}</span></div>`;
+}
+function closeCart() { document.getElementById('cart-overlay').classList.add('hidden'); }
+function removeFromCart(id) { cart = cart.filter(c=>c.id!==id); saveCart(); openCart(); }
+function applyCoupon() {
+    const code = document.getElementById('coupon-input').value.toUpperCase().trim();
+    const cp = state.coupons.find(c=>c.code===code);
+    const m = document.getElementById('coupon-msg');
+    if(cp) { appliedCoupon = cp; m.innerHTML = `<span class="text-green-600">Applied! ${cp.discount}% off</span>`; toast('Coupon applied'); } else { appliedCoupon = null; m.innerHTML = `<span class="text-red-500">Invalid code</span>`; }
+    openCart();
+}
+function openPaymentModal() { if(!cart.length){ toast('Cart empty','error'); return; } if(!currentUser){ closeCart(); openAuth(); toast('Login first','info'); return; } closeCart(); document.getElementById('payment-overlay').classList.remove('hidden'); }
+function closePayment() { document.getElementById('payment-overlay').classList.add('hidden'); }
+function processPayment(e) {
+    e.preventDefault();
+    const sub = cart.reduce((a,b)=>a+b.price,0);
+    const disc = appliedCoupon ? Math.round(sub*appliedCoupon.discount/100) : 0;
+    const total = sub - disc;
+    const invoice = [];
+    cart.forEach(c => {
+        state.payments.unshift({ id:Date.now()+Math.random(), student:currentUser.name, course:c.title, amount:c.price - (appliedCoupon?Math.round(c.price*appliedCoupon.discount/100):0), date:new Date().toISOString().slice(0,10), status:'Paid' });
+        state.students.unshift({ id:Date.now()+Math.random(), name:currentUser.name, email:currentUser.email, course:c.title, status:'Active', joined:'Just now' });
+        if(!currentUser.enrolled) currentUser.enrolled = [];
+        if(!currentUser.enrolled.includes(c.id)) currentUser.enrolled.push(c.id);
+        if(!currentUser.progress) currentUser.progress = {};
+        currentUser.progress[c.id] = 0;
+        const cr = state.courses.find(x=>x.id===c.id); if(cr) cr.enrollments++;
+        invoice.push({ title:c.title, price:c.price });
+    });
+    saveState(); saveUser(); cart=[]; appliedCoupon=null; saveCart(); closePayment();
+    toast(`Payment successful! ₹${total.toLocaleString('en-IN')}`);
+    generateInvoicePDF(invoice, total);
+    if(!document.getElementById('admin-page').classList.contains('hidden')) { renderDashboardLists(); updateStatsUI(); updateCharts(); }
     renderHomePage();
-    window.scrollTo({top:0, behavior:'instant'});
+}
+function generateInvoicePDF(items, total) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(20); doc.text('EduLearn Invoice', 20, 25);
+    doc.setFontSize(10); doc.text('Date: '+new Date().toLocaleDateString(), 20, 35);
+    doc.text('Student: '+currentUser.name, 20, 42);
+    let y = 55;
+    items.forEach(it => { doc.text(`${it.title} - ₹${it.price}`, 20, y); y += 8; });
+    doc.setFontSize(14); doc.text(`Total: ₹${total}`, 20, y+10);
+    doc.save('invoice.pdf');
+}
+
+// ================= PLAYER (LESSONS + QUIZ + CERTIFICATE) =================
+let playerCourseId = null;
+function openPlayer(courseId) {
+    playerCourseId = courseId;
+    const c = state.courses.find(x=>x.id===courseId);
+    const quiz = state.quizzes.find(q=>q.courseId===courseId);
+    const progress = (currentUser.progress && currentUser.progress[courseId]) || 0;
+    const totalLessons = (c.lessons||[]).length;
+    const pct = totalLessons ? Math.min(100, Math.round(progress/totalLessons*100)) : 0;
+    document.getElementById('player-overlay').classList.remove('hidden');
+    document.getElementById('player-content').innerHTML = `
+        <div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold dark:text-white">${c.title}</h2><button onclick="document.getElementById('player-overlay').classList.add('hidden')" class="text-gray-400"><i class="fas fa-times text-xl"></i></button></div>
+        <div class="mb-4"><div class="flex justify-between text-xs mb-1 dark:text-gray-300"><span>Progress</span><span>${pct}%</span></div><div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2"><div class="bg-green-500 h-2 rounded-full" style="width:${pct}%"></div></div></div>
+        <h3 class="font-bold dark:text-white mb-2">Lessons</h3>
+        <div class="space-y-2 mb-6">${(c.lessons||[]).map((l,i)=>{
+            const done = i < progress;
+            return `<div class="p-3 rounded-lg flex justify-between items-center ${done?'bg-green-50 dark:bg-green-900/30':'bg-gray-50 dark:bg-gray-700'}"><span class="text-sm dark:text-gray-200"><i class="fas ${done?'fa-check-circle text-green-500':'fa-play-circle text-indigo-600'} mr-2"></i>${i+1}. ${l.title}</span>${done?'<span class="text-xs text-green-600">Done</span>':`<button onclick="completeLesson(${i})" class="text-xs px-3 py-1 bg-indigo-600 text-white rounded">Mark Complete</button>`}</div>`;
+        }).join('')}</div>
+        ${quiz ? `<div class="border-t dark:border-gray-700 pt-4"><h3 class="font-bold dark:text-white mb-3">Quiz: ${quiz.title}</h3><div id="quiz-area"></div></div>` : ''}
+        ${pct===100 ? `<button onclick="generateCertificate(${courseId})" class="mt-6 w-full py-3 bg-yellow-500 text-white rounded-lg font-semibold"><i class="fas fa-certificate mr-2"></i>Download Certificate</button>` : `<p class="text-xs text-gray-500 mt-4">Complete all lessons to unlock certificate.</p>`}
+    `;
+    if(quiz) renderQuiz(quiz);
+}
+function completeLesson(index) {
+    if(!currentUser.progress) currentUser.progress = {};
+    currentUser.progress[playerCourseId] = Math.max((currentUser.progress[playerCourseId]||0), index+1);
+    saveUser(); toast('Lesson complete!'); openPlayer(playerCourseId);
+}
+function renderQuiz(quiz) {
+    const area = document.getElementById('quiz-area');
+    area.innerHTML = quiz.questions.map((q,qi)=>`<div class="mb-4"><p class="font-medium text-sm dark:text-white mb-2">${qi+1}. ${q.q}</p>${q.opts.map((o,oi)=>`<label class="block text-sm dark:text-gray-300 mb-1"><input type="radio" name="q${qi}" value="${oi}" class="mr-2">${o}</label>`).join('')}</div>`).join('') + `<button onclick="submitQuiz(${quiz.id})" class="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm">Submit Quiz</button>`;
+}
+function submitQuiz(quizId) {
+    const quiz = state.quizzes.find(q=>q.id===quizId);
+    let score = 0;
+    quiz.questions.forEach((q,qi)=>{ const sel = document.querySelector(`input[name="q${qi}"]:checked`); if(sel && Number(sel.value)===q.ans) score++; });
+    toast(`Quiz Score: ${score}/${quiz.questions.length}`, score===quiz.questions.length?'success':'info');
+}
+function generateCertificate(courseId) {
+    const c = state.courses.find(x=>x.id===courseId);
+    const canvas = document.createElement('canvas');
+    canvas.width = 1000; canvas.height = 700;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fefce8'; ctx.fillRect(0,0,1000,700);
+    ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 10; ctx.strokeRect(30,30,940,640);
+    ctx.fillStyle = '#1e3a8a'; ctx.font = 'bold 48px Inter'; ctx.textAlign = 'center';
+    ctx.fillText('Certificate of Completion', 500, 150);
+    ctx.font = '24px Inter'; ctx.fillStyle = '#374151';
+    ctx.fillText('This is to certify that', 500, 250);
+    ctx.font = 'bold 36px Inter'; ctx.fillStyle = '#4f46e5';
+    ctx.fillText(currentUser.name, 500, 310);
+    ctx.font = '22px Inter'; ctx.fillStyle = '#374151';
+    ctx.fillText('has successfully completed', 500, 370);
+    ctx.font = 'bold 30px Inter'; ctx.fillStyle = '#1e3a8a';
+    ctx.fillText(c.title, 500, 430);
+    ctx.font = '18px Inter'; ctx.fillStyle = '#6b7280';
+    ctx.fillText('Date: ' + new Date().toLocaleDateString(), 500, 520);
+    ctx.fillText('Instructor: ' + c.instructor, 500, 560);
+    const link = document.createElement('a'); link.download = 'certificate.png'; link.href = canvas.toDataURL(); link.click();
+    toast('Certificate downloaded!');
+}
+
+// ================= STATS =================
+function getStats() {
+    return { totalStudents: 12540 + (state.students.length - initialData.students.length), totalCourses: 320 + (state.courses.length - initialData.courses.length), totalInstructors: 48 + (state.instructors.length - initialData.instructors.length), totalRevenue: 875200 };
 }
 
 // ================= CHARTS =================
 function initCharts() {
     const ctx1 = document.getElementById('enrollmentsChart').getContext('2d');
-    const grad1 = ctx1.createLinearGradient(0,0,0,200); grad1.addColorStop(0,'rgba(79,70,229,0.3)'); grad1.addColorStop(1,'rgba(79,70,229,0)');
-    charts.enrollments = new Chart(ctx1, { type:'line', data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ label:'Enrollments', data:[2500,3400,4600,4800,6300,8460], borderColor:'#4f46e5', backgroundColor:grad1, borderWidth:2, pointBackgroundColor:'#fff', pointBorderColor:'#4f46e5', pointBorderWidth:2, pointRadius:4, fill:true, tension:0.4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,max:10000,ticks:{stepSize:2000,callback:v=>v>=1000?v/1000+'K':v}}, x:{grid:{display:false}} } } });
-
+    const g1 = ctx1.createLinearGradient(0,0,0,200); g1.addColorStop(0,'rgba(79,70,229,0.3)'); g1.addColorStop(1,'rgba(79,70,229,0)');
+    charts.enrollments = new Chart(ctx1, { type:'line', data:{ labels:['Jan','Feb','Mar','Apr','May','Jun'], datasets:[{ data:[2500,3400,4600,4800,6300,8460], borderColor:'#4f46e5', backgroundColor:g1, borderWidth:2, fill:true, tension:0.4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
     const ctx2 = document.getElementById('progressChart').getContext('2d');
     charts.progress = new Chart(ctx2, { type:'doughnut', data:{ labels:['Completed','In Progress','Not Started'], datasets:[{ data:[74,18,8], backgroundColor:['#22c55e','#3b82f6','#e5e7eb'], borderWidth:0, cutout:'75%' }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
-
     const ctx3 = document.getElementById('activityChart').getContext('2d');
-    charts.activity = new Chart(ctx3, { type:'bar', data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[ { label:'Logins', data:[3200,4100,2400,3100,2600,4100,4500], backgroundColor:'#6366f1', borderRadius:4, barPercentage:0.6 }, { label:'Course Views', data:[4800,5200,3000,4300,2900,4800,6200], backgroundColor:'#22d3ee', borderRadius:4, barPercentage:0.6 } ] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{ y:{beginAtZero:true,max:8000,ticks:{stepSize:2000,callback:v=>v>=1000?v/1000+'K':v}}, x:{grid:{display:false}} } } });
+    charts.activity = new Chart(ctx3, { type:'bar', data:{ labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], datasets:[{ label:'Logins', data:[3200,4100,2400,3100,2600,4100,4500], backgroundColor:'#6366f1', borderRadius:4 },{ label:'Views', data:[4800,5200,3000,4300,2900,4800,6200], backgroundColor:'#22d3ee', borderRadius:4 }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}} } });
 }
 function updateCharts() {
     if(!charts.enrollments) return;
-    const range = document.getElementById('chartRange').value;
-    let labels, data;
-    if(range === '7') { labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']; data = [120,180,150,200,240,300,350]; }
-    else if(range === '365') { labels = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; data = [2500,3400,4600,4800,6300,8460,7200,8100,9000,9500,9800,10000]; }
-    else { labels = ['Week 1','Week 2','Week 3','Week 4']; data = [2000,3500,4800,8460]; }
-    charts.enrollments.data.labels = labels;
-    charts.enrollments.data.datasets[0].data = data;
-    charts.enrollments.update();
-
-    const published = state.courses.filter(c => c.status === 'Published').length;
-    const totalC = state.courses.length || 1;
-    const completed = Math.round((published/totalC)*100);
-    const inProgress = Math.min(100 - completed, 18);
-    const notStarted = 100 - completed - inProgress;
-    charts.progress.data.datasets[0].data = [completed, inProgress, notStarted];
-    charts.progress.update();
-    document.getElementById('progress-text').innerText = completed + '%';
-    document.getElementById('prog-completed').innerText = completed + '%';
-    document.getElementById('prog-inprogress').innerText = inProgress + '%';
-    document.getElementById('prog-notstarted').innerText = notStarted + '%';
+    const r = document.getElementById('chartRange').value;
+    let l,d; if(r==='7'){l=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];d=[120,180,150,200,240,300,350];} else if(r==='365'){l=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];d=[2500,3400,4600,4800,6300,8460,7200,8100,9000,9500,9800,10000];} else {l=['Week 1','Week 2','Week 3','Week 4'];d=[2000,3500,4800,8460];}
+    charts.enrollments.data.labels = l; charts.enrollments.data.datasets[0].data = d; charts.enrollments.update();
+    const pub = state.courses.filter(c=>c.status==='Published').length, tot = state.courses.length||1;
+    const comp = Math.round(pub/tot*100), inp = Math.min(100-comp,18), ns = 100-comp-inp;
+    charts.progress.data.datasets[0].data = [comp,inp,ns]; charts.progress.update();
+    document.getElementById('progress-text').innerText = comp+'%'; document.getElementById('prog-completed').innerText = comp+'%'; document.getElementById('prog-inprogress').innerText = inp+'%'; document.getElementById('prog-notstarted').innerText = ns+'%';
 }
 
 // ================= DASHBOARD LISTS =================
-function renderDashboardLists(filter = '') {
-    const el = document.getElementById('enrollments-list');
-    const filtered = state.students.filter(s => s.name.toLowerCase().includes(filter.toLowerCase()) || s.course.toLowerCase().includes(filter.toLowerCase())).slice(0,4);
-    el.innerHTML = filtered.map(s => `<div class="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition"><div class="flex items-center gap-3"><img src="https://i.pravatar.cc/150?u=${s.id}" class="w-10 h-10 rounded-full object-cover border" alt=""><div><h4 class="font-semibold text-gray-800 dark:text-white text-sm">${s.name}</h4><p class="text-xs text-gray-500 dark:text-gray-400">${s.course}</p></div></div><div class="flex items-center gap-3"><span class="text-xs text-gray-400">${s.joined}</span><span class="px-2.5 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">Enrolled</span><button onclick="deleteRecord('students',${s.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button></div></div>`).join('') || `<p class="text-gray-400 text-sm text-center py-4">No enrollments found.</p>`;
-
-    const cEl = document.getElementById('courses-list');
-    const filteredC = state.courses.filter(c => c.title.toLowerCase().includes(filter.toLowerCase())).slice(0,4);
-    const icons = ['fa-code','fa-atom','fa-python','fa-palette'], colors = ['bg-indigo-100 text-indigo-600','bg-cyan-100 text-cyan-600','bg-yellow-100 text-yellow-700','bg-pink-100 text-pink-600'];
-    cEl.innerHTML = filteredC.map((c,i) => `<div class="flex items-center justify-between p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg transition"><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-lg ${colors[i%4]} flex items-center justify-center"><i class="fas ${icons[i%4]} text-lg"></i></div><div><h4 class="font-semibold text-gray-800 dark:text-white text-sm">${c.title}</h4><p class="text-xs text-gray-500 dark:text-gray-400">${Number(c.enrollments).toLocaleString()} Enrollments</p></div></div><div class="flex items-center gap-3"><span class="flex items-center gap-1 text-sm font-semibold text-gray-700 dark:text-gray-200"><i class="fas fa-star text-yellow-400 text-xs"></i> ${c.rating}</span><button onclick="deleteRecord('courses',${c.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button></div></div>`).join('') || `<p class="text-gray-400 text-sm text-center py-4">No courses found.</p>`;
+function renderDashboardLists(filter='') {
+    document.getElementById('enrollments-list').innerHTML = state.students.filter(s=>s.name.toLowerCase().includes(filter.toLowerCase())||s.course.toLowerCase().includes(filter.toLowerCase())).slice(0,4).map(s=>`<div class="flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"><div class="flex gap-3 items-center"><img src="https://i.pravatar.cc/150?u=${s.id}" class="w-10 h-10 rounded-full"><div><h4 class="font-semibold text-sm dark:text-white">${s.name}</h4><p class="text-xs text-gray-500">${s.course}</p></div></div><div class="flex gap-2 items-center"><span class="text-xs text-gray-400">${s.joined}</span><button onclick="deleteRecord('students',${s.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button></div></div>`).join('') || '<p class="text-gray-400 text-sm text-center py-4">None.</p>';
+    document.getElementById('courses-list').innerHTML = state.courses.filter(c=>c.title.toLowerCase().includes(filter.toLowerCase())).slice(0,4).map((c,i)=>`<div class="flex justify-between items-center p-3 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-lg"><div class="flex gap-3 items-center"><div class="w-10 h-10 ${c.color} rounded-lg flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">${c.enrollments} Enrollments</p></div></div><div class="flex gap-2 items-center"><span class="text-sm font-semibold dark:text-gray-200">⭐ ${c.rating}</span><button onclick="deleteRecord('courses',${c.id})" class="text-gray-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button></div></div>`).join('');
 }
-function updateStatsUI() {
-    const s = getStats();
-    document.getElementById('stat-students').innerText = s.totalStudents.toLocaleString();
-    document.getElementById('stat-courses').innerText = s.totalCourses.toLocaleString();
-    document.getElementById('stat-instructors').innerText = s.totalInstructors.toLocaleString();
-    document.getElementById('stat-revenue').innerText = '₹' + s.totalRevenue.toLocaleString('en-IN');
-}
+function updateStatsUI() { const s = getStats(); document.getElementById('stat-students').innerText = s.totalStudents.toLocaleString(); document.getElementById('stat-courses').innerText = s.totalCourses; document.getElementById('stat-instructors').innerText = s.totalInstructors; document.getElementById('stat-revenue').innerText = '₹'+s.totalRevenue.toLocaleString('en-IN'); }
 
 // ================= ADMIN VIEWS =================
 function switchView(view) {
-    currentView = view;
-    document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('bg-indigo-600','text-white','font-medium'); el.classList.add('text-gray-300'); });
-    const activeLink = document.querySelector(`.nav-item[data-view="${view}"]`);
-    if(activeLink){ activeLink.classList.add('bg-indigo-600','text-white','font-medium'); activeLink.classList.remove('text-gray-300'); }
-    const dash = document.getElementById('dashboard-view'), mgmt = document.getElementById('management-view');
-    if(view === 'dashboard'){ dash.classList.remove('hidden'); mgmt.classList.add('hidden'); renderDashboardLists(); updateStatsUI(); updateCharts(); return; }
-    dash.classList.add('hidden'); mgmt.classList.remove('hidden'); renderManagementView(view);
+    currentView = view; currentPage = 1;
+    document.querySelectorAll('.nav-item').forEach(el=>{ el.classList.remove('bg-indigo-600','text-white','font-medium'); el.classList.add('text-gray-300'); });
+    const a = document.querySelector(`.nav-item[data-view="${view}"]`); if(a){ a.classList.add('bg-indigo-600','text-white','font-medium'); a.classList.remove('text-gray-300'); }
+    if(window.innerWidth < 768) document.getElementById('sidebar').classList.add('-translate-x-full');
+    if(view === 'dashboard') { document.getElementById('dashboard-view').classList.remove('hidden'); document.getElementById('management-view').classList.add('hidden'); renderDashboardLists(); updateStatsUI(); updateCharts(); return; }
+    document.getElementById('dashboard-view').classList.add('hidden'); document.getElementById('management-view').classList.remove('hidden'); renderManagementView(view);
 }
 function renderManagementView(view) {
-    const title = document.getElementById('view-title'), subtitle = document.getElementById('view-subtitle'), content = document.getElementById('view-content'), addBtn = document.getElementById('add-new-btn'), exportBtn = document.getElementById('export-btn');
-    addBtn.classList.remove('hidden'); exportBtn.classList.remove('hidden');
-    const searchInput = (document.getElementById('globalSearch').value || '').toLowerCase();
+    const title = document.getElementById('view-title'), sub = document.getElementById('view-subtitle'), content = document.getElementById('view-content'), addBtn = document.getElementById('add-new-btn'), expBtn = document.getElementById('export-btn'), expPdf = document.getElementById('export-pdf-btn'), impBtn = document.getElementById('import-btn'), pag = document.getElementById('pagination-controls');
+    addBtn.classList.remove('hidden'); expBtn.classList.remove('hidden'); expPdf.classList.remove('hidden'); impBtn.classList.remove('hidden');
+    const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+    const paginate = (arr) => { const start = (currentPage-1)*pageSize; return { slice: arr.slice(start, start+pageSize), total: arr.length }; };
 
-    if(view === 'students'){ title.innerText = 'Students Management'; subtitle.innerText = 'View, edit, or remove students'; addBtn.onclick = () => openModal('student'); const list = state.students.filter(s => s.name.toLowerCase().includes(searchInput) || s.course.toLowerCase().includes(searchInput)); content.innerHTML = renderTable(['ID','Name','Email','Course','Status','Joined','Actions'], list.map(s => [s.id, s.name, s.email, s.course, `<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">${s.status}</span>`, s.joined, actionButtons('students', s.id)])); }
-    else if(view === 'courses'){ title.innerText = 'Courses Management'; subtitle.innerText = 'Manage all platform courses'; addBtn.onclick = () => openModal('course'); const list = state.courses.filter(c => c.title.toLowerCase().includes(searchInput)); content.innerHTML = renderTable(['ID','Title','Instructor','Enrollments','Rating','Price','Status','Actions'], list.map(c => [c.id, c.title, c.instructor, Number(c.enrollments).toLocaleString(), `⭐ ${c.rating}`, '₹'+c.price, `<span class="px-2 py-0.5 ${c.status==='Published'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'} rounded text-xs">${c.status}</span>`, actionButtons('courses', c.id)])); }
-    else if(view === 'instructors'){ title.innerText = 'Instructors Management'; subtitle.innerText = 'Manage teaching staff'; addBtn.onclick = () => openModal('instructor'); const list = state.instructors.filter(i => i.name.toLowerCase().includes(searchInput)); content.innerHTML = renderTable(['ID','Name','Email','Specialization','Courses','Status','Actions'], list.map(i => [i.id, i.name, i.email, i.specialization, i.courses, `<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">${i.status}</span>`, actionButtons('instructors', i.id)])); }
-    else if(view === 'enrollments'){ title.innerText = 'Enrollments Management'; subtitle.innerText = 'All recent enrollments'; addBtn.onclick = () => openModal('student'); content.innerHTML = renderTable(['Student','Course','Status','Time','Actions'], state.students.map(s => [s.name, s.course, `<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">Enrolled</span>`, s.joined, actionButtons('students', s.id)])); }
-    else if(view === 'payments'){ title.innerText = 'Payments Management'; subtitle.innerText = 'Track all transactions'; addBtn.onclick = () => openModal('payment'); content.innerHTML = renderTable(['ID','Student','Course','Amount','Date','Status','Actions'], state.payments.map(p => [p.id, p.student, p.course, '₹'+Number(p.amount).toLocaleString('en-IN'), p.date, `<span class="px-2 py-0.5 ${p.status==='Paid'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'} rounded text-xs">${p.status}</span>`, actionButtons('payments', p.id)])); }
-    else if(view === 'coupons'){ title.innerText = 'Coupons Management'; subtitle.innerText = 'Create and manage discount codes'; addBtn.onclick = () => openModal('coupon'); content.innerHTML = renderTable(['ID','Code','Discount %','Actions'], state.coupons.map(c => [c.id, c.code, c.discount+'%', actionButtons('coupons', c.id)])); }
-    else if(view === 'reviews'){ title.innerText = 'Reviews Management'; subtitle.innerText = 'View all student reviews'; addBtn.classList.add('hidden'); exportBtn.classList.add('hidden'); content.innerHTML = renderTable(['ID','Course','User','Rating','Review','Date','Actions'], state.reviews.map(r => { const c = state.courses.find(x=>x.id===r.courseId); return [r.id, c?c.title:'-', r.user, '★'.repeat(r.rating), r.text, r.date, actionButtons('reviews', r.id)]; })); }
-    else if(view === 'messages'){ title.innerText = 'Messages'; subtitle.innerText = 'Inbox & notifications'; addBtn.classList.add('hidden'); exportBtn.classList.add('hidden'); content.innerHTML = state.messages.map(m => `<div class="p-4 border dark:border-gray-700 rounded-lg flex justify-between items-center ${m.unread?'bg-indigo-50 dark:bg-indigo-900/30 border-indigo-200':''}"><div><h4 class="font-bold text-gray-800 dark:text-white">${m.from} ${m.unread?'<span class="text-xs text-indigo-600">(New)</span>':''}</h4><p class="text-sm text-gray-600 dark:text-gray-400">${m.subject}</p></div><span class="text-xs text-gray-400">${m.time}</span></div>`).join(''); }
-    else if(view === 'reports'){ title.innerText = 'Reports & Analytics'; subtitle.innerText = 'Platform summary'; addBtn.classList.add('hidden'); exportBtn.classList.add('hidden'); const stats = getStats(); content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg border"><h4 class="font-semibold dark:text-white">Total Students</h4><p class="text-2xl font-bold text-purple-700 dark:text-purple-300">${stats.totalStudents.toLocaleString()}</p></div><div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg border"><h4 class="font-semibold dark:text-white">Total Courses</h4><p class="text-2xl font-bold text-blue-700 dark:text-blue-300">${stats.totalCourses}</p></div><div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-lg border"><h4 class="font-semibold dark:text-white">Total Instructors</h4><p class="text-2xl font-bold text-green-700 dark:text-green-300">${stats.totalInstructors}</p></div><div class="p-4 bg-orange-50 dark:bg-orange-900/30 rounded-lg border"><h4 class="font-semibold dark:text-white">Total Revenue</h4><p class="text-2xl font-bold text-orange-700 dark:text-orange-300">₹${stats.totalRevenue.toLocaleString('en-IN')}</p></div></div>`; }
-    else if(view === 'settings'){ title.innerText = 'Settings'; subtitle.innerText = 'Platform configuration'; addBtn.classList.add('hidden'); exportBtn.classList.add('hidden'); content.innerHTML = `<div class="space-y-4 max-w-md"><div><label class="block text-sm font-medium mb-1 dark:text-gray-300">Site Name</label><input type="text" value="${state.settings.siteName}" onchange="updateSetting('siteName', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div><div><label class="block text-sm font-medium mb-1 dark:text-gray-300">Hero Title (use new line for break)</label><input type="text" value="${state.settings.heroTitle.replace(/\n/g,' | ')}" onchange="updateSetting('heroTitle', this.value.replace(/\\|/g,'\\n'))" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div><div><label class="block text-sm font-medium mb-1 dark:text-gray-300">Hero Subtitle</label><textarea onchange="updateSetting('heroSubtitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg">${state.settings.heroSubtitle}</textarea></div><div class="flex items-center gap-2"><input type="checkbox" ${state.settings.allowRegistration?'checked':''} onchange="updateSetting('allowRegistration', this.checked)" id="reg"><label for="reg" class="dark:text-gray-300">Allow New Registrations</label></div><div class="flex items-center gap-2"><input type="checkbox" ${state.settings.maintenanceMode?'checked':''} onchange="updateSetting('maintenanceMode', this.checked)" id="main"><label for="main" class="dark:text-gray-300">Maintenance Mode</label></div></div>`; }
+    if(view === 'students') {
+        title.innerText = 'Students'; sub.innerText = 'Manage students';
+        addBtn.onclick = () => openModal('student');
+        const all = state.students.filter(s=>s.name.toLowerCase().includes(q)||s.course.toLowerCase().includes(q));
+        const p = paginate(all);
+        content.innerHTML = renderTable(['ID','Name','Email','Course','Status','Actions'], p.slice.map(s=>[s.id, s.name, s.email, s.course, `<span class="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">${s.status}</span>`, actionButtons('students', s.id)]));
+        renderPagination(p.total);
+    } else if(view === 'courses') {
+        title.innerText = 'Courses'; sub.innerText = 'Manage courses';
+        addBtn.onclick = () => openModal('course');
+        const all = state.courses.filter(c=>c.title.toLowerCase().includes(q));
+        const p = paginate(all);
+        content.innerHTML = renderTable(['ID','Title','Instructor','Price','Rating','Actions'], p.slice.map(c=>[c.id, c.title, c.instructor, '₹'+c.price, '⭐ '+c.rating, actionButtons('courses', c.id)]));
+        renderPagination(p.total);
+    } else if(view === 'instructors') {
+        title.innerText = 'Instructors'; sub.innerText = 'Manage instructors';
+        addBtn.onclick = () => openModal('instructor');
+        const all = state.instructors.filter(i=>i.name.toLowerCase().includes(q));
+        const p = paginate(all);
+        content.innerHTML = renderTable(['ID','Name','Email','Specialization','Actions'], p.slice.map(i=>[i.id, i.name, i.email, i.specialization, actionButtons('instructors', i.id)]));
+        renderPagination(p.total);
+    } else if(view === 'payments') {
+        title.innerText = 'Payments'; sub.innerText = 'All transactions';
+        addBtn.onclick = () => openModal('payment');
+        const p = paginate(state.payments);
+        content.innerHTML = renderTable(['ID','Student','Course','Amount','Status','Actions'], p.slice.map(x=>[x.id, x.student, x.course, '₹'+x.amount, `<span class="px-2 py-0.5 ${x.status==='Paid'?'bg-green-100 text-green-700':'bg-yellow-100 text-yellow-700'} rounded text-xs">${x.status}</span>`, actionButtons('payments', x.id)]));
+        renderPagination(p.total);
+    } else if(view === 'coupons') {
+        title.innerText = 'Coupons'; sub.innerText = 'Discount codes';
+        addBtn.onclick = () => openModal('coupon');
+        content.innerHTML = renderTable(['ID','Code','Discount','Actions'], state.coupons.map(c=>[c.id, c.code, c.discount+'%', actionButtons('coupons', c.id)]));
+        pag.innerHTML = '';
+    } else if(view === 'quizzes') {
+        title.innerText = 'Quizzes'; sub.innerText = 'Manage course quizzes';
+        addBtn.onclick = () => openModal('quiz');
+        content.innerHTML = renderTable(['ID','Course','Title','Questions','Actions'], state.quizzes.map(z=>{ const c=state.courses.find(x=>x.id===z.courseId); return [z.id, c?c.title:'-', z.title, z.questions.length, actionButtons('quizzes', z.id)]; }));
+        pag.innerHTML = '';
+    } else if(view === 'reviews') {
+        title.innerText = 'Reviews'; sub.innerText = 'Student reviews';
+        addBtn.classList.add('hidden');
+        content.innerHTML = renderTable(['ID','Course','User','Rating','Text','Actions'], state.reviews.map(r=>{ const c=state.courses.find(x=>x.id===r.courseId); return [r.id, c?c.title:'-', r.user, '★'.repeat(r.rating), r.text, actionButtons('reviews', r.id)]; }));
+        pag.innerHTML = '';
+    } else if(view === 'messages') {
+        title.innerText = 'Messages'; sub.innerText = 'Inbox'; addBtn.classList.add('hidden');
+        content.innerHTML = state.messages.map(m=>`<div class="p-4 border dark:border-gray-700 rounded-lg mb-2 ${m.unread?'bg-indigo-50 dark:bg-indigo-900/30':''}"><h4 class="font-bold dark:text-white">${m.from} ${m.unread?'<span class="text-xs text-indigo-600">(New)</span>':''}</h4><p class="text-sm dark:text-gray-400">${m.subject}</p><span class="text-xs text-gray-400">${m.time}</span></div>`).join('');
+        pag.innerHTML = '';
+    } else if(view === 'reports') {
+        title.innerText = 'Reports'; sub.innerText = 'Analytics'; addBtn.classList.add('hidden');
+        const s = getStats();
+        content.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div class="p-4 bg-purple-50 dark:bg-purple-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Students</h4><p class="text-2xl font-bold text-purple-700">${s.totalStudents.toLocaleString()}</p></div><div class="p-4 bg-blue-50 dark:bg-blue-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Courses</h4><p class="text-2xl font-bold text-blue-700">${s.totalCourses}</p></div><div class="p-4 bg-green-50 dark:bg-green-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Instructors</h4><p class="text-2xl font-bold text-green-700">${s.totalInstructors}</p></div><div class="p-4 bg-orange-50 dark:bg-orange-900/30 rounded-lg"><h4 class="font-semibold dark:text-white">Revenue</h4><p class="text-2xl font-bold text-orange-700">₹${s.totalRevenue.toLocaleString('en-IN')}</p></div></div>`;
+        pag.innerHTML = '';
+    } else if(view === 'activity') {
+        title.innerText = 'Activity Log'; sub.innerText = 'Admin actions history'; addBtn.classList.add('hidden');
+        content.innerHTML = renderTable(['Time','Action'], state.activityLog.map(a=>[a.time, a.action]));
+        pag.innerHTML = '';
+    } else if(view === 'settings') {
+        title.innerText = 'Settings'; sub.innerText = 'Configuration'; addBtn.classList.add('hidden');
+        content.innerHTML = `<div class="space-y-4 max-w-md">
+            <div><label class="block text-sm mb-1 dark:text-gray-300">Site Name</label><input value="${state.settings.siteName}" onchange="updateSetting('siteName', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
+            <div><label class="block text-sm mb-1 dark:text-gray-300">Hero Title (use | for line break)</label><input value="${state.settings.heroTitle.replace(/\n/g,' | ')}" onchange="updateSetting('heroTitle', this.value.replace(/\\|/g,'\\n'))" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
+            <div><label class="block text-sm mb-1 dark:text-gray-300">Hero Subtitle</label><textarea onchange="updateSetting('heroSubtitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg">${state.settings.heroSubtitle}</textarea></div>
+            <div><label class="block text-sm mb-1 dark:text-gray-300">SEO Meta Title</label><input value="${state.settings.metaTitle}" onchange="updateSetting('metaTitle', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg"></div>
+            <div><label class="block text-sm mb-1 dark:text-gray-300">SEO Meta Description</label><textarea onchange="updateSetting('metaDesc', this.value)" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded-lg">${state.settings.metaDesc}</textarea></div>
+        </div>`;
+        pag.innerHTML = '';
+    }
 }
-function renderTable(headers, rows) { if(rows.length === 0) return `<p class="text-gray-400 text-center py-6">No records found.</p>`; return `<table class="w-full text-left border-collapse"><thead><tr class="border-b dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400">${headers.map(h => `<th class="py-3 px-4">${h}</th>`).join('')}</tr></thead><tbody class="divide-y dark:divide-gray-700 text-sm text-gray-700 dark:text-gray-300">${rows.map(r => `<tr class="hover:bg-gray-50 dark:hover:bg-gray-700">${r.map(c => `<td class="py-3 px-4">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
-function actionButtons(collection, id) { return `<div class="flex items-center gap-2"><button onclick="openEditModal('${collection}', ${id})" class="text-blue-600 hover:text-blue-800"><i class="fas fa-edit"></i></button><button onclick="deleteRecord('${collection}', ${id})" class="text-red-500 hover:text-red-700"><i class="fas fa-trash-alt"></i></button></div>`; }
+function renderPagination(total) {
+    const pag = document.getElementById('pagination-controls');
+    const pages = Math.ceil(total/pageSize);
+    if(pages <= 1) { pag.innerHTML = ''; return; }
+    let html = '';
+    for(let i=1; i<=pages; i++) html += `<button onclick="gotoPage(${i})" class="px-3 py-1 rounded ${i===currentPage?'bg-indigo-600 text-white':'bg-gray-200 dark:bg-gray-700 dark:text-gray-300'}">${i}</button>`;
+    pag.innerHTML = html;
+}
+function gotoPage(p) { currentPage = p; renderManagementView(currentView); }
+function renderTable(headers, rows) { if(!rows.length) return '<p class="text-gray-400 text-center py-6">No records.</p>'; return `<table class="w-full text-left border-collapse"><thead><tr class="border-b dark:border-gray-700 text-xs uppercase text-gray-500">${headers.map(h=>`<th class="py-3 px-4">${h}</th>`).join('')}</tr></thead><tbody class="divide-y dark:divide-gray-700 text-sm text-gray-700 dark:text-gray-300">${rows.map(r=>`<tr class="hover:bg-gray-50 dark:hover:bg-gray-700">${r.map(c=>`<td class="py-3 px-4">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function actionButtons(col, id) { return `<div class="flex gap-2"><button onclick="openEditModal('${col}',${id})" class="text-blue-600"><i class="fas fa-edit"></i></button><button onclick="deleteRecord('${col}',${id})" class="text-red-500"><i class="fas fa-trash-alt"></i></button></div>`; }
 
 // ================= CRUD =================
-function deleteRecord(collection, id) {
-    showConfirm('Delete Record', 'Are you sure you want to delete this record? This cannot be undone.', () => {
-        state[collection] = state[collection].filter(item => item.id !== id);
-        saveState();
-        if(currentView === 'dashboard'){ renderDashboardLists(); updateStatsUI(); updateCharts(); }
-        else renderManagementView(currentView);
-        renderHomePage(); toast('Record deleted');
-    });
-}
-function updateSetting(key, value) { state.settings[key] = value; saveState(); renderHomePage(); toast('Setting updated'); }
+function deleteRecord(col, id) { showConfirm('Delete?', 'This cannot be undone.', () => { state[col] = state[col].filter(x=>x.id!==id); saveState(); logActivity(`Deleted ${col} #${id}`); renderManagementView(currentView); toast('Deleted'); }); }
+function updateSetting(k, v) { state.settings[k] = v; saveState(); logActivity(`Updated setting ${k}`); renderHomePage(); toast('Updated'); }
 
-// ================= EXPORT CSV =================
+// ================= EXPORT / IMPORT =================
 function exportCurrentViewCSV() {
-    const view = currentView;
-    let rows = [], filename = view + '.csv';
-    if(view === 'students' || view === 'enrollments') { rows = [['Name','Email','Course','Status','Joined'], ...state.students.map(s => [s.name, s.email, s.course, s.status, s.joined])]; filename = 'students.csv'; }
-    else if(view === 'courses') { rows = [['ID','Title','Instructor','Enrollments','Rating','Price'], ...state.courses.map(c => [c.id, c.title, c.instructor, c.enrollments, c.rating, c.price])]; filename = 'courses.csv'; }
-    else if(view === 'instructors') { rows = [['Name','Email','Specialization','Courses'], ...state.instructors.map(i => [i.name, i.email, i.specialization, i.courses])]; filename = 'instructors.csv'; }
-    else if(view === 'payments') { rows = [['Student','Course','Amount','Date','Status'], ...state.payments.map(p => [p.student, p.course, p.amount, p.date, p.status])]; filename = 'payments.csv'; }
-    else if(view === 'coupons') { rows = [['Code','Discount'], ...state.coupons.map(c => [c.code, c.discount])]; filename = 'coupons.csv'; }
-    else { toast('Export not available for this view', 'info'); return; }
-    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type:'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
-    toast('Exported ' + filename);
+    let rows, file;
+    if(currentView === 'students'){ rows = [['Name','Email','Course','Status'], ...state.students.map(s=>[s.name,s.email,s.course,s.status])]; file='students.csv'; }
+    else if(currentView === 'courses'){ rows = [['Title','Instructor','Price','Rating'], ...state.courses.map(c=>[c.title,c.instructor,c.price,c.rating])]; file='courses.csv'; }
+    else if(currentView === 'payments'){ rows = [['Student','Course','Amount','Status'], ...state.payments.map(p=>[p.student,p.course,p.amount,p.status])]; file='payments.csv'; }
+    else { toast('Export not available','info'); return; }
+    const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv],{type:'text/csv'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; a.click();
+    toast('Exported '+file);
+}
+function exportCurrentViewPDF() {
+    const { jsPDF } = window.jspdf; const doc = new jsPDF();
+    doc.setFontSize(18); doc.text(`EduLearn - ${currentView.toUpperCase()} Report`, 20, 25);
+    doc.setFontSize(10); doc.text('Generated: '+new Date().toLocaleString(), 20, 35);
+    let y = 50;
+    if(currentView === 'students') state.students.forEach(s=>{ doc.text(`${s.name} | ${s.email} | ${s.course}`, 20, y); y+=7; });
+    else if(currentView === 'courses') state.courses.forEach(c=>{ doc.text(`${c.title} | ${c.instructor} | ₹${c.price}`, 20, y); y+=7; });
+    else if(currentView === 'payments') state.payments.forEach(p=>{ doc.text(`${p.student} | ${p.course} | ₹${p.amount} | ${p.status}`, 20, y); y+=7; });
+    doc.save(currentView+'_report.pdf'); toast('PDF exported');
+}
+function importJSON(e) {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader(); r.onload = ev => { try { const d = JSON.parse(ev.target.result); if(d.courses && d.students) { state = d; saveState(); toast('Data imported'); renderManagementView(currentView); renderHomePage(); } else toast('Invalid format','error'); } catch { toast('Invalid JSON','error'); } }; r.readAsText(f);
 }
 
 // ================= MODALS =================
-function openModal(type) {
-    currentModalType = type; editingId = null;
-    document.getElementById('modal-overlay').classList.remove('hidden');
-    document.getElementById('modal-title').innerText = 'Add New ' + type.charAt(0).toUpperCase() + type.slice(1);
-    buildFormFields(type, {});
-}
-function openEditModal(collection, id) {
-    const item = state[collection].find(i => i.id === id); if(!item) return;
-    currentModalType = collection.slice(0,-1); editingId = id;
-    document.getElementById('modal-overlay').classList.remove('hidden');
-    document.getElementById('modal-title').innerText = 'Edit ' + currentModalType.charAt(0).toUpperCase() + currentModalType.slice(1);
-    buildFormFields(currentModalType, item);
-}
-function buildFormFields(type, data) {
-    const fields = document.getElementById('form-fields');
-    if(type === 'student'){ fields.innerHTML = `<div><label class="block text-sm mb-1 dark:text-gray-300">Name</label><input name="name" value="${data.name||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Email</label><input type="email" name="email" value="${data.email||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Course</label><input name="course" value="${data.course||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div>`; }
-    else if(type === 'course'){ fields.innerHTML = `<div><label class="block text-sm mb-1 dark:text-gray-300">Course Title</label><input name="title" value="${data.title||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Instructor</label><input name="instructor" value="${data.instructor||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Price (₹)</label><input type="number" name="price" value="${data.price||2999}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Rating</label><input type="number" step="0.1" max="5" name="rating" value="${data.rating||4.5}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Enrollments</label><input type="number" name="enrollments" value="${data.enrollments||100}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Duration</label><input name="duration" value="${data.duration||'8 Weeks'}" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Level</label><select name="level" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"><option ${data.level==='Beginner'?'selected':''}>Beginner</option><option ${data.level==='Intermediate'?'selected':''}>Intermediate</option><option ${data.level==='Advanced'?'selected':''}>Advanced</option><option ${data.level==='All Levels'?'selected':''}>All Levels</option></select></div><div><label class="block text-sm mb-1 dark:text-gray-300">Description</label><textarea name="desc" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded">${data.desc||''}</textarea></div>`; }
-    else if(type === 'instructor'){ fields.innerHTML = `<div><label class="block text-sm mb-1 dark:text-gray-300">Name</label><input name="name" value="${data.name||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Email</label><input type="email" name="email" value="${data.email||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Specialization</label><input name="specialization" value="${data.specialization||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div>`; }
-    else if(type === 'payment'){ fields.innerHTML = `<div><label class="block text-sm mb-1 dark:text-gray-300">Student Name</label><input name="student" value="${data.student||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Course</label><input name="course" value="${data.course||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Amount</label><input type="number" name="amount" value="${data.amount||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Status</label><select name="status" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"><option value="Paid" ${data.status==='Paid'?'selected':''}>Paid</option><option value="Pending" ${data.status==='Pending'?'selected':''}>Pending</option></select></div>`; }
-    else if(type === 'coupon'){ fields.innerHTML = `<div><label class="block text-sm mb-1 dark:text-gray-300">Coupon Code</label><input name="code" value="${data.code||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div><div><label class="block text-sm mb-1 dark:text-gray-300">Discount %</label><input type="number" name="discount" value="${data.discount||10}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div>`; }
+function openModal(type) { currentModalType = type; editingId = null; document.getElementById('modal-overlay').classList.remove('hidden'); document.getElementById('modal-title').innerText = 'Add ' + type; buildFormFields(type, {}); }
+function openEditModal(col, id) { const item = state[col].find(x=>x.id===id); if(!item) return; currentModalType = col.slice(0,-1); editingId = id; document.getElementById('modal-overlay').classList.remove('hidden'); document.getElementById('modal-title').innerText = 'Edit '+currentModalType; buildFormFields(currentModalType, item); }
+function buildFormFields(type, d) {
+    const f = document.getElementById('form-fields');
+    const inp = (name, label, val, t='text') => `<div><label class="block text-sm mb-1 dark:text-gray-300">${label}</label><input type="${t}" name="${name}" value="${val||''}" required class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded"></div>`;
+    if(type==='student') f.innerHTML = inp('name','Name',d.name)+inp('email','Email',d.email,'email')+inp('course','Course',d.course);
+    else if(type==='course') f.innerHTML = inp('title','Title',d.title)+inp('instructor','Instructor',d.instructor)+inp('price','Price',d.price||2999,'number')+inp('rating','Rating',d.rating||4.5,'number')+inp('enrollments','Enrollments',d.enrollments||100,'number')+inp('duration','Duration',d.duration||'8 Weeks')+`<div><label class="block text-sm mb-1 dark:text-gray-300">Level</label><select name="level" class="w-full border dark:border-gray-600 dark:bg-gray-700 dark:text-white px-3 py-2 rounded">${['Beginner','Intermediate','Advanced','All Levels'].map(l=>`<option ${d.level===l?'selected':''}>${l}</option>`).join('')}</select></div>`;
+    else if(type==='instructor') f.innerHTML = inp('name','Name',d.name)+inp('email','Email',d.email,'email')+inp('specialization','Specialization',d.specialization);
+    else if(type==='payment') f.innerHTML = inp('student','Student',d.student)+inp('course','Course',d.course)+inp('amount','Amount',d.amount,'number')+`<div><label class="block text-sm mb-1 dark:text-gray-300">Status</label><select name="status" class="w-full border dark:bg-gray-700 dark:text-white px-3 py-2 rounded"><option ${d.status==='Paid'?'selected':''}>Paid</option><option ${d.status==='Pending'?'selected':''}>Pending</option></select></div>`;
+    else if(type==='coupon') f.innerHTML = inp('code','Code',d.code)+inp('discount','Discount %',d.discount||10,'number');
+    else if(type==='quiz') f.innerHTML = inp('title','Quiz Title',d.title)+inp('courseId','Course ID',d.courseId||1,'number');
 }
 function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); document.getElementById('modal-form').reset(); editingId = null; }
 function handleFormSubmit(e) {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.target).entries());
-    const collectionMap = { student:'students', course:'courses', instructor:'instructors', payment:'payments', coupon:'coupons' };
-    const collection = collectionMap[currentModalType];
-    if(editingId){ const idx = state[collection].findIndex(i => i.id === editingId); if(idx > -1) state[collection][idx] = { ...state[collection][idx], ...data, amount: data.amount?Number(data.amount):undefined, price: data.price?Number(data.price):undefined, rating: data.rating?Number(data.rating):undefined, enrollments: data.enrollments?Number(data.enrollments):undefined, discount: data.discount?Number(data.discount):undefined }; toast('Updated successfully'); }
+    const d = Object.fromEntries(new FormData(e.target).entries());
+    const map = { student:'students', course:'courses', instructor:'instructors', payment:'payments', coupon:'coupons', quiz:'quizzes' };
+    const col = map[currentModalType];
+    if(editingId) { const i = state[col].findIndex(x=>x.id===editingId); if(i>-1) state[col][i] = {...state[col][i], ...d, price:d.price?Number(d.price):undefined, rating:d.rating?Number(d.rating):undefined, enrollments:d.enrollments?Number(d.enrollments):undefined, amount:d.amount?Number(d.amount):undefined, discount:d.discount?Number(d.discount):undefined}; logActivity(`Edited ${col} #${editingId}`); toast('Updated'); }
     else {
-        const newId = Date.now();
-        if(currentModalType === 'student') state.students.unshift({ id:newId, name:data.name, email:data.email, course:data.course, status:'Active', joined:'Just now' });
-        else if(currentModalType === 'course'){ const icons=['fa-code','fa-atom','fa-python','fa-palette','fa-book-open'], colors=['bg-indigo-100 text-indigo-600','bg-cyan-100 text-cyan-600','bg-yellow-100 text-yellow-700','bg-pink-100 text-pink-600','bg-purple-100 text-purple-600'], r=Math.floor(Math.random()*icons.length); state.courses.unshift({ id:newId, title:data.title, instructor:data.instructor, enrollments:Number(data.enrollments), rating:Number(data.rating), price:Number(data.price), status:'Published', icon:icons[r], color:colors[r], duration:data.duration||'8 Weeks', level:data.level||'All Levels', desc:data.desc||'' }); }
-        else if(currentModalType === 'instructor') state.instructors.unshift({ id:newId, name:data.name, email:data.email, specialization:data.specialization, courses:1, status:'Active' });
-        else if(currentModalType === 'payment') state.payments.unshift({ id:newId, student:data.student, course:data.course, amount:Number(data.amount), date:new Date().toISOString().slice(0,10), status:data.status });
-        else if(currentModalType === 'coupon') state.coupons.unshift({ id:newId, code:data.code.toUpperCase(), discount:Number(data.discount) });
-        toast('Added successfully');
+        const id = Date.now();
+        if(currentModalType==='student') state.students.unshift({ id, name:d.name, email:d.email, course:d.course, status:'Active', joined:'Just now' });
+        else if(currentModalType==='course') state.courses.unshift({ id, title:d.title, instructor:d.instructor, price:Number(d.price), rating:Number(d.rating), enrollments:Number(d.enrollments), status:'Published', icon:'fa-book-open', color:'bg-indigo-100 text-indigo-600', duration:d.duration, level:d.level, desc:'', lessons:[] });
+        else if(currentModalType==='instructor') state.instructors.unshift({ id, name:d.name, email:d.email, specialization:d.specialization, courses:1, status:'Active' });
+        else if(currentModalType==='payment') state.payments.unshift({ id, student:d.student, course:d.course, amount:Number(d.amount), date:new Date().toISOString().slice(0,10), status:d.status });
+        else if(currentModalType==='coupon') state.coupons.unshift({ id, code:d.code.toUpperCase(), discount:Number(d.discount) });
+        else if(currentModalType==='quiz') state.quizzes.unshift({ id, courseId:Number(d.courseId), title:d.title, questions:[] });
+        logActivity(`Added ${currentModalType}`); toast('Added');
     }
-    saveState(); closeModal();
-    if(currentView === 'dashboard'){ renderDashboardLists(); updateStatsUI(); updateCharts(); } else renderManagementView(currentView);
-    renderHomePage();
+    saveState(); closeModal(); renderManagementView(currentView); renderHomePage();
 }
 function handleGlobalSearch() { if(currentView === 'dashboard') renderDashboardLists(document.getElementById('globalSearch').value); else renderManagementView(currentView); }
 
-// ================= NEWSLETTER =================
-function subscribeNewsletter(e) {
-    e.preventDefault();
-    const email = new FormData(e.target).get('email');
-    if(!state.subscribers) state.subscribers = [];
-    if(!state.subscribers.includes(email)) { state.subscribers.push(email); state.messages.unshift({ id:Date.now(), from:email, subject:'Newsletter Subscription', time:'Just now', unread:true }); saveState(); toast('Subscribed successfully!'); }
-    else toast('Already subscribed', 'info');
-    e.target.reset();
+// ================= NEWSLETTER / LEGAL / COOKIE =================
+function subscribeNewsletter(e) { e.preventDefault(); const em = new FormData(e.target).get('email'); if(!state.subscribers.includes(em)){ state.subscribers.push(em); state.messages.unshift({ id:Date.now(), from:em, subject:'Newsletter', time:'Just now', unread:true }); saveState(); toast('Subscribed'); } e.target.reset(); }
+function showLegal(t) { const m = { privacy:{title:'Privacy Policy', body:'We respect your privacy. Your data is stored securely and never shared with third parties.'}, terms:{title:'Terms & Conditions', body:'By using EduLearn, you agree to use our platform responsibly and respect instructor rights.'}, refund:{title:'Refund Policy', body:'Full refund available within 7 days of purchase if less than 20% course completed.'} }[t]; document.getElementById('legal-title').innerText = m.title; document.getElementById('legal-content').innerText = m.body; document.getElementById('legal-overlay').classList.remove('hidden'); }
+function acceptCookies() { localStorage.setItem('elearningCookies','1'); document.getElementById('cookie-banner').classList.add('hidden'); }
+if(!localStorage.getItem('elearningCookies')) document.getElementById('cookie-banner').classList.remove('hidden');
+
+// ================= MY COURSES =================
+function openMyCourses() {
+    document.getElementById('mycourses-overlay').classList.remove('hidden');
+    const list = document.getElementById('mycourses-list');
+    const en = currentUser.enrolled || [];
+    if(!en.length) { list.innerHTML = '<p class="text-center text-gray-400 py-6">No courses yet.</p>'; return; }
+    list.innerHTML = en.map(cid => { const c = state.courses.find(x=>x.id===cid); if(!c) return ''; const prog = (currentUser.progress && currentUser.progress[cid]) || 0; const pct = c.lessons && c.lessons.length ? Math.round(prog/c.lessons.length*100) : 0; return `<div class="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700 rounded-lg"><div class="flex items-center gap-3"><div class="w-10 h-10 ${c.color} rounded-lg flex items-center justify-center"><i class="fas ${c.icon}"></i></div><div><h4 class="font-semibold text-sm dark:text-white">${c.title}</h4><p class="text-xs text-gray-500">Progress: ${pct}%</p></div></div><button onclick="document.getElementById('mycourses-overlay').classList.add('hidden'); openPlayer(${c.id})" class="px-3 py-1.5 bg-indigo-600 text-white text-xs rounded-lg">Continue</button></div>`; }).join('');
 }
 
 // ================= RESET =================
-function resetAllData() {
-    showConfirm('Reset All Data', 'All your changes will be lost and demo data restored.', () => {
-        localStorage.removeItem('elearningAdminState'); localStorage.removeItem('elearningCart'); localStorage.removeItem('elearningUser');
-        state = JSON.parse(JSON.stringify(initialData)); cart = []; currentUser = null; appliedCoupon = null;
-        initAll(); switchView('dashboard'); renderHomePage(); renderAuthArea(); toast('Data reset complete');
-    });
-}
+function resetAllData() { showConfirm('Reset?', 'Restore demo data.', () => { localStorage.removeItem('elearningAdminState'); localStorage.removeItem('elearningCart'); localStorage.removeItem('elearningUser'); state = JSON.parse(JSON.stringify(initialData)); cart = []; currentUser = null; appliedCoupon = null; initAll(); switchView('dashboard'); renderHomePage(); toast('Reset done'); }); }
 
 // ================= BOOT =================
-function initAll() {
-    if(charts.enrollments){ charts.enrollments.destroy(); charts.progress.destroy(); charts.activity.destroy(); charts = {}; }
-    initCharts(); renderDashboardLists(); updateStatsUI(); updateCharts(); renderHomePage(); renderAuthArea(); updateCartCount();
-}
+function initAll() { if(charts.enrollments){ charts.enrollments.destroy(); charts.progress.destroy(); charts.activity.destroy(); charts = {}; } initCharts(); renderDashboardLists(); updateStatsUI(); updateCharts(); renderHomePage(); renderAuthArea(); updateCartCount(); }
 window.onload = () => {
     renderHomePage(); renderAuthArea(); updateCartCount(); initCharts(); renderDashboardLists(); updateStatsUI(); updateCharts();
-    document.querySelectorAll('.nav-item').forEach(link => { link.addEventListener('click', (e) => { e.preventDefault(); switchView(link.dataset.view); }); });
-    // Close modals on overlay click
-    ['modal-overlay','cart-overlay','auth-overlay','mycourses-overlay'].forEach(id => { document.getElementById(id).addEventListener('click', (e) => { if(e.target.id === id) document.getElementById(id).classList.add('hidden'); }); });
+    document.querySelectorAll('.nav-item').forEach(l => l.addEventListener('click', e => { e.preventDefault(); switchView(l.dataset.view); }));
+    ['modal-overlay','cart-overlay','auth-overlay','mycourses-overlay','payment-overlay','legal-overlay'].forEach(id => document.getElementById(id).addEventListener('click', e => { if(e.target.id === id) document.getElementById(id).classList.add('hidden'); }));
+    if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+    // Register PWA
+    const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.json'; document.head.appendChild(link);
 };
 </script>
 </body>
