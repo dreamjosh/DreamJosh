@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Utilities — MPBN HRMS</title><link rel="stylesheet" href="common.css">
+</head><body>
+<header class="header">
+  <div style="display:flex;gap:10px;align-items:center;"><div class="logo-box" id="hdrLogo1"></div><div class="logo-box" id="hdrLogo2"></div><div id="hdrDept" style="font-size:12pt;font-weight:bold;"></div></div>
+  <div style="display:flex;gap:4px;"><div class="hbtn" id="syncBadge"></div><div class="hbtn" onclick="location.href='index.html'">🏠 Home</div><div class="hbtn" onclick="logout()">🚪 Logout</div></div>
+</header>
+<div class="main">
+  <div class="nav"><a href="index.html">🏠 Dashboard</a><a href="inbox.html">📥 Inbox</a><a href="employee.html">🧑‍💼 Employee</a><a href="application.html">📝 Application</a><a href="utilities.html" class="active">🧰 Utilities</a><a href="admin.html">🛠 Admin</a></div>
+  <div class="page-title">🧰 Utilities</div>
+  <div class="tabs">
+    <div class="tab active" onclick="setView('holiday',this)">Holiday List</div>
+    <div class="tab" onclick="setView('pension',this)">Pension Calculator</div>
+    <div class="tab" onclick="setView('ipr',this)">IPR / Property Return</div>
+  </div>
+  <div id="content"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+let view='holiday';
+function setView(v,el){ view=v; document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); if(el) el.classList.add('active'); render(); }
+function render(){
+  document.getElementById('hdrLogo1').textContent=DB.settings.orgName;
+  document.getElementById('hdrLogo2').textContent=DB.settings.orgShort;
+  document.getElementById('hdrDept').textContent=DB.settings.deptLabel;
+  const c=document.getElementById('content');
+  if(view==='holiday'){
+    const hdr=['दिनांक','दिन','अवकाश'];
+    c.innerHTML='<table class="data"><tr>'+hdr.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>'+[1,2,3].map(i=>`<tr><td>${i} Jan 2027</td><td>Friday</td><td>New Year</td></tr>`).join('')+'</table>';
+  } else if(view==='pension'){
+    c.innerHTML=`<div class="form-row"><label>Basic Pay</label><input type="number" id="basic" style="min-width:150px"></div>
+      <div class="form-row"><label>Years of Service</label><input type="number" id="yrs" style="min-width:100px"></div>
+      <button class="btn" onclick="calcPension()">Calculate</button>
+      <div id="pensionResult" style="margin-top:10px;font-weight:bold;color:var(--c-header)"></div>`;
+  } else if(view==='ipr'){
+    const hdr=['वर्ष','स्थिति','जमा दिनांक'];
+    c.innerHTML='<table class="data"><tr>'+hdr.map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>'+[1,2,3].map(i=>`<tr><td>202${i}</td><td>Submitted</td><td>${i}-01-202${i}</td></tr>`).join('')+'</table>';
+  }
+}
+function calcPension(){
+  const b=parseFloat(document.getElementById('basic').value)||0, y=parseFloat(document.getElementById('yrs').value)||0;
+  document.getElementById('pensionResult').textContent='Estimated Pension: ₹ '+Math.min(b*0.5,(b*y/2)/33).toFixed(2);
+}
+window.addEventListener('load', ()=>{ initPage(render); render(); });
+window.addEventListener('storage', ()=>render());
+</script></body></html>
