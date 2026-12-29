@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Dream Josh — Website Builder Dashboard</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--text:#172033;--muted:#68738a;--line:#e6eaf1;--primary:#5b5ce2;--soft:#eeeeff;--sidebar:#101827;--sideText:#d8deeb;--green:#0d9b70;--shadow:0 8px 26px rgba(24,36,66,.07)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;transition:background .2s,color .2s}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.app{display:grid;grid-template-columns:265px 1fr;min-height:100vh}
+.sidebar{background:var(--sidebar);color:var(--sideText);padding:22px 15px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 24px;font-size:21px;font-weight:800;color:#fff}
+.logo{width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,#7c7dff,#4dd4b0);display:grid;place-items:center;color:#101827;font-weight:900}
+.side-label{font-size:10px;letter-spacing:1.4px;color:#8793aa;padding:13px 12px 7px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:#c8d0df;text-decoration:none;margin:2px 0;font-size:13px;cursor:pointer;background:none;width:100%;text-align:left;font-family:inherit}
+.nav:hover,.nav.active{background:#29334a;color:#fff}
+.nav .ico{width:19px;text-align:center;font-size:16px;flex:none}
+.side-foot{margin-top:24px;border-top:1px solid #2c3547;padding:15px 10px;color:#9ba6b9;font-size:12px}
+.main{min-width:0}
+.topbar{height:72px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:5;transition:background .2s,border-color .2s}
+.search{width:min(430px,55vw);position:relative}
+.search input{width:100%;border:1px solid var(--line);background:var(--bg);padding:11px 14px 11px 40px;border-radius:10px;outline:none;color:var(--text)}
+.search span{position:absolute;left:13px;top:8px;color:var(--muted);font-size:18px;pointer-events:none}
+.top-actions{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--soft);color:var(--primary);display:grid;place-items:center;font-weight:800}
+.content{padding:28px 30px;max-width:1500px;margin:auto}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:23px}
+.welcome h1{margin:0 0 5px;font-size:26px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.btn{background:var(--primary);color:#fff;padding:10px 15px;border-radius:9px;font-weight:650;font-size:13px;font-family:inherit}
+.btn.secondary{background:var(--panel);color:var(--text);border:1px solid var(--line)}
+.btn.ghost{background:var(--soft);color:var(--primary)}
+.btn:hover{filter:brightness(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:23px}
+.stat,.panel,.module{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+.stat{padding:17px}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:27px;margin:9px 0 1px}
+.stat .trend{font-size:11px;color:var(--green)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px}
+.section-head h2{font-size:17px;margin:0}
+.site-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.site-card{overflow:hidden}
+.site-cover{height:112px;background:linear-gradient(120deg,#252d62,#7679ed);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px;font-weight:800;letter-spacing:.5px;padding:0 12px;text-align:center;word-break:break-word}
+.site-card[data-theme="1"] .site-cover{background:linear-gradient(120deg,#087e75,#7dd7b5)}
+.site-card[data-theme="2"] .site-cover{background:linear-gradient(120deg,#9a4d36,#efb36f)}
+.site-card[data-theme="3"] .site-cover{background:linear-gradient(120deg,#5b3a8c,#c59bf0)}
+.site-card[data-theme="4"] .site-cover{background:linear-gradient(120deg,#0d5b8a,#6ec1e4)}
+.site-info{padding:14px}
+.site-info h3{margin:0 0 3px;font-size:15px;word-break:break-word}
+.site-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#e8f8f1;color:#087d59;display:inline-block}
+.pill.draft{background:#fff3df;color:#94620b}
+.module-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.module{padding:14px;text-align:left;transition:.15s;cursor:pointer;color:var(--text);font-family:inherit}
+.module:hover{border-color:#b5b5ff;transform:translateY(-2px)}
+.module .micon{font-size:21px;margin-bottom:7px}
+.module strong{display:block;font-size:13px}
+.module span{font-size:11px;color:var(--muted)}
+.panel{padding:18px}
+.two-col{display:grid;grid-template-columns:1.25fr .75fr;gap:15px}
+.activity{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12px}
+.activity:last-child{border:0}
+.dot{width:8px;height:8px;background:#6c6de8;border-radius:50%;margin-top:5px;flex:none}
+.page{display:none}
+.page.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.page-title{margin:0 0 5px;font-size:23px}
+.page-desc{margin:0 0 20px;color:var(--muted);font-size:13px}
+.list-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);gap:10px;flex-wrap:wrap}
+.list-row:last-child{border:0}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-size:12px;font-weight:700}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel);color:var(--text)}
+.notice{background:#fff8e8;border:1px solid #f3dfae;color:#805b12;padding:12px;border-radius:10px;font-size:12px;margin:15px 0}
+.modal-back{display:none;position:fixed;inset:0;background:#10182788;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal-back.show{display:flex;animation:fade .15s ease}
+.modal{background:var(--panel);border-radius:14px;padding:22px;width:min(460px,100%);box-shadow:var(--shadow);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 8px}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:30;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
+.toast{background:#172033;color:#fff;padding:12px 17px;border-radius:10px;font-size:13px;max-width:340px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:slideIn .2s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.toast.out{animation:slideOut .2s ease forwards}
+@keyframes slideOut{to{opacity:0;transform:translateX(20px)}}
+body.dark{--bg:#0d1320;--panel:#151e2e;--text:#e8edf7;--muted:#9aa7bc;--line:#293449;--soft:#28294b;--shadow:none}
+body.dark .notice{background:#2a2410;border-color:#4a3d18;color:#e8c98a}
+body.dark .pill{background:#0d3324;color:#6ee7b7}
+body.dark .pill.draft{background:#3a2a0a;color:#fbbf24}
+@media(prefers-color-scheme:dark){
+  body:not(.light-forced){--bg:#0d1320;--panel:#151e2e;--text:#e8edf7;--muted:#9aa7bc;--line:#293449;--soft:#28294b;--shadow:none}
+  body:not(.light-forced) .notice{background:#2a2410;border-color:#4a3d18;color:#e8c98a}
+  body:not(.light-forced) .pill{background:#0d3324;color:#6ee7b7}
+  body:not(.light-forced) .pill.draft{background:#3a2a0a;color:#fbbf24}
+}
+@media(max-width:1050px){.module-grid{grid-template-columns:repeat(3,1fr)}.site-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+  .app{grid-template-columns:1fr}
+  .sidebar{height:auto;position:relative;padding:12px}
+  .brand{padding:4px 8px 12px}
+  .side-label,.side-foot{display:none}
+  .nav-wrap{display:flex;overflow:auto;gap:4px;scrollbar-width:thin}
+  .nav{white-space:nowrap;padding:9px 11px;width:auto}
+  .topbar{padding:0 14px;height:62px}
+  .content{padding:20px 14px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .module-grid{grid-template-columns:repeat(2,1fr)}
+  .site-grid,.two-col{grid-template-columns:1fr}
+  .welcome{align-items:flex-start;flex-direction:column}
+  .welcome h1{font-size:22px}
+}
+@media(max-width:380px){.module-grid{grid-template-columns:1fr 1fr}.stat{padding:12px}.stat strong{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">D</div> Dream Josh</div>
+ <div class="nav-wrap" role="navigation" aria-label="Main navigation">
+  <div class="side-label">Workspace</div>
+  <button class="nav active" data-page="dashboard"><span class="ico">▦</span> Dashboard</button>
+  <button class="nav" data-page="websites"><span class="ico">🌐</span> My Websites</button>
+  <button class="nav" data-page="editor"><span class="ico">✏️</span> Website Editor</button>
+  <button class="nav" data-page="pages"><span class="ico">📄</span> Page Manager</button>
+  <div class="side-label">Build & Grow</div>
+  <button class="nav" data-page="design"><span class="ico">🎨</span> Design & Templates</button>
+  <button class="nav" data-page="components"><span class="ico">🧩</span> Components</button>
+  <button class="nav" data-page="searchseo"><span class="ico">🔎</span> Search & SEO</button>
+  <button class="nav" data-page="domain"><span class="ico">🔗</span> Domain & Publish</button>
+  <button class="nav" data-page="media"><span class="ico">🖼️</span> Media Library</button>
+  <button class="nav" data-page="blog"><span class="ico">✍️</span> Blog & Content</button>
+  <button class="nav" data-page="store"><span class="ico">🛒</span> Online Store</button>
+  <div class="side-label">Manage</div>
+  <button class="nav" data-page="communication"><span class="ico">💬</span> Communication</button>
+  <button class="nav" data-page="analytics"><span class="ico">📊</span> Analytics & Reports</button>
+  <button class="nav" data-page="security"><span class="ico">🛡️</span> Security</button>
+  <button class="nav" data-page="billing"><span class="ico">💳</span> Plans & Billing</button>
+  <button class="nav" data-page="ai"><span class="ico">✨</span> AI Tools</button>
+  <button class="nav" data-page="settings"><span class="ico">⚙️</span> Settings</button>
+  <div class="side-label">Administration</div>
+  <button class="nav" data-page="admin"><span class="ico">👑</span> Super Admin</button>
+ </div>
+ <div class="side-foot">Dream Josh Website Builder<br>Dashboard UI Preview · v1.1</div>
+</aside>
+<main class="main">
+<header class="topbar">
+ <div class="search"><span aria-hidden="true">⌕</span><input id="globalSearch" type="search" placeholder="Search functions, pages, websites..." aria-label="Search dashboard"></div>
+ <div class="top-actions">
+  <button class="btn secondary" id="themeBtn" title="Toggle theme" aria-label="Toggle light or dark theme">◐</button>
+  <button class="btn secondary" id="notifBtn" title="Notifications" aria-label="Notifications">♧</button>
+  <div class="avatar" aria-label="User profile" title="User">D</div>
+ </div>
+</header>
+<div class="content" id="content">
+<section class="page active" id="dashboard">
+ <div class="welcome"><div><h1>Welcome to Dream Josh 👋</h1><div class="muted">अपनी वेबसाइट बनाएं, डिजाइन करें और ऑनलाइन प्रकाशित करें।</div></div><button class="btn" data-action="create">＋ Create Website</button></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Total Websites <span aria-hidden="true">🌐</span></div><strong id="siteCount">0</strong><div class="trend">Your workspace</div></div>
+  <div class="stat"><div class="stat-top">Published <span aria-hidden="true">🚀</span></div><strong id="pubCount">0</strong><div class="trend">Ready to visit</div></div>
+  <div class="stat"><div class="stat-top">Total Visitors <span aria-hidden="true">👥</span></div><strong>1,284</strong><div class="muted small">Sample analytics data</div></div>
+  <div class="stat"><div class="stat-top">Storage Used <span aria-hidden="true">💾</span></div><strong>24%</strong><div class="muted small">Demo value</div></div>
+ </div>
+ <div class="section-head"><h2>My Websites</h2><button class="btn ghost" data-nav="websites">View all →</button></div>
+ <div class="site-grid" id="siteGrid"></div>
+ <div class="section-head"><h2>Quick Access</h2></div>
+ <div class="module-grid">
+  <button class="module" data-nav="editor"><div class="micon" aria-hidden="true">✏️</div><strong>Open Editor</strong><span>Visual & code editor</span></button>
+  <button class="module" data-nav="pages"><div class="micon" aria-hidden="true">📄</div><strong>Manage Pages</strong><span>Add and organize pages</span></button>
+  <button class="module" data-nav="searchseo"><div class="micon" aria-hidden="true">🔎</div><strong>SEO Settings</strong><span>Google search readiness</span></button>
+  <button class="module" data-nav="domain"><div class="micon" aria-hidden="true">🚀</div><strong>Publish Website</strong><span>Domain and hosting</span></button>
+ </div>
+ <div class="section-head"><h2>Recent Activity</h2></div>
+ <div class="panel">
+  <div class="activity"><span class="dot"></span><div><b>Dashboard opened</b><div class="muted">Welcome to your Dream Josh workspace</div></div><span class="muted small">Just now</span></div>
+  <div class="activity"><span class="dot"></span><div><b>SEO tools available</b><div class="muted">Manage titles, descriptions and sitemap</div></div><span class="muted small">Today</span></div>
+ </div>
+</section>
+
+<section class="page" id="websites">
+ <h1 class="page-title">My Websites</h1>
+ <p class="page-desc">सभी वेबसाइट को एक जगह से बनाएं और मैनेज करें।</p>
+ <div class="section-head"><h2>Website List</h2><button class="btn" data-action="create">＋ Create Website</button></div>
+ <div class="site-grid" id="allSites"></div>
+</section>
+
+<section class="page" id="editor">
+ <h1 class="page-title">Website Editor</h1>
+ <p class="page-desc">Visual editor और code editor के माध्यम से वेबसाइट डिजाइन करें।</p>
+ <div class="module-grid">
+  <button class="module" data-toast="Visual Editor — backend connect करना होगा।"><div class="micon" aria-hidden="true">🖱️</div><strong>Visual / Drag & Drop</strong><span>Sections move और arrange करें</span></button>
+  <button class="module" data-toast="Code Editor — backend connect करना होगा।"><div class="micon" aria-hidden="true">⌨️</div><strong>HTML Code Editor</strong><span>HTML, CSS, JavaScript</span></button>
+  <button class="module" data-toast="Preview mode demo है।"><div class="micon" aria-hidden="true">👁️</div><strong>Live Preview</strong><span>Desktop, tablet, mobile</span></button>
+  <button class="module" data-toast="Version history backend से जुड़ेगी।"><div class="micon" aria-hidden="true">↶</div><strong>Undo / Redo & History</strong><span>Changes manage करें</span></button>
+ </div>
+ <div class="notice">यह HTML dashboard का frontend prototype है। मौजूदा Firebase editor से जोड़ने पर ही वास्तविक website editing और saving होगी।</div>
+</section>
+
+<section class="page" id="pages">
+ <h1 class="page-title">Page Manager</h1>
+ <p class="page-desc">वेबसाइट के सभी पेज बनाएं और व्यवस्थित करें।</p>
+ <div class="panel">
+  <div class="list-row"><b>Home</b><span class="muted small">index.html · Homepage</span><button class="btn secondary" data-toast="Page editor connect करना होगा।">Edit</button></div>
+  <div class="list-row"><b>About Us</b><span class="muted small">about.html</span><button class="btn secondary" data-toast="Page editor connect करना होगा।">Edit</button></div>
+  <div class="list-row"><b>Contact Us</b><span class="muted small">contact.html</span><button class="btn secondary" data-toast="Page editor connect करना होगा।">Edit</button></div>
+  <div class="list-row"><b>404 Page</b><span class="muted small">Error page</span><button class="btn secondary" data-toast="Page editor connect करना होगा।">Edit</button></div>
+  <button class="btn" style="margin-top:15px" data-action="create">＋ Add New Page</button>
+ </div>
+</section>
+
+<section class="page" id="design"><h1 class="page-title">Design & Templates</h1><p class="page-desc">वेबसाइट का रूप, रंग और लेआउट चुनें।</p><div class="module-grid" id="designModules"></div></section>
+<section class="page" id="components"><h1 class="page-title">Website Components</h1><p class="page-desc">अपनी वेबसाइट में उपयोग होने वाले sections और widgets।</p><div class="module-grid" id="componentModules"></div></section>
+<section class="page" id="searchseo"><h1 class="page-title">Search & SEO</h1><p class="page-desc">Internal search और Google Search के लिए SEO सेटिंग।</p><div class="module-grid" id="seoModules"></div><div class="notice">Google में वेबसाइट दिखना तुरंत सुनिश्चित नहीं होता। Google Search Console में verification और sitemap submission के बाद indexing Google के नियंत्रण में रहती है।</div></section>
+<section class="page" id="domain"><h1 class="page-title">Domain & Publishing</h1><p class="page-desc">वेबसाइट को hosting और domain से जोड़ें।</p><div class="module-grid" id="domainModules"></div></section>
+<section class="page" id="media">
+ <h1 class="page-title">Media Library</h1>
+ <p class="page-desc">Images, videos, PDFs और अन्य files मैनेज करें।</p>
+ <div class="module-grid" id="mediaModules"></div>
+ <div class="panel" style="margin-top:15px">
+  <label class="btn secondary" for="filePick">＋ Choose File</label>
+  <input id="filePick" type="file" hidden multiple>
+  <span class="muted small" style="margin-left:10px">Demo file picker · वास्तविक upload के लिए Firebase Storage जरूरी</span>
+ </div>
+</section>
+<section class="page" id="blog"><h1 class="page-title">Blog & Content</h1><p class="page-desc">Articles और posts प्रकाशित करें।</p><div class="module-grid" id="blogModules"></div><button class="btn" style="margin-top:16px" data-action="create">＋ New Post</button></section>
+<section class="page" id="store"><h1 class="page-title">Online Store</h1><p class="page-desc">Products, orders और customer checkout मैनेज करें।</p><div class="module-grid" id="storeModules"></div></section>
+<section class="page" id="communication"><h1 class="page-title">Communication</h1><p class="page-desc">Customers से संपर्क और enquiries मैनेज करें।</p><div class="module-grid" id="communicationModules"></div></section>
+<section class="page" id="analytics">
+ <h1 class="page-title">Analytics & Reports</h1>
+ <p class="page-desc">Website traffic और performance रिपोर्ट।</p>
+ <div class="stats">
+  <div class="stat"><div class="stat-top">Visitors</div><strong>1,284</strong><div class="muted small">Sample data</div></div>
+  <div class="stat"><div class="stat-top">Page Views</div><strong>3,820</strong><div class="muted small">Sample data</div></div>
+  <div class="stat"><div class="stat-top">Popular Page</div><strong style="font-size:19px">Home</strong><div class="muted small">Sample data</div></div>
+  <div class="stat"><div class="stat-top">Conversion</div><strong>4.2%</strong><div class="muted small">Sample data</div></div>
+ </div>
+ <div class="module-grid" id="analyticsModules"></div>
+</section>
+<section class="page" id="security"><h1 class="page-title">Security & Privacy</h1><p class="page-desc">Account और website की सुरक्षा सेटिंग।</p><div class="module-grid" id="securityModules"></div></section>
+<section class="page" id="billing"><h1 class="page-title">Plans & Billing</h1><p class="page-desc">Subscription और payment का प्रबंधन।</p><div class="module-grid" id="billingModules"></div></section>
+<section class="page" id="ai"><h1 class="page-title">AI Tools</h1><p class="page-desc">AI की मदद से content और website तैयार करें।</p><div class="module-grid" id="aiModules"></div></section>
+<section class="page" id="settings"><h1 class="page-title">Settings</h1><p class="page-desc">Profile, language और workspace settings।</p><div class="module-grid" id="settingsModules"></div></section>
+<section class="page" id="admin">
+ <h1 class="page-title">Super Admin Panel</h1>
+ <p class="page-desc">Platform-level administration — केवल अधिकृत admin के लिए।</p>
+ <div class="notice">सुरक्षा: वास्तविक Super Admin अधिकार server-side Firebase Authentication custom claims और Firestore rules से लागू करें। केवल इस HTML में menu छिपाना सुरक्षा नहीं है।</div>
+ <div class="module-grid" id="adminModules"></div>
+</section>
+</div>
+</main>
+</div>
+
+<div class="modal-back" id="modalBack" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="modal">
+  <h3 id="modalTitle">Create</h3>
+  <p class="muted small">नई जानकारी दर्ज करें। यह prototype स्थानीय browser storage में save करता है।</p>
+  <form id="modalForm">
+   <div class="field"><label for="modalName">Name</label><input id="modalName" placeholder="उदाहरण: Dream Josh Business Website" maxlength="60" autocomplete="off"></div>
+   <div class="field"><label for="modalType">Website type</label>
+    <select id="modalType">
+     <option>Business</option><option>Portfolio</option><option>Blog</option><option>Education</option><option>Online Store</option><option>Other</option>
+    </select>
+   </div>
+   <div class="modal-foot">
+    <button type="button" class="btn secondary" id="modalCancel">Cancel</button>
+    <button type="submit" class="btn">Create</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* ---------- Module registry ---------- */
+const groups = {
+designModules:[['🧱','Website Templates','Ready-made layouts'],['🎨','Theme Selection','Choose website theme'],['🌈','Color Picker','Brand colors'],['🔤','Font Selection','Typography'],['🖼️','Background Settings','Image and color'],['🔝','Header Designer','Customize header'],['🔻','Footer Designer','Customize footer'],['🔰','Logo & Favicon','Brand identity'],['🧭','Menu Designer','Navigation design'],['📐','Layout Settings','Spacing and grids'],['✨','Animation Effects','Motion settings'],['💻','Custom CSS','Advanced styling']],
+componentModules:[['🔝','Header','Site header'],['🔻','Footer','Site footer'],['🧭','Navigation Menu','Menus and links'],['🦸','Hero Section','Main banner'],['🖼️','Image Gallery','Photo grid'],['▶️','Video Section','Video embed'],['📝','Text Section','Rich text'],['ℹ️','About Us','About section'],['☎️','Contact Us','Contact details'],['🛠️','Services','Service cards'],['🛍️','Products','Product display'],['⭐','Testimonials','Customer reviews'],['❓','FAQ Section','Questions and answers'],['💲','Pricing Table','Plans and prices'],['👥','Team Section','Team profiles'],['📍','Google Map','Location embed'],['📨','Contact Form','Enquiry form'],['📱','Social Links','Social profiles'],['🟢','WhatsApp Button','Chat link'],['⬇️','Download Button','File downloads']],
+seoModules:[['🔎','Website Internal Search','Search site pages'],['🌐','Google Search','Google visibility'],['🏷️','SEO Title','Page title'],['📃','Meta Description','Search snippet'],['🔑','Meta Keywords','Optional metadata'],['🔗','Canonical URL','Preferred URL'],['🗺️','Sitemap Generator','sitemap.xml'],['🤖','Robots.txt','Crawler rules'],['📊','Google Analytics','Traffic measurement'],['🔍','Search Console','Google verification'],['🧬','Schema Markup','Structured data'],['📣','Open Graph','Social preview'],['🖼️','Image Alt Text','Image accessibility'],['⚡','Page Speed','Performance check'],['📱','Mobile Friendly','Responsive check'],['↪️','Redirect Manager','URL redirects']],
+domainModules:[['🆓','Free Subdomain','Platform subdomain'],['🌍','Custom Domain','Connect your domain'],['🔐','Domain Verification','Verify ownership'],['⚙️','DNS Settings','DNS records'],['🔒','SSL Certificate','HTTPS certificate'],['🚀','Publish Website','Deploy website'],['⏸️','Unpublish Website','Take site offline'],['🔄','Update Published Site','Redeploy changes'],['🐙','GitHub Pages','Static hosting'],['📜','Publishing History','Deployment logs']],
+mediaModules:[['⬆️','Image Upload','Add images'],['🗂️','Image Library','Browse images'],['✂️','Image Crop','Crop images'],['📏','Image Resize','Resize media'],['🗜️','Image Compression','Optimize images'],['🎬','Video Upload','Add videos'],['📺','Video Embed','Embed video'],['📕','PDF Upload','Add PDF'],['📁','File Manager','Manage files'],['🗃️','Folder Management','Organize folders'],['🔍','Media Search','Find files'],['💾','Storage Usage','Storage quota']],
+blogModules:[['✍️','Create Blog','Start a blog'],['📰','Add New Post','Write article'],['📝','Edit Post','Update article'],['📅','Schedule Post','Publish later'],['🗂️','Categories','Organize posts'],['🏷️','Tags','Label posts'],['👤','Author Management','Manage authors'],['💬','Comments','Reader comments'],['🛡️','Comment Moderation','Review comments'],['⭐','Featured Posts','Highlight posts'],['🔗','Related Posts','Related articles']],
+storeModules:[['🏪','Online Store','Storefront'],['📦','Product Management','Manage products'],['🗂️','Product Categories','Organize products'],['🛒','Shopping Cart','Cart system'],['💳','Checkout','Customer checkout'],['📋','Order Management','Manage orders'],['👥','Customer Management','Customer records'],['💰','Payment Gateway','Payment provider'],['🧾','Invoice Generator','Create invoices'],['🎟️','Discount Coupons','Promotions'],['📊','Stock Management','Inventory'],['🚚','Shipping Settings','Delivery options'],['📍','Order Tracking','Track orders']],
+communicationModules:[['📨','Contact Form','Receive enquiries'],['📧','Email Notifications','Email alerts'],['🟢','WhatsApp Integration','WhatsApp link/API'],['📩','SMS Notifications','SMS provider'],['📥','Customer Enquiries','Enquiry inbox'],['⭐','Feedback Form','Collect feedback'],['💬','Live Chat','Chat widget'],['🎫','Support Tickets','Customer support'],['📰','Newsletter','Email subscribers'],['🤖','Automated Email','Email workflows']],
+analyticsModules:[['👥','Website Visitors','Visitor count'],['📅','Daily Visitors','Daily report'],['🗓️','Monthly Visitors','Monthly report'],['👁️','Page Views','Page traffic'],['🔗','Traffic Sources','Referrers'],['📍','Visitor Location','Approximate geo data'],['📱','Device Statistics','Device types'],['🔥','Popular Pages','Top pages'],['🔑','Search Keywords','Search queries'],['🎯','Conversion Tracking','Goals'],['⚡','Website Performance','Speed and uptime'],['📄','SEO Report','SEO overview']],
+securityModules:[['🔒','SSL Security','HTTPS'],['🔑','Secure Login','Authentication'],['📲','OTP Security','OTP verification'],['👮','Role-Based Access','User roles'],['🛡️','Admin Permissions','Access control'],['💾','Website Backup','Backup files'],['🗄️','Database Backup','Backup records'],['🚫','Spam Protection','Spam filtering'],['🤖','CAPTCHA','Bot protection'],['🔐','Login Attempt Limit','Rate limiting'],['📜','Security Logs','Audit trail'],['🔏','Data Privacy','Privacy controls']],
+billingModules:[['🆓','Free Plan','Starter plan'],['⭐','Basic Plan','Basic features'],['🚀','Pro Plan','Professional features'],['🏢','Business Plan','Business features'],['📆','Monthly Subscription','Monthly billing'],['📅','Yearly Subscription','Annual billing'],['💳','Payment History','Transactions'],['🧾','Invoices','Billing documents'],['⬆️','Plan Upgrade','Upgrade plan'],['⬇️','Plan Downgrade','Change plan'],['🎟️','Coupon Management','Discount codes'],['↩️','Refund Management','Refund requests']],
+aiModules:[['✨','AI Website Generator','Generate site draft'],['✍️','AI Content Writer','Write content'],['📄','AI Page Generator','Create page draft'],['🎨','AI Logo Generator','Logo concept'],['🖼️','AI Image Generator','Create visuals'],['🔎','AI SEO Writer','SEO content'],['📰','AI Blog Writer','Blog drafts'],['⌨️','AI Code Assistant','Code help'],['💡','AI Design Suggestions','Design ideas'],['🌐','AI Translation','Translate content'],['🤖','AI Chatbot','Website chatbot'],['📊','AI Website Analyzer','Site review']],
+settingsModules:[['👤','User Profile','Personal details'],['🖼️','Profile Photo','Account image'],['🔑','Change Password','Update password'],['📲','Two-Factor Authentication','Extra sign-in security'],['🌐','Language Settings','Hindi / English'],['🌙','Dark / Light Mode','Appearance'],['🔔','Notifications','Notification settings'],['🧾','Account Details','Account information'],['🗑️','Delete Account','Account closure']],
+adminModules:[['📊','Admin Dashboard','Platform overview'],['👥','All Users','User management'],['🚫','Block / Unblock User','Access control'],['🌐','All Websites','Tenant websites'],['✅','Website Approval','Review websites'],['🧩','Template Management','Manage templates'],['💾','Storage Management','Usage control'],['📜','User Activity Logs','Audit logs'],['🎫','Support Management','Support inbox'],['💳','Payment Management','Transactions'],['⭐','Subscription Management','Plans'],['⚙️','Platform Settings','Global settings'],['🛠️','Maintenance Mode','Platform status'],['📢','Announcement Management','Broadcast notices'],['👮','Admin Role Management','Admin permissions']]
+};
+
+/* ---------- State ---------- */
+const STORAGE_KEY = 'dreamjosh.sites.v1';
+const THEME_KEY = 'dreamjosh.theme.v1';
+
+const DEFAULT_SITES = [
+  { id:'s1', name:'Dream Josh', domain:'dreamjosh.com', type:'Business', published:true, theme:0 },
+  { id:'s2', name:'Zayka Bucks Dhaba', domain:'Your restaurant website', type:'Business', published:true, theme:1 },
+  { id:'s3', name:'My New Website', domain:'Not published', type:'Other', published:false, theme:2 }
+];
+
+function loadSites(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return DEFAULT_SITES.slice();
+    const parsed = JSON.parse(raw);
+    if(!Array.isArray(parsed)) return DEFAULT_SITES.slice();
+    return parsed.map(s => ({
+      id: String(s.id || uid()),
+      name: String(s.name || 'Untitled'),
+      domain: String(s.domain || 'Not published'),
+      type: String(s.type || 'Other'),
+      published: !!s.published,
+      theme: Number.isFinite(s.theme) ? s.theme : 0
+    }));
+  }catch(e){ return DEFAULT_SITES.slice(); }
+}
+function saveSites(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(sites)); }catch(e){}
+}
+function uid(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+let sites = loadSites();
+
+/* ---------- Safe DOM helpers ---------- */
+function el(tag, attrs, ...children){
+  const node = document.createElement(tag);
+  if(attrs){
+    for(const k in attrs){
+      if(k === 'class') node.className = attrs[k];
+      else if(k === 'text') node.textContent = attrs[k];
+      else if(k.startsWith('on') && typeof attrs[k] === 'function') node.addEventListener(k.slice(2), attrs[k]);
+      else node.setAttribute(k, attrs[k]);
+    }
+  }
+  for(const c of children){
+    if(c == null) continue;
+    node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+  }
+  return node;
+}
+
+/* ---------- Toast (stacking) ---------- */
+const toastWrap = document.getElementById('toastWrap');
+function toast(msg, duration = 3200){
+  const t = el('div', { class:'toast', text: msg });
+  toastWrap.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 200);
+  }, duration);
+}
+
+/* ---------- Render modules ---------- */
+function renderModules(){
+  Object.entries(groups).forEach(([id, items]) => {
+    const root = document.getElementById(id);
+    if(!root) return;
+    const frag = document.createDocumentFragment();
+    items.forEach(([ic, name, desc]) => {
+      const btn = el('button', {
+        class: 'module',
+        type: 'button',
+        onclick: () => toast(`${name} — यह module UI सूची में है; backend/API जोड़ना बाकी है।`)
+      },
+        el('div', { class:'micon', 'aria-hidden':'true', text: ic }),
+        el('strong', { text: name }),
+        el('span', { text: desc })
+      );
+      frag.appendChild(btn);
+    });
+    root.appendChild(frag);
+  });
+}
+
+/* ---------- Site rendering ---------- */
+function siteCard(site){
+  const cover = el('div', { class:'site-cover', text: site.name });
+  const meta = el('div', { class:'muted small', text: site.domain });
+  const pill = el('span', {
+    class: site.published ? 'pill' : 'pill draft',
+    text: site.published ? 'Published' : 'Draft'
+  });
+  const editBtn = el('button', {
+    class:'btn secondary',
+    type:'button',
+    onclick: () => { showPage('editor'); }
+  }, 'Edit');
+  const delBtn = el('button', {
+    class:'btn secondary',
+    type:'button',
+    onclick: () => deleteSite(site.id)
+  }, 'Delete');
+
+  const info = el('div', { class:'site-info' },
+    el('h3', { text: site.name }),
+    meta,
+    el('div', { class:'site-actions' }, pill, editBtn, delBtn)
+  );
+
+  const card = el('div', { class:'panel site-card' }, cover, info);
+  card.dataset.theme = String(site.theme % 5);
+  card.dataset.id = site.id;
+  return card;
+}
+
+function renderSites(){
+  const grid = document.getElementById('siteGrid');
+  const all = document.getElementById('allSites');
+  grid.replaceChildren();
+  all.replaceChildren();
+  sites.forEach(s => {
+    grid.appendChild(siteCard(s));
+    all.appendChild(siteCard(s));
+  });
+  document.getElementById('siteCount').textContent = String(sites.length);
+  document.getElementById('pubCount').textContent = String(sites.filter(s => s.published).length);
+}
+
+function addSite(name, type){
+  const theme = sites.length % 5;
+  sites.push({
+    id: uid(),
+    name: name.trim().slice(0,60),
+    domain: 'Not published',
+    type: type || 'Other',
+    published: false,
+    theme
+  });
+  saveSites();
+  renderSites();
+}
+
+function deleteSite(id){
+  const idx = sites.findIndex(s => s.id === id);
+  if(idx < 0) return;
+  const name = sites[idx].name;
+  sites.splice(idx, 1);
+  saveSites();
+  renderSites();
+  toast(`"${name}" हटाया गया।`);
+}
+
+/* ---------- Page routing ---------- */
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+  document.querySelectorAll('.nav').forEach(n => n.classList.toggle('active', n.dataset.page === id));
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+/* ---------- Modal ---------- */
+const modalBack = document.getElementById('modalBack');
+const modalForm = document.getElementById('modalForm');
+const modalName = document.getElementById('modalName');
+const modalType = document.getElementById('modalType');
+const modalTitle = document.getElementById('modalTitle');
+let lastFocused = null;
+
+function openModal(title = 'Create New Website'){
+  lastFocused = document.activeElement;
+  modalTitle.textContent = title;
+  modalName.value = '';
+  modalType.value = 'Business';
+  modalBack.classList.add('show');
+  setTimeout(() => modalName.focus(), 30);
+}
+
+function closeModal(){
+  modalBack.classList.remove('show');
+  if(lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+}
+
+modalForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = modalName.value.trim();
+  if(!name){ toast('कृपया नाम दर्ज करें।'); modalName.focus(); return; }
+  addSite(name, modalType.value);
+  closeModal();
+  toast('Website card बनाई गई और browser में save हुई।');
+});
+
+document.getElementById('modalCancel').addEventListener('click', closeModal);
+modalBack.addEventListener('mousedown', (e) => { if(e.target === modalBack) closeModal(); });
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && modalBack.classList.contains('show')) closeModal();
+  if(e.key === 'Tab' && modalBack.classList.contains('show')){
+    const focusables = modalBack.querySelectorAll('input,select,button');
+    if(!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+
+/* ---------- Delegated clicks ---------- */
+document.addEventListener('click', (e) => {
+  const navBtn = e.target.closest('.nav');
+  if(navBtn && navBtn.dataset.page){ showPage(navBtn.dataset.page); return; }
+  const navLink = e.target.closest('[data-nav]');
+  if(navLink){ showPage(navLink.dataset.nav); return; }
+  const createBtn = e.target.closest('[data-action="create"]');
+  if(createBtn){ openModal(createBtn.dataset.title || 'Create New Website'); return; }
+  const toastBtn = e.target.closest('[data-toast]');
+  if(toastBtn){ toast(toastBtn.dataset.toast); return; }
+});
+
+/* ---------- Theme ---------- */
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(mode){
+  if(mode === 'dark'){ document.body.classList.add('dark'); document.body.classList.remove('light-forced'); }
+  else if(mode === 'light'){ document.body.classList.remove('dark'); document.body.classList.add('light-forced'); }
+  else {
+    document.body.classList.remove('dark','light-forced');
+  }
+}
+function initTheme(){
+  let stored = null;
+  try{ stored = localStorage.getItem(THEME_KEY); }catch(e){}
+  if(stored === 'dark' || stored === 'light') applyTheme(stored);
+}
+themeBtn.addEventListener('click', () => {
+  const isDark = document.body.classList.contains('dark') ||
+    (!document.body.classList.contains('light-forced') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const next = isDark ? 'light' : 'dark';
+  applyTheme(next);
+  try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+});
+
+/* ---------- Notifications button ---------- */
+document.getElementById('notifBtn').addEventListener('click', () => {
+  toast('Notifications अभी demo mode में हैं।');
+});
+
+/* ---------- File picker ---------- */
+document.getElementById('filePick').addEventListener('change', (e) => {
+  const n = e.target.files.length;
+  toast(`${n} file(s) selected — upload backend अभी connect नहीं है।`);
+  e.target.value = '';
+});
+
+/* ---------- Global search ---------- */
+const searchInput = document.getElementById('globalSearch');
+let lastHighlight = null;
+searchInput.addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase().trim();
+  if(!q){
+    if(lastHighlight){ lastHighlight.style.outline = ''; lastHighlight = null; }
+    return;
+  }
+  const navMatch = [...document.querySelectorAll('.nav')].find(n => n.textContent.toLowerCase().includes(q));
+  if(navMatch){ showPage(navMatch.dataset.page); return; }
+  const mod = [...document.querySelectorAll('.module')].find(m => m.textContent.toLowerCase().includes(q));
+  if(mod){
+    mod.scrollIntoView({ behavior:'smooth', block:'center' });
+    if(lastHighlight) lastHighlight.style.outline = '';
+    mod.style.outline = '2px solid var(--primary)';
+    lastHighlight = mod;
+    setTimeout(() => { if(lastHighlight === mod){ mod.style.outline = ''; lastHighlight = null; } }, 1500);
+  }
+});
+searchInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') e.preventDefault();
+  if(e.key === 'Escape'){ searchInput.value = ''; searchInput.dispatchEvent(new Event('input')); searchInput.blur(); }
+});
+
+/* ---------- Init ---------- */
+initTheme();
+renderModules();
+renderSites();
+window.showPage = showPage;
+})();
+</script>
+</body>
+</html>
