@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox — MPBN HRMS</title>
+<link rel="stylesheet" href="common.css">
+</head><body>
+<header class="header">
+  <div style="display:flex;gap:10px;align-items:center;"><div class="logo-box" id="hdrLogo1"></div><div class="logo-box" id="hdrLogo2"></div><div id="hdrDept" style="font-size:12pt;font-weight:bold;"></div></div>
+  <div style="display:flex;gap:4px;"><div class="hbtn" id="syncBadge"></div><div class="hbtn" onclick="location.href='index.html'">🏠 Home</div><div class="hbtn" onclick="logout()">🚪 Logout</div></div>
+</header>
+<div class="main">
+  <div class="nav"><a href="index.html">🏠 Dashboard</a><a href="inbox.html" class="active">📥 Inbox</a><a href="employee.html">🧑‍💼 Employee</a><a href="application.html">📝 Application</a><a href="utilities.html">🧰 Utilities</a><a href="admin.html">🛠 Admin</a></div>
+  <div class="page-title">📥 Inbox — सभी आवेदन/आदेश</div>
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+const TABS = [
+  {key:'leaves',  title:'Leave',       headers:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','कारण','स्थिति']},
+  {key:'nocs',    title:'NOC',         headers:['आवेदन संख्या','कर्मचारी','उद्देश्य','दिनांक','स्थिति']},
+  {key:'transfers',title:'Transfer',   headers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति']},
+  {key:'sevanivriti',title:'Sevanivriti',headers:['आदेश संख्या','कर्मचारी','सेवानिवृत्ति दिनांक','कारण','स्थिति']},
+  {key:'tyagpatra',title:'TYAG Patra', headers:['आवेदन संख्या','कर्मचारी','दिनांक','कारण','स्थिति']},
+  {key:'barkhast', title:'Barkhast',   headers:['आदेश संख्या','कर्मचारी','दिनांक','कारण','स्थिति']},
+  {key:'nilambir', title:'Nilambir',   headers:['आदेश संख्या','कर्मचारी','से','तक','कारण','स्थिति']},
+  {key:'stores',   title:'Store',      headers:['अनुरोध संख्या','कर्मचारी','वस्तु','मात्रा','दिनांक','स्थिति']},
+  {key:'trainings',title:'Training',   headers:['प्रशिक्षण नाम','कर्मचारी','से','तक','स्थान','स्थिति']}
+];
+let active = 'leaves';
+
+function cell(r,h){
+  const map={'आवेदन संख्या':'appNo','आदेश संख्या':'orderNo','कर्मचारी':null,'प्रकार':'type','से':'from','तक':'to','कारण':'reason','स्थिति':'status','उद्देश्य':'purpose','दिनांक':'date','पुराना कार्यालय':'fromOffice','नया कार्यालय':'toOffice','सेवानिवृत्ति दिनांक':'retirementDate','अनुरोध संख्या':'reqNo','वस्तु':'item','मात्रा':'qty','प्रशिक्षण नाम':'name','स्थान':'venue'};
+  if(h==='कर्मचारी') return r.employee || empName(r.empId) || '-';
+  return r[map[h]] || '-';
+}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(t=>`<div class="tab ${t.key===active?'active':''}" onclick="setTab('${t.key}')">${esc(t.title)} <span class="count-badge">${tableRows(t.key).length}</span></div>`).join('');
+}
+function setTab(k){ active=k; renderTabs(); renderTable(); }
+function renderTable(){
+  const t=TABS.find(x=>x.key===active);
+  const rows=tableRows(active);
+  document.getElementById('content').innerHTML = renderTableHTML(t.headers, rows, r=>`<tr>${t.headers.map(h=>`<td>${esc(cell(r,h))}</td>`).join('')}</tr>`);
+}
+function renderTableHTML(headers, rows, fn){
+  if(!rows.length) return '<div class="empty">No data.</div>';
+  return `<table class="data"><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.map(fn).join('')}</table>`;
+}
+window.addEventListener('load', ()=>{
+  initPage(()=>{ document.getElementById('hdrLogo1').textContent=DB.settings.orgName; document.getElementById('hdrLogo2').textContent=DB.settings.orgShort; document.getElementById('hdrDept').textContent=DB.settings.deptLabel; renderTabs(); renderTable(); });
+  renderTabs(); renderTable();
+});
+window.addEventListener('storage', ()=>{ renderTabs(); renderTable(); });
+</script></body></html>
