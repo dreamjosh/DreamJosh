@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MPBN HRMS — Dashboard</title>
+<style>
+:root{--c-header:#34495e;--c-sidebar:#eef5f7;--c-bg:#9DC8D8;--c-accent:#55bab2;--c-accent-dark:#3a9d96;--c-border:#79A9C1;--c-card:#6f8fa8;--c-card-hover:#5a7d99;--c-text:#222;--c-content:#fff;}
+*{box-sizing:border-box;margin:0;padding:0;} body{font-family:Arial,sans-serif;background:var(--c-bg);color:var(--c-text);}
+.header{background:var(--c-header);color:#fff;padding:8px 10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--c-border);}
+.logo-box{background:#fff;color:var(--c-header);font-weight:bold;padding:6px 10px;border-radius:4px;font-size:14px;}
+.hbtn{padding:8px 10px;cursor:pointer;border-radius:3px;font-size:12px;color:#fff;} .hbtn:hover{background:var(--c-accent);}
+.layout{display:flex;min-height:calc(100vh - 55px);} .main{flex:1;padding:10px;min-width:0;}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.nav a{background:var(--c-header);color:#fff;padding:8px 14px;border-radius:3px;text-decoration:none;font-size:13px;}
+.nav a:hover{background:var(--c-accent);}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+.mini-card{background:var(--c-card);color:#fff;border-radius:6px;padding:12px;cursor:pointer;text-decoration:none;display:block;}
+.mini-card:hover{background:var(--c-card-hover);} .mini-card h4{font-size:14px;margin-bottom:4px;} .mini-card p{font-size:12px;opacity:.9;}
+.page-title{font-size:16px;font-weight:bold;color:var(--c-header);border-bottom:2px solid var(--c-accent);padding-bottom:6px;margin-bottom:12px;}
+.login-bg{position:fixed;inset:0;background:linear-gradient(135deg,#34495e,#1f2d3d);display:flex;align-items:center;justify-content:center;z-index:2000;}
+.login-box{background:#fff;padding:22px;border-radius:8px;width:420px;max-width:95%;}
+.login-box h2{font-size:17px;color:#34495e;margin-bottom:6px;text-align:center;}
+.form-row{margin-bottom:10px;display:flex;align-items:center;gap:8px;} .form-row label{width:90px;font-weight:600;font-size:13px;}
+.form-row input{padding:6px 8px;border:1px solid var(--c-border);border-radius:3px;font-size:12px;flex:1;}
+.btn{background:var(--c-accent);color:#fff;border:none;padding:7px 14px;border-radius:3px;cursor:pointer;font-size:12px;}
+.btn:hover{background:var(--c-accent-dark);}
+</style></head><body>
+
+<div id="loginScreen" class="login-bg">
+  <div class="login-box">
+    <h2>Maharana Pratap BN — HRMS</h2>
+    <div class="form-row"><label>यूजरनेम</label><input id="loginUser" placeholder="admin / coyA"></div>
+    <div class="form-row"><label>पासवर्ड</label><input type="password" id="loginPass" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <button class="btn" onclick="doLogin()">🔓 लॉगिन</button>
+    <div id="loginMsg" style="color:#c0392b;font-size:12px;margin-top:8px;"></div>
+    <div style="margin-top:10px;font-size:11px;color:#555;line-height:1.6;"><b>डिफ़ॉल्ट:</b> admin/admin123, coyA/1234 ...</div>
+  </div>
+</div>
+
+<div id="app" style="display:none;">
+  <header class="header">
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <div class="logo-box" id="hdrLogo1">Maharana Pratap BN</div>
+      <div class="logo-box" id="hdrLogo2">HRMS</div>
+      <div id="hdrDept" style="font-size:12pt;font-weight:bold;"></div>
+    </div>
+    <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+      <div class="hbtn" id="syncBadge">📴 Offline</div>
+      <div class="hbtn" onclick="location.href='admin.html'">⚙ Settings</div>
+      <div class="hbtn" onclick="logout()">🚪 Logout</div>
+    </div>
+  </header>
+  <div class="main">
+    <div class="nav">
+      <a href="index.html">🏠 Dashboard</a>
+      <a href="inbox.html">📥 Inbox</a>
+      <a href="employee.html">🧑‍💼 Employee Corner</a>
+      <a href="application.html">📝 Application Corner</a>
+      <a href="utilities.html">🧰 Utilities</a>
+      <a href="admin.html">🛠 Admin Corner</a>
+    </div>
+    <div class="page-title" id="title">My Dashboard</div>
+    <div id="dash" class="card-grid"></div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+function render(){
+  const u=currentUser();
+  if(!u){ document.getElementById('loginScreen').style.display='flex'; document.getElementById('app').style.display='none'; return; }
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('hdrLogo1').textContent=DB.settings.orgName;
+  document.getElementById('hdrLogo2').textContent=DB.settings.orgShort;
+  document.getElementById('hdrDept').textContent=DB.settings.deptLabel;
+  document.getElementById('title').textContent='My Dashboard — '+(isAdmin()?'Admin':'Company Babu — '+myCoyName());
+  document.getElementById('dash').innerHTML=`
+    <a class="mini-card" href="inbox.html"><h4>📥 Inbox</h4><p>Leave, NOC, Transfer...</p></a>
+    <a class="mini-card" href="employee.html"><h4>🧑‍💼 Employee Corner</h4><p>${visibleEmployees().length} employees</p></a>
+    <a class="mini-card" href="application.html"><h4>📝 Application Corner</h4><p>Leave + PL Form</p></a>
+    <a class="mini-card" href="utilities.html"><h4>🧰 Utilities</h4><p>Holiday, Pension, IPR</p></a>
+    <a class="mini-card" href="admin.html"><h4>🛠 Admin Corner</h4><p>Masters + Settings</p></a>`;
+}
+window.addEventListener('load', ()=>{ initPage(render); render(); });
+window.addEventListener('storage', ()=>render());
+</script></body></html>
