@@ -1,0 +1,188 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Application Corner — MPBN HRMS</title><link rel="stylesheet" href="common.css">
+<style>
+.autofill-box{background:#eaf6f5;border:1px solid var(--c-accent);border-radius:6px;padding:12px;margin-bottom:12px;}
+.autofill-search{display:flex;gap:8px;flex-wrap:wrap;align-items:center;} .autofill-search input{padding:7px 10px;border:1px solid var(--c-border);border-radius:3px;font-size:13px;min-width:260px;}
+.emp-hint{font-size:12px;color:var(--c-header);background:#fff;border:1px dashed var(--c-border);padding:6px 10px;border-radius:4px;}
+.form-row{margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;} .form-row label{width:170px;font-weight:600;font-size:13px;}
+.form-row input,.form-row select,.form-row textarea{padding:6px 8px;border:1px solid var(--c-border);border-radius:3px;font-size:12px;min-width:220px;font-family:inherit;}
+#plSheet{background:#fff;color:#000;width:8.5in;height:14in;padding:0.45in 0.5in 0.4in 0.55in;margin:10px auto;border:1px solid #999;font-family:'Noto Sans Devanagari','Arial',sans-serif;font-size:11.5px;line-height:1.45;overflow:hidden;}
+#plSheet .pl-gov{text-align:center;font-weight:bold;font-size:12.5px;margin-bottom:2px;}
+#plSheet .pl-title{text-align:center;font-weight:bold;font-size:13px;margin-bottom:8px;text-decoration:underline;}
+#plSheet .pl-item{margin-bottom:5px;} #plSheet .pl-val{margin:1px 0 0 22px;white-space:pre-line;font-weight:500;border-bottom:1px dotted #000;min-height:15px;padding:0 4px 1px;}
+#plSheet .pl-sign{margin-top:10px;text-align:right;font-size:11px;line-height:1.35;white-space:pre-line;}
+#plSheet .pl-subhead{font-weight:bold;font-size:11.5px;margin:8px 0 3px;text-decoration:underline;}
+#plSheet .pl-line{margin:4px 0 0 0;font-size:11px;}
+@media print{ body *{visibility:hidden!important;} #plSheet,#plSheet *{visibility:visible!important;} #plSheet{position:fixed;left:0;top:0;width:8.5in;height:14in;margin:0;border:none;} @page{size:legal portrait;margin:0;} }
+</style></head><body>
+<header class="header">
+  <div style="display:flex;gap:10px;align-items:center;"><div class="logo-box" id="hdrLogo1"></div><div class="logo-box" id="hdrLogo2"></div><div id="hdrDept" style="font-size:12pt;font-weight:bold;"></div></div>
+  <div style="display:flex;gap:4px;"><div class="hbtn" id="syncBadge"></div><div class="hbtn" onclick="location.href='index.html'">🏠 Home</div><div class="hbtn" onclick="logout()">🚪 Logout</div></div>
+</header>
+<div class="main">
+  <div class="nav"><a href="index.html">🏠 Dashboard</a><a href="inbox.html">📥 Inbox</a><a href="employee.html">🧑‍💼 Employee</a><a href="application.html" class="active">📝 Application</a><a href="utilities.html">🧰 Utilities</a><a href="admin.html">🛠 Admin</a></div>
+  <div class="tabs">
+    <div class="tab active" onclick="setView('leave',this)">Leave Application (Auto-Fill)</div>
+    <div class="tab" onclick="setView('pl',this)">PL FORM (Legal Print / PDF)</div>
+    <div class="tab" onclick="setView('noc',this)">NOC</div>
+    <div class="tab" onclick="setView('transfer',this)">Transfer</div>
+    <div class="tab" onclick="setView('store',this)">Store</div>
+  </div>
+  <div id="content"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+let view='leave';
+function setView(v,el){ view=v; document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); if(el) el.classList.add('active'); render(); }
+function initAutofill(prefix){
+  const inp=document.getElementById(prefix+'_search'); if(!inp) return;
+  inp.addEventListener('input', function(){
+    const q=this.value.toLowerCase().trim(); const hint=document.getElementById(prefix+'_hint');
+    if(q.length<2){ hint.textContent='कर्मचारी का नाम या बैज नं. टाइप करें...'; return; }
+    const found=visibleEmployees().filter(e=>String(e.name||'').toLowerCase().includes(q)||String(e.beltNo||'').toLowerCase().includes(q)||String(e.mobile||'').toLowerCase().includes(q));
+    if(found.length===1){ hint.innerHTML='✅ <strong>'+esc(found[0].name)+'</strong> ('+esc(found[0].beltNo||'')+') — '+esc(found[0].deputationPlace||''); fillEmp(prefix,found[0]); }
+    else if(found.length>1){ hint.innerHTML='🔍 '+found.length+' मिले — और टाइप करें...'; }
+    else hint.textContent='❌ कोई कर्मचारी नहीं मिला';
+  });
+}
+function fillEmp(prefix,e){
+  const set=(id,v)=>{ const el=document.getElementById(id); if(el) el.value=v||''; };
+  set(prefix+'_empId',e.id); set(prefix+'_name',e.name); set(prefix+'_father',e.fatherName); set(prefix+'_belt',e.beltNo); set(prefix+'_coy',e.deputationPlace); set(prefix+'_mobile',e.mobile);
+}
+function render(){
+  document.getElementById('hdrLogo1').textContent=DB.settings.orgName;
+  document.getElementById('hdrLogo2').textContent=DB.settings.orgShort;
+  document.getElementById('hdrDept').textContent=DB.settings.deptLabel;
+  const c=document.getElementById('content');
+  if(view==='leave'){
+    c.innerHTML=`<div class="page-title">Leave Application (Auto-Fill)</div>
+      <div class="autofill-box"><h3>🔍 कर्मचारी खोजें</h3>
+        <div class="autofill-search"><input id="lf_search" placeholder="जैसे: MAMTA या CT/161"><span class="emp-hint" id="lf_hint">कर्मचारी का नाम या बैज नं. टाइप करें...</span></div>
+        <input type="hidden" id="lf_empId"></div>
+      <div class="form-row"><label>कर्मचारी का नाम</label><input id="lf_name" readonly></div>
+      <div class="form-row"><label>पिता का नाम</label><input id="lf_father" readonly></div>
+      <div class="form-row"><label>पद / बैज नं.</label><input id="lf_belt" readonly></div>
+      <div class="form-row"><label>तैनाती स्थान</label><input id="lf_coy" readonly></div>
+      <div class="form-row"><label>मो.नं.</label><input id="lf_mobile" readonly></div>
+      <div class="form-row"><label>अवकाश प्रकार *</label><select id="lf_type">
+        <option value="">-- चुनें --</option><option value="PL">PL — पितृत्व</option><option value="SL">SL — चिकित्सा</option><option value="ML">ML — मातृत्व</option><option value="CL">CL — आकस्मिक</option><option value="EL">EL — अर्जित</option></select></div>
+      <div class="form-row"><label>से दिनांक *</label><input type="date" id="lf_from" onchange="calcDays()"></div>
+      <div class="form-row"><label>तक दिनांक *</label><input type="date" id="lf_to" onchange="calcDays()"></div>
+      <div class="form-row"><label>कुल दिन</label><input id="lf_days" readonly></div>
+      <div class="form-row"><label>कारण *</label><textarea id="lf_reason" rows="3"></textarea></div>
+      <div class="form-row"><label>आवेदन दिनांक</label><input type="date" id="lf_appdate" value="${new Date().toISOString().slice(0,10)}"></div>
+      <button class="btn" onclick="submitLeave()">✅ आवेदन जमा करें</button>`;
+    setTimeout(()=>initAutofill('lf'),0);
+  } else if(view==='pl'){
+    c.innerHTML=`<div class="page-title">PL FORM — Legal Size (Print / PDF)</div>
+      <div class="autofill-box"><h3>🔍 कर्मचारी खोजें</h3>
+        <div class="autofill-search"><input id="pl_search" placeholder="जैसे: MAMTA या CT/161"><span class="emp-hint" id="pl_hint">कर्मचारी का नाम या बैज नं. टाइप करें...</span></div>
+        <input type="hidden" id="pl_empId"></div>
+      <div class="form-row"><label>1. आवेदक का नाम</label><input id="pl_name" readonly></div>
+      <div class="form-row"><label>2. पद नाम</label><input id="pl_post" value="Constable (CT)"></div>
+      <div class="form-row"><label>3. विभाग, कार्यालय</label><input id="pl_dept" value="${esc(DB.settings.deptLabel)}"></div>
+      <div class="form-row"><label>4. वेतन</label><input id="pl_salary"></div>
+      <div class="form-row"><label>5. HRA / भत्ता</label><input id="pl_allow"></div>
+      <div class="form-row"><label>6. अवकाश प्रकार</label>
+        <select id="pl_type"><option>पितृत्व अवकाश (Paternity Leave)</option><option>चिकित्सा अवकाश (Sick Leave)</option><option>मातृत्व अवकाश (Maternity Leave)</option><option>आकस्मिक अवकाश (Casual Leave)</option><option>अर्जित अवकाश (Earned Leave)</option></select>
+        <input type="date" id="pl_from" onchange="calcDaysPL()"><input type="date" id="pl_to" onchange="calcDaysPL()"><input id="pl_days" readonly style="min-width:90px;" placeholder="दिन"></div>
+      <div class="form-row"><label>7. रविवार / छुट्टियां</label><input id="pl_holidays"></div>
+      <div class="form-row"><label>8. कारण</label><textarea id="pl_reason" rows="2"></textarea></div>
+      <div class="form-row"><label>9. गत अवकाश से लौटने का दिनांक</label><input id="pl_last"></div>
+      <div class="form-row"><label>11. अवकाश का पता</label><textarea id="pl_addr" rows="2"></textarea></div>
+      <div class="form-row"><label>आवेदन दिनांक</label><input type="date" id="pl_date" value="${new Date().toISOString().slice(0,10)}"></div>
+      <button class="btn" onclick="buildPLSheet()">👁 प्रीव्यू</button>
+      <button class="btn" style="background:#dc2626;" onclick="printPLForm()">🖨 Print / Save PDF</button>
+      <div id="plSheet"></div>`;
+    setTimeout(()=>initAutofill('pl'),0);
+  } else if(view==='noc'){
+    c.innerHTML=`<div class="page-title">NOC Application</div>
+      <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOpts()}</select></div>
+      <div class="form-row"><label>उद्देश्य</label><select id="a_purpose"><option>Passport</option><option>Higher Study</option><option>Other</option></select></div>
+      <button class="btn" onclick="submitNOC()">Submit</button>`;
+  } else if(view==='transfer'){
+    c.innerHTML=`<div class="page-title">Transfer Application</div>
+      <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOpts()}</select></div>
+      <div class="form-row"><label>पुराना कार्यालय</label><input id="a_fromOffice"></div>
+      <div class="form-row"><label>नया कार्यालय</label><input id="a_toOffice"></div>
+      <button class="btn" onclick="submitTransfer()">Submit</button>`;
+  } else if(view==='store'){
+    c.innerHTML=`<div class="page-title">Store Application</div>
+      <div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOpts()}</select></div>
+      <div class="form-row"><label>वस्तु</label><input id="a_item"></div>
+      <div class="form-row"><label>मात्रा</label><input type="number" id="a_qty"></div>
+      <button class="btn" onclick="submitStore()">Submit</button>`;
+  }
+}
+function empOpts(){ const emps=visibleEmployees(); return emps.length?emps.map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.beltNo||'')})</option>`).join(''):'<option value="">-- Add employee --</option>'; }
+function calcDays(){ const f=document.getElementById('lf_from').value, t=document.getElementById('lf_to').value, o=document.getElementById('lf_days'); if(!f||!t){o.value='';return;} const d1=new Date(f),d2=new Date(t); if(d2<d1){o.value='⚠ गलत';return;} o.value=(Math.floor((d2-d1)/86400000)+1)+' दिन'; }
+function calcDaysPL(){ const f=document.getElementById('pl_from').value, t=document.getElementById('pl_to').value, o=document.getElementById('pl_days'); if(!f||!t){o.value='';return;} const d1=new Date(f),d2=new Date(t); if(d2<d1){o.value='⚠ गलत';return;} o.value=(Math.floor((d2-d1)/86400000)+1)+' दिन'; }
+function submitLeave(){
+  const empId=document.getElementById('lf_empId').value; if(!empId) return alert('पहले कर्मचारी खोजें');
+  if(!isVisibleEmpId(empId)) return alert('अनुमति नहीं');
+  const type=document.getElementById('lf_type').value; if(!type) return alert('प्रकार चुनें');
+  const from=document.getElementById('lf_from').value, to=document.getElementById('lf_to').value; if(!from||!to) return alert('दिनांक भरें');
+  const reason=document.getElementById('lf_reason').value.trim(); if(!reason) return alert('कारण भरें');
+  const appNo=type+'-'+new Date().getFullYear()+'-'+String(DB.seq.leaves).padStart(3,'0');
+  DB.leaves.push({id:nextId('leaves'),appNo,empId,employee:empName(empId),type,from,to,reason,days:document.getElementById('lf_days').value,date:document.getElementById('lf_appdate').value,status:'Pending'});
+  log('LEAVE APPLY',appNo); saveDB(); alert('आवेदन जमा: '+appNo);
+  document.getElementById('lf_search').value=''; document.getElementById('lf_hint').textContent='कर्मचारी का नाम या बैज नं. टाइप करें...'; ['lf_empId','lf_name','lf_father','lf_belt','lf_coy','lf_mobile','lf_from','lf_to','lf_days','lf_reason'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+}
+function submitNOC(){
+  const empId=document.getElementById('a_emp').value; if(!empId||!isVisibleEmpId(empId)) return alert('Select valid employee');
+  const appNo='NOC-'+new Date().getFullYear()+'-'+String(DB.seq.nocs).padStart(3,'0');
+  DB.nocs.push({id:nextId('nocs'),appNo,empId,employee:empName(empId),purpose:document.getElementById('a_purpose').value,date:new Date().toLocaleDateString(),status:'Pending'});
+  log('NOC APPLY',appNo); saveDB(); alert('NOC submitted: '+appNo);
+}
+function submitTransfer(){
+  const empId=document.getElementById('a_emp').value; if(!empId||!isVisibleEmpId(empId)) return alert('Select valid employee');
+  const orderNo='TR-'+new Date().getFullYear()+'-'+String(DB.seq.transfers).padStart(3,'0');
+  DB.transfers.push({id:nextId('transfers'),orderNo,empId,employee:empName(empId),fromOffice:val('a_fromOffice'),toOffice:val('a_toOffice'),date:new Date().toLocaleDateString(),status:'Pending'});
+  log('TRANSFER APPLY',orderNo); saveDB(); alert('Transfer submitted: '+orderNo);
+}
+function submitStore(){
+  const empId=document.getElementById('a_emp').value; if(!empId||!isVisibleEmpId(empId)) return alert('Select valid employee');
+  const reqNo='ST-'+new Date().getFullYear()+'-'+String(DB.seq.stores).padStart(3,'0');
+  DB.stores.push({id:nextId('stores'),reqNo,empId,employee:empName(empId),item:val('a_item'),qty:val('a_qty'),date:new Date().toLocaleDateString(),status:'Pending'});
+  log('STORE APPLY',reqNo); saveDB(); alert('Store submitted: '+reqNo);
+}
+function fmtDateHi(v){ if(!v) return '..............'; const d=new Date(v); return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear(); }
+function buildPLSheet(){
+  const name=val('pl_name')||'..............', post=val('pl_post')||'..............', dept=val('pl_dept')||'..............';
+  const salary=val('pl_salary')||'..............', allow=val('pl_allow')||'..............';
+  const type=document.getElementById('pl_type').value;
+  const from=fmtDateHi(document.getElementById('pl_from').value), to=fmtDateHi(document.getElementById('pl_to').value);
+  const days=val('pl_days')||'..............', holidays=val('pl_holidays')||'..............';
+  const reason=document.getElementById('pl_reason').value||'..............', last=val('pl_last')||'..............', addr=document.getElementById('pl_addr').value||'..............';
+  const appDate=fmtDateHi(document.getElementById('pl_date').value);
+  document.getElementById('plSheet').innerHTML=`
+    <div class="pl-gov">राजस्थान सरकार</div>
+    <div class="pl-title">राजस्थान सेवा नियमों के अन्तर्गत अवकाश के लिए आवेदन—पत्र का प्रपत्र</div>
+    <div class="pl-item"><b>1.</b> आवेदक का नाम<div class="pl-val">${esc(name)}</div></div>
+    <div class="pl-item"><b>2.</b> पद नाम<div class="pl-val">${esc(post)}</div></div>
+    <div class="pl-item"><b>3.</b> विभाग, कार्यालय और अनुभाग<div class="pl-val">${esc(dept)}</div></div>
+    <div class="pl-item"><b>4.</b> वेतन<div class="pl-val">${esc(salary)}</div></div>
+    <div class="pl-item"><b>5.</b> गृह किराया भत्ता, सवारी भत्ता, या अन्य क्षतिपूर्ति भत्ता<div class="pl-val">${esc(allow)}</div></div>
+    <div class="pl-item"><b>6.</b> आवेदित अवकाश का प्रकार और अवधि<div class="pl-val">${esc(type)} — ${esc(from)} से ${esc(to)} तक (${esc(days)})</div></div>
+    <div class="pl-item"><b>7.</b> रविवार तथा छुट्टियां<div class="pl-val">${esc(holidays)}</div></div>
+    <div class="pl-item"><b>8.</b> कारण<div class="pl-val">${esc(reason)}</div></div>
+    <div class="pl-item"><b>9.</b> गत अवकाश से लौटने का दिनांक<div class="pl-val">${esc(last)}</div></div>
+    <div class="pl-item"><b>11.</b> अवकाश का पता<div class="pl-val">${esc(addr)}</div></div>
+    <div class="pl-sign">आवेदक के हस्ताक्षर (दिनांक सहित)
+दिनांक: ${esc(appDate)}
+पद नाम: ${esc(post)}</div>
+    <div class="pl-subhead">12. नियंत्रण अधिकारी की अनुशंसा</div>
+    <div class="pl-sign">हस्ताक्षर (दिनांक सहित)
+पद नाम</div>
+    <div class="pl-subhead">13. अवकाश अनुमत होने सम्बन्धी प्रमाण-पत्र</div>
+    <div class="pl-line">प्रमाणित किया जाता है कि नियमों के नियम ......... के अधीन दिनांक ${esc(from)} से ${esc(to)} तक ${esc(days)} (${esc(type)}) का अनुमत है।</div>
+    <div class="pl-sign">हस्ताक्षर (दिनांक सहित)
+पद नाम</div>
+    <div class="pl-subhead">14. अवकाश की स्वीकृति देने वाले प्राधिकारी की आज्ञा</div>
+    <div class="pl-sign">हस्ताक्षर (दिनांक सहित)
+पद नाम</div>`;
+}
+function printPLForm(){ const s=document.getElementById('plSheet'); if(!s.innerHTML.trim()) buildPLSheet(); log('PL FORM',document.getElementById('pl_name').value||''); setTimeout(()=>window.print(),120); }
+window.addEventListener('load', ()=>{ initPage(render); render(); });
+window.addEventListener('storage', ()=>render());
+</script></body></html>
