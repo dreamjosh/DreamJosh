@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Employee Corner — MPBN HRMS</title><link rel="stylesheet" href="common.css">
+</head><body>
+<header class="header">
+  <div style="display:flex;gap:10px;align-items:center;"><div class="logo-box" id="hdrLogo1"></div><div class="logo-box" id="hdrLogo2"></div><div id="hdrDept" style="font-size:12pt;font-weight:bold;"></div></div>
+  <div style="display:flex;gap:4px;"><div class="hbtn" id="syncBadge"></div><div class="hbtn" onclick="location.href='index.html'">🏠 Home</div><div class="hbtn" onclick="logout()">🚪 Logout</div></div>
+</header>
+<div class="main">
+  <div class="nav"><a href="index.html">🏠 Dashboard</a><a href="inbox.html">📥 Inbox</a><a href="employee.html" class="active">🧑‍💼 Employee</a><a href="application.html">📝 Application</a><a href="utilities.html">🧰 Utilities</a><a href="admin.html">🛠 Admin</a></div>
+  <div class="page-title">🧑‍💼 Employee Corner</div>
+  <div class="tabs">
+    <div class="tab active" onclick="setView('profile',this)">My Profile</div>
+    <div class="tab" onclick="setView('service',this)">Service Book</div>
+    <div class="tab" onclick="setView('salary',this)">Salary Details</div>
+    <div class="tab" onclick="setView('leave',this)">Leave Account</div>
+    <div class="tab" onclick="setView('par',this)">PAR / APAR</div>
+  </div>
+  <div id="content"></div>
+</div>
+<script src="shared.js"></script>
+<script>
+let view='profile';
+function setView(v,el){ view=v; document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active')); if(el) el.classList.add('active'); render(); }
+function render(){
+  document.getElementById('hdrLogo1').textContent=DB.settings.orgName;
+  document.getElementById('hdrLogo2').textContent=DB.settings.orgShort;
+  document.getElementById('hdrDept').textContent=DB.settings.deptLabel;
+  const emps=visibleEmployees(); const e=emps[0]||{};
+  const c=document.getElementById('content');
+  if(view==='profile'){
+    c.innerHTML=`<table class="data">
+      <tr><th>Field</th><th>Details</th></tr>
+      <tr><td>नाम</td><td>${esc(e.name||'-')}</td></tr>
+      <tr><td>पिता का नाम</td><td>${esc(e.fatherName||'-')}</td></tr>
+      <tr><td>पद / बैज नं.</td><td>${esc(e.beltNo||'-')}</td></tr>
+      <tr><td>जाति</td><td>${esc(e.caste||'-')}</td></tr>
+      <tr><td>वर्ग</td><td>${esc(e.category||'-')}</td></tr>
+      <tr><td>गृह जिला</td><td>${esc(e.homeDistrict||'-')}</td></tr>
+      <tr><td>तैनाती स्थान</td><td>${esc(e.deputationPlace||'-')}</td></tr>
+      <tr><td>मो.नं.</td><td>${esc(e.mobile||'-')}</td></tr></table>`;
+  } else if(view==='service'||view==='salary'){
+    const headers=['क्र.सं.','नाम','पिता','बैज नं.','जाति','वर्ग','जिला','तैनाती','मोबाइल'];
+    c.innerHTML=renderTableHTML(headers, emps, r=>`<tr><td>${esc(r.sr||r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.fatherName)}</td><td>${esc(r.beltNo)}</td><td>${esc(r.caste)}</td><td>${esc(r.category)}</td><td>${esc(r.homeDistrict)}</td><td>${esc(r.deputationPlace)}</td><td>${esc(r.mobile)}</td></tr>`);
+  } else if(view==='leave'){
+    c.innerHTML=`<table class="data"><tr><th>Leave Type</th><th>Opening</th><th>Availed</th><th>Balance</th></tr>
+      <tr><td>Casual Leave</td><td>12</td><td>4</td><td>8</td></tr>
+      <tr><td>Earned Leave</td><td>30</td><td>10</td><td>20</td></tr>
+      <tr><td>Medical Leave</td><td>20</td><td>2</td><td>18</td></tr></table>`;
+  } else if(view==='par'){
+    const rows=tableRows('par'); const headers=['कर्मचारी','वर्ष','रिपोर्टिंग अधिकारी','स्थिति'];
+    c.innerHTML=renderTableHTML(headers, rows, r=>`<tr><td>${esc(r.employee||empName(r.empId))}</td><td>${esc(r.year||'-')}</td><td>${esc(r.reporting||'-')}</td><td>${esc(r.status||'-')}</td></tr>`);
+  }
+}
+window.addEventListener('load', ()=>{ initPage(render); render(); });
+window.addEventListener('storage', ()=>render());
+</script></body></html>
