@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>सेवा में - आवेदन पत्र (ऑटो फिल)</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
+    background: #e9edf2;
+    padding: 20px;
+    color: #1a1a1a;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  /* ===== FORM PANEL ===== */
+  .form-panel {
+    flex: 1 1 340px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 22px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    height: fit-content;
+    position: sticky;
+    top: 20px;
+  }
+  .form-panel h2 {
+    font-size: 1.15rem;
+    margin-bottom: 16px;
+    color: #1a3d6d;
+    border-bottom: 2px solid #1a3d6d;
+    padding-bottom: 8px;
+  }
+  .field { margin-bottom: 13px; }
+  .field label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #333;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    transition: border 0.2s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: #1a3d6d;
+    box-shadow: 0 0 0 3px rgba(26,61,109,0.12);
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+  .btn-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+  .btn {
+    flex: 1 1 120px;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-print { background: #1a3d6d; color: #fff; }
+  .btn-print:hover { background: #12294a; box-shadow: 0 4px 12px rgba(26,61,109,0.35); }
+  .btn-clear { background: #e2e8f0; color: #334155; }
+  .btn-clear:hover { background: #cbd5e1; }
+
+  /* ===== A4 PREVIEW ===== */
+  .preview-wrap {
+    flex: 1 1 600px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  .a4-page {
+    width: 210mm;
+    min-height: 297mm;
+    background: #fff;
+    padding: 18mm 20mm 15mm 20mm;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.15);
+    border-radius: 2px;
+    font-size: 11.5pt;
+    line-height: 1.65;
+    color: #000;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  /* letter content */
+  .letter-body { flex: 1; }
+  .to-block { margin-bottom: 10px; }
+  .to-block .line { margin-bottom: 2px; }
+  .subject {
+    text-align: center;
+    font-weight: 700;
+    text-decoration: underline;
+    margin: 14px 0 18px;
+    font-size: 12pt;
+  }
+  .salutation { margin-bottom: 8px; font-weight: 600; }
+  .content-para {
+    text-align: justify;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+  }
+  .remark-block {
+    margin-top: 16px;
+    padding: 8px 12px;
+    border-left: 3px solid #1a3d6d;
+    background: #f8fafc;
+    font-size: 10.5pt;
+    white-space: pre-wrap;
+  }
+  .remark-block .lbl { font-weight: 700; }
+  .signature {
+    margin-top: auto;
+    text-align: right;
+    padding-top: 18px;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  .signature .name { font-weight: 700; margin-top: 4px; }
+  .date-line { margin-top: 10px; text-align: left; font-size: 10.5pt; }
+  .empty-note {
+    color: #94a3b8;
+    font-style: italic;
+    font-size: 10pt;
+  }
+  .footer-note {
+    text-align: center;
+    font-size: 9pt;
+    color: #64748b;
+    margin-top: 12px;
+    border-top: 1px dashed #cbd5e1;
+    padding-top: 6px;
+  }
+
+  /* ===== PRINT ===== */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .form-panel, .footer-note, .no-print { display: none !important; }
+    .container { display: block; max-width: none; margin: 0; }
+    .preview-wrap { display: block; }
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      box-shadow: none;
+      border-radius: 0;
+      padding: 18mm 20mm 15mm 20mm;
+      page-break-after: always;
+    }
+    @page { size: A4; margin: 0; }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .a4-page {
+      width: 100%;
+      min-height: auto;
+      padding: 20px;
+      font-size: 11pt;
+    }
+    .form-panel { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ========== FORM PANEL ========== -->
+  <div class="form-panel">
+    <h2>📝 आवेदन विवरण भरें</h2>
+
+    <div class="field">
+      <label>प्राप्तकर्ता का नाम / पद</label>
+      <input type="text" id="recipient" value="श्रीमान् कमाण्डेन्ट महोदय" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>बटालियन / इकाई</label>
+      <input type="text" id="battalion" value="महाराणा प्रताप बटालियन" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>स्थान / कार्यालय</label>
+      <input type="text" id="location" value="आरएसी (आईआर) प्रतापगढ़" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>आवेदक का नाम</label>
+      <input type="text" id="applicantName" placeholder="जैसे: राम कुमार शर्मा" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>पद / रैंक</label>
+      <input type="text" id="designation" placeholder="जैसे: कांस्टेबल / हेड कांस्टेबल" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>बल / विभाग</label>
+      <input type="text" id="department" placeholder="जैसे: आरएसी (आईआर)" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>विषय (Subject)</label>
+      <input type="text" id="subject" placeholder="जैसे: अवकाश हेतु आवेदन" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>आवेदन का मुख्य पाठ</label>
+      <textarea id="bodyText" rows="5" oninput="updateLetter()">सेवा में, निवेदन है कि मैं उपरोक्त पद पर कार्यरत हूँ। मुझे निम्नलिखित कारण से अवकाश की आवश्यकता है। कृपया मेरा आवेदन स्वीकार करने की कृपा करें।</textarea>
+    </div>
+
+    <div class="field">
+      <label>रिमार्क (Remark)</label>
+      <textarea id="remark" rows="2" placeholder="जैसे: अवकाश स्वीकृत / विचाराधीन" oninput="updateLetter()"></textarea>
+    </div>
+
+    <div class="field">
+      <label>तिथि</label>
+      <input type="date" id="letterDate" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>हस्ताक्षरकर्ता का नाम</label>
+      <input type="text" id="signName" placeholder="जैसे: राम कुमार शर्मा" oninput="updateLetter()">
+    </div>
+
+    <div class="field">
+      <label>हस्ताक्षरकर्ता का पद</label>
+      <input type="text" id="signDesignation" placeholder="जैसे: कांस्टेबल" oninput="updateLetter()">
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-print" onclick="window.print()">🖨️ प्रिंट / PDF</button>
+      <button class="btn btn-clear" onclick="clearForm()">🗑️ साफ़ करें</button>
+    </div>
+  </div>
+
+  <!-- ========== A4 PREVIEW ========== -->
+  <div class="preview-wrap">
+    <div class="a4-page" id="a4Page">
+
+      <div class="letter-body">
+        <!-- To Block -->
+        <div class="to-block">
+          <div class="line">सेवा में,</div>
+          <div class="line" id="outRecipient">श्रीमान् कमाण्डेन्ट महोदय</div>
+          <div class="line" id="outBattalion">महाराणा प्रताप बटालियन</div>
+          <div class="line" id="outLocation">आरएसी (आईआर) प्रतापगढ़</div>
+        </div>
+
+        <!-- Subject -->
+        <div class="subject" id="outSubject">विषय: —</div>
+
+        <!-- Salutation -->
+        <div class="salutation">महोदय,</div>
+
+        <!-- Body -->
+        <div class="content-para" id="outBody">
+          सेवा में, निवेदन है कि मैं उपरोक्त पद पर कार्यरत हूँ। मुझे निम्नलिखित कारण से अवकाश की आवश्यकता है। कृपया मेरा आवेदन स्वीकार करने की कृपा करें।
+        </div>
+
+        <!-- Remark -->
+        <div class="remark-block" id="outRemarkBlock" style="display:none;">
+          <span class="lbl">रिमार्क:</span>
+          <span id="outRemark"></span>
+        </div>
+
+        <!-- Date -->
+        <div class="date-line" id="outDate">दिनांक: —</div>
+      </div>
+
+      <!-- Signature -->
+      <div class="signature">
+        <div>भवदीय,</div>
+        <div class="name" id="outSignName">—</div>
+        <div id="outSignDesig">—</div>
+        <div id="outSignDept" style="font-size:10pt;">—</div>
+      </div>
+
+      <div class="footer-note no-print">A4 पेज — प्रिंट करने के लिए Ctrl+P दबाएँ</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Set today's date by default
+  document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    document.getElementById('letterDate').value = `${yyyy}-${mm}-${dd}`;
+    updateLetter();
+  });
+
+  function formatDateHindi(dateStr) {
+    if (!dateStr) return '—';
+    const d = new Date(dateStr);
+    if (isNaN(d)) return dateStr;
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  }
+
+  function updateLetter() {
+    // Recipient block
+    const recipient = document.getElementById('recipient').value.trim() || 'श्रीमान् कमाण्डेन्ट महोदय';
+    const battalion = document.getElementById('battalion').value.trim() || 'महाराणा प्रताप बटालियन';
+    const location  = document.getElementById('location').value.trim() || 'आरएसी (आईआर) प्रतापगढ़';
+
+    document.getElementById('outRecipient').textContent = recipient;
+    document.getElementById('outBattalion').textContent = battalion;
+    document.getElementById('outLocation').textContent = location;
+
+    // Subject
+    const subject = document.getElementById('subject').value.trim();
+    document.getElementById('outSubject').textContent = subject ? 'विषय: ' + subject : 'विषय: —';
+
+    // Body
+    const body = document.getElementById('bodyText').value.trim();
+    document.getElementById('outBody').textContent = body || '—';
+
+    // Remark
+    const remark = document.getElementById('remark').value.trim();
+    const remarkBlock = document.getElementById('outRemarkBlock');
+    if (remark) {
+      remarkBlock.style.display = 'block';
+      document.getElementById('outRemark').textContent = remark;
+    } else {
+      remarkBlock.style.display = 'none';
+    }
+
+    // Date
+    const dateVal = document.getElementById('letterDate').value;
+    document.getElementById('outDate').textContent = 'दिनांक: ' + formatDateHindi(dateVal);
+
+    // Signature
+    const signName = document.getElementById('signName').value.trim();
+    const signDesig = document.getElementById('signDesignation').value.trim();
+    const dept = document.getElementById('department').value.trim();
+
+    document.getElementById('outSignName').textContent = signName || '—';
+    document.getElementById('outSignDesig').textContent = signDesig || '—';
+    document.getElementById('outSignDept').textContent = dept || '—';
+  }
+
+  function clearForm() {
+    document.getElementById('applicantName').value = '';
+    document.getElementById('designation').value = '';
+    document.getElementById('department').value = '';
+    document.getElementById('subject').value = '';
+    document.getElementById('bodyText').value = '';
+    document.getElementById('remark').value = '';
+    document.getElementById('signName').value = '';
+    document.getElementById('signDesignation').value = '';
+
+    // Reset recipient defaults
+    document.getElementById('recipient').value = 'श्रीमान् कमाण्डेन्ट महोदय';
+    document.getElementById('battalion').value = 'महाराणा प्रताप बटालियन';
+    document.getElementById('location').value = 'आरएसी (आईआर) प्रतापगढ़';
+
+    // Reset date to today
+    const today = new Date();
+    document.getElementById('letterDate').value =
+      `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+    updateLetter();
+  }
+</script>
+
+</body>
+</html>
