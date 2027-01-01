@@ -3,177 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>सेवा में - आवेदन पत्र (ऑटो फिल)</title>
+<title>आवेदन पत्र प्रणाली — महाराणा प्रताप बटालियन</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body {
-    font-family: 'Segoe UI', 'Noto Sans Devanagari', Arial, sans-serif;
-    background: #e9edf2;
-    padding: 20px;
-    color: #1a1a1a;
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Segoe UI','Noto Sans Devanagari',Arial,sans-serif;
+    background:#e9edf2;padding:18px;color:#1a1a1a;
   }
-  .container {
-    max-width: 1200px;
-    margin: 0 auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-  }
+  .container{max-width:1250px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px;}
+
   /* ===== FORM PANEL ===== */
-  .form-panel {
-    flex: 1 1 340px;
-    background: #fff;
-    border-radius: 12px;
-    padding: 22px;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-    height: fit-content;
-    position: sticky;
-    top: 20px;
+  .form-panel{
+    flex:1 1 360px;background:#fff;border-radius:12px;padding:20px;
+    box-shadow:0 4px 18px rgba(0,0,0,.08);height:fit-content;
+    position:sticky;top:18px;
   }
-  .form-panel h2 {
-    font-size: 1.15rem;
-    margin-bottom: 16px;
-    color: #1a3d6d;
-    border-bottom: 2px solid #1a3d6d;
-    padding-bottom: 8px;
+  .form-panel h2{
+    font-size:1.1rem;margin-bottom:14px;color:#1a3d6d;
+    border-bottom:2px solid #1a3d6d;padding-bottom:8px;
   }
-  .field { margin-bottom: 13px; }
-  .field label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 600;
-    margin-bottom: 4px;
-    color: #333;
+  .field{margin-bottom:12px;}
+  .field label{display:block;font-size:.8rem;font-weight:600;margin-bottom:4px;color:#333;}
+  .field input,.field select,.field textarea{
+    width:100%;padding:8px 10px;border:1.5px solid #cbd5e1;border-radius:7px;
+    font-size:.9rem;font-family:inherit;transition:border .2s;
   }
-  .field input, .field select, .field textarea {
-    width: 100%;
-    padding: 8px 10px;
-    border: 1.5px solid #cbd5e1;
-    border-radius: 7px;
-    font-size: 0.9rem;
-    font-family: inherit;
-    transition: border 0.2s;
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:none;border-color:#1a3d6d;box-shadow:0 0 0 3px rgba(26,61,109,.12);
   }
-  .field input:focus, .field select:focus, .field textarea:focus {
-    outline: none;
-    border-color: #1a3d6d;
-    box-shadow: 0 0 0 3px rgba(26,61,109,0.12);
+  .field textarea{resize:vertical;min-height:55px;}
+  .locked input{background:#f1f5f9;color:#475569;cursor:not-allowed;}
+  .locked label::after{content:" 🔒";font-size:.75rem;}
+
+  .btn-row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .btn{
+    flex:1 1 110px;padding:11px 12px;border:none;border-radius:8px;
+    font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;
+    transition:transform .15s,box-shadow .15s;
   }
-  .field textarea { resize: vertical; min-height: 60px; }
-  .btn-row { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
-  .btn {
-    flex: 1 1 120px;
-    padding: 11px 14px;
-    border: none;
-    border-radius: 8px;
-    font-size: 0.92rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.15s;
-    font-family: inherit;
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn-print { background: #1a3d6d; color: #fff; }
-  .btn-print:hover { background: #12294a; box-shadow: 0 4px 12px rgba(26,61,109,0.35); }
-  .btn-clear { background: #e2e8f0; color: #334155; }
-  .btn-clear:hover { background: #cbd5e1; }
+  .btn:active{transform:scale(.97);}
+  .btn-print{background:#1a3d6d;color:#fff;}
+  .btn-print:hover{background:#12294a;box-shadow:0 4px 12px rgba(26,61,109,.35);}
+  .btn-clear{background:#e2e8f0;color:#334155;}
+  .btn-clear:hover{background:#cbd5e1;}
+
+  /* ===== ADMIN TOGGLE ===== */
+  .admin-bar{display:flex;align-items:center;gap:8px;margin-top:14px;
+    padding-top:12px;border-top:1px dashed #cbd5e1;}
+  .admin-bar input[type=password]{flex:1;padding:7px 9px;border:1.5px solid #cbd5e1;
+    border-radius:6px;font-size:.85rem;font-family:inherit;}
+  .btn-admin{background:#0d7a4f;color:#fff;padding:8px 14px;border:none;
+    border-radius:6px;font-weight:700;cursor:pointer;font-size:.85rem;font-family:inherit;}
+  .btn-admin:hover{background:#0a5f3d;}
+  .admin-status{font-size:.78rem;color:#0d7a4f;margin-top:6px;min-height:16px;}
 
   /* ===== A4 PREVIEW ===== */
-  .preview-wrap {
-    flex: 1 1 600px;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
+  .preview-wrap{flex:1 1 620px;display:flex;justify-content:center;align-items:flex-start;}
+  .a4-page{
+    width:210mm;min-height:297mm;background:#fff;
+    padding:18mm 20mm 15mm 20mm;box-shadow:0 6px 30px rgba(0,0,0,.15);
+    border-radius:2px;font-size:11.5pt;line-height:1.65;color:#000;
+    position:relative;display:flex;flex-direction:column;
   }
-  .a4-page {
-    width: 210mm;
-    min-height: 297mm;
-    background: #fff;
-    padding: 18mm 20mm 15mm 20mm;
-    box-shadow: 0 6px 30px rgba(0,0,0,0.15);
-    border-radius: 2px;
-    font-size: 11.5pt;
-    line-height: 1.65;
-    color: #000;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-  }
-  /* letter content */
-  .letter-body { flex: 1; }
-  .to-block { margin-bottom: 10px; }
-  .to-block .line { margin-bottom: 2px; }
-  .subject {
-    text-align: center;
-    font-weight: 700;
-    text-decoration: underline;
-    margin: 14px 0 18px;
-    font-size: 12pt;
-  }
-  .salutation { margin-bottom: 8px; font-weight: 600; }
-  .content-para {
-    text-align: justify;
-    margin-bottom: 10px;
-    white-space: pre-wrap;
-  }
-  .remark-block {
-    margin-top: 16px;
-    padding: 8px 12px;
-    border-left: 3px solid #1a3d6d;
-    background: #f8fafc;
-    font-size: 10.5pt;
-    white-space: pre-wrap;
-  }
-  .remark-block .lbl { font-weight: 700; }
-  .signature {
-    margin-top: auto;
-    text-align: right;
-    padding-top: 18px;
-    font-size: 11pt;
-    line-height: 1.5;
-  }
-  .signature .name { font-weight: 700; margin-top: 4px; }
-  .date-line { margin-top: 10px; text-align: left; font-size: 10.5pt; }
-  .empty-note {
-    color: #94a3b8;
-    font-style: italic;
-    font-size: 10pt;
-  }
-  .footer-note {
-    text-align: center;
-    font-size: 9pt;
-    color: #64748b;
-    margin-top: 12px;
-    border-top: 1px dashed #cbd5e1;
-    padding-top: 6px;
-  }
+  .letter-body{flex:1;}
+  .to-block{margin-bottom:10px;}
+  .to-block .line{margin-bottom:2px;font-weight:600;}
+  .subject{text-align:center;font-weight:700;text-decoration:underline;
+    margin:14px 0 18px;font-size:12pt;}
+  .salutation{margin-bottom:8px;font-weight:600;}
+  .content-para{text-align:justify;margin-bottom:10px;white-space:pre-wrap;}
+  .remark-block{margin-top:16px;padding:8px 12px;border-left:3px solid #1a3d6d;
+    background:#f8fafc;font-size:10.5pt;white-space:pre-wrap;}
+  .remark-block .lbl{font-weight:700;}
+  .signature{margin-top:auto;text-align:right;padding-top:16px;
+    font-size:11pt;line-height:1.5;}
+  .signature .name{font-weight:700;margin-top:4px;}
+  .date-line{margin-top:10px;text-align:left;font-size:10.5pt;}
+  .footer-note{text-align:center;font-size:9pt;color:#64748b;
+    margin-top:12px;border-top:1px dashed #cbd5e1;padding-top:6px;}
 
   /* ===== PRINT ===== */
-  @media print {
-    body { background: #fff; padding: 0; }
-    .form-panel, .footer-note, .no-print { display: none !important; }
-    .container { display: block; max-width: none; margin: 0; }
-    .preview-wrap { display: block; }
-    .a4-page {
-      width: 210mm;
-      min-height: 297mm;
-      box-shadow: none;
-      border-radius: 0;
-      padding: 18mm 20mm 15mm 20mm;
-      page-break-after: always;
-    }
-    @page { size: A4; margin: 0; }
+  @media print{
+    body{background:#fff;padding:0;}
+    .form-panel,.footer-note,.no-print{display:none!important;}
+    .container{display:block;max-width:none;margin:0;}
+    .preview-wrap{display:block;}
+    .a4-page{width:210mm;min-height:297mm;box-shadow:none;border-radius:0;
+      padding:18mm 20mm 15mm 20mm;page-break-after:always;}
+    @page{size:A4;margin:0;}
   }
 
   /* Responsive */
-  @media (max-width: 900px) {
-    .a4-page {
-      width: 100%;
-      min-height: auto;
-      padding: 20px;
-      font-size: 11pt;
-    }
-    .form-panel { position: static; }
+  @media(max-width:900px){
+    .a4-page{width:100%;min-height:auto;padding:20px;font-size:11pt;}
+    .form-panel{position:static;}
   }
 </style>
 </head>
@@ -183,80 +106,78 @@
 
   <!-- ========== FORM PANEL ========== -->
   <div class="form-panel">
-    <h2>📝 आवेदन विवरण भरें</h2>
+    <h2>📝 आवेदन पत्र भरें</h2>
 
+    <!-- आवेदन प्रकार -->
     <div class="field">
+      <label>आवेदन का प्रकार चुनें</label>
+      <select id="appType" onchange="loadTemplate()">
+        <option value="leave">अवकाश आवेदन (Leave)</option>
+        <option value="transfer">स्थानांतरण आवेदन (Transfer)</option>
+        <option value="attachment">अनुलग्नक आवेदन (Attachment)</option>
+        <option value="exam">परीक्षा अनुमति (Exam Permission)</option>
+        <option value="medical">चिकित्सा आवेदन (Medical)</option>
+        <option value="general">सामान्य आवेदन (General)</option>
+      </select>
+    </div>
+
+    <!-- लॉक किए गए फ़ील्ड -->
+    <div class="field locked">
       <label>प्राप्तकर्ता का नाम / पद</label>
-      <input type="text" id="recipient" value="श्रीमान् कमाण्डेन्ट महोदय" oninput="updateLetter()">
+      <input type="text" id="recipient" value="श्रीमान् कमाण्डेन्ट महोदय" readonly>
     </div>
-
-    <div class="field">
+    <div class="field locked">
       <label>बटालियन / इकाई</label>
-      <input type="text" id="battalion" value="महाराणा प्रताप बटालियन" oninput="updateLetter()">
+      <input type="text" id="battalion" value="महाराणा प्रताप बटालियन" readonly>
     </div>
-
-    <div class="field">
+    <div class="field locked">
       <label>स्थान / कार्यालय</label>
-      <input type="text" id="location" value="आरएसी (आईआर) प्रतापगढ़" oninput="updateLetter()">
+      <input type="text" id="location" value="आरएसी (आईआर) प्रतापगढ़" readonly>
     </div>
 
+    <!-- आवेदक द्वारा भरने योग्य -->
     <div class="field">
       <label>आवेदक का नाम</label>
       <input type="text" id="applicantName" placeholder="जैसे: राम कुमार शर्मा" oninput="updateLetter()">
     </div>
-
+    <div class="field">
+      <label>बैग नंबर (Bag No.)</label>
+      <input type="text" id="bagNo" placeholder="जैसे: 12345" oninput="updateLetter()">
+    </div>
     <div class="field">
       <label>पद / रैंक</label>
-      <input type="text" id="designation" placeholder="जैसे: कांस्टेबल / हेड कांस्टेबल" oninput="updateLetter()">
+      <input type="text" id="designation" placeholder="जैसे: कांस्टेबल" oninput="updateLetter()">
     </div>
 
-    <div class="field">
-      <label>बल / विभाग</label>
-      <input type="text" id="department" placeholder="जैसे: आरएसी (आईआर)" oninput="updateLetter()">
-    </div>
-
-    <div class="field">
-      <label>विषय (Subject)</label>
-      <input type="text" id="subject" placeholder="जैसे: अवकाश हेतु आवेदन" oninput="updateLetter()">
-    </div>
-
-    <div class="field">
-      <label>आवेदन का मुख्य पाठ</label>
-      <textarea id="bodyText" rows="5" oninput="updateLetter()">सेवा में, निवेदन है कि मैं उपरोक्त पद पर कार्यरत हूँ। मुझे निम्नलिखित कारण से अवकाश की आवश्यकता है। कृपया मेरा आवेदन स्वीकार करने की कृपा करें।</textarea>
-    </div>
-
+    <!-- रिमार्क -->
     <div class="field">
       <label>रिमार्क (Remark)</label>
       <textarea id="remark" rows="2" placeholder="जैसे: अवकाश स्वीकृत / विचाराधीन" oninput="updateLetter()"></textarea>
     </div>
 
+    <!-- तिथि -->
     <div class="field">
       <label>तिथि</label>
       <input type="date" id="letterDate" oninput="updateLetter()">
-    </div>
-
-    <div class="field">
-      <label>हस्ताक्षरकर्ता का नाम</label>
-      <input type="text" id="signName" placeholder="जैसे: राम कुमार शर्मा" oninput="updateLetter()">
-    </div>
-
-    <div class="field">
-      <label>हस्ताक्षरकर्ता का पद</label>
-      <input type="text" id="signDesignation" placeholder="जैसे: कांस्टेबल" oninput="updateLetter()">
     </div>
 
     <div class="btn-row">
       <button class="btn btn-print" onclick="window.print()">🖨️ प्रिंट / PDF</button>
       <button class="btn btn-clear" onclick="clearForm()">🗑️ साफ़ करें</button>
     </div>
+
+    <!-- एडमिन पैनल -->
+    <div class="admin-bar">
+      <input type="password" id="adminPass" placeholder="एडमिन पासवर्ड">
+      <button class="btn-admin" onclick="adminLogin()">एडमिन</button>
+    </div>
+    <div class="admin-status" id="adminStatus"></div>
   </div>
 
   <!-- ========== A4 PREVIEW ========== -->
   <div class="preview-wrap">
     <div class="a4-page" id="a4Page">
-
       <div class="letter-body">
-        <!-- To Block -->
         <div class="to-block">
           <div class="line">सेवा में,</div>
           <div class="line" id="outRecipient">श्रीमान् कमाण्डेन्ट महोदय</div>
@@ -264,126 +185,299 @@
           <div class="line" id="outLocation">आरएसी (आईआर) प्रतापगढ़</div>
         </div>
 
-        <!-- Subject -->
         <div class="subject" id="outSubject">विषय: —</div>
-
-        <!-- Salutation -->
         <div class="salutation">महोदय,</div>
+        <div class="content-para" id="outBody">—</div>
 
-        <!-- Body -->
-        <div class="content-para" id="outBody">
-          सेवा में, निवेदन है कि मैं उपरोक्त पद पर कार्यरत हूँ। मुझे निम्नलिखित कारण से अवकाश की आवश्यकता है। कृपया मेरा आवेदन स्वीकार करने की कृपा करें।
-        </div>
-
-        <!-- Remark -->
         <div class="remark-block" id="outRemarkBlock" style="display:none;">
           <span class="lbl">रिमार्क:</span>
           <span id="outRemark"></span>
         </div>
 
-        <!-- Date -->
         <div class="date-line" id="outDate">दिनांक: —</div>
       </div>
 
-      <!-- Signature -->
       <div class="signature">
         <div>भवदीय,</div>
         <div class="name" id="outSignName">—</div>
+        <div id="outBag" style="font-size:10pt;">बैग नं.: —</div>
         <div id="outSignDesig">—</div>
-        <div id="outSignDept" style="font-size:10pt;">—</div>
       </div>
 
-      <div class="footer-note no-print">A4 पेज — प्रिंट करने के लिए Ctrl+P दबाएँ</div>
+      <div class="footer-note no-print">A4 पेज — प्रिंट हेतु Ctrl+P</div>
     </div>
   </div>
-
 </div>
 
 <script>
-  // Set today's date by default
-  document.addEventListener('DOMContentLoaded', function() {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-    document.getElementById('letterDate').value = `${yyyy}-${mm}-${dd}`;
-    updateLetter();
-  });
-
-  function formatDateHindi(dateStr) {
-    if (!dateStr) return '—';
-    const d = new Date(dateStr);
-    if (isNaN(d)) return dateStr;
-    const dd = String(d.getDate()).padStart(2, '0');
-    const mm = String(d.getMonth() + 1).padStart(2, '0');
-    const yyyy = d.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
+/* ============================================================
+   टेम्पलेट डेटा — प्रशासन द्वारा प्रबंधित
+   ============================================================ */
+const DEFAULT_TEMPLATES = {
+  leave: {
+    subject: "अवकाश हेतु आवेदन",
+    body: `सेवा में, निवेदन है कि मैं उपरोक्त पद पर कार्यरत हूँ। मुझे निम्नलिखित कारणों से अवकाश की आवश्यकता है। कृपया मेरा अवकाश आवेदन स्वीकार करने की कृपा करें।`
+  },
+  transfer: {
+    subject: "स्थानांतरण हेतु आवेदन",
+    body: `सेवा में, निवेदन है कि मैं वर्तमान इकाई में कार्यरत हूँ। मेरे स्थानांतरण हेतु निम्नलिखित कारण हैं। कृपया मेरे स्थानांतरण आदेश जारी करने की कृपा करें।`
+  },
+  attachment: {
+    subject: "अनुलग्नक हेतु आवेदन",
+    body: `सेवा में, निवेदन है कि मैं निम्नलिखित दस्तावेज़ संलग्न कर रहा हूँ। कृपया इन्हें संलग्न करने की कृपा करें।`
+  },
+  exam: {
+    subject: "परीक्षा अनुमति हेतु आवेदन",
+    body: `सेवा में, निवेदन है कि मैं निम्नलिखित परीक्षा में सम्मिलित होना चाहता हूँ। कृपया मुझे परीक्षा की अनुमति प्रदान करने की कृपा करें।`
+  },
+  medical: {
+    subject: "चिकित्सा हेतु आवेदन",
+    body: `सेवा में, निवेदन है कि मुझे स्वास्थ्य संबंधी समस्या है। कृपया मुझे चिकित्सा हेतु अनुमति प्रदान करने की कृपा करें।`
+  },
+  general: {
+    subject: "सामान्य आवेदन",
+    body: `सेवा में, निवेदन है कि मैं निम्नलिखित विषय पर आवेदन कर रहा हूँ। कृपया मेरा आवेदन स्वीकार करने की कृपा करें।`
   }
+};
 
-  function updateLetter() {
-    // Recipient block
-    const recipient = document.getElementById('recipient').value.trim() || 'श्रीमान् कमाण्डेन्ट महोदय';
-    const battalion = document.getElementById('battalion').value.trim() || 'महाराणा प्रताप बटालियन';
-    const location  = document.getElementById('location').value.trim() || 'आरएसी (आईआर) प्रतापगढ़';
+/* ============================================================
+   लोड/सेव टेम्पलेट (localStorage)
+   ============================================================ */
+let templates = {};
 
-    document.getElementById('outRecipient').textContent = recipient;
-    document.getElementById('outBattalion').textContent = battalion;
-    document.getElementById('outLocation').textContent = location;
-
-    // Subject
-    const subject = document.getElementById('subject').value.trim();
-    document.getElementById('outSubject').textContent = subject ? 'विषय: ' + subject : 'विषय: —';
-
-    // Body
-    const body = document.getElementById('bodyText').value.trim();
-    document.getElementById('outBody').textContent = body || '—';
-
-    // Remark
-    const remark = document.getElementById('remark').value.trim();
-    const remarkBlock = document.getElementById('outRemarkBlock');
-    if (remark) {
-      remarkBlock.style.display = 'block';
-      document.getElementById('outRemark').textContent = remark;
-    } else {
-      remarkBlock.style.display = 'none';
+function loadTemplatesFromStorage() {
+  const saved = localStorage.getItem('mpb_templates');
+  if (saved) {
+    try {
+      templates = JSON.parse(saved);
+      // सुनिश्चित करें कि सभी keys मौजूद हैं
+      for (const k in DEFAULT_TEMPLATES) {
+        if (!templates[k]) templates[k] = {...DEFAULT_TEMPLATES[k]};
+      }
+    } catch(e) {
+      templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
     }
+  } else {
+    templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
+  }
+}
 
-    // Date
-    const dateVal = document.getElementById('letterDate').value;
-    document.getElementById('outDate').textContent = 'दिनांक: ' + formatDateHindi(dateVal);
+function saveTemplatesToStorage() {
+  localStorage.setItem('mpb_templates', JSON.stringify(templates));
+}
 
-    // Signature
-    const signName = document.getElementById('signName').value.trim();
-    const signDesig = document.getElementById('signDesignation').value.trim();
-    const dept = document.getElementById('department').value.trim();
+/* ============================================================
+   आवेदन प्रकार लोड करना
+   ============================================================ */
+function loadTemplate() {
+  const type = document.getElementById('appType').value;
+  const tpl = templates[type] || DEFAULT_TEMPLATES[type];
+  document.getElementById('subject').value = tpl.subject;
+  document.getElementById('bodyText').value = tpl.body;
+  updateLetter();
+}
 
-    document.getElementById('outSignName').textContent = signName || '—';
-    document.getElementById('outSignDesig').textContent = signDesig || '—';
-    document.getElementById('outSignDept').textContent = dept || '—';
+/* ============================================================
+   पत्र अपडेट
+   ============================================================ */
+function formatDateHindi(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d)) return dateStr;
+  return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`;
+}
+
+function updateLetter() {
+  const recipient = document.getElementById('recipient').value.trim();
+  const battalion = document.getElementById('battalion').value.trim();
+  const location  = document.getElementById('location').value.trim();
+
+  document.getElementById('outRecipient').textContent = recipient;
+  document.getElementById('outBattalion').textContent = battalion;
+  document.getElementById('outLocation').textContent = location;
+
+  // Subject & Body — ये केवल एडमिन द्वारा सेट होते हैं
+  const type = document.getElementById('appType').value;
+  const tpl = templates[type] || DEFAULT_TEMPLATES[type];
+  document.getElementById('outSubject').textContent = 'विषय: ' + (tpl.subject || '—');
+  document.getElementById('outBody').textContent = tpl.body || '—';
+
+  // Remark
+  const remark = document.getElementById('remark').value.trim();
+  const remarkBlock = document.getElementById('outRemarkBlock');
+  if (remark) {
+    remarkBlock.style.display = 'block';
+    document.getElementById('outRemark').textContent = remark;
+  } else {
+    remarkBlock.style.display = 'none';
   }
 
-  function clearForm() {
-    document.getElementById('applicantName').value = '';
-    document.getElementById('designation').value = '';
-    document.getElementById('department').value = '';
-    document.getElementById('subject').value = '';
-    document.getElementById('bodyText').value = '';
-    document.getElementById('remark').value = '';
-    document.getElementById('signName').value = '';
-    document.getElementById('signDesignation').value = '';
+  // Date
+  document.getElementById('outDate').textContent =
+    'दिनांक: ' + formatDateHindi(document.getElementById('letterDate').value);
 
-    // Reset recipient defaults
-    document.getElementById('recipient').value = 'श्रीमान् कमाण्डेन्ट महोदय';
-    document.getElementById('battalion').value = 'महाराणा प्रताप बटालियन';
-    document.getElementById('location').value = 'आरएसी (आईआर) प्रतापगढ़';
+  // Signature
+  const name = document.getElementById('applicantName').value.trim();
+  const bag  = document.getElementById('bagNo').value.trim();
+  const desig = document.getElementById('designation').value.trim();
 
-    // Reset date to today
-    const today = new Date();
-    document.getElementById('letterDate').value =
-      `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  document.getElementById('outSignName').textContent = name || '—';
+  document.getElementById('outBag').textContent = 'बैग नं.: ' + (bag || '—');
+  document.getElementById('outSignDesig').textContent = desig || '—';
+}
 
-    updateLetter();
+/* ============================================================
+   फॉर्म क्लियर
+   ============================================================ */
+function clearForm() {
+  document.getElementById('applicantName').value = '';
+  document.getElementById('bagNo').value = '';
+  document.getElementById('designation').value = '';
+  document.getElementById('remark').value = '';
+
+  const today = new Date();
+  document.getElementById('letterDate').value =
+    `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  loadTemplate(); // subject/body रीसेट
+  updateLetter();
+}
+
+/* ============================================================
+   एडमिन लॉगिन (पासवर्ड: admin123)
+   ============================================================ */
+const ADMIN_PASSWORD = "admin123";
+let adminMode = false;
+
+function adminLogin() {
+  const pass = document.getElementById('adminPass').value;
+  const status = document.getElementById('adminStatus');
+
+  if (pass === ADMIN_PASSWORD) {
+    adminMode = true;
+    status.textContent = "✅ एडमिन मोड सक्रिय — टेम्पलेट संपादन योग्य";
+    status.style.color = "#0d7a4f";
+    document.getElementById('adminPass').value = '';
+    openAdminEditor();
+  } else {
+    status.textContent = "❌ गलत पासवर्ड";
+    status.style.color = "#b91c1c";
+    adminMode = false;
   }
+}
+
+/* ============================================================
+   एडमिन संपादक — सभी टेम्पलेट अपडेट करने का पैनल
+   ============================================================ */
+function openAdminEditor() {
+  // पहले से मौजूद एडिटर हटाएँ
+  const old = document.getElementById('adminEditor');
+  if (old) old.remove();
+
+  const editor = document.createElement('div');
+  editor.id = 'adminEditor';
+  editor.style.cssText = `
+    position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);
+    z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;
+  `;
+
+  const box = document.createElement('div');
+  box.style.cssText = `
+    background:#fff;border-radius:12px;padding:22px;max-width:720px;width:100%;
+    max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4);
+  `;
+
+  box.innerHTML = `
+    <h3 style="color:#1a3d6d;margin-bottom:14px;border-bottom:2px solid #1a3d6d;padding-bottom:8px;">
+      🔧 एडमिन — टेम्पलेट संपादक
+    </h3>
+    <p style="font-size:.82rem;color:#64748b;margin-bottom:14px;">
+      यहाँ से सभी आवेदन प्रकारों का विषय व मुख्य पाठ अपडेट करें। परिवर्तन तुरंत लागू होंगे और ब्राउज़र में सहेजे जाएँगे।
+    </p>
+    <div id="tplFields"></div>
+    <div style="display:flex;gap:10px;margin-top:16px;">
+      <button onclick="saveAdminTemplates()" style="
+        flex:1;padding:11px;background:#0d7a4f;color:#fff;border:none;
+        border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;">
+        💾 सहेजें
+      </button>
+      <button onclick="closeAdminEditor()" style="
+        flex:1;padding:11px;background:#e2e8f0;color:#334155;border:none;
+        border-radius:8px;font-weight:700;cursor:pointer;font-family:inherit;">
+        ✖ बंद करें
+      </button>
+    </div>
+  `;
+
+  editor.appendChild(box);
+  document.body.appendChild(editor);
+
+  // प्रत्येक प्रकार के लिए फ़ील्ड बनाएँ
+  const fieldsDiv = box.querySelector('#tplFields');
+  const labels = {
+    leave: "अवकाश आवेदन",
+    transfer: "स्थानांतरण आवेदन",
+    attachment: "अनुलग्नक आवेदन",
+    exam: "परीक्षा अनुमति",
+    medical: "चिकित्सा आवेदन",
+    general: "सामान्य आवेदन"
+  };
+
+  for (const key in templates) {
+    const t = templates[key];
+    const wrap = document.createElement('div');
+    wrap.style.cssText = "margin-bottom:14px;padding:12px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;";
+    wrap.innerHTML = `
+      <div style="font-weight:700;color:#1a3d6d;margin-bottom:8px;">${labels[key] || key}</div>
+      <label style="font-size:.78rem;font-weight:600;">विषय</label>
+      <input type="text" data-key="${key}" data-field="subject"
+        value="${t.subject.replace(/"/g,'&quot;')}"
+        style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:.88rem;margin-bottom:8px;font-family:inherit;">
+      <label style="font-size:.78rem;font-weight:600;">मुख्य पाठ</label>
+      <textarea data-key="${key}" data-field="body" rows="3"
+        style="width:100%;padding:7px 9px;border:1.5px solid #cbd5e1;border-radius:6px;font-size:.88rem;font-family:inherit;resize:vertical;"
+      >${t.body}</textarea>
+    `;
+    fieldsDiv.appendChild(wrap);
+  }
+}
+
+function saveAdminTemplates() {
+  const inputs = document.querySelectorAll('#adminEditor [data-key]');
+  inputs.forEach(el => {
+    const key = el.dataset.key;
+    const field = el.dataset.field;
+    if (templates[key]) {
+      templates[key][field] = el.value;
+    }
+  });
+  saveTemplatesToStorage();
+  loadTemplate(); // वर्तमान पत्र अपडेट
+  alert("✅ टेम्पलेट सफलतापूर्वक सहेजे गए!");
+  closeAdminEditor();
+}
+
+function closeAdminEditor() {
+  const ed = document.getElementById('adminEditor');
+  if (ed) ed.remove();
+  adminMode = false;
+  document.getElementById('adminStatus').textContent = "";
+}
+
+/* ============================================================
+   प्रारंभिक सेटअप
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function() {
+  loadTemplatesFromStorage();
+
+  // आज की तिथि
+  const today = new Date();
+  document.getElementById('letterDate').value =
+    `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+  // पहला टेम्पलेट लोड करें
+  loadTemplate();
+});
 </script>
 
 </body>
