@@ -199,24 +199,35 @@
     border-top:1px dashed #cbd5e1;padding-top:5px;}
 
   /* ===== Child Care Leave ===== */
-  .ccl-form{font-family:Arial,'Segoe UI',sans-serif;font-size:9.8pt;
-    line-height:1.45;color:#000;}
-  .ccl-title{text-align:center;font-weight:700;font-size:12pt;margin:4px 0 8px;
+  .ccl-form{font-family:Arial,'Segoe UI',sans-serif;font-size:9.5pt;
+    line-height:1.42;color:#000;}
+  .ccl-title{text-align:center;font-weight:700;font-size:12pt;margin:2px 0 6px;
     text-transform:uppercase;}
   .ccl-table{width:100%;border-collapse:collapse;table-layout:fixed;}
-  .ccl-table td{border:1px solid #000;padding:4px 6px;vertical-align:top;
-    font-size:9.8pt;}
+  .ccl-table td{border:1px solid #000;padding:3px 5px;vertical-align:top;
+    font-size:9.5pt;}
   .ccl-table td.no{width:6%;font-weight:700;text-align:left;}
   .ccl-table td.lbl{width:44%;font-weight:600;}
   .ccl-table td.colon{width:3%;text-align:center;}
   .ccl-table td.val{width:47%;}
-  .ccl-table td.tall{height:46px;}
-  .ccl-table td.taller{height:58px;}
-  .ccl-table .dots{border-bottom:1px dotted #000;height:14px;margin-top:3px;}
-  .ccl-sign-row{display:flex;justify-content:space-between;margin-top:16px;
-    font-size:9.8pt;}
+  .ccl-table td.tall{height:38px;}
+  .ccl-table td.taller{height:48px;}
+  .ccl-table .dots{border-bottom:1px dotted #000;height:12px;margin-top:2px;}
+  .ccl-sign-row{display:flex;justify-content:space-between;margin-top:10px;
+    font-size:9.5pt;}
   .ccl-sign-right{text-align:left;}
   .ccl-sign-right .bold{font-weight:700;}
+
+  /* Leave Sanction Authority — खाली ब्लॉक (अधिकारी ऑफलाइन भरेंगे) */
+  .ccl-lsa{text-align:center;font-weight:700;text-decoration:underline;
+    margin-top:14px;font-size:10pt;}
+  .ccl-remark-lbl{font-weight:700;margin-top:4px;font-size:9.3pt;}
+  .ccl-lsa-fields{display:flex;justify-content:space-between;margin-top:14px;
+    font-size:9.5pt;gap:20px;}
+  .ccl-lsa-fields .col{flex:1;line-height:2.2;}
+  .ccl-lsa-fields .col .line{display:flex;align-items:flex-end;gap:4px;}
+  .ccl-lsa-fields .col .dots-fill{flex:1;border-bottom:1px dotted #000;
+    min-width:80px;height:14px;}
 
   /* ===== प्रिंट ===== */
   @media print{
@@ -510,7 +521,7 @@ let currentAdminTab = 'leave';
 
 /* ===== लोड / सेव ===== */
 function loadTemplates() {
-  const saved = localStorage.getItem('mpb_templates_v6');
+  const saved = localStorage.getItem('mpb_templates_v7');
   if (saved) {
     try {
       templates = JSON.parse(saved);
@@ -519,7 +530,7 @@ function loadTemplates() {
     } catch(e) { templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); }
   } else templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
 
-  const savedT = localStorage.getItem('mpb_table_templates_v6');
+  const savedT = localStorage.getItem('mpb_table_templates_v7');
   if (savedT) {
     try {
       tableTemplates = JSON.parse(savedT);
@@ -529,8 +540,8 @@ function loadTemplates() {
   } else tableTemplates = JSON.parse(JSON.stringify(TABLE_TEMPLATES));
 }
 function saveTemplates() {
-  localStorage.setItem('mpb_templates_v6', JSON.stringify(templates));
-  localStorage.setItem('mpb_table_templates_v6', JSON.stringify(tableTemplates));
+  localStorage.setItem('mpb_templates_v7', JSON.stringify(templates));
+  localStorage.setItem('mpb_table_templates_v7', JSON.stringify(tableTemplates));
 }
 
 /* ===== नेविगेशन ===== */
@@ -597,7 +608,7 @@ function loadCurrentTemplate() {
   if (key === 'childcare') {
     document.getElementById('editorTitle').textContent = '📄 Child Care Leave — फॉर्मेट (अंग्रेज़ी)';
     document.getElementById('subjectInput').value = CHILDCARE_TEMPLATE.title;
-    let html = '<p><b>नोट:</b> यह फॉर्मेट आपके PDF के अनुसार तय है (अंग्रेज़ी में)। नाम/पद/बैग स्वतः भर जाएँगे।</p>';
+    let html = '<p><b>नोट:</b> यह फॉर्मेट आपके PDF के अनुसार तय है (अंग्रेज़ी में)। नाम/पद/बैग स्वतः भर जाएँगे। Leave Sanction Authority ब्लॉक खाली रहेगा जिसे अधिकारी ऑफलाइन भरेंगे।</p>';
     html += '<table style="width:100%;border-collapse:collapse;margin-top:8px;">';
     CHILDCARE_TEMPLATE.rows.forEach(r => {
       html += `<tr>
@@ -769,13 +780,12 @@ function buildSimpleLetter(key) {
   return html;
 }
 
-/* ===== Child Care Leave (अंग्रेज़ी, बिना Leave Sanction Authority) ===== */
+/* ===== Child Care Leave (अंग्रेज़ी, Leave Sanction Authority ब्लॉक खाली) ===== */
 function buildChildCareLetter() {
   const name = document.getElementById('applicantName').value.trim() || '';
   const desig = document.getElementById('designation').value.trim() || '';
   const bag = document.getElementById('bagNo').value.trim() || '';
   const dateStr = formatDateEnglish(document.getElementById('letterDate').value);
-  const remark = document.getElementById('remark').value.trim();
 
   let html = `<div class="ccl-form">`;
   html += `<div class="ccl-title">${CHILDCARE_TEMPLATE.title}</div>`;
@@ -797,22 +807,34 @@ function buildChildCareLetter() {
   });
   html += `</table>`;
 
-  // नीचे केवल आवेदक के हस्ताक्षर — कोई Leave Sanction Authority नहीं
+  // आवेदक के हस्ताक्षर
   html += `
     <div class="ccl-sign-row">
       <div><b>Date :</b> ${escapeHtml(dateStr)}</div>
       <div class="ccl-sign-right">
         <div class="bold">Signature of applicant</div>
         <div>Employee ID No. ${bag ? ': ' + escapeHtml(bag) : ''}</div>
-        <div style="margin-top:4px;">${name ? escapeHtml(name) : ''}</div>
-        <div style="font-size:9pt;">${desig ? escapeHtml(desig) : ''}</div>
+        <div style="margin-top:2px;">${name ? escapeHtml(name) : ''}</div>
+        <div style="font-size:8.5pt;">${desig ? escapeHtml(desig) : ''}</div>
       </div>
     </div>
   `;
 
-  if (remark) {
-    html += `<div class="remark-block" style="margin-top:8px;"><span class="lbl">Remark:</span> ${escapeHtml(remark)}</div>`;
-  }
+  // Leave Sanction Authority — खाली ब्लॉक (अधिकारी ऑफलाइन भरेंगे)
+  html += `
+    <div class="ccl-lsa">Leave Sanction Authority</div>
+    <div class="ccl-remark-lbl">Remarks of Controlling Officer Leave Recommended / Leave Not Recommended</div>
+    <div class="ccl-lsa-fields">
+      <div class="col">
+        <div class="line"><b>Date :</b> <span class="dots-fill"></span></div>
+        <div class="line"><b>Designation :</b> <span class="dots-fill"></span></div>
+      </div>
+      <div class="col">
+        <div class="line"><b>Signature :</b> <span class="dots-fill"></span></div>
+        <div class="line"><b>Office :</b> <span class="dots-fill"></span></div>
+      </div>
+    </div>
+  `;
 
   html += `</div>`;
   return html;
@@ -854,19 +876,25 @@ function downloadWord() {
   let extraStyle = '';
   if (type === 'childcare') {
     extraStyle = `
-      body{font-family:Arial,'Segoe UI',sans-serif;font-size:10pt;line-height:1.45;}
-      .ccl-form{font-family:Arial,'Segoe UI',sans-serif;font-size:10pt;line-height:1.45;}
-      .ccl-title{text-align:center;font-weight:700;font-size:12pt;margin:4px 0 8px;text-transform:uppercase;}
+      body{font-family:Arial,'Segoe UI',sans-serif;font-size:10pt;line-height:1.42;}
+      .ccl-form{font-family:Arial,'Segoe UI',sans-serif;font-size:10pt;line-height:1.42;}
+      .ccl-title{text-align:center;font-weight:700;font-size:12pt;margin:2px 0 6px;text-transform:uppercase;}
       .ccl-table{width:100%;border-collapse:collapse;table-layout:fixed;}
-      .ccl-table td{border:1px solid #000;padding:4px 6px;vertical-align:top;font-size:10pt;}
+      .ccl-table td{border:1px solid #000;padding:3px 5px;vertical-align:top;font-size:10pt;}
       .ccl-table td.no{width:6%;font-weight:700;}
       .ccl-table td.lbl{width:44%;font-weight:600;}
       .ccl-table td.colon{width:3%;text-align:center;}
       .ccl-table td.val{width:47%;}
-      .ccl-table td.tall{height:46px;}
-      .ccl-table td.taller{height:58px;}
-      .ccl-table .dots{border-bottom:1px dotted #000;height:14px;margin-top:3px;}
-      .ccl-sign-row{display:flex;justify-content:space-between;margin-top:16px;font-size:10pt;}
+      .ccl-table td.tall{height:38px;}
+      .ccl-table td.taller{height:48px;}
+      .ccl-table .dots{border-bottom:1px dotted #000;height:12px;margin-top:2px;}
+      .ccl-sign-row{display:flex;justify-content:space-between;margin-top:10px;font-size:10pt;}
+      .ccl-lsa{text-align:center;font-weight:700;text-decoration:underline;margin-top:14px;font-size:10pt;}
+      .ccl-remark-lbl{font-weight:700;margin-top:4px;font-size:9.3pt;}
+      .ccl-lsa-fields{display:flex;justify-content:space-between;margin-top:14px;font-size:10pt;gap:20px;}
+      .ccl-lsa-fields .col{flex:1;line-height:2.2;}
+      .ccl-lsa-fields .col .line{display:flex;align-items:flex-end;gap:4px;}
+      .ccl-lsa-fields .col .dots-fill{flex:1;border-bottom:1px dotted #000;min-width:80px;height:14px;}
       .remark-block{margin-top:8px;padding:6px 9px;border-left:3px solid #1a3d6d;background:#f8fafc;}
     `;
   } else {
@@ -916,7 +944,7 @@ document.addEventListener('DOMContentLoaded', function() {
     `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
   showHome();
   window.addEventListener('storage', function(e) {
-    if (e.key === 'mpb_templates_v6' || e.key === 'mpb_table_templates_v6') {
+    if (e.key === 'mpb_templates_v7' || e.key === 'mpb_table_templates_v7') {
       loadTemplates();
       if (!document.getElementById('customerPage').classList.contains('hidden')) updateLetter();
     }
