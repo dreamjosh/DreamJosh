@@ -87,13 +87,11 @@
     flex-wrap:wrap;gap:10px;margin-bottom:18px;}
   .admin-header h2{color:#1a3d6d;font-size:1.25rem;}
 
-  /* एडमिन टैब — दो स्तर */
   .admin-main-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;border-bottom:2px solid #cbd5e1;padding-bottom:10px;}
   .admin-main-tab{padding:10px 20px;background:#fff;border:2px solid #cbd5e1;border-radius:9px;
     cursor:pointer;font-weight:700;font-size:.9rem;font-family:var(--font-mix);
     transition:all .2s;color:#334155;}
   .admin-main-tab.active{background:#1a3d6d;color:#fff;border-color:#1a3d6d;}
-  .admin-main-tab:hover{border-color:#1a3d6d;}
 
   .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
   .tab{padding:10px 16px;background:#fff;border:1.5px solid #cbd5e1;border-radius:9px;
@@ -102,20 +100,27 @@
   .tab.active{background:#1a3d6d;color:#fff;border-color:#1a3d6d;}
 
   .editor-card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 4px 22px rgba(0,0,0,.07);}
-  .toolbar{display:flex;flex-wrap:wrap;gap:5px;padding:9px;background:#f8fafc;
+
+  /* ===== MS WORD जैसा फुल एडिटर टूलबार ===== */
+  .toolbar{display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:#f8fafc;
     border:1.5px solid #e2e8f0;border-radius:9px;margin-bottom:12px;align-items:center;}
   .toolbar button,.toolbar select{padding:5px 8px;border:1.5px solid #cbd5e1;
     border-radius:6px;background:#fff;font-size:.78rem;font-family:var(--font-mix);
-    cursor:pointer;transition:all .15s;color:#334155;font-weight:600;}
+    cursor:pointer;transition:all .15s;color:#334155;font-weight:600;min-height:30px;}
+  .toolbar button:hover,.toolbar select:hover{border-color:#1a3d6d;background:#f0f4fa;}
+  .toolbar button:active{transform:scale(0.95);}
   .toolbar .sep{width:1px;height:22px;background:#cbd5e1;margin:0 3px;}
-  .toolbar .color-wrap{display:inline-flex;align-items:center;gap:3px;}
+  .toolbar .color-wrap{display:inline-flex;align-items:center;gap:3px;border:1.5px solid #cbd5e1;
+    padding:3px 5px;border-radius:6px;background:#fff;cursor:pointer;}
+  .toolbar .color-wrap:hover{border-color:#1a3d6d;}
   .toolbar .color-wrap input[type=color]{width:26px;height:24px;border:none;cursor:pointer;padding:0;background:none;}
 
   .subject-field{width:100%;padding:11px 13px;border:1.5px solid #cbd5e1;
     border-radius:9px;font-size:.95rem;font-family:var(--font-mix);margin-bottom:12px;}
-  .rich-editor{min-height:300px;padding:16px;border:1.5px solid #cbd5e1;
+  .rich-editor{min-height:340px;padding:16px;border:1.5px solid #cbd5e1;
     border-radius:9px;font-size:18px;line-height:1.7;background:#fff;
     font-family:var(--font-mix);}
+  .rich-editor:focus{outline:none;border-color:#1a3d6d;box-shadow:0 0 0 3px rgba(26,61,109,.12);}
   .rich-editor p{margin:0 0 8px 0;}
   .editor-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
   .btn{padding:11px 20px;border:none;border-radius:9px;font-weight:700;
@@ -130,8 +135,9 @@
   .setup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;}
   .setup-field{margin-bottom:10px;}
   .setup-field label{display:block;font-size:.78rem;font-weight:600;margin-bottom:3px;color:#333;font-family:var(--font-mix);}
-  .setup-field input,.setup-field select{width:100%;padding:7px 9px;
+  .setup-field input,.setup-field select,.setup-field textarea{width:100%;padding:7px 9px;
     border:1.5px solid #cbd5e1;border-radius:7px;font-size:.88rem;font-family:var(--font-mix);}
+  .setup-field textarea{min-height:50px;resize:vertical;}
   .setup-field input[type=color]{height:36px;padding:2px;}
   .setup-section{background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:14px;margin-bottom:16px;}
   .setup-section h4{color:#1a3d6d;font-size:.95rem;margin-bottom:10px;font-family:var(--font-mix);}
@@ -178,7 +184,6 @@
 
   .preview-wrap{flex:1 1 620px;display:flex;justify-content:center;align-items:flex-start;}
 
-  /* A4 पेज — पेज सेटअप CSS वेरिएबल्स से नियंत्रित */
   .a4-page{
     width:210mm;min-height:297mm;background:#fff;
     padding:14mm 16mm 12mm 16mm;box-shadow:0 6px 30px rgba(0,0,0,.15);
@@ -280,7 +285,7 @@
     <div class="logo">म</div>
     <div>
       <h1>आवेदन पत्र प्रणाली</h1>
-      <p>महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़</p>
+      <p id="topbarSubtitle">महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़</p>
     </div>
   </div>
   <div class="nav-actions">
@@ -349,7 +354,6 @@
     </div>
   </div>
 
-  <!-- दो स्तर की टैब: Templates vs Page Setup -->
   <div class="admin-main-tabs">
     <div class="admin-main-tab active" id="tabTemplates" onclick="switchAdminTab('templates')">📄 टेम्पलेट / टेक्स्ट</div>
     <div class="admin-main-tab" id="tabPage" onclick="switchAdminTab('page')">⚙️ पेज सेटअप व लेआउट</div>
@@ -365,19 +369,29 @@
       <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">विषय (Subject) / Title</label>
       <input type="text" class="subject-field" id="subjectInput" placeholder="विषय लिखें...">
       <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:6px;">
-        मुख्य पाठ / तालिका सामग्री — MS Word जैसा फुल एडिटर
+        मुख्य पाठ / तालिका सामग्री — पूरा MS Word जैसा एडिटर
       </label>
       <div class="toolbar" id="editorToolbar">
-        <select onchange="execCmd('fontName',this.value)" title="फ़ॉन्ट फैमिली">
-          <option value="">फ़ॉन्ट</option>
+        <select id="fontFamilySel" onchange="execCmd('fontName',this.value)" title="फ़ॉन्ट फैमिली">
+          <option value="">फ़ॉन्ट परिवार</option>
           <option value="DevLys 010">DevLys 010</option>
           <option value="Kruti Dev 010">Kruti Dev 010</option>
+          <option value="Kruti Dev 011">Kruti Dev 011</option>
           <option value="Noto Sans Devanagari">Noto Sans Devanagari</option>
           <option value="Mangal">Mangal</option>
+          <option value="Nirmala UI">Nirmala UI</option>
           <option value="Arial">Arial</option>
+          <option value="Arial Black">Arial Black</option>
+          <option value="Calibri">Calibri</option>
+          <option value="Cambria">Cambria</option>
           <option value="Times New Roman">Times New Roman</option>
+          <option value="Georgia">Georgia</option>
+          <option value="Verdana">Verdana</option>
+          <option value="Tahoma">Tahoma</option>
+          <option value="Courier New">Courier New</option>
+          <option value="Consolas">Consolas</option>
         </select>
-        <select onchange="execCmd('fontSize',this.value)" title="फ़ॉन्ट साइज">
+        <select id="fontSizeSel" onchange="execCmd('fontSize',this.value)" title="फ़ॉन्ट साइज">
           <option value="">साइज</option>
           <option value="1">8</option>
           <option value="2">10</option>
@@ -388,9 +402,10 @@
           <option value="7">36</option>
         </select>
         <div class="sep"></div>
-        <button onclick="execCmd('bold')" title="बोल्ड"><b>B</b></button>
-        <button onclick="execCmd('italic')" title="इटैलिक"><i>I</i></button>
-        <button onclick="execCmd('underline')" title="अंडरलाइन"><u>U</u></button>
+        <button onclick="execCmd('bold')" title="बोल्ड (Ctrl+B)"><b>B</b></button>
+        <button onclick="execCmd('italic')" title="इटैलिक (Ctrl+I)"><i>I</i></button>
+        <button onclick="execCmd('underline')" title="अंडरलाइन (Ctrl+U)"><u>U</u></button>
+        <button onclick="execCmd('strikeThrough')" title="स्ट्राइक"><s>S</s></button>
         <div class="sep"></div>
         <span class="color-wrap" title="टेक्स्ट रंग">
           <span style="font-size:.72rem;font-weight:600;">A</span>
@@ -401,13 +416,21 @@
           <input type="color" value="#ffff00" onchange="execCmd('hiliteColor',this.value)">
         </span>
         <div class="sep"></div>
-        <button onclick="execCmd('justifyLeft')" title="बाएँ">⬅</button>
-        <button onclick="execCmd('justifyCenter')" title="बीच">⬌</button>
-        <button onclick="execCmd('justifyRight')" title="दाएँ">➡</button>
-        <button onclick="execCmd('justifyFull')" title="जस्टिफाई">☰</button>
+        <button onclick="execCmd('superscript')" title="सुपरस्क्रिप्ट">X²</button>
+        <button onclick="execCmd('subscript')" title="सबस्क्रिप्ट">X₂</button>
         <div class="sep"></div>
-        <button onclick="execCmd('insertUnorderedList')" title="बुलेट लिस्ट">• सूची</button>
+        <button onclick="execCmd('justifyLeft')" title="बाएँ (Ctrl+L)">⬅</button>
+        <button onclick="execCmd('justifyCenter')" title="बीच (Ctrl+E)">⬌</button>
+        <button onclick="execCmd('justifyRight')" title="दाएँ (Ctrl+R)">➡</button>
+        <button onclick="execCmd('justifyFull')" title="जस्टिफाई (Ctrl+J)">☰</button>
+        <div class="sep"></div>
+        <button onclick="execCmd('insertUnorderedList')" title="बुलेट सूची">• सूची</button>
         <button onclick="execCmd('insertOrderedList')" title="नंबर सूची">1. सूची</button>
+        <button onclick="execCmd('outdent')" title="इंडेंट कम">⇤</button>
+        <button onclick="execCmd('indent')" title="इंडेंट ज्यादा">⇥</button>
+        <div class="sep"></div>
+        <button onclick="insertLineBreak()" title="लाइन ब्रेक">↵ ब्रेक</button>
+        <button onclick="execCmd('insertHorizontalRule')" title="क्षैतिज रेखा">— रेखा</button>
         <div class="sep"></div>
         <button onclick="execCmd('removeFormat')" title="फॉर्मेट हटाएँ">✖ फॉर्मेट</button>
         <button onclick="clearEditorContent()" title="सारा टेक्स्ट हटाएँ">🗑️ साफ़</button>
@@ -426,6 +449,29 @@
   <div id="adminPagePanel" class="hidden">
     <div class="editor-card">
       <h3 style="color:#1a3d6d;margin-bottom:14px;font-size:1rem;">⚙️ पेज सेटअप</h3>
+
+      <!-- प्राप्तकर्ता (To Block) सेटिंग — नाम/पद/बटालियन/स्थान -->
+      <div class="setup-section" style="background:#fef3c7;border-color:#fcd34d;">
+        <h4>📬 प्राप्तकर्ता (जिसके नाम से प्रार्थना पत्र लिखना है) — यही सभी पत्रों में ऑटो आएगा</h4>
+        <div class="setup-grid">
+          <div class="setup-field">
+            <label>पहली पंक्ति (जैसे: सेवा में,)</label>
+            <input type="text" id="s-toLine1" value="सेवा में,">
+          </div>
+          <div class="setup-field">
+            <label>प्राप्तकर्ता का नाम/पद</label>
+            <input type="text" id="s-toRecipient" value="श्रीमान् कमाण्डेन्ट महोदय">
+          </div>
+          <div class="setup-field">
+            <label>बटालियन / इकाई</label>
+            <input type="text" id="s-toBattalion" value="महाराणा प्रताप बटालियन">
+          </div>
+          <div class="setup-field">
+            <label>स्थान / कार्यालय</label>
+            <input type="text" id="s-toLocation" value="आरएसी (आईआर) प्रतापगढ़">
+          </div>
+        </div>
+      </div>
 
       <!-- पेपर साइज + मार्जिन -->
       <div class="setup-section">
@@ -477,9 +523,9 @@
         </div>
       </div>
 
-      <!-- प्राप्तकर्ता ब्लॉक -->
+      <!-- प्राप्तकर्ता ब्लॉक अलाइनमेंट -->
       <div class="setup-section">
-        <h4>📬 प्राप्तकर्ता ब्लॉक (To Block)</h4>
+        <h4>📬 प्राप्तकर्ता ब्लॉक (To Block) पोज़िशन</h4>
         <div class="setup-row">
           <div class="setup-field">
             <label>अलाइनमेंट</label>
@@ -531,7 +577,7 @@
         </div>
       </div>
 
-      <!-- मुख्य पाठ / विनम्रता -->
+      <!-- मुख्य पाठ -->
       <div class="setup-section">
         <h4>📝 मुख्य पाठ पोज़िशन</h4>
         <div class="setup-row">
@@ -605,14 +651,6 @@
         </div>
       </div>
 
-      <!-- लाइव प्रीव्यू नोट -->
-      <div class="setup-section" style="background:#fef3c7;border-color:#fcd34d;">
-        <h4>💡 लाइव प्रीव्यू</h4>
-        <p style="font-size:.85rem;color:#78350f;font-family:var(--font-mix);">
-          जो भी सेटिंग बदलेंगे, "पेज सेटअप सहेजें" दबाते ही कस्टमर पेज के A4 पेज पर तुरंत लागू हो जाएगी।
-        </p>
-      </div>
-
       <div class="editor-actions">
         <button class="btn btn-save" onclick="savePageSetup()">💾 पेज सेटअप सहेजें</button>
         <button class="btn btn-reset" onclick="resetPageSetup()">↺ डिफ़ॉल्ट पेज सेटअप</button>
@@ -674,15 +712,15 @@
     <div id="standardFields">
       <div class="field locked">
         <label>प्राप्तकर्ता का नाम / पद</label>
-        <input type="text" value="श्रीमान् कमाण्डेन्ट महोदय" readonly>
+        <input type="text" id="recipientDisplay" value="श्रीमान् कमाण्डेन्ट महोदय" readonly>
       </div>
       <div class="field locked">
         <label>बटालियन / इकाई</label>
-        <input type="text" value="महाराणा प्रताप बटालियन" readonly>
+        <input type="text" id="battalionDisplay" value="महाराणा प्रताप बटालियन" readonly>
       </div>
       <div class="field locked">
         <label>स्थान / कार्यालय</label>
-        <input type="text" value="आरएसी (आईआर) प्रतापगढ़" readonly>
+        <input type="text" id="locationDisplay" value="आरएसी (आईआर) प्रतापगढ़" readonly>
       </div>
     </div>
 
@@ -733,7 +771,6 @@
 <script>
 const ADMIN_PASSWORD = "admin123";
 
-/* ===== डिफ़ॉल्ट टेम्पलेट ===== */
 const DEFAULT_TEMPLATES = {
   transfer: {label:"स्थानांतरण आवेदन", subject:"स्थानांतरण हेतु आवेदन",
     body:`<p>सेवा में, निवेदन है कि मैं वर्तमान इकाई में कार्यरत हूँ। मेरे स्थानांतरण हेतु निम्नलिखित कारण हैं। कृपया मेरे स्थानांतरण आदेश जारी करने की कृपा करें।</p>`},
@@ -745,12 +782,12 @@ const DEFAULT_TEMPLATES = {
     body:`<p>सेवा में, निवेदन है कि मैं निम्नलिखित विषय पर आवेदन कर रहा हूँ। कृपया मेरा आवेदन स्वीकार करने की कृपा करें।</p>`},
   noc: {label:"अनापत्ति प्रमाणपत्र (NOC)", subject:"अनापत्ति प्रमाणपत्र (No Objection Certificate) हेतु प्रार्थना पत्र",
     body:`<p>सेवा में,</p>
-    <p style="text-indent:24px;">सविनय निवेदन है कि मैं {{designation}} के पद पर महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़ में कार्यरत हूँ। मेरा बैग नंबर {{bag}} है।</p>
+    <p style="text-indent:24px;">सविनय निवेदन है कि मैं {{designation}} के पद पर {{battalion}}, {{location}} में कार्यरत हूँ। मेरा बैग नंबर {{bag}} है।</p>
     <p style="text-indent:24px;">मुझे <b>{{purpose}}</b> हेतु अनापत्ति प्रमाणपत्र (No Objection Certificate) की आवश्यकता है।</p>
     <p style="text-indent:24px;">अतः श्रीमान् से प्रार्थना है कि मुझे अनापत्ति प्रमाणपत्र (NOC) प्रदान करने की कृपा करें।</p>`},
   service: {label:"सेवा प्रमाणपत्र हेतु प्रार्थना", subject:"सेवा प्रमाणपत्र हेतु प्रार्थना पत्र",
     body:`<p>सेवा में,</p>
-    <p style="text-indent:24px;">सविनय निवेदन है कि मैं {{designation}} के पद पर महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़ में कार्यरत हूँ। मेरा बैग नंबर {{bag}} है तथा मेरी नियुक्ति दिनांक {{joindate}} को हुई थी।</p>
+    <p style="text-indent:24px;">सविनय निवेदन है कि मैं {{designation}} के पद पर {{battalion}}, {{location}} में कार्यरत हूँ। मेरा बैग नंबर {{bag}} है तथा मेरी नियुक्ति दिनांक {{joindate}} को हुई थी।</p>
     <p style="text-indent:24px;">मुझे <b>{{purpose}}</b> हेतु सेवा प्रमाणपत्र की आवश्यकता है।</p>
     <p style="text-indent:24px;">अतः श्रीमान् से प्रार्थना है कि मुझे सेवा प्रमाणपत्र प्रदान करने की कृपा करें।</p>`}
 };
@@ -838,8 +875,11 @@ const PL_TEMPLATE = {
   title:"राजस्थान सेवा नियमों के अन्तर्गत अवकाश के लिए आवेदन, पत्र का प्रपत्र"
 };
 
-/* ===== डिफ़ॉल्ट पेज सेटअप ===== */
 const DEFAULT_PAGE_SETUP = {
+  toLine1: "सेवा में,",
+  toRecipient: "श्रीमान् कमाण्डेन्ट महोदय",
+  toBattalion: "महाराणा प्रताप बटालियन",
+  toLocation: "आरएसी (आईआर) प्रतापगढ़",
   paperSize: "A4",
   marginTop: 14,
   marginBottom: 12,
@@ -877,7 +917,7 @@ let isAdminLoggedIn = false;
 let examList = [];
 
 function loadTemplates() {
-  const saved = localStorage.getItem('mpb_templates_v18');
+  const saved = localStorage.getItem('mpb_templates_v19');
   if (saved) {
     try {
       templates = JSON.parse(saved);
@@ -886,7 +926,7 @@ function loadTemplates() {
     } catch(e) { templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); }
   } else templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
 
-  const savedT = localStorage.getItem('mpb_table_templates_v18');
+  const savedT = localStorage.getItem('mpb_table_templates_v19');
   if (savedT) {
     try {
       tableTemplates = JSON.parse(savedT);
@@ -895,33 +935,43 @@ function loadTemplates() {
     } catch(e) { tableTemplates = JSON.parse(JSON.stringify(TABLE_TEMPLATES)); }
   } else tableTemplates = JSON.parse(JSON.stringify(TABLE_TEMPLATES));
 
-  // Page Setup
-  const savedP = localStorage.getItem('mpb_page_setup_v18');
+  const savedP = localStorage.getItem('mpb_page_setup_v19');
   if (savedP) {
     try { pageSetup = JSON.parse(savedP); } catch(e) { pageSetup = JSON.parse(JSON.stringify(DEFAULT_PAGE_SETUP)); }
   } else pageSetup = JSON.parse(JSON.stringify(DEFAULT_PAGE_SETUP));
-  // Fill missing keys
   for (const k in DEFAULT_PAGE_SETUP) {
     if (pageSetup[k] === undefined) pageSetup[k] = DEFAULT_PAGE_SETUP[k];
   }
 }
 function saveTemplates() {
-  localStorage.setItem('mpb_templates_v18', JSON.stringify(templates));
-  localStorage.setItem('mpb_table_templates_v18', JSON.stringify(tableTemplates));
+  localStorage.setItem('mpb_templates_v19', JSON.stringify(templates));
+  localStorage.setItem('mpb_table_templates_v19', JSON.stringify(tableTemplates));
 }
 function savePageSetupStorage() {
-  localStorage.setItem('mpb_page_setup_v18', JSON.stringify(pageSetup));
+  localStorage.setItem('mpb_page_setup_v19', JSON.stringify(pageSetup));
 }
 
 /* ============================================================
-   पेज सेटअप लागू करने का फंक्शन — CSS में वेरिएबल डालकर
+   पेज सेटअप लागू करना
    ============================================================ */
 function applyPageSetup() {
   const p = pageSetup;
+
+  // Topbar subtitle
+  const sub = document.getElementById('topbarSubtitle');
+  if (sub) sub.textContent = p.toBattalion + ', ' + p.toLocation;
+
+  // Customer form locked display fields
+  const rd = document.getElementById('recipientDisplay');
+  if (rd) rd.value = p.toRecipient;
+  const bd = document.getElementById('battalionDisplay');
+  if (bd) bd.value = p.toBattalion;
+  const ld = document.getElementById('locationDisplay');
+  if (ld) ld.value = p.toLocation;
+
   const a4 = document.getElementById('a4Page');
   if (!a4) return;
 
-  // Page dimensions — A4/Letter/Legal
   let w, h;
   if (p.paperSize === 'Letter') { w = '216mm'; h = '279mm'; }
   else if (p.paperSize === 'Legal') { w = '216mm'; h = '356mm'; }
@@ -933,37 +983,35 @@ function applyPageSetup() {
   a4.style.lineHeight = p.lineHeight;
   a4.style.color = p.textColor;
 
-  // To block
   a4.style.setProperty('--to-align', p.toAlign);
   a4.style.setProperty('--to-pt', p.toPaddingTop + 'px');
   a4.style.setProperty('--to-pb', p.toPaddingBottom + 'px');
   a4.style.setProperty('--to-fs', p.toFontSize + 'px');
 
-  // Subject
   a4.style.setProperty('--subj-align', p.subjectAlign);
   a4.style.setProperty('--subj-pt', p.subjectPaddingTop + 'px');
   a4.style.setProperty('--subj-pb', p.subjectPaddingBottom + 'px');
   a4.style.setProperty('--subj-fs', p.subjectFontSize + 'px');
 
-  // Body
   a4.style.setProperty('--body-align', p.bodyAlign);
   a4.style.setProperty('--body-fs', p.bodyFontSize + 'px');
   a4.style.setProperty('--body-lh', p.bodyLineHeight);
 
-  // Sign
   a4.style.setProperty('--sign-align', p.signAlign);
   a4.style.setProperty('--date-align', p.dateAlign);
   a4.style.setProperty('--sign-fs', p.signFontSize + 'px');
   a4.style.setProperty('--sign-pt', p.signPaddingTop + 'px');
 
-  // Remark
   a4.style.setProperty('--remark-align', p.remarkAlign);
   a4.style.setProperty('--remark-fs', p.remarkFontSize + 'px');
 }
 
-/* ===== पेज सेटअप फ़ॉर्म को भरना (एडमिन खोलने पर) ===== */
 function fillPageSetupForm() {
   const p = pageSetup;
+  document.getElementById('s-toLine1').value = p.toLine1;
+  document.getElementById('s-toRecipient').value = p.toRecipient;
+  document.getElementById('s-toBattalion').value = p.toBattalion;
+  document.getElementById('s-toLocation').value = p.toLocation;
   document.getElementById('s-paperSize').value = p.paperSize;
   document.getElementById('s-marginTop').value = p.marginTop;
   document.getElementById('s-marginBottom').value = p.marginBottom;
@@ -992,6 +1040,10 @@ function fillPageSetupForm() {
 }
 
 function savePageSetup() {
+  pageSetup.toLine1 = document.getElementById('s-toLine1').value.trim() || 'सेवा में,';
+  pageSetup.toRecipient = document.getElementById('s-toRecipient').value.trim() || 'श्रीमान् कमाण्डेन्ट महोदय';
+  pageSetup.toBattalion = document.getElementById('s-toBattalion').value.trim() || 'महाराणा प्रताप बटालियन';
+  pageSetup.toLocation = document.getElementById('s-toLocation').value.trim() || 'आरएसी (आईआर) प्रतापगढ़';
   pageSetup.paperSize = document.getElementById('s-paperSize').value;
   pageSetup.marginTop = +document.getElementById('s-marginTop').value;
   pageSetup.marginBottom = +document.getElementById('s-marginBottom').value;
@@ -1020,8 +1072,9 @@ function savePageSetup() {
 
   savePageSetupStorage();
   applyPageSetup();
+  updateLetter();
   const msg = document.getElementById('pageStatusMsg');
-  msg.textContent = "✅ पेज सेटअप सफलतापूर्वक सहेजा गया! कस्टमर पेज पर तुरंत लागू।";
+  msg.textContent = "✅ पेज सेटअप सफलतापूर्वक सहेजा गया! कस्टमर पेज पर तुरंत लागू (प्राप्तकर्ता भी)।";
   msg.className = 'status-msg status-ok';
   setTimeout(() => { msg.textContent = ''; }, 3000);
 }
@@ -1032,6 +1085,7 @@ function resetPageSetup() {
   savePageSetupStorage();
   fillPageSetupForm();
   applyPageSetup();
+  updateLetter();
   const msg = document.getElementById('pageStatusMsg');
   msg.textContent = "↺ पेज सेटअप डिफ़ॉल्ट पर लौटाया गया।";
   msg.className = 'status-msg status-ok';
@@ -1152,17 +1206,48 @@ function loadCurrentTemplate() {
   document.getElementById('statusMsg').textContent = '';
 }
 
+/* ===== MS Word एडिटर कमांड ===== */
 function execCmd(cmd, value) {
+  const ed = document.getElementById('richEditor');
+  ed.focus();
+  // Save selection first
+  try {
+    if (cmd === 'fontSize' && value) { document.execCommand('fontSize', false, value); return; }
+    if (cmd === 'fontName' && value) { document.execCommand('fontName', false, value); return; }
+    if (cmd === 'hiliteColor') { document.execCommand('hiliteColor', false, value); return; }
+    document.execCommand(cmd, false, value || null);
+  } catch(e) { console.log('execCmd error:', e); }
+}
+function insertLineBreak() {
   document.getElementById('richEditor').focus();
-  if (cmd === 'fontSize' && value) { document.execCommand('fontSize', false, value); return; }
-  if (cmd === 'fontName' && value) { document.execCommand('fontName', false, value); return; }
-  if (cmd === 'hiliteColor') { document.execCommand('hiliteColor', false, value); return; }
-  document.execCommand(cmd, false, value || null);
+  document.execCommand('insertHTML', false, '<br>');
 }
 function clearEditorContent() {
   if (!confirm("क्या आप एडिटर का सारा टेक्स्ट हटाना चाहते हैं?")) return;
   document.getElementById('richEditor').innerHTML = '';
 }
+
+/* ===== पेस्ट क्लीन-अप — MS Word जैसा सादा पेस्ट ===== */
+document.addEventListener('DOMContentLoaded', function() {
+  const ed = document.getElementById('richEditor');
+  if (ed) {
+    ed.addEventListener('paste', function(e) {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      // Insert as plain text
+      const range = window.getSelection().getRangeAt(0);
+      range.deleteContents();
+      const textNode = document.createTextNode(text);
+      range.insertNode(textNode);
+      // Move cursor to end
+      range.setStartAfter(textNode);
+      range.collapse(true);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  }
+});
 
 function saveTemplate() {
   const key = currentAdminTab;
@@ -1453,19 +1538,15 @@ function escapeHtml(s) {
 function buildHeaderBlock() {
   return `
     <div class="to-block">
-      <div class="line">सेवा में,</div>
-      <div class="line">श्रीमान् कमाण्डेन्ट महोदय</div>
-      <div class="line">महाराणा प्रताप बटालियन</div>
-      <div class="line">आरएसी (आईआर) प्रतापगढ़</div>
+      <div class="line">${escapeHtml(pageSetup.toLine1)}</div>
+      <div class="line">${escapeHtml(pageSetup.toRecipient)}</div>
+      <div class="line">${escapeHtml(pageSetup.toBattalion)}</div>
+      <div class="line">${escapeHtml(pageSetup.toLocation)}</div>
     </div>
   `;
 }
 
-/* ============================================================
-   पेज सेटअप CSS में कैसे लागू होता है — हर ब्लॉक पर
-   CSS वेरिएबल्स (जो applyPageSetup में सेट होते हैं) का उपयोग
-   ============================================================ */
-// इन वेरिएबल्स को CSS में प्रयोग करने के लिए थोड़ा स्टाइल स्निपेट
+/* ===== डायनामिक स्टाइल ===== */
 const DYNAMIC_STYLES = `
   .to-block{
     text-align: var(--to-align, left);
@@ -1499,11 +1580,22 @@ const DYNAMIC_STYLES = `
     font-size: var(--remark-fs, 16px);
   }
 `;
-
 function injectDynamicStyles() {
   const style = document.createElement('style');
   style.textContent = DYNAMIC_STYLES;
   document.head.appendChild(style);
+}
+
+/* ===== प्लेसहोल्डर रिप्लेस करने वाला हेल्पर ===== */
+function replacePlaceholders(text, name, desig, bag, dateStr) {
+  return text
+    .replace(/\{\{name\}\}/g, escapeHtml(name))
+    .replace(/\{\{designation\}\}/g, escapeHtml(desig))
+    .replace(/\{\{bag\}\}/g, escapeHtml(bag))
+    .replace(/\{\{date\}\}/g, escapeHtml(dateStr))
+    .replace(/\{\{battalion\}\}/g, escapeHtml(pageSetup.toBattalion))
+    .replace(/\{\{location\}\}/g, escapeHtml(pageSetup.toLocation))
+    .replace(/\{\{recipient\}\}/g, escapeHtml(pageSetup.toRecipient));
 }
 
 function buildTableLetter(key) {
@@ -1520,11 +1612,7 @@ function buildTableLetter(key) {
   html += `<div class="content-para">सेवा में, निम्नलिखित विवरण प्रस्तुत है:</div>`;
   html += `<table class="form-table">`;
   t.rows.forEach((r, i) => {
-    let val = r[1] || '';
-    val = val.replace(/\{\{name\}\}/g, escapeHtml(name))
-             .replace(/\{\{designation\}\}/g, escapeHtml(desig))
-             .replace(/\{\{bag\}\}/g, escapeHtml(bag))
-             .replace(/\{\{date\}\}/g, escapeHtml(dateStr));
+    let val = replacePlaceholders(r[1] || '', name, desig, bag, dateStr);
     const colKey = r[2];
 
     if (colKey === 'exams') {
@@ -1577,10 +1665,7 @@ function buildSimpleLetter(key) {
   const remark = document.getElementById('remark').value.trim();
 
   let bodyHtml = t.body || '—';
-  bodyHtml = bodyHtml.replace(/\{\{name\}\}/g, escapeHtml(name))
-                     .replace(/\{\{designation\}\}/g, escapeHtml(desig))
-                     .replace(/\{\{bag\}\}/g, escapeHtml(bag))
-                     .replace(/\{\{date\}\}/g, escapeHtml(dateStr));
+  bodyHtml = replacePlaceholders(bodyHtml, name, desig, bag, dateStr);
   for (const k in dynValues) {
     if (dynValues[k] !== undefined && dynValues[k] !== '') {
       bodyHtml = bodyHtml.replace(new RegExp('\\{\\{' + k + '\\}\\}', 'g'), escapeHtml(dynValues[k]));
@@ -1623,7 +1708,7 @@ function buildLeaveApplication(subtype) {
   html += `<table class="pl-table">`;
   html += `<tr><td class="no">1.</td><td class="lbl">आवेदक का नाम</td><td class="val">${escapeHtml(name)}</td></tr>`;
   html += `<tr><td class="no">2.</td><td class="lbl">पद नाम</td><td class="val">${escapeHtml(desig)}${bag ? ' (बैग नं. ' + escapeHtml(bag) + ')' : ''}</td></tr>`;
-  html += `<tr><td class="no">3.</td><td class="lbl">विभाग, कार्यालय और अनुभाग</td><td class="val">महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़</td></tr>`;
+  html += `<tr><td class="no">3.</td><td class="lbl">विभाग, कार्यालय और अनुभाग</td><td class="val">${escapeHtml(pageSetup.toBattalion)}, ${escapeHtml(pageSetup.toLocation)}</td></tr>`;
   html += `<tr><td class="no">4.</td><td class="lbl">वेतन</td><td class="val">${v('salary') ? escapeHtml(v('salary')) : '<span class="pl-blank-line"></span>'}</td></tr>`;
   html += `<tr><td class="no">5.</td><td class="lbl">गृह किराया भत्ता, सवारी भत्ता या वर्तमान पद पर प्राप्त अन्य क्षतिपूर्ति भत्ता</td><td class="val">${v('allowance') ? escapeHtml(v('allowance')) : '<span class="pl-blank-line"></span>'}</td></tr>`;
   const leaveLabel = subtype === 'earned' ? 'उपार्जित अवकाश' :
@@ -1649,7 +1734,7 @@ function buildLeaveApplication(subtype) {
         <div><b>आवेदक के हस्ताक्षर</b></div>
         <div style="margin-top:2px;">${name ? escapeHtml(name) : ''}</div>
         <div style="font-size:15px;">पद नाम: ${desig ? escapeHtml(desig) : ''}${bag ? ' (' + escapeHtml(bag) + ')' : ''}</div>
-        <div style="font-size:15px;">महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़</div>
+        <div style="font-size:15px;">${escapeHtml(pageSetup.toBattalion)}, ${escapeHtml(pageSetup.toLocation)}</div>
       </div></div>`;
   html += `<div class="pl-cert-title" style="text-decoration:none;text-align:left;font-weight:700;margin-top:10px;">12. नियंत्रण अधिकारी की अनुशंसा व अवकाशकालीन व्यवस्था हेतु प्रस्ताव</div>
     <div class="pl-sign-block" style="margin-top:10px;">
@@ -1706,7 +1791,7 @@ function buildPrarthanaLetter(subtype) {
 
   html += `<div class="prarthana-body">`;
   html += `<p>महोदय,</p>`;
-  html += `<p style="text-indent:24px;">सविनय निवेदन है कि मैं ${escapeHtml(desig)} के पद पर महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़ में कार्यरत हूँ। मेरा बैग नंबर ${escapeHtml(bag)} है।</p>`;
+  html += `<p style="text-indent:24px;">सविनय निवेदन है कि मैं ${escapeHtml(desig)} के पद पर ${escapeHtml(pageSetup.toBattalion)}, ${escapeHtml(pageSetup.toLocation)} में कार्यरत हूँ। मेरा बैग नंबर ${escapeHtml(bag)} है।</p>`;
 
   if (subtype === 'extraordinary') {
     html += `<p style="text-indent:24px;">मुझे दिनांक ${v('fromdate') ? formatDateHindi(v('fromdate')) : '.......'} से दिनांक ${v('todate') ? formatDateHindi(v('todate')) : '.......'} तक कुल ${escapeHtml(v('totaldays') || '.......')} दिन के लिए असाधारण अवकाश की आवश्यकता है।</p>`;
@@ -1819,7 +1904,7 @@ function buildPLForm() {
   html += `<table class="pl-table">`;
   html += `<tr><td class="no">1.</td><td class="lbl">आवेदक का नाम</td><td class="val">${escapeHtml(name)}</td></tr>`;
   html += `<tr><td class="no">2.</td><td class="lbl">पद नाम</td><td class="val">${escapeHtml(desig)}${bag ? ' (बैग नं. ' + escapeHtml(bag) + ')' : ''}</td></tr>`;
-  html += `<tr><td class="no">3.</td><td class="lbl">विभाग, कार्यालय और अनुभाग</td><td class="val">महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़</td></tr>`;
+  html += `<tr><td class="no">3.</td><td class="lbl">विभाग, कार्यालय और अनुभाग</td><td class="val">${escapeHtml(pageSetup.toBattalion)}, ${escapeHtml(pageSetup.toLocation)}</td></tr>`;
   html += `<tr><td class="no">4.</td><td class="lbl">वेतन</td><td class="val">${v('salary') ? escapeHtml(v('salary')) : '<span class="pl-blank-line"></span>'}</td></tr>`;
   html += `<tr><td class="no">5.</td><td class="lbl">गृह किराया भत्ता, सवारी भत्ता या वर्तमान पद पर प्राप्त अन्य क्षतिपूर्ति भत्ता</td><td class="val">${v('allowance') ? escapeHtml(v('allowance')) : '<span class="pl-blank-line"></span>'}</td></tr>`;
   html += `<tr><td class="no">6.</td><td class="lbl">आवेदित अवकाश का प्रकार और उसकी अवधि तथा दिनांक जिससे उसकी आवश्यकता है</td>
@@ -1843,7 +1928,7 @@ function buildPLForm() {
         <div><b>आवेदक के हस्ताक्षर</b></div>
         <div style="margin-top:2px;">${name ? escapeHtml(name) : ''}</div>
         <div style="font-size:15px;">पद नाम: ${desig ? escapeHtml(desig) : ''}${bag ? ' (' + escapeHtml(bag) + ')' : ''}</div>
-        <div style="font-size:15px;">महाराणा प्रताप बटालियन, आरएसी (आईआर) प्रतापगढ़</div>
+        <div style="font-size:15px;">${escapeHtml(pageSetup.toBattalion)}, ${escapeHtml(pageSetup.toLocation)}</div>
       </div></div>`;
   html += `<div class="pl-cert-title" style="text-decoration:none;text-align:left;font-weight:700;margin-top:10px;">12. नियंत्रण अधिकारी की अनुशंसा व अवकाशकालीन व्यवस्था हेतु प्रस्ताव</div>
     <div class="pl-sign-block" style="margin-top:10px;">
@@ -2075,7 +2160,7 @@ document.addEventListener('DOMContentLoaded', function() {
   updateLogoutButton();
   showHome();
   window.addEventListener('storage', function(e) {
-    if (e.key === 'mpb_templates_v18' || e.key === 'mpb_table_templates_v18' || e.key === 'mpb_page_setup_v18') {
+    if (e.key === 'mpb_templates_v19' || e.key === 'mpb_table_templates_v19' || e.key === 'mpb_page_setup_v19') {
       loadTemplates();
       applyPageSetup();
       if (!document.getElementById('customerPage').classList.contains('hidden')) updateLetter();
