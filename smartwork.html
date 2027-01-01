@@ -187,6 +187,10 @@ table.data tr:hover td{background:#e8f4f8;}
         <li onclick="showPage('app-leave')" data-pk="app-leave">Leave Application + PL Form</li>
         <li onclick="showPage('app-noc')" data-pk="app-noc">NOC Application</li>
         <li onclick="showPage('app-transfer')" data-pk="app-transfer">Transfer Application</li>
+        <li onclick="showPage('app-sevanivriti')" data-pk="app-sevanivriti">Sevanivriti Application</li>
+        <li onclick="showPage('app-tyagpatra')" data-pk="app-tyagpatra">TYAG Patra Application</li>
+        <li onclick="showPage('app-barkhast')" data-pk="app-barkhast">Barkhast Application</li>
+        <li onclick="showPage('app-nilambir')" data-pk="app-nilambir">Nilambir Application</li>
         <li onclick="showPage('app-store')" data-pk="app-store">Store Application</li>
       </ul>
 
@@ -238,7 +242,10 @@ const DEFAULT_PAGE_NAMES={
   tyagpatra:'TYAG Patra', barkhast:'Barkhast', nilambir:'Nilambir',
   store:'Store', training:'Training',
   'app-leave':'Leave Application + PL Form',
-  'app-noc':'NOC Application', 'app-transfer':'Transfer Application', 'app-store':'Store Application',
+  'app-noc':'NOC Application', 'app-transfer':'Transfer Application',
+  'app-sevanivriti':'Sevanivriti Application', 'app-tyagpatra':'TYAG Patra Application',
+  'app-barkhast':'Barkhast Application', 'app-nilambir':'Nilambir Application',
+  'app-store':'Store Application',
   'admin-employees':'Employee Master', 'admin-import':'Import Employees',
   'admin-fields':'Employee Field Names', 'admin-customfields':'Custom Columns',
   'admin-coy':'Coy Master', 'admin-transfer':'Transfer Master',
@@ -292,7 +299,7 @@ const ARRAY_KEYS=['employees','deputations','attachments','leaves','nocs','trans
 const TABLE_HEADERS={
   leaves:['आवेदन संख्या','कर्मचारी','प्रकार','से','तक','कारण','स्थिति'],
   nocs:['आवेदन संख्या','कर्मचारी','उद्देश्य','दिनांक','स्थिति'],
-  transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','स्थिति'],
+  transfers:['आदेश संख्या','कर्मचारी','पुराना कार्यालय','नया कार्यालय','दिनांक','कारण','स्थिति'],
   stores:['अनुरोध संख्या','कर्मचारी','वस्तु','मात्रा','दिनांक','स्थिति'],
   trainings:['प्रशिक्षण नाम','कर्मचारी','से','तक','स्थान','स्थिति'],
   par:['कर्मचारी','वर्ष','रिपोर्टिंग अधिकारी','स्थिति'],
@@ -304,6 +311,7 @@ const TABLE_HEADERS={
   logs:['ID','Date','User','Action','Detail']
 };
 const MASTER_PAGE={transfers:'admin-transfer',sevanivriti:'admin-sevanivriti',tyagpatra:'admin-tyagpatra',barkhast:'admin-barkhast',nilambir:'admin-nilambir'};
+const APP_TABLE={transfer:'transfers',sevanivriti:'sevanivriti',tyagpatra:'tyagpatra',barkhast:'barkhast',nilambir:'nilambir'};
 
 let DB=null;
 
@@ -438,6 +446,10 @@ function buildPages(){
     'app-leave':{title:pn('app-leave'),html:leaveApplyHTML()},
     'app-noc':{title:pn('app-noc'),html:nocApplyHTML()},
     'app-transfer':{title:pn('app-transfer'),html:transferApplyHTML()},
+    'app-sevanivriti':{title:pn('app-sevanivriti'),html:retireApplyHTML()},
+    'app-tyagpatra':{title:pn('app-tyagpatra'),html:resignApplyHTML()},
+    'app-barkhast':{title:pn('app-barkhast'),html:dismissApplyHTML()},
+    'app-nilambir':{title:pn('app-nilambir'),html:suspendApplyHTML()},
     'app-store':{title:pn('app-store'),html:storeApplyHTML()},
     'admin-employees':{title:pn('admin-employees'),html:employeesHTML()},
     'admin-import':{title:pn('admin-import'),html:importPageHTML()},
@@ -861,7 +873,7 @@ function openMasterModal(table,title,id){
   const rec=id?DB[table].find(x=>x.id==id):{};
   const empOpts=visibleEmployees().map(e=>`<option value="${e.id}" ${rec.empId==e.id?'selected':''}>${esc(e.name)} (${esc(e.beltNo||'')})</option>`).join('');
   let form='';
-  if(table==='transfers')form=`<div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${esc(rec.orderNo||'')}"></div><div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div><div class="form-row"><label>पुराना</label><input id="m_fromOffice" value="${esc(rec.fromOffice||'')}"></div><div class="form-row"><label>नया</label><input id="m_toOffice" value="${esc(rec.toOffice||'')}"></div><div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${esc(rec.date||'')}"></div><div class="form-row"><label>स्थिति</label><select id="m_status">${['Pending','Approved','Completed'].map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
+  if(table==='transfers')form=`<div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${esc(rec.orderNo||'')}"></div><div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div><div class="form-row"><label>पुराना</label><input id="m_fromOffice" value="${esc(rec.fromOffice||'')}"></div><div class="form-row"><label>नया</label><input id="m_toOffice" value="${esc(rec.toOffice||'')}"></div><div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${esc(rec.date||'')}"></div><div class="form-row"><label>कारण</label><input id="m_reason" value="${esc(rec.reason||'')}"></div><div class="form-row"><label>स्थिति</label><select id="m_status">${['Pending','Approved','Completed'].map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
   else if(table==='sevanivriti')form=`<div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${esc(rec.orderNo||'')}"></div><div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div><div class="form-row"><label>दिनांक</label><input type="date" id="m_retirementDate" value="${esc(rec.retirementDate||'')}"></div><div class="form-row"><label>कारण</label><input id="m_reason" value="${esc(rec.reason||'')}"></div><div class="form-row"><label>स्थिति</label><select id="m_status">${['Pending','Approved'].map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
   else if(table==='tyagpatra')form=`<div class="form-row"><label>आवेदन संख्या</label><input id="m_appNo" value="${esc(rec.appNo||'')}"></div><div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div><div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${esc(rec.date||'')}"></div><div class="form-row"><label>कारण</label><input id="m_reason" value="${esc(rec.reason||'')}"></div><div class="form-row"><label>स्थिति</label><select id="m_status">${['Pending','Approved'].map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
   else if(table==='barkhast')form=`<div class="form-row"><label>आदेश संख्या</label><input id="m_orderNo" value="${esc(rec.orderNo||'')}"></div><div class="form-row"><label>कर्मचारी</label><select id="m_empId">${empOpts}</select></div><div class="form-row"><label>दिनांक</label><input type="date" id="m_date" value="${esc(rec.date||'')}"></div><div class="form-row"><label>कारण</label><input id="m_reason" value="${esc(rec.reason||'')}"></div><div class="form-row"><label>स्थिति</label><select id="m_status">${['Pending','Approved'].map(s=>`<option ${rec.status===s?'selected':''}>${s}</option>`).join('')}</select></div>`;
@@ -881,8 +893,16 @@ function deleteMaster(table,id){if(!confirm('Delete?'))return;DB[table]=DB[table
 function empOptions(){const emps=visibleEmployees();if(!emps.length)return '<option value="">-- Add employee first --</option>';return emps.map(e=>`<option value="${e.id}">${esc(e.name)} (${esc(e.beltNo||'')})</option>`).join('');}
 function nocApplyHTML(){return `<div class="page-title">${esc(pageName('app-noc'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>उद्देश्य</label><select id="a_purpose"><option>Passport</option><option>Higher Study</option><option>Other</option></select></div><button class="btn" onclick="submitNOC()">Submit</button><button class="btn dark" onclick="showPage('noc')">Back</button>`;}
 function submitNOC(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const appNo='NOC-'+new Date().getFullYear()+'-'+String(DB.seq.nocs).padStart(3,'0');DB.nocs.push({id:nextId('nocs'),appNo,empId,employee:empName(empId),purpose:document.getElementById('a_purpose').value,date:new Date().toLocaleDateString(),status:'Pending'});saveDB();alert('NOC submitted: '+appNo);showPage('noc');}
-function transferApplyHTML(){return `<div class="page-title">${esc(pageName('app-transfer'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>पुराना कार्यालय</label><input id="a_fromOffice"></div><div class="form-row"><label>नया कार्यालय</label><input id="a_toOffice"></div><button class="btn" onclick="submitTransfer()">Submit</button><button class="btn dark" onclick="showPage('transfer')">Back</button>`;}
-function submitTransfer(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const orderNo='TR-'+new Date().getFullYear()+'-'+String(DB.seq.transfers).padStart(3,'0');DB.transfers.push({id:nextId('transfers'),orderNo,empId,employee:empName(empId),fromOffice:val('a_fromOffice'),toOffice:val('a_toOffice'),date:new Date().toLocaleDateString(),status:'Pending'});saveDB();alert('Transfer submitted: '+orderNo);showPage('transfer');}
+function transferApplyHTML(){return `<div class="page-title">${esc(pageName('app-transfer'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>पुराना कार्यालय</label><input id="a_fromOffice"></div><div class="form-row"><label>नया कार्यालय</label><input id="a_toOffice"></div><div class="form-row"><label>कारण</label><textarea id="a_reason" rows="2"></textarea></div><button class="btn" onclick="submitTransfer()">Submit</button><button class="btn dark" onclick="showPage('transfer')">Back</button>`;}
+function submitTransfer(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const orderNo='TR-'+new Date().getFullYear()+'-'+String(DB.seq.transfers).padStart(3,'0');DB.transfers.push({id:nextId('transfers'),orderNo,empId,employee:empName(empId),fromOffice:val('a_fromOffice'),toOffice:val('a_toOffice'),reason:val('a_reason'),date:new Date().toLocaleDateString(),status:'Pending'});saveDB();alert('Transfer Application submitted: '+orderNo);showPage('admin-transfer');}
+function retireApplyHTML(){return `<div class="page-title">${esc(pageName('app-sevanivriti'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>सेवानिवृत्ति दिनांक</label><input type="date" id="a_retirementDate"></div><div class="form-row"><label>कारण</label><textarea id="a_reason" rows="2"></textarea></div><button class="btn" onclick="submitRetire()">Submit</button><button class="btn dark" onclick="showPage('sevanivriti')">Back</button>`;}
+function submitRetire(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const orderNo='RET-'+new Date().getFullYear()+'-'+String(DB.seq.sevanivriti).padStart(3,'0');DB.sevanivriti.push({id:nextId('sevanivriti'),orderNo,empId,employee:empName(empId),retirementDate:val('a_retirementDate'),reason:val('a_reason'),date:new Date().toLocaleDateString(),status:'Pending'});saveDB();alert('Sevanivriti Application submitted: '+orderNo);showPage('admin-sevanivriti');}
+function resignApplyHTML(){return `<div class="page-title">${esc(pageName('app-tyagpatra'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>दिनांक</label><input type="date" id="a_date"></div><div class="form-row"><label>कारण</label><textarea id="a_reason" rows="2"></textarea></div><button class="btn" onclick="submitResign()">Submit</button><button class="btn dark" onclick="showPage('tyagpatra')">Back</button>`;}
+function submitResign(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const appNo='TYAG-'+new Date().getFullYear()+'-'+String(DB.seq.tyagpatra).padStart(3,'0');DB.tyagpatra.push({id:nextId('tyagpatra'),appNo,empId,employee:empName(empId),date:val('a_date'),reason:val('a_reason'),status:'Pending'});saveDB();alert('TYAG Patra Application submitted: '+appNo);showPage('admin-tyagpatra');}
+function dismissApplyHTML(){return `<div class="page-title">${esc(pageName('app-barkhast'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>दिनांक</label><input type="date" id="a_date"></div><div class="form-row"><label>कारण</label><textarea id="a_reason" rows="2"></textarea></div><button class="btn" onclick="submitDismiss()">Submit</button><button class="btn dark" onclick="showPage('barkhast')">Back</button>`;}
+function submitDismiss(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const orderNo='BRK-'+new Date().getFullYear()+'-'+String(DB.seq.barkhast).padStart(3,'0');DB.barkhast.push({id:nextId('barkhast'),orderNo,empId,employee:empName(empId),date:val('a_date'),reason:val('a_reason'),status:'Pending'});saveDB();alert('Barkhast Application submitted: '+orderNo);showPage('admin-barkhast');}
+function suspendApplyHTML(){return `<div class="page-title">${esc(pageName('app-nilambir'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>से</label><input type="date" id="a_from"></div><div class="form-row"><label>तक</label><input type="date" id="a_to"></div><div class="form-row"><label>कारण</label><textarea id="a_reason" rows="2"></textarea></div><button class="btn" onclick="submitSuspend()">Submit</button><button class="btn dark" onclick="showPage('nilambir')">Back</button>`;}
+function submitSuspend(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const orderNo='NIL-'+new Date().getFullYear()+'-'+String(DB.seq.nilambir).padStart(3,'0');DB.nilambir.push({id:nextId('nilambir'),orderNo,empId,employee:empName(empId),from:val('a_from'),to:val('a_to'),reason:val('a_reason'),status:'Pending'});saveDB();alert('Nilambir Application submitted: '+orderNo);showPage('admin-nilambir');}
 function storeApplyHTML(){return `<div class="page-title">${esc(pageName('app-store'))}</div><div class="form-row"><label>कर्मचारी</label><select id="a_emp">${empOptions()}</select></div><div class="form-row"><label>वस्तु</label><input id="a_item"></div><div class="form-row"><label>मात्रा</label><input type="number" id="a_qty"></div><button class="btn" onclick="submitStore()">Submit</button><button class="btn dark" onclick="showPage('store')">Back</button>`;}
 function submitStore(){const empId=document.getElementById('a_emp').value;if(!empId)return alert('Select employee');const reqNo='ST-'+new Date().getFullYear()+'-'+String(DB.seq.stores).padStart(3,'0');DB.stores.push({id:nextId('stores'),reqNo,empId,employee:empName(empId),item:val('a_item'),qty:val('a_qty'),date:new Date().toLocaleDateString(),status:'Pending'});saveDB();alert('Store submitted: '+reqNo);showPage('store');}
 
