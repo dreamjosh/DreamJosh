@@ -27,6 +27,8 @@
     font-weight:700;cursor:pointer;font-size:.85rem;font-family:inherit;transition:all .2s;}
   .topbar .nav-btn:hover{background:rgba(255,255,255,.3);}
   .topbar .nav-btn.active{background:#fff;color:#1a3d6d;}
+  .topbar .nav-btn.logout{background:rgba(220,38,38,.7);border-color:rgba(255,255,255,.5);}
+  .topbar .nav-btn.logout:hover{background:rgba(220,38,38,.95);}
 
   /* ===== होम ===== */
   .home-wrap{max-width:1200px;margin:0 auto;padding:24px 18px;}
@@ -109,18 +111,21 @@
 
   .editor-card{background:#fff;border-radius:14px;padding:22px;
     box-shadow:0 4px 22px rgba(0,0,0,.07);}
-  .toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#f8fafc;
+  .toolbar{display:flex;flex-wrap:wrap;gap:5px;padding:9px;background:#f8fafc;
     border:1.5px solid #e2e8f0;border-radius:9px;margin-bottom:12px;align-items:center;}
-  .toolbar button,.toolbar select{padding:6px 9px;border:1.5px solid #cbd5e1;
-    border-radius:6px;background:#fff;font-size:.82rem;font-family:inherit;
+  .toolbar button,.toolbar select{padding:5px 8px;border:1.5px solid #cbd5e1;
+    border-radius:6px;background:#fff;font-size:.78rem;font-family:inherit;
     cursor:pointer;transition:all .15s;color:#334155;font-weight:600;}
   .toolbar button:hover,.toolbar select:hover{border-color:#1a3d6d;background:#f0f4fa;}
-  .toolbar .sep{width:1px;height:24px;background:#cbd5e1;margin:0 4px;}
+  .toolbar .sep{width:1px;height:22px;background:#cbd5e1;margin:0 3px;}
+  .toolbar .color-wrap{display:inline-flex;align-items:center;gap:3px;}
+  .toolbar .color-wrap input[type=color]{width:26px;height:24px;border:none;cursor:pointer;padding:0;background:none;}
+
   .subject-field{width:100%;padding:11px 13px;border:1.5px solid #cbd5e1;
     border-radius:9px;font-size:.95rem;font-family:inherit;margin-bottom:12px;}
   .subject-field:focus{outline:none;border-color:#1a3d6d;
     box-shadow:0 0 0 3px rgba(26,61,109,.12);}
-  .rich-editor{min-height:280px;padding:16px;border:1.5px solid #cbd5e1;
+  .rich-editor{min-height:300px;padding:16px;border:1.5px solid #cbd5e1;
     border-radius:9px;font-size:12pt;line-height:1.7;background:#fff;
     font-family:'DevLys 010','Noto Sans Devanagari',Arial,sans-serif;}
   .rich-editor:focus{outline:none;border-color:#1a3d6d;
@@ -134,6 +139,8 @@
   .btn-save:hover{background:#0a5f3d;}
   .btn-reset{background:#e2e8f0;color:#334155;}
   .btn-reset:hover{background:#cbd5e1;}
+  .btn-logout{background:#dc2626;color:#fff;}
+  .btn-logout:hover{background:#b91c1c;}
   .status-msg{margin-top:10px;font-size:.85rem;font-weight:600;min-height:20px;}
   .status-ok{color:#0d7a4f;}
   .status-err{color:#b91c1c;}
@@ -283,6 +290,7 @@
     <button class="nav-btn" id="navHome" onclick="showHome()">🏠 होम</button>
     <button class="nav-btn" id="navForm" onclick="showCustomer()">📝 आवेदन</button>
     <button class="nav-btn" id="navAdmin" onclick="showLogin()">🔐 एडमिन</button>
+    <button class="nav-btn logout hidden" id="navLogout" onclick="logoutAdmin()">🔓 लॉगआउट</button>
   </div>
 </div>
 
@@ -337,48 +345,99 @@
 <div class="admin-container hidden" id="adminMain">
   <div class="admin-header">
     <h2>⚙️ एडमिन पैनल — टेम्पलेट प्रबंधन</h2>
-    <button class="btn btn-reset" onclick="showHome()">← होम पर लौटें</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-reset" onclick="showHome()">← होम पर लौटें</button>
+      <button class="btn btn-logout" onclick="logoutAdmin()">🔓 लॉगआउट</button>
+    </div>
   </div>
   <div class="tabs" id="typeTabs"></div>
   <div class="editor-card">
     <div id="editorTitle" style="font-weight:700;color:#1a3d6d;margin-bottom:12px;font-size:1rem;"></div>
     <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:4px;">विषय (Subject) / Title</label>
     <input type="text" class="subject-field" id="subjectInput" placeholder="विषय लिखें...">
-    <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:6px;">मुख्य पाठ / तालिका सामग्री (MS Word जैसा एडिटर — DevLys 010 समर्थित)</label>
-    <div class="toolbar">
+    <label style="font-size:.8rem;font-weight:600;display:block;margin-bottom:6px;">
+      मुख्य पाठ / तालिका सामग्री — MS Word जैसा फुल एडिटर
+    </label>
+    <div class="toolbar" id="editorToolbar">
+      <!-- फ़ॉन्ट फैमिली -->
+      <select onchange="execCmd('fontName',this.value)" title="फ़ॉन्ट फैमिली" id="fontFamilySel">
+        <option value="">फ़ॉन्ट</option>
+        <option value="DevLys 010">DevLys 010</option>
+        <option value="Kruti Dev 010">Kruti Dev 010</option>
+        <option value="Kruti Dev 011">Kruti Dev 011</option>
+        <option value="Noto Sans Devanagari">Noto Sans Devanagari</option>
+        <option value="Mangal">Mangal</option>
+        <option value="Arial">Arial</option>
+        <option value="Arial Black">Arial Black</option>
+        <option value="Calibri">Calibri</option>
+        <option value="Cambria">Cambria</option>
+        <option value="Times New Roman">Times New Roman</option>
+        <option value="Georgia">Georgia</option>
+        <option value="Verdana">Verdana</option>
+        <option value="Tahoma">Tahoma</option>
+        <option value="Courier New">Courier New</option>
+        <option value="Consolas">Consolas</option>
+        <option value="SimSun">SimSun</option>
+        <option value="MS Gothic">MS Gothic</option>
+      </select>
+
+      <!-- फ़ॉन्ट साइज -->
+      <select onchange="execCmd('fontSize',this.value)" title="फ़ॉन्ट साइज">
+        <option value="">साइज</option>
+        <option value="1">8 (छोटा)</option>
+        <option value="2">10</option>
+        <option value="3">12 (सामान्य)</option>
+        <option value="4">14</option>
+        <option value="5">18</option>
+        <option value="6">24</option>
+        <option value="7">36 (हेडिंग)</option>
+      </select>
+
+      <div class="sep"></div>
+      <!-- स्टाइल -->
       <button onclick="execCmd('bold')" title="बोल्ड"><b>B</b></button>
       <button onclick="execCmd('italic')" title="इटैलिक"><i>I</i></button>
       <button onclick="execCmd('underline')" title="अंडरलाइन"><u>U</u></button>
+      <button onclick="execCmd('strikeThrough')" title="स्ट्राइक"><s>S</s></button>
       <div class="sep"></div>
-      <select onchange="execCmd('fontSize',this.value)" title="फ़ॉन्ट साइज">
-        <option value="">साइज</option><option value="2">छोटा (10)</option>
-        <option value="3">सामान्य (12)</option><option value="4">बड़ा (14)</option>
-        <option value="5">अतिरिक्त (18)</option><option value="6">हेडिंग (24)</option>
-      </select>
-      <select onchange="execCmd('fontName',this.value)" title="फ़ॉन्ट">
-        <option value="">फ़ॉन्ट</option><option value="DevLys 010">DevLys 010</option>
-        <option value="Arial">Arial</option><option value="Times New Roman">Times New Roman</option>
-      </select>
-      <select onchange="execCmd('foreColor',this.value)" title="रंग">
-        <option value="">रंग</option><option value="#000000">काला</option>
-        <option value="#1a3d6d">नीला</option><option value="#b91c1c">लाल</option>
-        <option value="#0d7a4f">हरा</option>
-      </select>
+      <!-- रंग -->
+      <span class="color-wrap" title="टेक्स्ट रंग">
+        <span style="font-size:.72rem;font-weight:600;">A</span>
+        <input type="color" value="#000000" onchange="execCmd('foreColor',this.value)">
+      </span>
+      <span class="color-wrap" title="हाइलाइट रंग">
+        <span style="font-size:.72rem;font-weight:600;">हा</span>
+        <input type="color" value="#ffff00" onchange="execCmd('hiliteColor',this.value)">
+      </span>
       <div class="sep"></div>
+      <!-- सुपर/सब -->
+      <button onclick="execCmd('superscript')" title="सुपरस्क्रिप्ट">X²</button>
+      <button onclick="execCmd('subscript')" title="सबस्क्रिप्ट">X₂</button>
+      <div class="sep"></div>
+      <!-- अलाइनमेंट -->
       <button onclick="execCmd('justifyLeft')" title="बाएँ">⬅</button>
       <button onclick="execCmd('justifyCenter')" title="बीच">⬌</button>
       <button onclick="execCmd('justifyRight')" title="दाएँ">➡</button>
       <button onclick="execCmd('justifyFull')" title="जस्टिफाई">☰</button>
       <div class="sep"></div>
+      <!-- लिस्ट -->
       <button onclick="execCmd('insertUnorderedList')" title="बुलेट लिस्ट">• सूची</button>
       <button onclick="execCmd('insertOrderedList')" title="नंबर सूची">1. सूची</button>
       <div class="sep"></div>
+      <!-- इंडेंट -->
+      <button onclick="execCmd('outdent')" title="इंडेंट कम">⇤</button>
+      <button onclick="execCmd('indent')" title="इंडेंट ज्यादा">⇥</button>
+      <div class="sep"></div>
+      <!-- अन्य -->
       <button onclick="execCmd('removeFormat')" title="फॉर्मेट हटाएँ">✖ फॉर्मेट</button>
+      <button onclick="insertLineBreak()" title="लाइन ब्रेक">↵ ब्रेक</button>
+      <button onclick="clearEditorContent()" title="सारा टेक्स्ट हटाएँ">🗑️ साफ़</button>
     </div>
     <div class="rich-editor" id="richEditor" contenteditable="true"></div>
     <div class="editor-actions">
       <button class="btn btn-save" onclick="saveTemplate()">💾 टेम्पलेट सहेजें</button>
       <button class="btn btn-reset" onclick="resetTemplate()">↺ डिफ़ॉल्ट पर लौटें</button>
+      <button class="btn btn-logout" onclick="logoutAdmin()">🔓 लॉगआउट</button>
     </div>
     <div class="status-msg" id="statusMsg"></div>
   </div>
@@ -439,7 +498,6 @@
       <input type="date" id="letterDate" oninput="updateLetter()">
     </div>
 
-    <!-- डायनामिक कॉलम फ़ील्ड -->
     <div class="dyn-fields" id="dynFields"></div>
 
     <div class="btn-row">
@@ -475,7 +533,7 @@ const DEFAULT_TEMPLATES = {
     body:`<p>सेवा में, निवेदन है कि मैं निम्नलिखित विषय पर आवेदन कर रहा हूँ। कृपया मेरा आवेदन स्वीकार करने की कृपा करें।</p>`}
 };
 
-/* ===== तालिका टेम्पलेट (प्रतियोगिता / अग्रिम शिक्षा) ===== */
+/* ===== तालिका टेम्पलेट ===== */
 const TABLE_TEMPLATES = {
   competition: {
     label:"प्रतियोगिता परीक्षा अनुमति",
@@ -528,7 +586,7 @@ const TABLE_TEMPLATES = {
   }
 };
 
-/* ===== Child Care Leave टेम्पलेट ===== */
+/* ===== Child Care Leave ===== */
 const CHILDCARE_TEMPLATE = {
   label:"Child Care Leave",
   title:"APPLICATION FOR CHILD CARE LEAVE",
@@ -554,7 +612,7 @@ const CHILDCARE_TEMPLATE = {
   ]
 };
 
-/* ===== PL Form टेम्पलेट (राजस्थान सरकार) ===== */
+/* ===== PL Form ===== */
 const PL_TEMPLATE = {
   label:"PL Form",
   govt:"राजस्थान सरकार",
@@ -564,11 +622,12 @@ const PL_TEMPLATE = {
 let templates = {};
 let tableTemplates = {};
 let currentAdminTab = 'leave';
-let dynValues = {}; // डायनामिक फ़ील्ड की वैल्यू
+let dynValues = {};
+let isAdminLoggedIn = false;
 
 /* ===== लोड / सेव ===== */
 function loadTemplates() {
-  const saved = localStorage.getItem('mpb_templates_v9');
+  const saved = localStorage.getItem('mpb_templates_v10');
   if (saved) {
     try {
       templates = JSON.parse(saved);
@@ -577,7 +636,7 @@ function loadTemplates() {
     } catch(e) { templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)); }
   } else templates = JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
 
-  const savedT = localStorage.getItem('mpb_table_templates_v9');
+  const savedT = localStorage.getItem('mpb_table_templates_v10');
   if (savedT) {
     try {
       tableTemplates = JSON.parse(savedT);
@@ -587,8 +646,8 @@ function loadTemplates() {
   } else tableTemplates = JSON.parse(JSON.stringify(TABLE_TEMPLATES));
 }
 function saveTemplates() {
-  localStorage.setItem('mpb_templates_v9', JSON.stringify(templates));
-  localStorage.setItem('mpb_table_templates_v9', JSON.stringify(tableTemplates));
+  localStorage.setItem('mpb_templates_v10', JSON.stringify(templates));
+  localStorage.setItem('mpb_table_templates_v10', JSON.stringify(tableTemplates));
 }
 
 /* ===== नेविगेशन ===== */
@@ -597,9 +656,14 @@ function hideAllPages() {
     document.getElementById(id).classList.add('hidden'));
 }
 function setActiveNav(id) {
-  ['navHome','navForm','navAdmin'].forEach(x =>
+  ['navHome','navForm','navAdmin','navLogout'].forEach(x =>
     document.getElementById(x).classList.remove('active'));
   if (id) document.getElementById(id).classList.add('active');
+}
+function updateLogoutButton() {
+  const btn = document.getElementById('navLogout');
+  if (isAdminLoggedIn) btn.classList.remove('hidden');
+  else btn.classList.add('hidden');
 }
 function showHome() {
   hideAllPages(); document.getElementById('homePage').classList.remove('hidden');
@@ -621,12 +685,24 @@ function showAdmin() {
   window.scrollTo(0,0);
 }
 
-/* ===== लॉगिन ===== */
+/* ===== लॉगिन / लॉगआउट ===== */
 function doLogin() {
   const pass = document.getElementById('passInput').value;
   const err = document.getElementById('loginErr');
-  if (pass === ADMIN_PASSWORD) showAdmin();
-  else err.textContent = "❌ गलत पासवर्ड";
+  if (pass === ADMIN_PASSWORD) {
+    isAdminLoggedIn = true;
+    updateLogoutButton();
+    showAdmin();
+  } else {
+    err.textContent = "❌ गलत पासवर्ड";
+  }
+}
+
+function logoutAdmin() {
+  if (!confirm("क्या आप एडमिन से लॉगआउट करना चाहते हैं?")) return;
+  isAdminLoggedIn = false;
+  updateLogoutButton();
+  showHome();
 }
 
 /* ===== एडमिन ===== */
@@ -699,10 +775,37 @@ function loadCurrentTemplate() {
   }
   document.getElementById('statusMsg').textContent = '';
 }
+
+/* ===== एडिटर कमांड ===== */
 function execCmd(cmd, value) {
   document.getElementById('richEditor').focus();
+  // execCommand के लिए fontSize को 1-7 में होना चाहिए
+  if (cmd === 'fontSize' && value) {
+    document.execCommand('fontSize', false, value);
+    return;
+  }
+  if (cmd === 'fontName' && value) {
+    document.execCommand('fontName', false, value);
+    return;
+  }
+  if (cmd === 'hiliteColor') {
+    document.execCommand('hiliteColor', false, value);
+    return;
+  }
   document.execCommand(cmd, false, value || null);
 }
+
+function insertLineBreak() {
+  document.getElementById('richEditor').focus();
+  document.execCommand('insertHTML', false, '<br>');
+}
+
+function clearEditorContent() {
+  if (!confirm("क्या आप एडिटर का सारा टेक्स्ट हटाना चाहते हैं?")) return;
+  document.getElementById('richEditor').innerHTML = '';
+}
+
+/* ===== सेव / रीसेट ===== */
 function saveTemplate() {
   const key = currentAdminTab;
   if (key === 'childcare' || key === 'pl') {
@@ -752,11 +855,8 @@ function resetTemplate() {
   setTimeout(() => { msg.textContent = ''; }, 2500);
 }
 
-/* ============================================================
-   डायनामिक कॉलम फ़ील्ड बनाना — हर फॉर्म के सभी कॉलम
-   ============================================================ */
+/* ===== डायनामिक कॉलम फ़ील्ड ===== */
 function getDynamicFields(type) {
-  // प्रतियोगिता परीक्षा
   if (type === 'competition') {
     return {
       title: "प्रतियोगिता परीक्षा के कॉलम भरें",
@@ -777,7 +877,6 @@ function getDynamicFields(type) {
       ]
     };
   }
-  // अग्रिम शिक्षा
   if (type === 'advance') {
     return {
       title: "अग्रिम शिक्षा के कॉलम भरें",
@@ -803,13 +902,12 @@ function getDynamicFields(type) {
       ]
     };
   }
-  // Child Care Leave
   if (type === 'childcare') {
     return {
       title: "Child Care Leave के कॉलम भरें",
       fields: [
         {key:"dept", label:"3. Dept/Office/Section", ph:"Dept / Office / Section"},
-        {key:"childdetail", label:"4. Detail of Child/Children (Name & DOB)", ph:"Child name - DOB (एक पंक्ति में)"},
+        {key:"childdetail", label:"4. Detail of Child/Children (Name & DOB)", ph:"Child name - DOB"},
         {key:"abledchild", label:"5. Name of Specially abled Child", ph:"यदि हो तो नाम"},
         {key:"childname", label:"6. Name of Child for whom CCL applied", ph:"बच्चे का नाम"},
         {key:"childdob", label:"7. Date of Birth of the Child", ph:"dd-mm-yyyy"},
@@ -824,7 +922,6 @@ function getDynamicFields(type) {
       ]
     };
   }
-  // PL Form
   if (type === 'pl') {
     return {
       title: "PL Form के कॉलम भरें",
@@ -845,7 +942,6 @@ function getDynamicFields(type) {
   return null;
 }
 
-/* ===== डायनामिक फ़ील्ड रेंडर ===== */
 function renderDynamicFields(type) {
   const dyn = document.getElementById('dynFields');
   dyn.innerHTML = '';
@@ -926,7 +1022,6 @@ function buildTableLetter(key) {
              .replace(/\{\{designation\}\}/g, escapeHtml(desig))
              .replace(/\{\{bag\}\}/g, escapeHtml(bag))
              .replace(/\{\{date\}\}/g, escapeHtml(dateStr));
-    // डायनामिक फ़ील्ड की वैल्यू भरें
     const colKey = r[2];
     if (colKey && dynValues[colKey] !== undefined && dynValues[colKey] !== '') {
       val = escapeHtml(dynValues[colKey]);
@@ -986,7 +1081,6 @@ function buildChildCareLetter() {
     val = val.replace(/\{\{name\}\}/g, escapeHtml(name))
              .replace(/\{\{designation\}\}/g, escapeHtml(desig))
              .replace(/\{\{bag\}\}/g, escapeHtml(bag));
-    // डायनामिक फ़ील्ड
     if (r.key && dynValues[r.key] !== undefined && dynValues[r.key] !== '') {
       val = escapeHtml(dynValues[r.key]);
     }
@@ -1174,7 +1268,6 @@ function updateLetter() {
 }
 function loadTemplate() {
   const type = document.getElementById('appType').value;
-  // डायनामिक फ़ील्ड फिर से बनाएँ (प्रकार बदलने पर)
   renderDynamicFields(type);
   updateLetter();
 }
@@ -1184,7 +1277,6 @@ function clearForm() {
   document.getElementById('designation').value = '';
   document.getElementById('remark').value = '';
   dynValues = {};
-  // डायनामिक फ़ील्ड साफ़ करें
   document.querySelectorAll('#dynFields input').forEach(inp => inp.value = '');
   const today = new Date();
   document.getElementById('letterDate').value =
@@ -1286,9 +1378,10 @@ document.addEventListener('DOMContentLoaded', function() {
   const today = new Date();
   document.getElementById('letterDate').value =
     `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  updateLogoutButton();
   showHome();
   window.addEventListener('storage', function(e) {
-    if (e.key === 'mpb_templates_v9' || e.key === 'mpb_table_templates_v9') {
+    if (e.key === 'mpb_templates_v10' || e.key === 'mpb_table_templates_v10') {
       loadTemplates();
       if (!document.getElementById('customerPage').classList.contains('hidden')) updateLetter();
     }
