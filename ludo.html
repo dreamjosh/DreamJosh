@@ -3,65 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b2545">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Dream Josh Ludo</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;position:fixed;
 font-family:'Segoe UI',Arial,sans-serif;background:#0b2545;touch-action:none}
 body{display:flex;align-items:center;justify-content:center}
+
 #app{position:relative;width:100vw;height:100vh;height:100dvh;
 background:linear-gradient(135deg,#0b2545,#13315c,#1d4e89);
-display:flex;align-items:center;justify-content:center}
+display:flex;align-items:center;justify-content:center;
+overflow:hidden}
 
-.board-wrap{position:relative;
-width:min(100vw,100vh);height:min(100vw,100vh);
-max-width:min(100vw,600px);max-height:min(100vh,600px);
-display:flex;align-items:center;justify-content:center}
-#board{width:100%;height:100%;display:block;border-radius:4px;
-box-shadow:0 0 40px rgba(0,0,0,.7)}
+/* ============================================================
+   DYNAMIC LAYOUT via CSS variables set by JS
+   --board-size: computed based on viewport
+   --dice-pad: space reserved for dice outside board
+   ============================================================ */
+:root{
+  --board-size: 360px;
+  --dice-pad: 78px;
+}
 
-/* Player tags */
-.p-tag{position:absolute;font-weight:bold;font-size:clamp(.55rem,2vmin,.8rem);
-color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;
-pointer-events:none;z-index:5;padding:2px 7px;border-radius:7px;
-background:rgba(0,0,0,.6);white-space:nowrap}
-.tag-red{top:2%;left:2%}
-.tag-green{top:2%;right:2%}
-.tag-yellow{bottom:2%;right:2%}
-.tag-blue{bottom:2%;left:2%}
+/* Board wrapper — centered, sized by JS */
+.board-wrap{
+  position:relative;
+  width:var(--board-size);
+  height:var(--board-size);
+  transition:width .3s,height .3s;
+}
+#board{width:100%;height:100%;display:block;border-radius:6px;
+  box-shadow:0 0 40px rgba(0,0,0,.8),0 0 0 3px #ffd700}
 
-/* Per-player dice boxes — positioned at each player's corner */
-.dice-corner{position:absolute;z-index:15;display:flex;flex-direction:column;
-align-items:center;gap:4px;opacity:0;pointer-events:none;transition:opacity .3s}
+/* Player tags inside board */
+.p-tag{position:absolute;font-weight:bold;font-size:clamp(.5rem,1.8vmin,.75rem);
+  color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none;
+  z-index:5;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.7);white-space:nowrap}
+.tag-red{top:2%;left:2%}.tag-green{top:2%;right:2%}
+.tag-yellow{bottom:2%;right:2%}.tag-blue{bottom:2%;left:2%}
+
+/* Turn badge — above board */
+.turn-badge{position:absolute;top:-40px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.85);padding:5px 14px;border-radius:20px;
+  font-weight:bold;font-size:clamp(.65rem,1.8vmin,.85rem);
+  border:2px solid #ffd700;z-index:30;pointer-events:none;white-space:nowrap}
+
+/* Top-left icons */
+.top-icons{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:40}
+.icon-btn{width:34px;height:34px;border-radius:50%;border:none;
+  background:rgba(0,0,0,.75);color:#fff;font-size:.95rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.5);transition:all .2s;
+  border:2px solid rgba(255,255,255,.25)}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn.on{background:#27ae60;border-color:#2ecc71}
+.icon-btn.rec{background:#e74c3c;border-color:#ff6b6b;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.7)}
+50%{box-shadow:0 0 0 8px rgba(231,76,60,0)}}
+
+/* ============================================================
+   DICE CORNERS — positioned via JS with inline styles
+   Fallback positions here for safety
+   ============================================================ */
+.dice-corner{position:absolute;z-index:20;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
+  padding:6px;border-radius:12px;background:rgba(0,0,0,.55);
+  border:2px solid rgba(255,255,255,.2);box-shadow:0 4px 20px rgba(0,0,0,.5);
+  min-width:60px}
 .dice-corner.active{opacity:1;pointer-events:auto}
 
-/* Red (top-left) */
-.dice-red{top:9%;left:9%}
-/* Green (top-right) */
-.dice-green{top:9%;right:9%}
-/* Yellow (bottom-right) */
-.dice-yellow{bottom:9%;right:9%}
-/* Blue (bottom-left) — You */
-.dice-blue{bottom:9%;left:9%}
+.dice-red.active{border-color:#e60000;box-shadow:0 0 18px rgba(230,0,0,.7)}
+.dice-green.active{border-color:#00b050;box-shadow:0 0 18px rgba(0,176,80,.7)}
+.dice-yellow.active{border-color:#ffd700;box-shadow:0 0 18px rgba(255,215,0,.8)}
+.dice-blue.active{border-color:#1e90ff;box-shadow:0 0 18px rgba(30,144,255,.8)}
 
-.dice-wrap{width:clamp(48px,10vmin,64px);height:clamp(48px,10vmin,64px);
-perspective:600px;cursor:pointer}
+.dice-label{font-size:clamp(.5rem,1.4vmin,.7rem);font-weight:bold;
+  color:#ffd700;text-shadow:0 1px 2px #000;white-space:nowrap}
+
+.dice-wrap{width:clamp(42px,8vmin,58px);height:clamp(42px,8vmin,58px);
+  perspective:600px;cursor:pointer}
 .dice-cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;
-transition:transform .9s cubic-bezier(.4,.1,.2,1);
-transform:rotateX(-20deg) rotateY(20deg)}
+  transition:transform .9s cubic-bezier(.4,.1,.2,1);
+  transform:rotateX(-20deg) rotateY(20deg)}
 .dice-face{position:absolute;width:100%;height:100%;background:#fff;
-border-radius:10px;border:2px solid #bbb;
-box-shadow:inset 0 0 10px rgba(0,0,0,.15)}
+  border-radius:9px;border:2px solid #bbb;box-shadow:inset 0 0 10px rgba(0,0,0,.15)}
 .dice-face .pip{position:absolute;width:16%;height:16%;background:#111;
-border-radius:50%;box-shadow:inset 0 -1px 2px rgba(0,0,0,.4)}
-.front{transform:translateZ(calc(clamp(48px,10vmin,64px)/2))}
-.back{transform:rotateY(180deg) translateZ(calc(clamp(48px,10vmin,64px)/2))}
-.right{transform:rotateY(90deg) translateZ(calc(clamp(48px,10vmin,64px)/2))}
-.left{transform:rotateY(-90deg) translateZ(calc(clamp(48px,10vmin,64px)/2))}
-.top{transform:rotateX(90deg) translateZ(calc(clamp(48px,10vmin,64px)/2))}
-.bottom{transform:rotateX(-90deg) translateZ(calc(clamp(48px,10vmin,64px)/2))}
+  border-radius:50%;box-shadow:inset 0 -1px 2px rgba(0,0,0,.4)}
+.front{transform:translateZ(calc(clamp(42px,8vmin,58px)/2))}
+.back{transform:rotateY(180deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
+.right{transform:rotateY(90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
+.left{transform:rotateY(-90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
+.top{transform:rotateX(90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
+.bottom{transform:rotateX(-90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
 .p1{top:10%;left:10%}.p2{top:10%;left:50%;transform:translateX(-50%)}
 .p3{top:10%;right:10%}.p4{top:50%;left:10%;transform:translateY(-50%)}
 .p5{top:50%;left:50%;transform:translate(-50%,-50%)}
@@ -69,75 +106,63 @@ border-radius:50%;box-shadow:inset 0 -1px 2px rgba(0,0,0,.4)}
 .p7{bottom:10%;left:10%}.p8{bottom:10%;left:50%;transform:translateX(-50%)}
 .p9{bottom:10%;right:10%}
 
-.dice-result-txt{font-size:clamp(.75rem,2.2vmin,1rem);font-weight:bold;
-color:#ffd700;text-shadow:0 0 10px #ffd700;opacity:0;transition:opacity .3s;
-white-space:nowrap;min-height:18px}
+.dice-result-txt{font-size:clamp(.65rem,1.8vmin,.85rem);font-weight:bold;
+  color:#ffd700;text-shadow:0 0 10px #ffd700;opacity:0;transition:opacity .3s;
+  white-space:nowrap;min-height:14px}
 .dice-result-txt.show{opacity:1}
 
 .roll-btn{background:linear-gradient(135deg,#ff6b6b,#c0392b);color:#fff;
-border:none;padding:7px 12px;font-size:clamp(.65rem,1.8vmin,.8rem);
-font-weight:bold;border-radius:9px;cursor:pointer;
-box-shadow:0 4px 12px rgba(255,107,107,.5);transition:all .2s;
-letter-spacing:.5px;white-space:nowrap}
+  border:none;padding:5px 12px;font-size:clamp(.6rem,1.6vmin,.75rem);
+  font-weight:bold;border-radius:8px;cursor:pointer;
+  box-shadow:0 4px 12px rgba(255,107,107,.5);transition:all .2s;
+  letter-spacing:.5px;white-space:nowrap}
 .roll-btn:active{transform:scale(.92)}
 .roll-btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* Top-center turn badge */
-.turn-badge{position:absolute;top:6px;left:50%;transform:translateX(-50%);
-background:rgba(0,0,0,.75);padding:5px 14px;border-radius:20px;
-font-weight:bold;font-size:clamp(.65rem,2vmin,.85rem);
-border:2px solid #ffd700;z-index:15;pointer-events:none;white-space:nowrap}
-
-/* Top icons */
-.top-icons{position:absolute;top:6px;right:8px;display:flex;gap:6px;z-index:25}
-.icon-btn{width:36px;height:36px;border-radius:50%;border:none;
-background:rgba(0,0,0,.7);color:#fff;font-size:1rem;cursor:pointer;
-display:flex;align-items:center;justify-content:center;
-box-shadow:0 2px 8px rgba(0,0,0,.5);transition:all .2s}
-.icon-btn:active{transform:scale(.9)}
-.icon-btn.on{background:#27ae60}
-.icon-btn.rec{background:#e74c3c;animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.7)}
-50%{box-shadow:0 0 0 8px rgba(231,76,60,0)}}
-
-/* Win overlay */
+/* WIN overlay */
 .win-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);
-display:none;flex-direction:column;align-items:center;justify-content:center;
-z-index:50;padding:20px}
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  z-index:50;padding:20px}
 .win-overlay.show{display:flex}
 .win-overlay h1{font-size:clamp(1.6rem,5vw,2.5rem);margin-bottom:24px;
-text-align:center;background:linear-gradient(45deg,#ffd700,#fff);
--webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  text-align:center;background:linear-gradient(45deg,#ffd700,#fff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .win-btn{padding:14px 32px;border:none;border-radius:12px;
-font-size:1.05rem;font-weight:bold;cursor:pointer;
-background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;
-box-shadow:0 5px 18px rgba(255,215,0,.5)}
+  font-size:1.05rem;font-weight:bold;cursor:pointer;
+  background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;
+  box-shadow:0 5px 18px rgba(255,215,0,.5)}
 
 /* Online modal */
 .online-modal{position:absolute;inset:0;background:rgba(0,0,0,.88);
-display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+  display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
 .online-modal.show{display:flex}
 .modal-box{background:#1a2a44;border-radius:16px;padding:22px;
-width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;
-border:2px solid #ffd700;box-shadow:0 0 40px rgba(255,215,0,.3)}
+  width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px;
+  border:2px solid #ffd700;box-shadow:0 0 40px rgba(255,215,0,.3)}
 .modal-box h2{text-align:center;color:#ffd700;font-size:1.15rem}
 .modal-box input{padding:11px;border-radius:10px;border:none;
-background:#0b2545;color:#fff;font-size:.95rem;text-align:center;
-letter-spacing:2px;text-transform:uppercase}
+  background:#0b2545;color:#fff;font-size:.95rem;text-align:center;
+  letter-spacing:2px;text-transform:uppercase}
 .modal-box button{padding:11px;border:none;border-radius:10px;
-font-size:.9rem;font-weight:bold;cursor:pointer}
+  font-size:.9rem;font-weight:bold;cursor:pointer}
 .mb-primary{background:linear-gradient(135deg,#4ecdc4,#44a08d);color:#fff}
 .mb-secondary{background:#2a2a4a;color:#fff}
 .mb-close{background:#c0392b;color:#fff}
 .modal-status{color:#ffd700;font-size:.8rem;text-align:center;
-min-height:18px;word-break:break-word}
-
-/* Hidden dummy for remote audio */
+  min-height:18px;word-break:break-word}
 audio.remote{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
 <div id="app">
+
+  <div class="top-icons">
+    <button class="icon-btn" id="btnOnline" title="Online">🌐</button>
+    <button class="icon-btn" id="btnVoice" title="Voice">🎤</button>
+  </div>
+
+  <div class="turn-badge" id="turnBadge">Blue's Turn</div>
+
   <div class="board-wrap" id="boardWrap">
     <canvas id="board" width="600" height="600"></canvas>
 
@@ -145,78 +170,63 @@ audio.remote{position:absolute;width:1px;height:1px;opacity:0;pointer-events:non
     <div class="p-tag tag-green" id="tagGreen">Bot</div>
     <div class="p-tag tag-blue" id="tagBlue">You</div>
     <div class="p-tag tag-yellow" id="tagYellow">Bot</div>
+  </div>
 
-    <div class="turn-badge" id="turnBadge">Blue's Turn</div>
+  <!-- DICE CORNERS — JS positions these dynamically -->
+  <div class="dice-corner" id="diceRed">
+    <div class="dice-label">🔴 Red</div>
+    <div class="dice-result-txt" id="resRed"></div>
+    <div class="dice-wrap" id="wrapRed"><div class="dice-cube" id="cubeRed">
+      <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
+      <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
+    </div></div>
+    <button class="roll-btn" id="rollRed">🎲 ROLL</button>
+  </div>
 
-    <div class="top-icons">
-      <button class="icon-btn" id="btnOnline" title="Online">🌐</button>
-      <button class="icon-btn" id="btnVoice" title="Voice">🎤</button>
-    </div>
+  <div class="dice-corner" id="diceGreen">
+    <div class="dice-label">🟢 Green</div>
+    <div class="dice-result-txt" id="resGreen"></div>
+    <div class="dice-wrap" id="wrapGreen"><div class="dice-cube" id="cubeGreen">
+      <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
+      <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
+    </div></div>
+    <button class="roll-btn" id="rollGreen">🎲 ROLL</button>
+  </div>
 
-    <!-- 🎲 Dice for each player at their own corner -->
-    <!-- RED (top-left) -->
-    <div class="dice-corner dice-red" id="diceRed">
-      <div class="dice-result-txt" id="resRed"></div>
-      <div class="dice-wrap" id="wrapRed">
-        <div class="dice-cube" id="cubeRed">
-          <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
-          <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
-        </div>
-      </div>
-      <button class="roll-btn" id="rollRed">🎲 ROLL</button>
-    </div>
+  <div class="dice-corner" id="diceYellow">
+    <div class="dice-label">🟡 Yellow</div>
+    <div class="dice-result-txt" id="resYellow"></div>
+    <div class="dice-wrap" id="wrapYellow"><div class="dice-cube" id="cubeYellow">
+      <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
+      <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
+    </div></div>
+    <button class="roll-btn" id="rollYellow">🎲 ROLL</button>
+  </div>
 
-    <!-- GREEN (top-right) -->
-    <div class="dice-corner dice-green" id="diceGreen">
-      <div class="dice-result-txt" id="resGreen"></div>
-      <div class="dice-wrap" id="wrapGreen">
-        <div class="dice-cube" id="cubeGreen">
-          <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
-          <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
-        </div>
-      </div>
-      <button class="roll-btn" id="rollGreen">🎲 ROLL</button>
-    </div>
-
-    <!-- YELLOW (bottom-right) -->
-    <div class="dice-corner dice-yellow" id="diceYellow">
-      <div class="dice-result-txt" id="resYellow"></div>
-      <div class="dice-wrap" id="wrapYellow">
-        <div class="dice-cube" id="cubeYellow">
-          <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
-          <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
-        </div>
-      </div>
-      <button class="roll-btn" id="rollYellow">🎲 ROLL</button>
-    </div>
-
-    <!-- BLUE (bottom-left) — You -->
-    <div class="dice-corner dice-blue" id="diceBlue">
-      <div class="dice-result-txt" id="resBlue"></div>
-      <div class="dice-wrap" id="wrapBlue">
-        <div class="dice-cube" id="cubeBlue">
-          <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
-          <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
-          <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
-          <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
-        </div>
-      </div>
-      <button class="roll-btn" id="rollBlue">🎲 ROLL</button>
-    </div>
+  <div class="dice-corner" id="diceBlue">
+    <div class="dice-label">🔵 You</div>
+    <div class="dice-result-txt" id="resBlue"></div>
+    <div class="dice-wrap" id="wrapBlue"><div class="dice-cube" id="cubeBlue">
+      <div class="dice-face front"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face back"><div class="pip p1"></div><div class="pip p9"></div></div>
+      <div class="dice-face right"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face left"><div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div></div>
+      <div class="dice-face top"><div class="pip p1"></div><div class="pip p3"></div><div class="pip p7"></div><div class="pip p9"></div></div>
+      <div class="dice-face bottom"><div class="pip p4"></div><div class="pip p6"></div></div>
+    </div></div>
+    <button class="roll-btn" id="rollBlue">🎲 ROLL</button>
   </div>
 
   <div class="win-overlay" id="winOverlay">
@@ -239,11 +249,14 @@ audio.remote{position:absolute;width:1px;height:1px;opacity:0;pointer-events:non
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
 /* ================================================================
-   DREAM JOSH LUDO — FINAL
-   - Per-player dice boxes at each corner
-   - Voice chat with proper stream handling
-   - Imli beej tokens, 1/6 unlock, capture
+   DREAM JOSH LUDO — AUTO LANDSCAPE + PORTRAIT LAYOUT
+   ✅ Board auto-sizes to fit screen
+   ✅ Dice corners auto-position outside board
+   ✅ Works in any orientation
+   ✅ Turn cycle 1→2→3→4 continuous
+   ✅ Voice + Online working
    ================================================================ */
+
 const COLOR_HEX  = { red:'#e60000', green:'#008000', yellow:'#ffd700', blue:'#1e90ff' };
 const COLOR_DARK = { red:'#8b0000', green:'#004d00', yellow:'#b7950b', blue:'#004080' };
 const CELL = 40;
@@ -260,8 +273,7 @@ const MAIN_PATH = [
   [14,7],
   [14,6],[13,6],[12,6],[11,6],[10,6],[9,6],
   [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
-  [7,0],
-  [6,0]
+  [7,0],[6,0]
 ];
 const START_INDEX = { red:0, green:13, yellow:26, blue:39 };
 const HOME_PATH = {
@@ -282,14 +294,18 @@ let GS = {
   players: [], tokens: [], currentPlayer: 0, dice: 0,
   diceRolled: false, awaitingMove: false, gameOver: false,
   isMultiplayer: false, localPlayerIndex: 2, roomCode: null,
-  isHost: false, isRolling: false
+  isHost: false, isRolling: false, busy: false, sixStreak: 0
 };
+
+let turnTimer = null;
+function clearTurnTimer(){ if(turnTimer){ clearTimeout(turnTimer); turnTimer=null; } }
+function scheduleTurn(fn, ms){ clearTurnTimer(); turnTimer=setTimeout(()=>{ turnTimer=null; fn(); }, ms); }
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const turnBadge = document.getElementById('turnBadge');
+const boardWrap = document.getElementById('boardWrap');
 
-// Map color → dice elements
 const DICE_UI = {
   red:    { corner:document.getElementById('diceRed'),    cube:document.getElementById('cubeRed'),    res:document.getElementById('resRed'),    btn:document.getElementById('rollRed'),    wrap:document.getElementById('wrapRed') },
   green:  { corner:document.getElementById('diceGreen'),  cube:document.getElementById('cubeGreen'),  res:document.getElementById('resGreen'),  btn:document.getElementById('rollGreen'),  wrap:document.getElementById('wrapGreen') },
@@ -298,12 +314,85 @@ const DICE_UI = {
 };
 
 /* ============================================================
+   AUTO LAYOUT — resize board + position dice based on viewport
+   ============================================================ */
+function autoLayout(){
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const isLandscape = w > h;
+  const minDim = Math.min(w, h);
+
+  // Reserve space for dice on all 4 sides
+  // Dice box ~70-90px depending on screen
+  const diceSpace = Math.max(70, Math.min(90, minDim * 0.15));
+  const edgeMargin = Math.max(8, Math.min(20, minDim * 0.03));
+  const topReserve = 50; // space for badge
+  const iconReserve = 50; // top icons
+
+  // Board = min(available width, available height)
+  const availableW = w - 2 * (diceSpace + edgeMargin);
+  const availableH = h - 2 * (diceSpace + edgeMargin) - topReserve;
+
+  let boardSize = Math.min(availableW, availableH);
+  boardSize = Math.max(200, Math.min(boardSize, 620)); // clamp
+
+  // Set CSS vars
+  document.documentElement.style.setProperty('--board-size', boardSize + 'px');
+
+  // Board wrapper centered
+  boardWrap.style.width = boardSize + 'px';
+  boardWrap.style.height = boardSize + 'px';
+
+  // Compute board rect relative to app
+  const app = document.getElementById('app');
+  const appRect = app.getBoundingClientRect();
+  const boardLeft = (appRect.width - boardSize) / 2;
+  const boardTop = (appRect.height - boardSize) / 2;
+  const boardRight = boardLeft + boardSize;
+  const boardBottom = boardTop + boardSize;
+  const boardCenterX = appRect.width / 2;
+  const boardCenterY = appRect.height / 2;
+
+  // Dice corner positions (outside board)
+  // Red: TOP (centered horizontally, above board)
+  // Green: RIGHT (vertically centered, right of board)
+  // Yellow: LEFT (vertically centered, left of board)
+  // Blue: BOTTOM (centered horizontally, below board)
+
+  const cornerW = 72; // approx dice corner width
+  const cornerH = 100; // approx dice corner height
+
+  // RED — top center above board
+  DICE_UI.red.corner.style.left = (boardCenterX - cornerW/2) + 'px';
+  DICE_UI.red.corner.style.top = Math.max(6, boardTop - cornerH - 8) + 'px';
+
+  // GREEN — right side, vertically centered
+  DICE_UI.green.corner.style.left = (boardRight + 8) + 'px';
+  DICE_UI.green.corner.style.top = (boardCenterY - cornerH/2) + 'px';
+
+  // YELLOW — left side, vertically centered
+  DICE_UI.yellow.corner.style.right = (appRect.width - boardLeft + 8) + 'px';
+  DICE_UI.yellow.corner.style.top = (boardCenterY - cornerH/2) + 'px';
+  DICE_UI.yellow.corner.style.left = 'auto';
+
+  // BLUE — bottom center below board
+  DICE_UI.blue.corner.style.left = (boardCenterX - cornerW/2) + 'px';
+  DICE_UI.blue.corner.style.top = Math.min(appRect.height - cornerH - 6, boardBottom + 8) + 'px';
+}
+
+// Call on resize + orientation change
+window.addEventListener('resize', autoLayout);
+window.addEventListener('orientationchange', ()=> setTimeout(autoLayout, 200));
+if(screen.orientation && screen.orientation.addEventListener){
+  screen.orientation.addEventListener('change', ()=> setTimeout(autoLayout, 200));
+}
+
+/* ============================================================
    DRAW BOARD
    ============================================================ */
 function drawBoard(){
   ctx.clearRect(0,0,600,600);
   ctx.fillStyle='#fff'; ctx.fillRect(0,0,600,600);
-
   for(let r=0;r<15;r++){
     for(let c=0;c<15;c++){
       if(isInBase(r,c)) continue;
@@ -316,23 +405,17 @@ function drawBoard(){
       }
     }
   }
-  drawHomeColumn('red');
-  drawHomeColumn('green');
-  drawHomeColumn('yellow');
-  drawHomeColumn('blue');
+  drawHomeColumn('red'); drawHomeColumn('green');
+  drawHomeColumn('yellow'); drawHomeColumn('blue');
   drawCenter();
-  drawBase('red', 0, 0);
-  drawBase('green', 0, 9);
-  drawBase('blue', 9, 0);
-  drawBase('yellow', 9, 9);
+  drawBase('red', 0, 0); drawBase('green', 0, 9);
+  drawBase('blue', 9, 0); drawBase('yellow', 9, 9);
   drawEntryArrows();
   drawTokens();
 }
-
 function isInBase(r,c){
   return (r<6 && c<6) || (r<6 && c>8) || (r>8 && c<6) || (r>8 && c>8);
 }
-
 function drawStar(cx, cy, rad){
   ctx.save(); ctx.translate(cx, cy);
   ctx.beginPath();
@@ -349,7 +432,6 @@ function drawStar(cx, cy, rad){
   ctx.strokeStyle='#555'; ctx.lineWidth=2; ctx.stroke();
   ctx.restore();
 }
-
 function drawHomeColumn(color){
   HOME_PATH[color].forEach(([r,c])=>{
     ctx.fillStyle=COLOR_HEX[color];
@@ -358,7 +440,6 @@ function drawHomeColumn(color){
     ctx.strokeRect(c*CELL,r*CELL,CELL,CELL);
   });
 }
-
 function drawCenter(){
   const cx=7.5*CELL, cy=7.5*CELL, s=3*CELL;
   const tris=[
@@ -377,34 +458,26 @@ function drawCenter(){
     ctx.strokeStyle='#333'; ctx.lineWidth=2; ctx.stroke();
   });
 }
-
 function drawBase(color,row,col){
   const x=col*CELL, y=row*CELL, size=6*CELL;
-  ctx.fillStyle=COLOR_HEX[color];
-  ctx.fillRect(x,y,size,size);
-  ctx.strokeStyle='#333'; ctx.lineWidth=3;
-  ctx.strokeRect(x,y,size,size);
+  ctx.fillStyle=COLOR_HEX[color]; ctx.fillRect(x,y,size,size);
+  ctx.strokeStyle='#333'; ctx.lineWidth=3; ctx.strokeRect(x,y,size,size);
   const pad=CELL;
-  ctx.fillStyle='#fff';
-  ctx.fillRect(x+pad,y+pad,size-2*pad,size-2*pad);
-  ctx.strokeStyle='#333'; ctx.lineWidth=2;
-  ctx.strokeRect(x+pad,y+pad,size-2*pad,size-2*pad);
+  ctx.fillStyle='#fff'; ctx.fillRect(x+pad,y+pad,size-2*pad,size-2*pad);
+  ctx.strokeStyle='#333'; ctx.lineWidth=2; ctx.strokeRect(x+pad,y+pad,size-2*pad,size-2*pad);
   BASE_SLOTS[color].forEach(([sr,sc])=>{
     const cx=sc*CELL, cy=sr*CELL;
-    ctx.beginPath();
-    ctx.arc(cx,cy,13,0,Math.PI*2);
+    ctx.beginPath(); ctx.arc(cx,cy,13,0,Math.PI*2);
     ctx.fillStyle=COLOR_HEX[color]; ctx.fill();
     ctx.strokeStyle='#333'; ctx.lineWidth=1.5; ctx.stroke();
   });
 }
-
 function drawEntryArrows(){
   drawArrow(0*CELL+CELL/2, 6*CELL+CELL/2, 'right', COLOR_HEX.red);
   drawArrow(8*CELL+CELL/2, 0*CELL+CELL/2, 'down',  COLOR_HEX.green);
   drawArrow(14*CELL+CELL/2, 8*CELL+CELL/2, 'left', COLOR_HEX.yellow);
   drawArrow(6*CELL+CELL/2, 14*CELL+CELL/2, 'up',   COLOR_HEX.blue);
 }
-
 function drawArrow(cx,cy,dir,color){
   ctx.save(); ctx.translate(cx,cy);
   ctx.fillStyle=color; ctx.beginPath(); const s=8;
@@ -416,14 +489,13 @@ function drawArrow(cx,cy,dir,color){
 }
 
 /* ============================================================
-   LOCATION-PIN TOKEN
+   TOKENS
    ============================================================ */
 function drawPinToken(x,y,color,alpha=1,scale=1){
   ctx.save(); ctx.globalAlpha=alpha;
   ctx.translate(x,y); ctx.scale(scale,scale);
   ctx.beginPath(); ctx.ellipse(1.5,3,11,6,0,0,Math.PI*2);
   ctx.fillStyle='rgba(0,0,0,.3)'; ctx.fill();
-
   const pinR=11, pinTopY=-6, pinTipY=14;
   ctx.beginPath();
   ctx.arc(0,pinTopY,pinR,Math.PI*0.15,Math.PI*0.85,true);
@@ -435,26 +507,21 @@ function drawPinToken(x,y,color,alpha=1,scale=1){
   ctx.fillStyle=grad; ctx.fill();
   ctx.strokeStyle='#fff'; ctx.lineWidth=2.5; ctx.stroke();
   ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=0.8; ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(0,pinTopY,pinR*0.55,0,Math.PI*2);
+  ctx.beginPath(); ctx.arc(0,pinTopY,pinR*0.55,0,Math.PI*2);
   ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fill();
-  ctx.beginPath();
-  ctx.arc(0,pinTopY,pinR*0.35,0,Math.PI*2);
+  ctx.beginPath(); ctx.arc(0,pinTopY,pinR*0.35,0,Math.PI*2);
   ctx.fillStyle=COLOR_DARK[color]; ctx.fill();
   ctx.beginPath();
   ctx.ellipse(-pinR*0.35,pinTopY-pinR*0.5,pinR*0.28,pinR*0.18,-0.4,0,Math.PI*2);
   ctx.fillStyle='rgba(255,255,255,.7)'; ctx.fill();
   ctx.restore();
 }
-
 function lighten(hex,amt){
   const n=parseInt(hex.slice(1),16);
   let r=(n>>16)+amt, g=((n>>8)&0xff)+amt, b=(n&0xff)+amt;
   r=Math.min(255,Math.max(0,r)); g=Math.min(255,Math.max(0,g)); b=Math.min(255,Math.max(0,b));
   return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
 }
-
 function drawTokens(){
   const groups={};
   GS.tokens.forEach(t=>{
@@ -464,7 +531,6 @@ function drawTokens(){
     if(!groups[key]) groups[key]=[];
     groups[key].push(t);
   });
-
   Object.values(groups).forEach(group=>{
     group.forEach((t,i)=>{
       const p=getTokenPixel(t);
@@ -476,7 +542,6 @@ function drawTokens(){
       drawPinToken(p.x+ox, p.y+oy, t.color, 1, 0.95);
     });
   });
-
   GS.tokens.filter(t=>t.state==='home').forEach(t=>{
     const cx=7.5*CELL, cy=7.5*CELL;
     const triCenter={ red:[cx-22,cy-22], green:[cx+22,cy-22], yellow:[cx+22,cy+22], blue:[cx-22,cy+22] };
@@ -487,7 +552,6 @@ function drawTokens(){
     drawPinToken(bx+ox, by+oy, t.color, 0.9, 0.55);
   });
 }
-
 function getTokenPixel(t){
   if(t.state==='base'){
     const [r,c]=BASE_SLOTS[t.color][t.tokenIndex];
@@ -509,12 +573,13 @@ function getTokenPixel(t){
    INIT
    ============================================================ */
 function initGame(players, isMulti, localIdx){
+  clearTurnTimer();
   GS.players=players; GS.tokens=[];
   GS.currentPlayer=0; GS.dice=0;
   GS.diceRolled=false; GS.awaitingMove=false; GS.gameOver=false;
-  GS.isRolling=false; GS.isMultiplayer=isMulti;
+  GS.isRolling=false; GS.busy=false; GS.sixStreak=0;
+  GS.isMultiplayer=isMulti;
   GS.localPlayerIndex=localIdx||0;
-
   players.forEach((p,idx)=>{
     for(let i=0;i<4;i++){
       GS.tokens.push({id:idx*4+i, color:p.color, tokenIndex:i, state:'base', steps:0});
@@ -523,8 +588,8 @@ function initGame(players, isMulti, localIdx){
   drawBoard();
   updatePlayerTags();
   updateTurnUI();
+  autoLayout();
 }
-
 function updatePlayerTags(){
   const tags={
     red:document.getElementById('tagRed'),
@@ -533,7 +598,6 @@ function updatePlayerTags(){
     yellow:document.getElementById('tagYellow')
   };
   GS.players.forEach(p=>{ if(tags[p.color]) tags[p.color].textContent=p.name; });
-  // Hide tags for colors that aren't in game
   Object.keys(tags).forEach(c=>{
     if(!GS.players.some(p=>p.color===c)) tags[c].style.display='none';
     else tags[c].style.display='block';
@@ -547,10 +611,8 @@ const DICE_ROTATIONS = {
   1:{x:0,y:0}, 2:{x:0,y:-90}, 3:{x:0,y:180},
   4:{x:0,y:90}, 5:{x:-90,y:0}, 6:{x:90,y:0}
 };
-
 function spinDice(color, finalValue){
   return new Promise(resolve=>{
-    GS.isRolling=true;
     const ui = DICE_UI[color];
     const spins=3+Math.floor(Math.random()*2);
     const rx=360*spins+Math.random()*360;
@@ -564,57 +626,89 @@ function spinDice(color, finalValue){
       ui.res.textContent=`🎯 ${finalValue}`;
       ui.res.classList.add('show');
       setTimeout(()=>ui.res.classList.remove('show'), 1400);
-      GS.isRolling=false;
       resolve();
     }, 950);
   });
 }
 
 /* ============================================================
-   ROLL + LOGIC
+   ROLL
    ============================================================ */
 async function rollDice(){
-  if(GS.diceRolled || GS.gameOver || GS.isRolling) return;
+  if(GS.gameOver) return;
+  if(GS.busy || GS.isRolling || GS.diceRolled) return;
   if(GS.isMultiplayer && GS.currentPlayer !== GS.localPlayerIndex) return;
   const p = GS.players[GS.currentPlayer];
   if(!p) return;
-  const val=Math.floor(Math.random()*6)+1;
-  GS.dice=val; GS.diceRolled=true; GS.awaitingMove=false;
+  GS.busy = true; GS.isRolling = true; GS.diceRolled = true; GS.awaitingMove = false;
+  const val = Math.floor(Math.random()*6)+1;
+  GS.dice = val;
   if(GS.isMultiplayer && typeof sendNet==='function'){
     sendNet({type:'dice', value:val});
   }
   await spinDice(p.color, val);
-  GS.awaitingMove=true;
-  const moves=getValidMoves(GS.currentPlayer, val);
-  if(moves.length===0){
-    setTimeout(()=>{
-      if(val===6){ GS.diceRolled=false; GS.awaitingMove=false; updateTurnUI(); }
+  GS.isRolling = false;
+  if(val === 6){
+    GS.sixStreak++;
+    if(GS.sixStreak >= 3){
+      GS.sixStreak = 0; GS.busy = false; GS.diceRolled = false;
+      scheduleTurn(()=>nextTurn(), 600);
+      return;
+    }
+  } else {
+    GS.sixStreak = 0;
+  }
+  const moves = getValidMoves(GS.currentPlayer, val);
+  if(moves.length === 0){
+    GS.busy = false; GS.diceRolled = false; GS.awaitingMove = false;
+    scheduleTurn(()=>{
+      if(val === 6) updateTurnUI();
       else nextTurn();
     }, 700);
+    return;
   }
+  GS.awaitingMove = true; GS.busy = false;
+  updateTurnUI();
 }
 
 function handleDiceResult(val){
+  if(GS.busy) return;
+  if(GS.gameOver) return;
+  GS.busy = true; GS.isRolling = true; GS.diceRolled = true; GS.awaitingMove = false;
+  GS.dice = val;
   const p = GS.players[GS.currentPlayer];
-  if(!p) return;
-  GS.dice=val; GS.diceRolled=true; GS.awaitingMove=false;
+  if(!p){ GS.busy=false; return; }
   spinDice(p.color, val).then(()=>{
-    GS.awaitingMove=true;
-    const moves=getValidMoves(GS.currentPlayer, val);
-    if(moves.length===0){
-      setTimeout(()=>{
-        if(val===6){ GS.diceRolled=false; GS.awaitingMove=false; updateTurnUI(); }
+    GS.isRolling = false;
+    if(val === 6){
+      GS.sixStreak++;
+      if(GS.sixStreak >= 3){
+        GS.sixStreak = 0; GS.busy = false; GS.diceRolled = false;
+        scheduleTurn(()=>nextTurn(), 600);
+        return;
+      }
+    } else {
+      GS.sixStreak = 0;
+    }
+    const moves = getValidMoves(GS.currentPlayer, val);
+    if(moves.length === 0){
+      GS.busy = false; GS.diceRolled = false; GS.awaitingMove = false;
+      scheduleTurn(()=>{
+        if(val === 6) updateTurnUI();
         else nextTurn();
       }, 700);
+      return;
     }
+    GS.awaitingMove = true; GS.busy = false;
+    updateTurnUI();
   });
 }
 
 function getValidMoves(playerIdx, dv){
-  const player=GS.players[playerIdx];
+  const player = GS.players[playerIdx];
   if(!player) return [];
-  const color=player.color;
-  const moves=[];
+  const color = player.color;
+  const moves = [];
   GS.tokens.filter(t=>t.color===color).forEach(t=>{
     if(t.state==='home') return;
     if(t.state==='base'){
@@ -641,11 +735,12 @@ function getValidMoves(playerIdx, dv){
 
 function executeMove(move, skipBroadcast){
   if(!GS.awaitingMove) return;
-  const token=move.token;
-  token.state=move.toState;
-  token.steps=move.toSteps;
-
-  let captured=false;
+  if(GS.busy) return;
+  GS.busy = true;
+  const token = move.token;
+  token.state = move.toState;
+  token.steps = move.toSteps;
+  let captured = false;
   if(token.state==='track'){
     const gi=(START_INDEX[token.color]+token.steps)%52;
     const [r,c]=MAIN_PATH[gi];
@@ -659,69 +754,83 @@ function executeMove(move, skipBroadcast){
       });
     }
   }
-
   if(token.state==='home'){
     const all=GS.tokens.filter(t=>t.color===token.color);
     if(all.every(t=>t.state==='home')){
-      GS.gameOver=true;
+      GS.gameOver = true; drawBoard();
+      GS.busy = false;
       setTimeout(()=>showWin(token.color), 500);
+      return;
     }
   }
-
   drawBoard();
-  GS.diceRolled=false; GS.awaitingMove=false;
-
+  GS.diceRolled = false; GS.awaitingMove = false;
   if(!skipBroadcast && GS.isMultiplayer && typeof sendNet==='function'){
     sendNet({type:'move', tokenId:token.id, toState:move.toState, toSteps:move.toSteps});
   }
-
-  const extra=GS.dice===6 || GS.dice===1 || captured || token.state==='home';
-  if(GS.gameOver) return;
-  setTimeout(()=>{ if(extra) updateTurnUI(); else nextTurn(); }, 400);
+  const extraTurn = GS.dice===6 || GS.dice===1 || captured || token.state==='home';
+  GS.busy = false;
+  scheduleTurn(()=>{
+    if(extraTurn){
+      GS.diceRolled = false; GS.awaitingMove = false;
+      updateTurnUI();
+    } else {
+      nextTurn();
+    }
+  }, 450);
 }
 
 function nextTurn(){
-  GS.currentPlayer=(GS.currentPlayer+1)%GS.players.length;
-  GS.diceRolled=false; GS.awaitingMove=false;
+  clearTurnTimer();
+  GS.currentPlayer = (GS.currentPlayer+1) % GS.players.length;
+  GS.diceRolled = false; GS.awaitingMove = false;
+  GS.busy = false; GS.isRolling = false; GS.sixStreak = 0;
   updateTurnUI();
   if(GS.isMultiplayer && typeof sendNet==='function'){
     sendNet({type:'turn', currentPlayer:GS.currentPlayer});
   }
+  triggerBotIfNeeded();
 }
 
-/* ============================================================
-   UPDATE TURN UI — show active player's dice box only
-   ============================================================ */
-function updateTurnUI(){
-  const p=GS.players[GS.currentPlayer];
-  if(!p) return;
-  const names={red:'Red', green:'Green', yellow:'Yellow', blue:'Blue'};
-  turnBadge.textContent=`${names[p.color]}'s Turn`;
-  turnBadge.style.borderColor=COLOR_HEX[p.color];
-  turnBadge.style.color=COLOR_HEX[p.color];
+function triggerBotIfNeeded(){
+  if(GS.gameOver || GS.isMultiplayer) return;
+  const p = GS.players[GS.currentPlayer];
+  if(!p || !p.isBot) return;
+  scheduleTurn(()=>{
+    if(GS.gameOver || GS.isMultiplayer) return;
+    if(GS.diceRolled || GS.isRolling || GS.busy) return;
+    rollDice();
+  }, 600);
+}
 
-  // Show only current player's dice box
+function updateTurnUI(){
+  const p = GS.players[GS.currentPlayer];
+  if(!p) return;
+  const names = {red:'Red', green:'Green', yellow:'Yellow', blue:'Blue'};
+  turnBadge.textContent = `${names[p.color]}'s Turn`;
+  turnBadge.style.borderColor = COLOR_HEX[p.color];
+  turnBadge.style.color = COLOR_HEX[p.color];
   Object.keys(DICE_UI).forEach(c=>{
     const ui = DICE_UI[c];
-    const isPlayerInGame = GS.players.some(pl=>pl.color===c);
-    if(c===p.color && isPlayerInGame){
-      ui.corner.classList.add('active');
-    } else {
-      ui.corner.classList.remove('active');
-    }
+    const inGame = GS.players.some(pl=>pl.color===c);
+    if(c===p.color && inGame) ui.corner.classList.add('active');
+    else ui.corner.classList.remove('active');
   });
-
-  // Enable/disable roll button based on who's active
-  let canRoll=!GS.diceRolled && !GS.isRolling;
+  let canRoll = !GS.diceRolled && !GS.isRolling && !GS.busy;
   if(GS.isMultiplayer){
-    canRoll=canRoll && GS.currentPlayer===GS.localPlayerIndex;
-  } else if(p.isBot){ canRoll=false; }
-  DICE_UI[p.color].btn.disabled=!canRoll;
+    canRoll = canRoll && GS.currentPlayer === GS.localPlayerIndex;
+  } else if(p.isBot){
+    canRoll = false;
+  }
+  DICE_UI[p.color].btn.disabled = !canRoll;
+  if(!GS.isMultiplayer && p.isBot){
+    triggerBotIfNeeded();
+  }
 }
 
 function showWin(color){
-  const names={red:'Red', green:'Green', yellow:'Yellow', blue:'Blue'};
-  document.getElementById('winText').textContent=`🏆 ${names[color]} WINS!`;
+  const names = {red:'Red', green:'Green', yellow:'Yellow', blue:'Blue'};
+  document.getElementById('winText').textContent = `🏆 ${names[color]} WINS!`;
   document.getElementById('winOverlay').classList.add('show');
 }
 
@@ -729,12 +838,12 @@ function showWin(color){
    CLICK
    ============================================================ */
 function onCanvasClick(e){
-  if(!GS.awaitingMove || GS.isRolling) return;
-  if(GS.isMultiplayer && GS.currentPlayer!==GS.localPlayerIndex) return;
-  const rect=canvas.getBoundingClientRect();
-  const sx=canvas.width/rect.width, sy=canvas.height/rect.height;
-  const x=(e.clientX-rect.left)*sx, y=(e.clientY-rect.top)*sy;
-  const moves=getValidMoves(GS.currentPlayer, GS.dice);
+  if(!GS.awaitingMove || GS.isRolling || GS.busy) return;
+  if(GS.isMultiplayer && GS.currentPlayer !== GS.localPlayerIndex) return;
+  const rect = canvas.getBoundingClientRect();
+  const sx = canvas.width/rect.width, sy = canvas.height/rect.height;
+  const x = (e.clientX-rect.left)*sx, y = (e.clientY-rect.top)*sy;
+  const moves = getValidMoves(GS.currentPlayer, GS.dice);
   if(moves.length===0) return;
   let best=null, bestD=34;
   moves.forEach(m=>{
@@ -752,56 +861,50 @@ canvas.addEventListener('touchend', (e)=>{
   }
 });
 
-// Wire each roll button
 Object.keys(DICE_UI).forEach(c=>{
   DICE_UI[c].btn.addEventListener('click', ()=>{
-    if(GS.players[GS.currentPlayer].color!==c) return;
+    const p = GS.players[GS.currentPlayer];
+    if(!p || p.color !== c) return;
     rollDice();
   });
   DICE_UI[c].wrap.addEventListener('click', ()=>{
-    if(GS.players[GS.currentPlayer].color!==c) return;
+    const p = GS.players[GS.currentPlayer];
+    if(!p || p.color !== c) return;
     if(!DICE_UI[c].btn.disabled) rollDice();
   });
 });
 
 /* ============================================================
-   BOT AI
+   BOT AUTO-MOVE
    ============================================================ */
-let botTimer=null;
-function startBotLoop(){
-  if(botTimer) clearInterval(botTimer);
-  botTimer=setInterval(()=>{
+let botMoveTimer = null;
+function startBotMoveLoop(){
+  if(botMoveTimer) clearInterval(botMoveTimer);
+  botMoveTimer = setInterval(()=>{
     if(GS.gameOver || GS.isMultiplayer) return;
-    const p=GS.players[GS.currentPlayer];
+    if(GS.busy || GS.isRolling) return;
+    const p = GS.players[GS.currentPlayer];
     if(!p || !p.isBot) return;
-    if(GS.awaitingMove && !GS.isRolling){
-      const moves=getValidMoves(GS.currentPlayer, GS.dice);
-      if(moves.length>0){
+    if(GS.awaitingMove){
+      const moves = getValidMoves(GS.currentPlayer, GS.dice);
+      if(moves.length > 0){
         moves.sort((a,b)=>{
-          const sa=a.toState==='home'?1000:a.toState==='homepath'?500:a.toSteps;
-          const sb=b.toState==='home'?1000:b.toState==='homepath'?500:b.toSteps;
+          const sa = a.toState==='home'?1000:a.toState==='homepath'?500:a.toSteps;
+          const sb = b.toState==='home'?1000:b.toState==='homepath'?500:b.toSteps;
           return sb-sa;
         });
         executeMove(moves[0]);
       }
-      return;
     }
-    if(!GS.diceRolled && !GS.isRolling){
-      setTimeout(()=>{
-        if(!GS.diceRolled && !GS.gameOver && !GS.isRolling) rollDice();
-      }, 400);
-    }
-  }, 600);
+  }, 500);
 }
 
-/* ============================================================
-   PLAY AGAIN
-   ============================================================ */
 document.getElementById('btnPlayAgain').addEventListener('click', ()=>{
   document.getElementById('winOverlay').classList.remove('show');
   if(GS.isMultiplayer){
     if(GS.isHost){
-      GS.currentPlayer=0; GS.diceRolled=false; GS.awaitingMove=false; GS.gameOver=false;
+      GS.currentPlayer=0; GS.diceRolled=false; GS.awaitingMove=false;
+      GS.gameOver=false; GS.busy=false; GS.isRolling=false; GS.sixStreak=0;
       GS.tokens.forEach(t=>{ t.state='base'; t.steps=0; });
       drawBoard(); updateTurnUI();
       sendNet({type:'reset'});
@@ -815,14 +918,13 @@ document.getElementById('btnPlayAgain').addEventListener('click', ()=>{
     ], false, 2);
     GS.currentPlayer=2;
     updateTurnUI();
-    startBotLoop();
   }
 });
 
 /* ============================================================
    ONLINE MODAL
    ============================================================ */
-const onlineModal=document.getElementById('onlineModal');
+const onlineModal = document.getElementById('onlineModal');
 document.getElementById('btnOnline').addEventListener('click', ()=>{
   onlineModal.classList.add('show');
 });
@@ -830,59 +932,50 @@ document.getElementById('btnCloseOnline').addEventListener('click', ()=>{
   onlineModal.classList.remove('show');
 });
 document.getElementById('btnCreateRoom').addEventListener('click', ()=>{
-  const code=genRoomCode();
-  GS.roomCode=code; GS.isHost=true;
-  document.getElementById('roomStatus').textContent=`Room: ${code} — Share with friend`;
+  const code = genRoomCode();
+  GS.roomCode = code; GS.isHost = true;
+  document.getElementById('roomStatus').textContent = `Room: ${code} — Share with friend`;
   initPeer(code, true);
 });
 document.getElementById('btnJoinRoom').addEventListener('click', ()=>{
-  const code=document.getElementById('roomInput').value.trim().toUpperCase();
+  const code = document.getElementById('roomInput').value.trim().toUpperCase();
   if(!code){alert('Enter room code');return;}
-  GS.roomCode=code; GS.isHost=false;
-  document.getElementById('roomStatus').textContent=`Connecting to ${code}...`;
+  GS.roomCode = code; GS.isHost = false;
+  document.getElementById('roomStatus').textContent = `Connecting to ${code}...`;
   initPeer(code, false);
 });
-
 function genRoomCode(){
   const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let r='JOSH';
-  for(let i=0;i<4;i++) r+=c[Math.floor(Math.random()*c.length)];
+  for(let i=0;i<4;i++) r += c[Math.floor(Math.random()*c.length)];
   return r;
 }
 
 /* ============================================================
-   PEERJS + VOICE (fixed)
+   PEERJS
    ============================================================ */
 let peer=null, conns=[], voiceCalls=[], localStream=null, remoteAudios=[];
 
 function initPeer(code, host){
-  if(peer) peer.destroy();
-  const id = host ? `dj-ludo6-${code}-host` : `dj-ludo6-${code}-g-${Math.random().toString(36).slice(2,7)}`;
-  peer=new Peer(id, {debug:0});
+  if(peer){ try{ peer.destroy(); }catch(e){} peer=null; }
+  conns = [];
+  const sid = Math.random().toString(36).slice(2,10);
+  const id = host ? `djludo-${code}-host` : `djludo-${code}-g-${sid}`;
+  peer = new Peer(id, {debug:0});
   peer.on('open', ()=>{
     if(host){
-      document.getElementById('roomStatus').textContent=`Room ${code} — waiting for player...`;
+      document.getElementById('roomStatus').textContent = `Room ${code} ready — waiting...`;
     } else {
-      const conn=peer.connect(`dj-ludo6-${code}-host`, {reliable:true});
-      conn.on('open', ()=>{
-        conns.push(conn); setupConn(conn);
-        document.getElementById('roomStatus').textContent='Connected! Starting...';
-        sendNet({type:'hello'});
-      });
-      conn.on('error', ()=>{
-        document.getElementById('roomStatus').textContent='Connection failed — check code';
-      });
+      connectToHost(code);
     }
   });
   peer.on('connection', (conn)=>{
     conns.push(conn); setupConn(conn);
-    document.getElementById('roomStatus').textContent='Player joined! Starting...';
+    document.getElementById('roomStatus').textContent = 'Player joined! Starting...';
     setTimeout(()=>startOnlineGame(), 800);
   });
   peer.on('call', (call)=>{
-    // Automatically answer incoming voice calls
-    if(localStream) call.answer(localStream);
-    else call.answer();
+    if(localStream) call.answer(localStream); else call.answer();
     call.on('stream', (stream)=>{
       voiceCalls.push(call);
       playRemote(stream);
@@ -890,48 +983,70 @@ function initPeer(code, host){
     });
   });
   peer.on('error', (err)=>{
-    document.getElementById('roomStatus').textContent=`Error: ${err.type}`;
+    if(err.type === 'unavailable-id'){
+      document.getElementById('roomStatus').textContent = 'Room busy — try new code';
+    } else if(err.type === 'peer-unavailable'){
+      document.getElementById('roomStatus').textContent = 'Room not found — check code';
+    } else {
+      document.getElementById('roomStatus').textContent = `Error: ${err.type}`;
+    }
   });
 }
-
+function connectToHost(code){
+  const hostId = `djludo-${code}-host`;
+  const conn = peer.connect(hostId, {reliable:true});
+  conn.on('open', ()=>{
+    conns.push(conn); setupConn(conn);
+    document.getElementById('roomStatus').textContent = 'Connected!';
+    sendNet({type:'hello'});
+  });
+  conn.on('error', ()=>{
+    document.getElementById('roomStatus').textContent = 'Connection failed — check code';
+  });
+}
 function setupConn(conn){
   conn.on('data', (data)=>{
-    if(data.type==='hello'){
+    if(data.type === 'hello'){
       if(GS.isHost){
         sendNet({type:'assign', index:1});
         if(!GS.isMultiplayer) startOnlineGame();
       }
     }
-    if(data.type==='assign'){ GS.localPlayerIndex=data.index; updateTurnUI(); }
-    if(data.type==='dice'){ handleDiceResult(data.value); }
-    if(data.type==='move'){
-      const t=GS.tokens.find(x=>x.id===data.tokenId);
+    if(data.type === 'assign'){ GS.localPlayerIndex = data.index; updateTurnUI(); }
+    if(data.type === 'dice'){ handleDiceResult(data.value); }
+    if(data.type === 'move'){
+      const t = GS.tokens.find(x=>x.id===data.tokenId);
       if(t){
-        const move={token:t, toState:data.toState, toSteps:data.toSteps};
-        GS.awaitingMove=true; GS.diceRolled=true;
+        const move = {token:t, toState:data.toState, toSteps:data.toSteps};
+        GS.awaitingMove = true; GS.diceRolled = true;
         executeMove(move, true);
       }
     }
-    if(data.type==='turn'){
-      GS.currentPlayer=data.currentPlayer;
-      GS.diceRolled=false; GS.awaitingMove=false;
+    if(data.type === 'turn'){
+      GS.currentPlayer = data.currentPlayer;
+      GS.diceRolled = false; GS.awaitingMove = false;
+      GS.busy = false; GS.isRolling = false;
       updateTurnUI();
     }
-    if(data.type==='reset'){
-      GS.currentPlayer=0; GS.diceRolled=false; GS.awaitingMove=false; GS.gameOver=false;
+    if(data.type === 'reset'){
+      GS.currentPlayer = 0; GS.diceRolled = false; GS.awaitingMove = false;
+      GS.gameOver = false; GS.busy = false; GS.isRolling = false;
       GS.tokens.forEach(t=>{ t.state='base'; t.steps=0; });
       drawBoard(); updateTurnUI();
     }
   });
-  conn.on('close', ()=>{ conns=conns.filter(c=>c!==conn); });
+  conn.on('close', ()=>{
+    conns = conns.filter(c=>c!==conn);
+    document.getElementById('roomStatus').textContent = 'Player disconnected';
+  });
 }
 function sendNet(data){ conns.forEach(c=>{ if(c.open) c.send(data); }); }
 
 function startOnlineGame(){
   onlineModal.classList.remove('show');
-  GS.isMultiplayer=true;
+  GS.isMultiplayer = true;
   if(GS.isHost){
-    GS.localPlayerIndex=0;
+    GS.localPlayerIndex = 0;
     initGame([
       {color:'blue', name:'You (Host)', isBot:false},
       {color:'red',  name:'Guest',      isBot:false}
@@ -939,7 +1054,7 @@ function startOnlineGame(){
     sendNet({type:'assign', index:1});
   } else {
     if(!GS.players.length || !GS.isMultiplayer){
-      GS.localPlayerIndex=1;
+      GS.localPlayerIndex = 1;
       initGame([
         {color:'red',  name:'Host', isBot:false},
         {color:'blue', name:'You',  isBot:false}
@@ -947,75 +1062,59 @@ function startOnlineGame(){
     }
   }
   updatePlayerTags();
+  autoLayout();
 }
 
 /* ============================================================
-   VOICE — toggle mic + start call
+   VOICE
    ============================================================ */
 document.getElementById('btnVoice').addEventListener('click', async ()=>{
-  if(!GS.isMultiplayer){
-    alert('Voice only works in online mode.\nPlay Online first (🌐)');
-    return;
-  }
-  // Toggle: if already streaming, stop
+  if(!GS.isMultiplayer){ alert('Voice only works in online mode.\nPlay Online first (🌐)'); return; }
   if(localStream){
     localStream.getTracks().forEach(t=>t.stop());
-    localStream=null;
-    document.getElementById('btnVoice').classList.remove('on');
-    document.getElementById('btnVoice').classList.remove('rec');
+    localStream = null;
+    voiceCalls.forEach(c=>{ try{ c.close(); }catch(e){} });
+    voiceCalls = [];
+    remoteAudios.forEach(a=>{ try{ a.remove(); }catch(e){} });
+    remoteAudios = [];
+    document.getElementById('btnVoice').classList.remove('on', 'rec');
     return;
   }
   try {
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation:true, noiseSuppression:true, autoGainControl:true }
     });
-    document.getElementById('btnVoice').classList.add('on');
-    document.getElementById('btnVoice').classList.add('rec');
-    // Start call to each connected peer
-    if(conns.length===0){
-      alert('No connected player yet — wait for opponent to join');
-    } else {
-      conns.forEach(conn=>{
-        try {
-          const call = peer.call(conn.peer, localStream);
-          if(call){
-            voiceCalls.push(call);
-            call.on('stream', (stream)=>{
-              playRemote(stream);
-              document.getElementById('btnVoice').classList.add('on');
-            });
-            call.on('error', (err)=>console.warn('Call error', err));
-          }
-        } catch(e){ console.warn('Call fail', e); }
-      });
-    }
+    document.getElementById('btnVoice').classList.add('on', 'rec');
+    if(conns.length === 0){ alert('No connected player yet — wait for opponent'); return; }
+    conns.forEach(conn=>{
+      try {
+        const call = peer.call(conn.peer, localStream);
+        if(call){
+          voiceCalls.push(call);
+          call.on('stream', (stream)=>{
+            playRemote(stream);
+            document.getElementById('btnVoice').classList.add('on');
+          });
+        }
+      } catch(e){}
+    });
   } catch(e){
-    console.error(e);
     alert('Mic permission needed!\n\n' +
-          'Important: Voice chat only works on:\n' +
+          'Voice only works on:\n' +
           '• http://localhost:8000\n' +
           '• https://...\n\n' +
-          'File:// pe mic block hota hai.');
+          'file:// pe mic block hota hai.');
   }
 });
-
 function playRemote(stream){
-  // Create dedicated audio element that autoplays
   const audio = document.createElement('audio');
-  audio.srcObject = stream;
-  audio.autoplay = true;
-  audio.controls = false;
-  audio.className = 'remote';
-  audio.play().catch(err=>console.warn('Play fail', err));
+  audio.srcObject = stream; audio.autoplay = true; audio.controls = false;
+  audio.className = 'remote'; audio.play().catch(()=>{});
   document.body.appendChild(audio);
   remoteAudios.push(audio);
 }
-
-// Unlock audio context on first user interaction (mobile browsers)
 document.body.addEventListener('touchstart', ()=>{
-  document.querySelectorAll('audio.remote').forEach(a=>{
-    a.play().catch(()=>{});
-  });
+  document.querySelectorAll('audio.remote').forEach(a=>{ a.play().catch(()=>{}); });
 }, {once:true});
 
 /* ============================================================
@@ -1028,9 +1127,12 @@ document.body.addEventListener('touchstart', ()=>{
     {color:'blue',   name:'You',  isBot:false},
     {color:'yellow', name:'Bot',  isBot:true}
   ], false, 2);
-  GS.currentPlayer=2;
+  GS.currentPlayer = 2;
   updateTurnUI();
-  startBotLoop();
+  startBotMoveLoop();
+  // Layout after DOM ready + small delay for fonts
+  setTimeout(autoLayout, 100);
+  setTimeout(autoLayout, 400);
 })();
 </script>
 </body>
