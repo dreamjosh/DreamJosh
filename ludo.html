@@ -11,8 +11,8 @@ min-height:100vh;color:#fff;overflow:hidden;user-select:none}
 #app{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;position:relative}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:15px;overflow-y:auto}
 .screen.active{display:flex}
-.logo{text-align:center;margin-bottom:30px}
-.logo h1{font-size:2.8rem;background:linear-gradient(45deg,#ffd700,#ff6b6b,#4ecdc4);
+.logo{text-align:center;margin-bottom:25px}
+.logo h1{font-size:2.6rem;background:linear-gradient(45deg,#ffd700,#ff6b6b,#4ecdc4);
 -webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:3px}
 .logo p{font-size:1rem;color:#ffd700;letter-spacing:6px;margin-top:5px}
 .lobby-buttons{display:flex;flex-direction:column;gap:12px;width:280px;max-width:90vw}
@@ -30,25 +30,54 @@ background:#2a2a4a;color:#fff;border:1px solid #4a4a6a;cursor:pointer;font-weigh
 color:#fff;font-size:1rem;text-align:center;letter-spacing:2px;text-transform:uppercase}
 .status{color:#ffd700;font-size:.85rem;min-height:20px;text-align:center;word-break:break-word}
 .footer{margin-top:20px;color:#666;font-size:.8rem}
-#game{justify-content:flex-start;padding-top:60px}
-.top-bar{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:space-between;
-padding:0 15px;z-index:10}
-.turn-indicator{background:rgba(0,0,0,.7);padding:7px 16px;border-radius:20px;
-font-weight:bold;font-size:.9rem;border:2px solid #ffd700}
-.voice-status{background:rgba(0,0,0,.7);padding:7px 12px;border-radius:20px;font-size:.95rem}
+
+#game{justify-content:flex-start;padding-top:52px}
+.top-bar{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:space-between;
+padding:0 12px;z-index:10;align-items:center}
+.turn-indicator{background:rgba(0,0,0,.75);padding:6px 14px;border-radius:20px;
+font-weight:bold;font-size:.85rem;border:2px solid #ffd700}
+.voice-status{background:rgba(0,0,0,.75);padding:6px 11px;border-radius:20px;font-size:.9rem}
+
 #board{border-radius:12px;box-shadow:0 0 30px rgba(0,0,0,.6);
-max-width:92vw;max-height:62vh;touch-action:manipulation;cursor:pointer}
-.controls{position:absolute;bottom:15px;left:0;right:0;display:flex;
+max-width:94vw;max-height:56vh;touch-action:manipulation;cursor:pointer;margin-top:8px}
+
+/* Dice area */
+.dice-area{position:absolute;bottom:12px;left:0;right:0;display:flex;
 justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:0 10px}
-.dice-btn{background:linear-gradient(135deg,#ff6b6b,#c0392b);color:#fff;border:none;
-padding:15px 28px;font-size:1.1rem;font-weight:bold;border-radius:13px;cursor:pointer;
-box-shadow:0 6px 20px rgba(255,107,107,.5);transition:all .2s;letter-spacing:1px}
-.dice-btn:active{transform:scale(.9)}
-.dice-btn:disabled{opacity:.4;cursor:not-allowed}
-.dice-result{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-font-size:5rem;font-weight:bold;color:#ffd700;opacity:0;pointer-events:none;
-text-shadow:0 0 30px #ffd700;transition:opacity .3s;z-index:20}
-.dice-result.show{opacity:1}
+.dice-wrap{position:relative;width:64px;height:64px;perspective:600px;cursor:pointer;
+flex-shrink:0}
+.dice-cube{width:64px;height:64px;position:relative;transform-style:preserve-3d;
+transition:transform .9s cubic-bezier(.4,.1,.2,1);transform:rotateX(-20deg) rotateY(20deg)}
+.dice-face{position:absolute;width:64px;height:64px;background:#fff;border-radius:12px;
+border:2px solid #bbb;display:flex;align-items:center;justify-content:center;
+box-shadow:inset 0 0 10px rgba(0,0,0,.15)}
+.dice-face .pip{position:absolute;width:11px;height:11px;background:#c0392b;border-radius:50%;
+box-shadow:inset 0 -2px 3px rgba(0,0,0,.3)}
+.front{transform:translateZ(32px)}
+.back{transform:rotateY(180deg) translateZ(32px)}
+.right{transform:rotateY(90deg) translateZ(32px)}
+.left{transform:rotateY(-90deg) translateZ(32px)}
+.top{transform:rotateX(90deg) translateZ(32px)}
+.bottom{transform:rotateX(-90deg) translateZ(32px)}
+/* pip positions */
+.p1{top:8px;left:8px}.p2{top:8px;left:50%;transform:translateX(-50%)}
+.p3{top:8px;right:8px}.p4{top:50%;left:8px;transform:translateY(-50%)}
+.p5{top:50%;left:50%;transform:translate(-50%,-50%)}
+.p6{top:50%;right:8px;transform:translateY(-50%)}
+.p7{bottom:8px;left:8px}.p8{bottom:8px;left:50%;transform:translateX(-50%)}
+.p9{bottom:8px;right:8px}
+
+.dice-result-txt{position:absolute;top:-38px;left:50%;transform:translateX(-50%);
+font-size:1.2rem;font-weight:bold;color:#ffd700;text-shadow:0 0 10px #ffd700;
+opacity:0;transition:opacity .3s;white-space:nowrap}
+.dice-result-txt.show{opacity:1}
+
+.roll-btn{background:linear-gradient(135deg,#ff6b6b,#c0392b);color:#fff;border:none;
+padding:12px 22px;font-size:1rem;font-weight:bold;border-radius:12px;cursor:pointer;
+box-shadow:0 5px 18px rgba(255,107,107,.5);transition:all .2s;letter-spacing:1px}
+.roll-btn:active{transform:scale(.92)}
+.roll-btn:disabled{opacity:.4;cursor:not-allowed}
+
 #winScreen h1{font-size:2.2rem;margin-bottom:25px;text-align:center;
 background:linear-gradient(45deg,#ffd700,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 </style>
@@ -81,12 +110,37 @@ background:linear-gradient(45deg,#ffd700,#fff);-webkit-background-clip:text;-web
       <div id="voiceStatus" class="voice-status">🔇</div>
     </div>
     <canvas id="board" width="600" height="600"></canvas>
-    <div class="controls">
-      <button id="btnDice" class="dice-btn">🎲 ROLL</button>
+    <div class="dice-area">
+      <div class="dice-wrap" id="diceWrap">
+        <div class="dice-result-txt" id="diceResultTxt"></div>
+        <div class="dice-cube" id="diceCube">
+          <div class="dice-face front">
+            <div class="pip p1"></div><div class="pip p3"></div>
+            <div class="pip p5"></div><div class="pip p7"></div><div class="pip p9"></div>
+          </div>
+          <div class="dice-face back">
+            <div class="pip p1"></div><div class="pip p9"></div>
+          </div>
+          <div class="dice-face right">
+            <div class="pip p1"></div><div class="pip p3"></div>
+            <div class="pip p5"></div><div class="pip p9"></div>
+          </div>
+          <div class="dice-face left">
+            <div class="pip p1"></div><div class="pip p5"></div><div class="pip p9"></div>
+          </div>
+          <div class="dice-face top">
+            <div class="pip p1"></div><div class="pip p3"></div>
+            <div class="pip p7"></div><div class="pip p9"></div>
+          </div>
+          <div class="dice-face bottom">
+            <div class="pip p4"></div><div class="pip p6"></div>
+          </div>
+        </div>
+      </div>
+      <button id="btnRoll" class="roll-btn">🎲 ROLL</button>
       <button id="btnVoice" class="btn-small">🎤 Voice</button>
       <button id="btnLeave" class="btn-small btn-danger">🚪 Leave</button>
     </div>
-    <div id="diceResult" class="dice-result"></div>
   </div>
 
   <!-- WIN -->
@@ -99,18 +153,16 @@ background:linear-gradient(45deg,#ffd700,#fff);-webkit-background-clip:text;-web
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
 /* ================================================================
-   DREAM JOSH LUDO — SINGLE FILE
-   Offline + Online + Voice Chat
-   Token shape: Tamarind Seed (इमली बीज) — pointed oval/lens shape
+   DREAM JOSH LUDO — FINAL SINGLE FILE
+   Offline + Online + Voice + Spinning Dice + Imli Beej Tokens
    ================================================================ */
 
 const COLORS = ['red','green','yellow','blue'];
-const COLOR_HEX = { red:'#e74c3c', green:'#27ae60', yellow:'#f1c40f', blue:'#3498db' };
+const COLOR_HEX  = { red:'#e74c3c', green:'#27ae60', yellow:'#f1c40f', blue:'#3498db' };
 const COLOR_DARK = { red:'#a93226', green:'#1e8449', yellow:'#b7950b', blue:'#1f618d' };
 const CELL = 40;
 const START_INDEX = { red:0, green:13, yellow:26, blue:39 };
 
-// 52-cell main path (standard Ludo)
 const MAIN_PATH = [
   [6,1],[6,2],[6,3],[6,4],[6,5],
   [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -127,7 +179,6 @@ const MAIN_PATH = [
   [6,0]
 ];
 
-// Home path (5 colored cells then final home)
 const HOME_PATH = {
   red:    [[7,1],[7,2],[7,3],[7,4],[7,5]],
   green:  [[1,7],[2,7],[3,7],[4,7],[5,7]],
@@ -135,7 +186,6 @@ const HOME_PATH = {
   blue:   [[13,7],[12,7],[11,7],[10,7],[9,7]]
 };
 
-// 4 token slots per color base
 const BASE_POS = {
   red:    [[1,1],[1,4],[4,1],[4,4]],
   green:  [[1,10],[1,13],[4,10],[4,13]],
@@ -145,47 +195,44 @@ const BASE_POS = {
 
 const SAFE_CELLS = [[6,1],[1,8],[8,13],[13,6],[8,2],[2,8],[12,8],[8,12]];
 
-// ============= GAME STATE =============
+// ============= STATE =============
 let GS = {
   players: [], tokens: [], currentPlayer: 0, dice: 0,
   diceRolled: false, awaitingMove: false, gameOver: false,
-  isMultiplayer: false, localPlayerIndex: 0, roomCode: null, isHost: false
+  isMultiplayer: false, localPlayerIndex: 0, roomCode: null, isHost: false,
+  isRolling: false
 };
 
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
-const diceBtn = document.getElementById('btnDice');
+const diceBtn = document.getElementById('btnRoll');
+const diceCube = document.getElementById('diceCube');
+const diceResultTxt = document.getElementById('diceResultTxt');
 const turnIndicator = document.getElementById('turnIndicator');
-const diceResult = document.getElementById('diceResult');
 
 /* ============================================================
-   🌰 TAMARIND SEED / IMLI BEEJ TOKEN SHAPE
-   Pointed oval (lens) shape with 4 colored slots in base
+   🌰 IMLI BEEJ (TAMARIND SEED) TOKEN
    ============================================================ */
 function drawImliSeed(x, y, color, alpha=1, scale=1){
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+  const rx = 12, ry = 17;
 
-  const rx = 12;   // half-width
-  const ry = 17;   // half-height (taller = seed shape)
-
-  // Shadow
+  // shadow
   ctx.beginPath();
   ctx.ellipse(1.5, 2.5, rx, ry, 0, 0, Math.PI*2);
   ctx.fillStyle = 'rgba(0,0,0,.35)';
   ctx.fill();
 
-  // Main body — pointed oval (lens/seed shape)
-  // Draw using two bezier curves to make pointed ends
+  // seed body
   ctx.beginPath();
-  ctx.moveTo(0, -ry);                       // top point
-  ctx.bezierCurveTo(rx*1.15, -ry*0.55, rx*1.15, ry*0.55, 0, ry);  // right side
-  ctx.bezierCurveTo(-rx*1.15, ry*0.55, -rx*1.15, -ry*0.55, 0, -ry); // left side
+  ctx.moveTo(0, -ry);
+  ctx.bezierCurveTo(rx*1.15, -ry*0.55, rx*1.15, ry*0.55, 0, ry);
+  ctx.bezierCurveTo(-rx*1.15, ry*0.55, -rx*1.15, -ry*0.55, 0, -ry);
   ctx.closePath();
 
-  // Gradient fill (glossy seed look)
   const grad = ctx.createLinearGradient(-rx, -ry, rx, ry);
   grad.addColorStop(0, lighten(COLOR_HEX[color], 45));
   grad.addColorStop(0.5, COLOR_HEX[color]);
@@ -193,12 +240,11 @@ function drawImliSeed(x, y, color, alpha=1, scale=1){
   ctx.fillStyle = grad;
   ctx.fill();
 
-  // Outline
   ctx.strokeStyle = '#fff';
   ctx.lineWidth = 2.5;
   ctx.stroke();
 
-  // Center ridge line (like a tamarind seed has a ridge)
+  // center ridge
   ctx.beginPath();
   ctx.moveTo(0, -ry*0.75);
   ctx.quadraticCurveTo(3, 0, 0, ry*0.75);
@@ -206,13 +252,11 @@ function drawImliSeed(x, y, color, alpha=1, scale=1){
   ctx.lineWidth = 1.6;
   ctx.stroke();
 
-  // Highlight (glossy shine) — top-left
+  // highlights
   ctx.beginPath();
   ctx.ellipse(-rx*0.35, -ry*0.4, rx*0.28, ry*0.22, -0.4, 0, Math.PI*2);
   ctx.fillStyle = 'rgba(255,255,255,.65)';
   ctx.fill();
-
-  // Small bottom highlight
   ctx.beginPath();
   ctx.ellipse(rx*0.3, ry*0.35, rx*0.2, ry*0.15, 0.4, 0, Math.PI*2);
   ctx.fillStyle = 'rgba(255,255,255,.35)';
@@ -221,23 +265,21 @@ function drawImliSeed(x, y, color, alpha=1, scale=1){
   ctx.restore();
 }
 
-// Lighten a hex color by percentage
 function lighten(hex, amt){
   const n = parseInt(hex.slice(1), 16);
-  let r = (n>>16)+amt, g = ((n>>8)&0xff)+amt, b = (n&0xff)+amt;
-  r = Math.min(255, Math.max(0, r));
-  g = Math.min(255, Math.max(0, g));
-  b = Math.min(255, Math.max(0, b));
-  return '#' + ((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
+  let r=(n>>16)+amt, g=((n>>8)&0xff)+amt, b=(n&0xff)+amt;
+  r=Math.min(255,Math.max(0,r)); g=Math.min(255,Math.max(0,g)); b=Math.min(255,Math.max(0,b));
+  return '#'+((r<<16)|(g<<8)|b).toString(16).padStart(6,'0');
 }
 
-// ============= DRAW BOARD =============
+/* ============================================================
+   BOARD DRAWING
+   ============================================================ */
 function drawBoard(){
   ctx.clearRect(0,0,600,600);
   ctx.fillStyle = '#f5f0e1';
   ctx.fillRect(0,0,600,600);
 
-  // Grid
   for(let r=0;r<15;r++){
     for(let c=0;c<15;c++){
       const x=c*CELL, y=r*CELL;
@@ -263,19 +305,16 @@ function drawBoard(){
       if(SAFE_CELLS.some(([sr,sc])=>sr===r&&sc===c)){
         ctx.fillStyle='#ff8c00';
         ctx.font='bold 20px Arial';
-        ctx.textAlign='center';
-        ctx.textBaseline='middle';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
         ctx.fillText('★', x+CELL/2, y+CELL/2);
       }
     }
   }
 
-  // Bases with 4 seed-shaped slots
   drawBase('red', 0, 0);
   drawBase('green', 0, 9);
   drawBase('yellow', 9, 9);
   drawBase('blue', 9, 0);
-
   drawCenterHome();
   drawTokens();
 }
@@ -289,29 +328,25 @@ function drawBase(color, row, col){
   ctx.strokeRect(x,y,size,size);
   ctx.fillStyle='#fff';
   ctx.fillRect(x+CELL, y+CELL, 4*CELL, 4*CELL);
-
-  // 4 SEED-SHAPED empty slots (imli beej outline)
   for(let i=0;i<4;i++){
     const [r,c] = BASE_POS[color][i];
-    const cx = c*CELL+CELL/2, cy = r*CELL+CELL/2;
-    drawSeedSlot(cx, cy, color);
+    drawSeedSlot(c*CELL+CELL/2, r*CELL+CELL/2, color);
   }
 }
 
-// Empty seed outline slot in base
 function drawSeedSlot(x, y, color){
   ctx.save();
   ctx.translate(x, y);
-  const rx = 11, ry = 15;
+  const rx=11, ry=15;
   ctx.beginPath();
-  ctx.moveTo(0, -ry);
-  ctx.bezierCurveTo(rx*1.15, -ry*0.55, rx*1.15, ry*0.55, 0, ry);
-  ctx.bezierCurveTo(-rx*1.15, ry*0.55, -rx*1.15, -ry*0.55, 0, -ry);
+  ctx.moveTo(0,-ry);
+  ctx.bezierCurveTo(rx*1.15,-ry*0.55, rx*1.15, ry*0.55, 0, ry);
+  ctx.bezierCurveTo(-rx*1.15, ry*0.55, -rx*1.15,-ry*0.55, 0,-ry);
   ctx.closePath();
   ctx.fillStyle = COLOR_HEX[color]+'33';
   ctx.fill();
   ctx.strokeStyle = COLOR_HEX[color]+'99';
-  ctx.lineWidth = 2;
+  ctx.lineWidth=2;
   ctx.setLineDash([3,3]);
   ctx.stroke();
   ctx.setLineDash([]);
@@ -340,7 +375,6 @@ function drawCenterHome(){
   });
 }
 
-// ============= DRAW TOKENS (IMLI BEEJ SHAPE) =============
 function drawTokens(){
   const groups = {};
   GS.tokens.forEach(t=>{
@@ -355,14 +389,13 @@ function drawTokens(){
     group.forEach((t,i)=>{
       const p = getTokenPixel(t);
       const off = group.length>1 ? (i-(group.length-1)/2)*13 : 0;
-      // Seeds in base = faded, on board = full
       const alpha = t.state==='base' ? 0.85 : 1;
       const scale = t.state==='base' ? 0.82 : 0.95;
       drawImliSeed(p.x+off, p.y, t.color, alpha, scale);
     });
   });
 
-  // Home tokens arranged neatly in center triangles
+  // Home tokens
   GS.tokens.filter(t=>t.state==='home').forEach(t=>{
     const cx=7.5*CELL, cy=7.5*CELL;
     const offMap = { red:[-22,-22], green:[22,-22], yellow:[22,22], blue:[-22,22] };
@@ -391,7 +424,9 @@ function getTokenPixel(t){
   return {x:7.5*CELL, y:7.5*CELL};
 }
 
-// ============= INIT GAME =============
+/* ============================================================
+   GAME INIT
+   ============================================================ */
 function initGame(players, isMulti, localIdx){
   GS.players = players;
   GS.tokens = [];
@@ -400,44 +435,81 @@ function initGame(players, isMulti, localIdx){
   GS.diceRolled = false;
   GS.awaitingMove = false;
   GS.gameOver = false;
+  GS.isRolling = false;
   GS.isMultiplayer = isMulti;
   GS.localPlayerIndex = localIdx||0;
 
   players.forEach((p,idx)=>{
     for(let i=0;i<4;i++){
-      GS.tokens.push({
-        id: idx*4+i,
-        color: p.color,
-        tokenIndex: i,
-        state: 'base',
-        steps: 0
-      });
+      GS.tokens.push({ id: idx*4+i, color:p.color, tokenIndex:i, state:'base', steps:0 });
     }
   });
   drawBoard();
   updateTurnUI();
 }
 
-// ============= GAME LOGIC =============
-function rollDice(){
-  if(GS.diceRolled || GS.gameOver) return;
+/* ============================================================
+   🎲 SPINNING DICE
+   ============================================================ */
+const DICE_ROTATIONS = {
+  1: {x:0,   y:0},
+  2: {x:0,   y:-90},
+  3: {x:0,   y:180},
+  4: {x:0,   y:90},
+  5: {x:-90, y:0},
+  6: {x:90,  y:0}
+};
+
+function spinDice(finalValue){
+  return new Promise(resolve=>{
+    GS.isRolling = true;
+    // Random spin
+    const spins = 3 + Math.floor(Math.random()*3);
+    const rx = 360*spins + (Math.random()*360);
+    const ry = 360*spins + (Math.random()*360);
+    // Apply spin
+    diceCube.style.transition = 'transform .9s cubic-bezier(.4,.1,.2,1)';
+    diceCube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+
+    // After spin, settle on final face
+    setTimeout(()=>{
+      const rot = DICE_ROTATIONS[finalValue];
+      diceCube.style.transition = 'transform .35s ease-out';
+      diceCube.style.transform = `rotateX(${rot.x}deg) rotateY(${rot.y}deg)`;
+
+      // Show number text
+      diceResultTxt.textContent = `🎯 ${finalValue}`;
+      diceResultTxt.classList.add('show');
+      setTimeout(()=>diceResultTxt.classList.remove('show'), 1400);
+
+      GS.isRolling = false;
+      resolve();
+    }, 950);
+  });
+}
+
+/* ============================================================
+   ROLL + GAME LOGIC
+   ============================================================ */
+async function rollDice(){
+  if(GS.diceRolled || GS.gameOver || GS.isRolling) return;
+  if(GS.isMultiplayer && GS.currentPlayer !== GS.localPlayerIndex) return;
+
   const val = Math.floor(Math.random()*6)+1;
+  GS.dice = val;
+  GS.diceRolled = true;
+  GS.awaitingMove = false; // wait until spin completes
+
   if(GS.isMultiplayer && typeof sendNet === 'function'){
     sendNet({type:'dice', value:val});
   }
-  handleDiceResult(val);
-}
 
-function handleDiceResult(val){
-  GS.dice = val;
-  GS.diceRolled = true;
+  await spinDice(val);
+
   GS.awaitingMove = true;
-  diceResult.textContent = val;
-  diceResult.classList.add('show');
-  setTimeout(()=>diceResult.classList.remove('show'), 700);
 
   const moves = getValidMoves(GS.currentPlayer, val);
-  if(moves.length===0){
+  if(moves.length === 0){
     setTimeout(()=>{
       if(val===6){
         GS.diceRolled = false;
@@ -446,8 +518,27 @@ function handleDiceResult(val){
       } else {
         nextTurn();
       }
-    }, 900);
+    }, 800);
   }
+}
+
+function handleDiceResult(val){
+  // Called from remote player - just update state & animate
+  GS.dice = val;
+  GS.diceRolled = true;
+  GS.awaitingMove = false;
+  spinDice(val).then(()=>{
+    GS.awaitingMove = true;
+    const moves = getValidMoves(GS.currentPlayer, val);
+    if(moves.length===0){
+      setTimeout(()=>{
+        if(val===6){
+          GS.diceRolled = false; GS.awaitingMove = false;
+          updateTurnUI();
+        } else nextTurn();
+      }, 800);
+    }
+  });
 }
 
 function getValidMoves(playerIdx, dv){
@@ -459,7 +550,10 @@ function getValidMoves(playerIdx, dv){
   GS.tokens.filter(t=>t.color===color).forEach(t=>{
     if(t.state==='home') return;
     if(t.state==='base'){
-      if(dv===6) moves.push({token:t, toState:'track', toSteps:0});
+      // ✅ 1 or 6 only opens from base
+      if(dv===6 || dv===1){
+        moves.push({token:t, toState:'track', toSteps:0});
+      }
       return;
     }
     if(t.state==='track'){
@@ -490,6 +584,7 @@ function executeMove(move, skipBroadcast){
   token.state = move.toState;
   token.steps = move.toSteps;
 
+  // ✅ Capture logic: if landed on opponent, send them back to base
   let captured = false;
   if(token.state==='track'){
     const gi = (START_INDEX[token.color] + token.steps) % 52;
@@ -499,12 +594,17 @@ function executeMove(move, skipBroadcast){
       GS.tokens.forEach(t=>{
         if(t.color!==token.color && t.state==='track' && t!==token){
           const tg = (START_INDEX[t.color]+t.steps)%52;
-          if(tg===gi){ t.state='base'; t.steps=0; captured=true; }
+          if(tg===gi){
+            t.state='base';
+            t.steps=0;
+            captured=true;
+          }
         }
       });
     }
   }
 
+  // Win check
   if(token.state==='home'){
     const all = GS.tokens.filter(t=>t.color===token.color);
     if(all.every(t=>t.state==='home')){
@@ -521,7 +621,7 @@ function executeMove(move, skipBroadcast){
     sendNet({type:'move', tokenId: token.id, toState: move.toState, toSteps: move.toSteps});
   }
 
-  const extra = GS.dice===6 || captured || token.state==='home';
+  const extra = GS.dice===6 || GS.dice===1 || captured || token.state==='home';
   if(GS.gameOver) return;
 
   setTimeout(()=>{
@@ -547,7 +647,7 @@ function updateTurnUI(){
   turnIndicator.style.borderColor = COLOR_HEX[p.color];
   turnIndicator.style.color = COLOR_HEX[p.color];
 
-  let canRoll = !GS.diceRolled;
+  let canRoll = !GS.diceRolled && !GS.isRolling;
   if(GS.isMultiplayer){
     canRoll = canRoll && GS.currentPlayer === GS.localPlayerIndex;
   } else if(p.isBot){
@@ -563,15 +663,11 @@ function showWin(color){
   document.getElementById('winText').textContent = `🏆 ${color.toUpperCase()} WINS!`;
 }
 
-// ============= INPUT =============
-diceBtn.addEventListener('click', ()=>{
-  if(GS.diceRolled) return;
-  if(GS.isMultiplayer && GS.currentPlayer !== GS.localPlayerIndex) return;
-  rollDice();
-});
-
-canvas.addEventListener('click', (e)=>{
-  if(!GS.awaitingMove) return;
+/* ============================================================
+   CLICK HANDLER — select token to move
+   ============================================================ */
+function onCanvasClick(e){
+  if(!GS.awaitingMove || GS.isRolling) return;
   if(GS.isMultiplayer && GS.currentPlayer !== GS.localPlayerIndex) return;
 
   const rect = canvas.getBoundingClientRect();
@@ -581,16 +677,33 @@ canvas.addEventListener('click', (e)=>{
   const moves = getValidMoves(GS.currentPlayer, GS.dice);
   if(moves.length===0) return;
 
-  let best=null, bestD=30;
+  let best=null, bestD=32;
   moves.forEach(m=>{
     const p = getTokenPixel(m.token);
     const d = Math.hypot(p.x-x, p.y-y);
     if(d<bestD){bestD=d; best=m;}
   });
   if(best) executeMove(best);
+}
+
+// Support both touch + click
+canvas.addEventListener('click', onCanvasClick);
+canvas.addEventListener('touchend', (e)=>{
+  if(e.changedTouches.length){
+    const t = e.changedTouches[0];
+    onCanvasClick({clientX:t.clientX, clientY:t.clientY});
+  }
 });
 
-// ============= BOT AI =============
+// Dice button
+diceBtn.addEventListener('click', ()=>{ rollDice(); });
+document.getElementById('diceWrap').addEventListener('click', ()=>{
+  if(!diceBtn.disabled) rollDice();
+});
+
+/* ============================================================
+   BOT AI
+   ============================================================ */
 let botTimer = null;
 function startBotLoop(){
   if(botTimer) clearInterval(botTimer);
@@ -599,7 +712,7 @@ function startBotLoop(){
     const p = GS.players[GS.currentPlayer];
     if(!p || !p.isBot) return;
 
-    if(GS.awaitingMove){
+    if(GS.awaitingMove && !GS.isRolling){
       const moves = getValidMoves(GS.currentPlayer, GS.dice);
       if(moves.length>0){
         moves.sort((a,b)=>{
@@ -611,15 +724,17 @@ function startBotLoop(){
       }
       return;
     }
-    if(!GS.diceRolled){
+    if(!GS.diceRolled && !GS.isRolling){
       setTimeout(()=>{
-        if(!GS.diceRolled && !GS.gameOver) rollDice();
-      }, 500);
+        if(!GS.diceRolled && !GS.gameOver && !GS.isRolling) rollDice();
+      }, 400);
     }
-  }, 700);
+  }, 600);
 }
 
-// ============= LOBBY UI =============
+/* ============================================================
+   LOBBY
+   ============================================================ */
 document.getElementById('btnOffline').addEventListener('click', ()=>{
   document.getElementById('lobby').classList.remove('active');
   document.getElementById('game').classList.add('active');
@@ -668,13 +783,15 @@ function genRoomCode(){
   return r;
 }
 
-// ============= PEERJS MULTIPLAYER + VOICE =============
-let peer = null, conns = [], voiceCall = null, localStream = null;
+/* ============================================================
+   PEERJS + VOICE
+   ============================================================ */
+let peer=null, conns=[], voiceCall=null, localStream=null;
 
 function initPeer(code, host){
   if(peer) peer.destroy();
   const id = host ? `dj-ludo-${code}-host` : `dj-ludo-${code}-g-${Math.random().toString(36).slice(2,7)}`;
-  peer = new Peer(id, { debug: 0 });
+  peer = new Peer(id, { debug:0 });
 
   peer.on('open', ()=>{
     if(host){
@@ -687,9 +804,7 @@ function initPeer(code, host){
         document.getElementById('roomStatus').textContent = 'Connected!';
         sendNet({type:'hello'});
       });
-      conn.on('error', ()=>{
-        document.getElementById('roomStatus').textContent = 'Connection failed';
-      });
+      conn.on('error', ()=>{ document.getElementById('roomStatus').textContent = 'Connection failed'; });
     }
   });
 
@@ -701,8 +816,7 @@ function initPeer(code, host){
   });
 
   peer.on('call', (call)=>{
-    if(localStream) call.answer(localStream);
-    else call.answer();
+    if(localStream) call.answer(localStream); else call.answer();
     call.on('stream', (stream)=>{
       voiceCall = call;
       playRemote(stream);
@@ -710,9 +824,7 @@ function initPeer(code, host){
     });
   });
 
-  peer.on('error', (err)=>{
-    document.getElementById('roomStatus').textContent = `Error: ${err.type}`;
-  });
+  peer.on('error', (err)=>{ document.getElementById('roomStatus').textContent = `Error: ${err.type}`; });
 }
 
 function setupConn(conn){
@@ -743,8 +855,7 @@ function setupConn(conn){
     }
     if(data.type === 'turn'){
       GS.currentPlayer = data.currentPlayer;
-      GS.diceRolled = false;
-      GS.awaitingMove = false;
+      GS.diceRolled = false; GS.awaitingMove = false;
       updateTurnUI();
     }
   });
@@ -778,7 +889,9 @@ function startOnlineGame(){
   }
 }
 
-// ============= VOICE CHAT =============
+/* ============================================================
+   VOICE CHAT
+   ============================================================ */
 document.getElementById('btnVoice').addEventListener('click', async ()=>{
   if(!GS.isMultiplayer){ alert('Voice only in online mode'); return; }
   if(!localStream){
@@ -787,10 +900,7 @@ document.getElementById('btnVoice').addEventListener('click', async ()=>{
         audio: { echoCancellation:true, noiseSuppression:true }
       });
       document.getElementById('voiceStatus').textContent = '🎤 Mic ready';
-    } catch(e){
-      alert('Mic permission needed');
-      return;
-    }
+    } catch(e){ alert('Mic permission needed'); return; }
   }
   if(conns.length===0){ alert('No connected player'); return; }
   conns.forEach(conn=>{
@@ -817,8 +927,6 @@ function playRemote(stream){
   document.body.appendChild(remoteAudio);
   remoteAudio.play().catch(()=>{});
 }
-
-window.GameAPI = { GS, drawBoard, initGame, handleDiceResult, executeMove };
 </script>
 </body>
 </html>
