@@ -6,55 +6,76 @@
 <meta name="theme-color" content="#0b2545">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="full-screen" content="yes">
+<meta name="x5-fullscreen" content="true">
+<meta name="browsermode" content="application">
+<meta name="x5-page-mode" content="app">
 <title>Dream Josh Ludo</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;position:fixed;
-font-family:'Segoe UI',Arial,sans-serif;background:#0b2545;touch-action:none}
+  font-family:'Segoe UI',Arial,sans-serif;background:#0b2545;touch-action:none}
 body{display:flex;align-items:center;justify-content:center}
 
-#app{position:relative;width:100vw;height:100vh;height:100dvh;
-background:linear-gradient(135deg,#0b2545,#13315c,#1d4e89);
-display:flex;align-items:center;justify-content:center;
-overflow:hidden}
+/* ============================================================
+   PORTRAIT LOCK SCREEN — shows "Rotate phone" overlay
+   when screen is portrait (unless force-rotated)
+   ============================================================ */
+#rotateOverlay{
+  position:fixed;inset:0;z-index:9999;
+  background:linear-gradient(135deg,#0b2545,#1d4e89);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  color:#fff;padding:30px;text-align:center;
+}
+#rotateOverlay.show{display:flex}
+
+.rot-icon{
+  font-size:80px;margin-bottom:20px;
+  animation:rotAnim 1.6s ease-in-out infinite;
+}
+@keyframes rotAnim{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(90deg)}
+}
+.rot-title{font-size:1.4rem;font-weight:bold;margin-bottom:12px;color:#ffd700;
+  text-shadow:0 0 20px rgba(255,215,0,.5)}
+.rot-desc{font-size:.95rem;opacity:.85;line-height:1.6;max-width:280px;margin-bottom:24px}
+.rot-btn{padding:14px 28px;border:none;border-radius:12px;
+  background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;
+  font-size:1rem;font-weight:bold;cursor:pointer;
+  box-shadow:0 5px 18px rgba(255,215,0,.5);margin-top:10px}
+.rot-btn:active{transform:scale(.95)}
+.rot-btn-secondary{padding:10px 20px;border:none;border-radius:10px;
+  background:rgba(255,255,255,.15);color:#fff;font-size:.85rem;
+  cursor:pointer;margin-top:8px;border:1px solid rgba(255,255,255,.3)}
 
 /* ============================================================
-   DYNAMIC LAYOUT via CSS variables set by JS
-   --board-size: computed based on viewport
-   --dice-pad: space reserved for dice outside board
+   APP
    ============================================================ */
-:root{
-  --board-size: 360px;
-  --dice-pad: 78px;
-}
+#app{position:relative;width:100vw;height:100vh;height:100dvh;
+  background:linear-gradient(135deg,#0b2545,#13315c,#1d4e89);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
 
-/* Board wrapper — centered, sized by JS */
-.board-wrap{
-  position:relative;
-  width:var(--board-size);
-  height:var(--board-size);
-  transition:width .3s,height .3s;
-}
+.board-wrap{position:relative;transition:width .2s,height .2s}
 #board{width:100%;height:100%;display:block;border-radius:6px;
   box-shadow:0 0 40px rgba(0,0,0,.8),0 0 0 3px #ffd700}
 
-/* Player tags inside board */
 .p-tag{position:absolute;font-weight:bold;font-size:clamp(.5rem,1.8vmin,.75rem);
   color:#fff;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none;
   z-index:5;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.7);white-space:nowrap}
 .tag-red{top:2%;left:2%}.tag-green{top:2%;right:2%}
 .tag-yellow{bottom:2%;right:2%}.tag-blue{bottom:2%;left:2%}
 
-/* Turn badge — above board */
-.turn-badge{position:absolute;top:-40px;left:50%;transform:translateX(-50%);
-  background:rgba(0,0,0,.85);padding:5px 14px;border-radius:20px;
-  font-weight:bold;font-size:clamp(.65rem,1.8vmin,.85rem);
-  border:2px solid #ffd700;z-index:30;pointer-events:none;white-space:nowrap}
+.turn-badge{position:absolute;background:rgba(0,0,0,.85);padding:5px 14px;
+  border-radius:20px;font-weight:bold;font-size:clamp(.65rem,1.8vmin,.85rem);
+  border:2px solid #ffd700;z-index:30;pointer-events:none;white-space:nowrap;
+  left:50%;top:8px;transform:translateX(-50%)}
 
-/* Top-left icons */
 .top-icons{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:40}
-.icon-btn{width:34px;height:34px;border-radius:50%;border:none;
-  background:rgba(0,0,0,.75);color:#fff;font-size:.95rem;cursor:pointer;
+.icon-btn{width:36px;height:36px;border-radius:50%;border:none;
+  background:rgba(0,0,0,.75);color:#fff;font-size:1rem;cursor:pointer;
   display:flex;align-items:center;justify-content:center;
   box-shadow:0 2px 8px rgba(0,0,0,.5);transition:all .2s;
   border:2px solid rgba(255,255,255,.25)}
@@ -62,20 +83,16 @@ overflow:hidden}
 .icon-btn.on{background:#27ae60;border-color:#2ecc71}
 .icon-btn.rec{background:#e74c3c;border-color:#ff6b6b;animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.7)}
-50%{box-shadow:0 0 0 8px rgba(231,76,60,0)}}
+  50%{box-shadow:0 0 0 8px rgba(231,76,60,0)}}
 
-/* ============================================================
-   DICE CORNERS — positioned via JS with inline styles
-   Fallback positions here for safety
-   ============================================================ */
+/* DICE CORNERS */
 .dice-corner{position:absolute;z-index:20;
   display:flex;flex-direction:column;align-items:center;gap:4px;
-  opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;
-  padding:6px;border-radius:12px;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .3s;
+  padding:6px;border-radius:12px;background:rgba(0,0,0,.65);
   border:2px solid rgba(255,255,255,.2);box-shadow:0 4px 20px rgba(0,0,0,.5);
   min-width:60px}
 .dice-corner.active{opacity:1;pointer-events:auto}
-
 .dice-red.active{border-color:#e60000;box-shadow:0 0 18px rgba(230,0,0,.7)}
 .dice-green.active{border-color:#00b050;box-shadow:0 0 18px rgba(0,176,80,.7)}
 .dice-yellow.active{border-color:#ffd700;box-shadow:0 0 18px rgba(255,215,0,.8)}
@@ -84,7 +101,7 @@ overflow:hidden}
 .dice-label{font-size:clamp(.5rem,1.4vmin,.7rem);font-weight:bold;
   color:#ffd700;text-shadow:0 1px 2px #000;white-space:nowrap}
 
-.dice-wrap{width:clamp(42px,8vmin,58px);height:clamp(42px,8vmin,58px);
+.dice-wrap{width:clamp(40px,7.5vmin,56px);height:clamp(40px,7.5vmin,56px);
   perspective:600px;cursor:pointer}
 .dice-cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;
   transition:transform .9s cubic-bezier(.4,.1,.2,1);
@@ -93,12 +110,12 @@ overflow:hidden}
   border-radius:9px;border:2px solid #bbb;box-shadow:inset 0 0 10px rgba(0,0,0,.15)}
 .dice-face .pip{position:absolute;width:16%;height:16%;background:#111;
   border-radius:50%;box-shadow:inset 0 -1px 2px rgba(0,0,0,.4)}
-.front{transform:translateZ(calc(clamp(42px,8vmin,58px)/2))}
-.back{transform:rotateY(180deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
-.right{transform:rotateY(90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
-.left{transform:rotateY(-90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
-.top{transform:rotateX(90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
-.bottom{transform:rotateX(-90deg) translateZ(calc(clamp(42px,8vmin,58px)/2))}
+.front{transform:translateZ(calc(clamp(40px,7.5vmin,56px)/2))}
+.back{transform:rotateY(180deg) translateZ(calc(clamp(40px,7.5vmin,56px)/2))}
+.right{transform:rotateY(90deg) translateZ(calc(clamp(40px,7.5vmin,56px)/2))}
+.left{transform:rotateY(-90deg) translateZ(calc(clamp(40px,7.5vmin,56px)/2))}
+.top{transform:rotateX(90deg) translateZ(calc(clamp(40px,7.5vmin,56px)/2))}
+.bottom{transform:rotateX(-90deg) translateZ(calc(clamp(40px,7.5vmin,56px)/2))}
 .p1{top:10%;left:10%}.p2{top:10%;left:50%;transform:translateX(-50%)}
 .p3{top:10%;right:10%}.p4{top:50%;left:10%;transform:translateY(-50%)}
 .p5{top:50%;left:50%;transform:translate(-50%,-50%)}
@@ -119,7 +136,6 @@ overflow:hidden}
 .roll-btn:active{transform:scale(.92)}
 .roll-btn:disabled{opacity:.35;cursor:not-allowed}
 
-/* WIN overlay */
 .win-overlay{position:absolute;inset:0;background:rgba(0,0,0,.85);
   display:none;flex-direction:column;align-items:center;justify-content:center;
   z-index:50;padding:20px}
@@ -132,7 +148,6 @@ overflow:hidden}
   background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;
   box-shadow:0 5px 18px rgba(255,215,0,.5)}
 
-/* Online modal */
 .online-modal{position:absolute;inset:0;background:rgba(0,0,0,.88);
   display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
 .online-modal.show{display:flex}
@@ -151,11 +166,34 @@ overflow:hidden}
 .modal-status{color:#ffd700;font-size:.8rem;text-align:center;
   min-height:18px;word-break:break-word}
 audio.remote{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* Force rotate fallback — when browser refuses landscape */
+#app.force-rotate{
+  position:fixed;
+  width:100vh;height:100vw;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%) rotate(90deg);
+  transform-origin:center center;
+}
 </style>
 </head>
 <body>
-<div id="app">
 
+<!-- ============================================================
+     PORTRAIT LOCK OVERLAY — shows when screen is portrait
+     ============================================================ -->
+<div id="rotateOverlay">
+  <div class="rot-icon">📱</div>
+  <div class="rot-title">📐 Rotate Your Phone</div>
+  <div class="rot-desc">
+    Yeh game sirf <b>Landscape (horizontal)</b> mode mein chalta hai.<br>
+    Apna phone 90° rotate karo — game automatic start ho jayega.
+  </div>
+  <button class="rot-btn" id="btnForceLandscape">🔄 Force Landscape</button>
+  <button class="rot-btn-secondary" id="btnFullscreen">⛶ Fullscreen</button>
+</div>
+
+<div id="app">
   <div class="top-icons">
     <button class="icon-btn" id="btnOnline" title="Online">🌐</button>
     <button class="icon-btn" id="btnVoice" title="Voice">🎤</button>
@@ -165,14 +203,12 @@ audio.remote{position:absolute;width:1px;height:1px;opacity:0;pointer-events:non
 
   <div class="board-wrap" id="boardWrap">
     <canvas id="board" width="600" height="600"></canvas>
-
     <div class="p-tag tag-red" id="tagRed">Bot</div>
     <div class="p-tag tag-green" id="tagGreen">Bot</div>
     <div class="p-tag tag-blue" id="tagBlue">You</div>
     <div class="p-tag tag-yellow" id="tagYellow">Bot</div>
   </div>
 
-  <!-- DICE CORNERS — JS positions these dynamically -->
   <div class="dice-corner" id="diceRed">
     <div class="dice-label">🔴 Red</div>
     <div class="dice-result-txt" id="resRed"></div>
@@ -249,12 +285,11 @@ audio.remote{position:absolute;width:1px;height:1px;opacity:0;pointer-events:non
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <script>
 /* ================================================================
-   DREAM JOSH LUDO — AUTO LANDSCAPE + PORTRAIT LAYOUT
-   ✅ Board auto-sizes to fit screen
-   ✅ Dice corners auto-position outside board
-   ✅ Works in any orientation
-   ✅ Turn cycle 1→2→3→4 continuous
-   ✅ Voice + Online working
+   DREAM JOSH LUDO — LANDSCAPE LOCKED VERSION
+   ✅ Portrait mein overlay shows "Rotate phone"
+   ✅ Landscape mein full game
+   ✅ Force Landscape button (if browser won't rotate)
+   ✅ Fullscreen + orientation.lock try
    ================================================================ */
 
 const COLOR_HEX  = { red:'#e60000', green:'#008000', yellow:'#ffd700', blue:'#1e90ff' };
@@ -294,13 +329,16 @@ let GS = {
   players: [], tokens: [], currentPlayer: 0, dice: 0,
   diceRolled: false, awaitingMove: false, gameOver: false,
   isMultiplayer: false, localPlayerIndex: 2, roomCode: null,
-  isHost: false, isRolling: false, busy: false, sixStreak: 0
+  isHost: false, isRolling: false, busy: false, sixStreak: 0,
+  forceRotate: false, forceLandscape: false
 };
 
 let turnTimer = null;
 function clearTurnTimer(){ if(turnTimer){ clearTimeout(turnTimer); turnTimer=null; } }
 function scheduleTurn(fn, ms){ clearTurnTimer(); turnTimer=setTimeout(()=>{ turnTimer=null; fn(); }, ms); }
 
+const app = document.getElementById('app');
+const rotateOverlay = document.getElementById('rotateOverlay');
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const turnBadge = document.getElementById('turnBadge');
@@ -314,77 +352,139 @@ const DICE_UI = {
 };
 
 /* ============================================================
-   AUTO LAYOUT — resize board + position dice based on viewport
+   📐 PORTRAIT LOCK — Check orientation & show overlay
    ============================================================ */
-function autoLayout(){
+function checkOrientation(){
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const isLandscape = w > h;
+  const isPortrait = h > w;
+
+  if(isPortrait && !GS.forceLandscape){
+    // Show rotate overlay
+    rotateOverlay.classList.add('show');
+    app.style.display = 'none';
+  } else {
+    // Landscape or force mode — hide overlay
+    rotateOverlay.classList.remove('show');
+    app.style.display = 'flex';
+    // Apply force-rotate class if force mode
+    if(GS.forceLandscape && isPortrait){
+      app.classList.add('force-rotate');
+    } else {
+      app.classList.remove('force-rotate');
+    }
+    // Recalc layout
+    setTimeout(autoLayout, 100);
+  }
+}
+
+/* ============================================================
+   Force Landscape button
+   ============================================================ */
+document.getElementById('btnForceLandscape').addEventListener('click', async ()=>{
+  GS.forceLandscape = true;
+  GS.forceRotate = true;
+
+  // Try browser APIs first
+  await tryLockLandscape();
+
+  // Update UI
+  checkOrientation();
+});
+
+document.getElementById('btnFullscreen').addEventListener('click', async ()=>{
+  await tryLockLandscape();
+  checkOrientation();
+});
+
+async function tryLockLandscape(){
+  try {
+    if(document.documentElement.requestFullscreen && !document.fullscreenElement){
+      await document.documentElement.requestFullscreen();
+    }
+  } catch(e){ /* ignore */ }
+
+  try {
+    if(screen.orientation && screen.orientation.lock){
+      await screen.orientation.lock('landscape').catch(()=>{});
+    }
+  } catch(e){ /* ignore */ }
+}
+
+/* ============================================================
+   AUTO LAYOUT
+   ============================================================ */
+function autoLayout(){
+  // If force-rotate is active, swap dimensions
+  let w, h;
+  if(GS.forceLandscape){
+    w = window.innerHeight;
+    h = window.innerWidth;
+  } else {
+    w = window.innerWidth;
+    h = window.innerHeight;
+  }
+
   const minDim = Math.min(w, h);
 
-  // Reserve space for dice on all 4 sides
-  // Dice box ~70-90px depending on screen
-  const diceSpace = Math.max(70, Math.min(90, minDim * 0.15));
-  const edgeMargin = Math.max(8, Math.min(20, minDim * 0.03));
-  const topReserve = 50; // space for badge
-  const iconReserve = 50; // top icons
+  const cornerW = Math.max(62, Math.min(78, minDim * 0.18));
+  const cornerH = Math.max(85, Math.min(105, minDim * 0.24));
+  const sideSpace = cornerW + 12;
+  const topSpace = cornerH + 12;
 
-  // Board = min(available width, available height)
-  const availableW = w - 2 * (diceSpace + edgeMargin);
-  const availableH = h - 2 * (diceSpace + edgeMargin) - topReserve;
+  const availW = w - 2 * sideSpace;
+  const availH = h - 2 * topSpace;
+  let boardSize = Math.min(availW, availH);
+  boardSize = Math.max(180, Math.min(boardSize, 660));
 
-  let boardSize = Math.min(availableW, availableH);
-  boardSize = Math.max(200, Math.min(boardSize, 620)); // clamp
-
-  // Set CSS vars
-  document.documentElement.style.setProperty('--board-size', boardSize + 'px');
-
-  // Board wrapper centered
   boardWrap.style.width = boardSize + 'px';
   boardWrap.style.height = boardSize + 'px';
 
-  // Compute board rect relative to app
-  const app = document.getElementById('app');
-  const appRect = app.getBoundingClientRect();
-  const boardLeft = (appRect.width - boardSize) / 2;
-  const boardTop = (appRect.height - boardSize) / 2;
+  const boardLeft = (w - boardSize) / 2;
+  const boardTop = (h - boardSize) / 2;
   const boardRight = boardLeft + boardSize;
   const boardBottom = boardTop + boardSize;
-  const boardCenterX = appRect.width / 2;
-  const boardCenterY = appRect.height / 2;
+  const boardCX = w / 2;
+  const boardCY = h / 2;
 
-  // Dice corner positions (outside board)
-  // Red: TOP (centered horizontally, above board)
-  // Green: RIGHT (vertically centered, right of board)
-  // Yellow: LEFT (vertically centered, left of board)
-  // Blue: BOTTOM (centered horizontally, below board)
+  DICE_UI.red.corner.style.left = (boardCX - cornerW/2) + 'px';
+  DICE_UI.red.corner.style.top = Math.max(4, boardTop - cornerH - 4) + 'px';
+  DICE_UI.red.corner.style.right = 'auto';
+  DICE_UI.red.corner.style.bottom = 'auto';
 
-  const cornerW = 72; // approx dice corner width
-  const cornerH = 100; // approx dice corner height
+  DICE_UI.green.corner.style.left = (boardRight + 6) + 'px';
+  DICE_UI.green.corner.style.top = (boardCY - cornerH/2) + 'px';
+  DICE_UI.green.corner.style.right = 'auto';
+  DICE_UI.green.corner.style.bottom = 'auto';
 
-  // RED — top center above board
-  DICE_UI.red.corner.style.left = (boardCenterX - cornerW/2) + 'px';
-  DICE_UI.red.corner.style.top = Math.max(6, boardTop - cornerH - 8) + 'px';
+  DICE_UI.yellow.corner.style.left = Math.max(4, boardLeft - cornerW - 6) + 'px';
+  DICE_UI.yellow.corner.style.top = (boardCY - cornerH/2) + 'px';
+  DICE_UI.yellow.corner.style.right = 'auto';
+  DICE_UI.yellow.corner.style.bottom = 'auto';
 
-  // GREEN — right side, vertically centered
-  DICE_UI.green.corner.style.left = (boardRight + 8) + 'px';
-  DICE_UI.green.corner.style.top = (boardCenterY - cornerH/2) + 'px';
+  DICE_UI.blue.corner.style.left = (boardCX - cornerW/2) + 'px';
+  DICE_UI.blue.corner.style.top = Math.min(h - cornerH - 4, boardBottom + 4) + 'px';
+  DICE_UI.blue.corner.style.right = 'auto';
+  DICE_UI.blue.corner.style.bottom = 'auto';
 
-  // YELLOW — left side, vertically centered
-  DICE_UI.yellow.corner.style.right = (appRect.width - boardLeft + 8) + 'px';
-  DICE_UI.yellow.corner.style.top = (boardCenterY - cornerH/2) + 'px';
-  DICE_UI.yellow.corner.style.left = 'auto';
+  turnBadge.style.top = '8px';
+  turnBadge.style.left = '50%';
+  turnBadge.style.transform = 'translateX(-50%)';
 
-  // BLUE — bottom center below board
-  DICE_UI.blue.corner.style.left = (boardCenterX - cornerW/2) + 'px';
-  DICE_UI.blue.corner.style.top = Math.min(appRect.height - cornerH - 6, boardBottom + 8) + 'px';
+  canvas.style.width = boardSize + 'px';
+  canvas.style.height = boardSize + 'px';
+
+  console.log('[LAYOUT]', { w, h, boardSize, force: GS.forceLandscape });
 }
 
-// Call on resize + orientation change
-window.addEventListener('resize', autoLayout);
-window.addEventListener('orientationchange', ()=> setTimeout(autoLayout, 200));
+// Listeners
+window.addEventListener('resize', ()=>{ checkOrientation(); autoLayout(); });
+window.addEventListener('orientationchange', ()=> setTimeout(()=>{ checkOrientation(); autoLayout(); }, 250));
 if(screen.orientation && screen.orientation.addEventListener){
-  screen.orientation.addEventListener('change', ()=> setTimeout(autoLayout, 200));
+  screen.orientation.addEventListener('change', ()=> setTimeout(()=>{ checkOrientation(); autoLayout(); }, 250));
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', ()=>{ checkOrientation(); autoLayout(); });
 }
 
 /* ============================================================
@@ -588,7 +688,7 @@ function initGame(players, isMulti, localIdx){
   drawBoard();
   updatePlayerTags();
   updateTurnUI();
-  autoLayout();
+  setTimeout(autoLayout, 50);
 }
 function updatePlayerTags(){
   const tags={
@@ -632,7 +732,7 @@ function spinDice(color, finalValue){
 }
 
 /* ============================================================
-   ROLL
+   ROLL + LOGIC
    ============================================================ */
 async function rollDice(){
   if(GS.gameOver) return;
@@ -643,9 +743,7 @@ async function rollDice(){
   GS.busy = true; GS.isRolling = true; GS.diceRolled = true; GS.awaitingMove = false;
   const val = Math.floor(Math.random()*6)+1;
   GS.dice = val;
-  if(GS.isMultiplayer && typeof sendNet==='function'){
-    sendNet({type:'dice', value:val});
-  }
+  if(GS.isMultiplayer && typeof sendNet==='function'){ sendNet({type:'dice', value:val}); }
   await spinDice(p.color, val);
   GS.isRolling = false;
   if(val === 6){
@@ -655,25 +753,20 @@ async function rollDice(){
       scheduleTurn(()=>nextTurn(), 600);
       return;
     }
-  } else {
-    GS.sixStreak = 0;
-  }
+  } else { GS.sixStreak = 0; }
   const moves = getValidMoves(GS.currentPlayer, val);
   if(moves.length === 0){
     GS.busy = false; GS.diceRolled = false; GS.awaitingMove = false;
     scheduleTurn(()=>{
-      if(val === 6) updateTurnUI();
-      else nextTurn();
+      if(val === 6) updateTurnUI(); else nextTurn();
     }, 700);
     return;
   }
   GS.awaitingMove = true; GS.busy = false;
   updateTurnUI();
 }
-
 function handleDiceResult(val){
-  if(GS.busy) return;
-  if(GS.gameOver) return;
+  if(GS.busy || GS.gameOver) return;
   GS.busy = true; GS.isRolling = true; GS.diceRolled = true; GS.awaitingMove = false;
   GS.dice = val;
   const p = GS.players[GS.currentPlayer];
@@ -687,15 +780,12 @@ function handleDiceResult(val){
         scheduleTurn(()=>nextTurn(), 600);
         return;
       }
-    } else {
-      GS.sixStreak = 0;
-    }
+    } else { GS.sixStreak = 0; }
     const moves = getValidMoves(GS.currentPlayer, val);
     if(moves.length === 0){
       GS.busy = false; GS.diceRolled = false; GS.awaitingMove = false;
       scheduleTurn(()=>{
-        if(val === 6) updateTurnUI();
-        else nextTurn();
+        if(val === 6) updateTurnUI(); else nextTurn();
       }, 700);
       return;
     }
@@ -703,7 +793,6 @@ function handleDiceResult(val){
     updateTurnUI();
   });
 }
-
 function getValidMoves(playerIdx, dv){
   const player = GS.players[playerIdx];
   if(!player) return [];
@@ -732,10 +821,8 @@ function getValidMoves(playerIdx, dv){
   });
   return moves;
 }
-
 function executeMove(move, skipBroadcast){
-  if(!GS.awaitingMove) return;
-  if(GS.busy) return;
+  if(!GS.awaitingMove || GS.busy) return;
   GS.busy = true;
   const token = move.token;
   token.state = move.toState;
@@ -771,15 +858,10 @@ function executeMove(move, skipBroadcast){
   const extraTurn = GS.dice===6 || GS.dice===1 || captured || token.state==='home';
   GS.busy = false;
   scheduleTurn(()=>{
-    if(extraTurn){
-      GS.diceRolled = false; GS.awaitingMove = false;
-      updateTurnUI();
-    } else {
-      nextTurn();
-    }
+    if(extraTurn){ GS.diceRolled = false; GS.awaitingMove = false; updateTurnUI(); }
+    else { nextTurn(); }
   }, 450);
 }
-
 function nextTurn(){
   clearTurnTimer();
   GS.currentPlayer = (GS.currentPlayer+1) % GS.players.length;
@@ -791,7 +873,6 @@ function nextTurn(){
   }
   triggerBotIfNeeded();
 }
-
 function triggerBotIfNeeded(){
   if(GS.gameOver || GS.isMultiplayer) return;
   const p = GS.players[GS.currentPlayer];
@@ -802,7 +883,6 @@ function triggerBotIfNeeded(){
     rollDice();
   }, 600);
 }
-
 function updateTurnUI(){
   const p = GS.players[GS.currentPlayer];
   if(!p) return;
@@ -817,17 +897,11 @@ function updateTurnUI(){
     else ui.corner.classList.remove('active');
   });
   let canRoll = !GS.diceRolled && !GS.isRolling && !GS.busy;
-  if(GS.isMultiplayer){
-    canRoll = canRoll && GS.currentPlayer === GS.localPlayerIndex;
-  } else if(p.isBot){
-    canRoll = false;
-  }
+  if(GS.isMultiplayer){ canRoll = canRoll && GS.currentPlayer === GS.localPlayerIndex; }
+  else if(p.isBot){ canRoll = false; }
   DICE_UI[p.color].btn.disabled = !canRoll;
-  if(!GS.isMultiplayer && p.isBot){
-    triggerBotIfNeeded();
-  }
+  if(!GS.isMultiplayer && p.isBot){ triggerBotIfNeeded(); }
 }
-
 function showWin(color){
   const names = {red:'Red', green:'Green', yellow:'Yellow', blue:'Blue'};
   document.getElementById('winText').textContent = `🏆 ${names[color]} WINS!`;
@@ -835,17 +909,29 @@ function showWin(color){
 }
 
 /* ============================================================
-   CLICK
+   CLICK / TOUCH — account for force-rotation
    ============================================================ */
 function onCanvasClick(e){
   if(!GS.awaitingMove || GS.isRolling || GS.busy) return;
   if(GS.isMultiplayer && GS.currentPlayer !== GS.localPlayerIndex) return;
   const rect = canvas.getBoundingClientRect();
   const sx = canvas.width/rect.width, sy = canvas.height/rect.height;
-  const x = (e.clientX-rect.left)*sx, y = (e.clientY-rect.top)*sy;
+  let x, y;
+  if(GS.forceLandscape && window.innerHeight > window.innerWidth){
+    // App is rotated 90° — undo rotation
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    x = (rect.width/2 + dy) * sx;
+    y = (rect.height/2 - dx) * sy;
+  } else {
+    x = (e.clientX - rect.left) * sx;
+    y = (e.clientY - rect.top) * sy;
+  }
   const moves = getValidMoves(GS.currentPlayer, GS.dice);
   if(moves.length===0) return;
-  let best=null, bestD=34;
+  let best=null, bestD=38;
   moves.forEach(m=>{
     const p=getTokenPixel(m.token);
     const d=Math.hypot(p.x-x, p.y-y);
@@ -925,12 +1011,8 @@ document.getElementById('btnPlayAgain').addEventListener('click', ()=>{
    ONLINE MODAL
    ============================================================ */
 const onlineModal = document.getElementById('onlineModal');
-document.getElementById('btnOnline').addEventListener('click', ()=>{
-  onlineModal.classList.add('show');
-});
-document.getElementById('btnCloseOnline').addEventListener('click', ()=>{
-  onlineModal.classList.remove('show');
-});
+document.getElementById('btnOnline').addEventListener('click', ()=>{ onlineModal.classList.add('show'); });
+document.getElementById('btnCloseOnline').addEventListener('click', ()=>{ onlineModal.classList.remove('show'); });
 document.getElementById('btnCreateRoom').addEventListener('click', ()=>{
   const code = genRoomCode();
   GS.roomCode = code; GS.isHost = true;
@@ -952,7 +1034,7 @@ function genRoomCode(){
 }
 
 /* ============================================================
-   PEERJS
+   PEERJS + VOICE
    ============================================================ */
 let peer=null, conns=[], voiceCalls=[], localStream=null, remoteAudios=[];
 
@@ -1065,9 +1147,6 @@ function startOnlineGame(){
   autoLayout();
 }
 
-/* ============================================================
-   VOICE
-   ============================================================ */
 document.getElementById('btnVoice').addEventListener('click', async ()=>{
   if(!GS.isMultiplayer){ alert('Voice only works in online mode.\nPlay Online first (🌐)'); return; }
   if(localStream){
@@ -1118,22 +1197,42 @@ document.body.addEventListener('touchstart', ()=>{
 }, {once:true});
 
 /* ============================================================
-   AUTO START
+   AUTO START — Only after landscape is detected
    ============================================================ */
-(function autoStart(){
-  initGame([
-    {color:'red',    name:'Bot',  isBot:true},
-    {color:'green',  name:'Bot',  isBot:true},
-    {color:'blue',   name:'You',  isBot:false},
-    {color:'yellow', name:'Bot',  isBot:true}
-  ], false, 2);
-  GS.currentPlayer = 2;
-  updateTurnUI();
-  startBotMoveLoop();
-  // Layout after DOM ready + small delay for fonts
-  setTimeout(autoLayout, 100);
-  setTimeout(autoLayout, 400);
-})();
+function startGameIfLandscape(){
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const isLandscape = w > h;
+
+  if(isLandscape || GS.forceLandscape){
+    if(!GS.players.length){
+      initGame([
+        {color:'red',    name:'Bot',  isBot:true},
+        {color:'green',  name:'Bot',  isBot:true},
+        {color:'blue',   name:'You',  isBot:false},
+        {color:'yellow', name:'Bot',  isBot:true}
+      ], false, 2);
+      GS.currentPlayer = 2;
+      updateTurnUI();
+      startBotMoveLoop();
+    }
+    setTimeout(autoLayout, 50);
+    setTimeout(autoLayout, 250);
+    setTimeout(autoLayout, 600);
+  }
+}
+
+// Initial check
+checkOrientation();
+startGameIfLandscape();
+
+// Re-check on resize
+window.addEventListener('resize', ()=>{
+  checkOrientation();
+  if(window.innerWidth > window.innerHeight || GS.forceLandscape){
+    startGameIfLandscape();
+  }
+});
 </script>
 </body>
 </html>
